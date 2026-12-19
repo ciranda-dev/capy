@@ -302,6 +302,11 @@ export function lastMessage(room) {
   return null
 }
 
+// only its host and sender see a take, an honest-client rule: the message is in every member's worker
+export function seenHere(message) {
+  return !message.studio || !!message.mine || message.studio.host === getMe()?.key
+}
+
 export function isLine(message) {
   return (
     !!message.left ||

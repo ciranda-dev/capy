@@ -117,6 +117,7 @@ function drawBubble(message, { inThread = false } = {}) {
     element.append(pollCard(room, message))
   } else if (message.files) {
     element.classList.add('bubble--files')
+    if (message.studio) element.append(studioLine(room, message))
     element.append(filesView(room.id, message, nameOf(room, message.from)))
     if (message.text) element.append(textOfBubble(message))
   } else {
@@ -236,6 +237,14 @@ export function editedInline(element, message) {
       t('Edited')
     )
   )
+}
+
+function studioLine(room, message) {
+  const what = message.studio.source === 'screen' ? t('Screen') : t('Camera and microphone')
+  const whose = message.mine
+    ? t('Your studio recording for {name}', { name: nameOf(room, message.studio.host) })
+    : t('Studio recording from {name}', { name: nameOf(room, message.from) })
+  return h('p', { class: 'bubble__studio' }, `${whose} · ${what}`)
 }
 
 function textOfBubble(message) {

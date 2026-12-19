@@ -24,6 +24,7 @@ let running = false
 let nextRef = 0
 const listeners = new Set()
 const sharedListeners = new Set()
+const failedListeners = new Set()
 
 export function fileItem(file, name = file.name) {
   return {
@@ -99,6 +100,11 @@ export function onShared(fn) {
   return () => sharedListeners.delete(fn)
 }
 
+export function onSendFailed(fn) {
+  failedListeners.add(fn)
+  return () => failedListeners.delete(fn)
+}
+
 async function run() {
   if (running) return
   running = true
@@ -123,6 +129,7 @@ async function run() {
       for (const fn of sharedListeners) fn(shared)
     } catch {
       job.state = 'failed'
+      for (const fn of failedListeners) fn({ roomId: job.roomId, items: job.items })
     }
     if (!job.cancelled) changed()
   }

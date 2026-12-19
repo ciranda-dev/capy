@@ -8,8 +8,12 @@ const NAMES = [
   'MIMES',
   'RULES',
   'pickMime',
+  'takeMime',
+  'isTake',
   'layoutTiles',
   'recordingNote',
+  'studioNote',
+  'callNote',
   'ruleOf',
   'ruleOptions',
   'refusal',
@@ -37,6 +41,27 @@ test('the recording takes VP9, then VP8, then sound alone, and nothing else', (t
     r.pickMime((mime) => mime === 'video/mp4'),
     null
   )
+})
+
+test('a studio take: camera and voice, voice alone, or a screen without sound', (t) => {
+  const all = () => true
+  t.is(r.takeMime(all, { video: true, audio: true }), 'video/webm;codecs=vp9,opus')
+  t.is(r.takeMime(all, { video: false, audio: true }), 'audio/webm;codecs=opus')
+  t.is(r.takeMime(all, { video: true, audio: false }), 'video/webm;codecs=vp9')
+  t.is(
+    r.takeMime((mime) => !mime.includes('vp9'), { video: true, audio: false }),
+    'video/webm;codecs=vp8'
+  )
+  t.is(r.takeMime(all, { video: false, audio: false }), null)
+  t.is(
+    r.takeMime((mime) => mime.startsWith('audio/'), { video: true, audio: true }),
+    null
+  )
+  t.ok(r.isTake({ source: 'camera' }))
+  t.ok(r.isTake({ source: 'screen' }))
+  t.absent(r.isTake({ source: 'call' }))
+  t.absent(r.isTake({}))
+  t.absent(r.isTake(null))
 })
 
 test('tiles without a shared screen go in a grid that fills the frame', (t) => {
@@ -108,23 +133,43 @@ test('a refusal resets the recording whose start or end it answers, and no other
   const starting = { roomId: room, state: 'starting' }
   const stopping = { roomId: room, id: 'x', state: 'stopping' }
   const on = { roomId: room, id: 'x', state: 'on' }
+  const end = { request: 'recording-end', roomId: room, id: 'x' }
   t.is(r.refused(starting, { request: 'recording-start', roomId: room }), 'start')
-  t.is(r.refused(stopping, { request: 'recording-end', roomId: room }), 'end', 'deleted meanwhile')
+  t.is(r.refused(stopping, end), 'end', 'deleted meanwhile')
   t.is(r.refused(on, { request: 'recording-start', roomId: room }), null, 'already started')
-  t.is(
-    r.refused(on, { request: 'recording-end', roomId: room }),
-    'end',
-    'the recorder stopped itself'
-  )
-  t.is(r.refused(starting, { request: 'recording-end', roomId: room }), null, 'not started yet')
+  t.is(r.refused(on, end), 'end', 'the recorder stopped itself')
+  t.is(r.refused(starting, end), null, 'not started yet')
   const calledOff = { roomId: room, id: 'x', state: 'stopping', cancelled: true }
-  t.is(r.refused(calledOff, { request: 'recording-discard', roomId: room }), 'end')
+  t.is(r.refused(calledOff, { ...end, request: 'recording-discard' }), 'end')
+  t.is(r.refused(stopping, { ...end, request: 'recording-discard' }), null, 'the dialog’s own')
+  t.is(r.refused(stopping, { ...end, roomId: 'r2' }), null, 'another room')
+  t.is(r.refused(stopping, { ...end, request: 'recording-save' }), null, 'the dialog’s own')
+  t.is(r.refused(null, end), null, 'nothing recording')
+  const take = { request: 'recording-start', roomId: room, source: 'camera' }
+  t.is(r.refused(starting, take), null, 'a studio take’s start')
+  t.is(r.refused(starting, { ...take, source: 'call' }), 'start')
+  t.is(r.refused(on, { ...end, id: 'y' }), null, 'a studio take’s end')
+})
+
+test('the studio line names its hosts, and the banner the others who record after them', (t) => {
+  const ana = { name: 'Ana', recording: true, studio: true }
+  const bo = { name: 'Bo', recording: true }
+  const cy = { name: 'Cy', recording: true, studio: true }
+  const me = { me: true, recording: true }
+  t.is(r.studioNote([bo, me], say), '')
+  t.is(r.studioNote([{ ...me, studio: true }, bo], say), 'You’re recording in studio mode')
+  t.is(r.studioNote([ana, bo], say), 'Ana is recording in studio mode')
+  t.is(r.studioNote([ana, cy], say), 'Ana, Cy are recording in studio mode')
   t.is(
-    r.refused(stopping, { request: 'recording-discard', roomId: room }),
-    null,
-    'the dialog’s own'
+    r.studioNote([ana, { ...me, studio: true }], say),
+    'You and Ana are recording in studio mode'
   )
-  t.is(r.refused(stopping, { request: 'recording-end', roomId: 'r2' }), null, 'another room')
-  t.is(r.refused(stopping, { request: 'recording-save', roomId: room }), null, 'the dialog’s own')
-  t.is(r.refused(null, { request: 'recording-end', roomId: room }), null, 'nothing recording')
+  t.is(r.callNote([], say), '')
+  t.is(r.callNote([bo, me], say), 'You and Bo are recording')
+  t.is(r.callNote([ana], say), 'Ana is recording in studio mode')
+  t.is(r.callNote([ana, bo, me], say), 'Ana is recording in studio mode · You and Bo are recording')
+  t.is(
+    r.callNote([{ ...me, studio: true }, bo], say),
+    'You’re recording in studio mode · Bo is recording'
+  )
 })
