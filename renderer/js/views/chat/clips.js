@@ -24,9 +24,9 @@ const players = new Map()
 const posters = new Map()
 let sends = Promise.resolve()
 
-export function sendClip(roomId, pieces, { kind, meta } = {}) {
+export function sendClip(roomId, pieces, { kind, meta, comment } = {}) {
   const sent = sends.then(async () => {
-    const clipId = await openClip(roomId, kind)
+    const clipId = await openClip(roomId, kind, comment)
     for (const piece of pieces) {
       bus.send('clip-chunk', { roomId, clipId, data: await toBase64(piece) })
     }
@@ -37,7 +37,7 @@ export function sendClip(roomId, pieces, { kind, meta } = {}) {
   return sent
 }
 
-function openClip(roomId, kind) {
+function openClip(roomId, kind, comment) {
   return new Promise((resolve, reject) => {
     const offStarted = bus.on('clip-started', (message) => {
       if (message.roomId !== roomId) return
@@ -58,7 +58,7 @@ function openClip(roomId, kind) {
       offStarted()
       offError()
     }
-    bus.send('clip-start', { roomId, ...(kind && { kind }) })
+    bus.send('clip-start', { roomId, ...(kind && { kind }), ...(comment && { comment }) })
   })
 }
 

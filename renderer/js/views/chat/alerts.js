@@ -32,6 +32,7 @@ export function notify(room, message) {
   if (message.pictured !== undefined) return
   if (message.asking !== undefined) return
   if (message.recordingRule !== undefined) return
+  if (message.comment) return
   const mention = !!message.mentionsMe && !room.secure && settings.get('mentions') !== false
   const quiet = isMuted(room) || settings.get('notifications') === false
   if (quiet && !(mention && mentionAllowed(room))) return

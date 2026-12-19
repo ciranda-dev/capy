@@ -65,6 +65,7 @@ const DEFAULTS = {
   wordsShown: {},
   decisionConflicts: {},
   stillTrueAsked: {},
+  commentsSeen: {},
   tourDone: false,
   emojiTone: 0,
   recentEmoji: ['🔥', '😂', '👀', '🙏', '❤️', '👍', '🎉', '🤝'],
