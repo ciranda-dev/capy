@@ -2,7 +2,7 @@ import * as bus from '../bus.js'
 import * as router from '../router.js'
 import * as events from '../events.js'
 import { getMe, onMe } from '../me.js'
-import { t, liveWords } from '../i18n.js'
+import { t, liveWords, onLanguage, retranslate, keptTexts } from '../i18n.js'
 import { icon, CAPY_MARK } from '../ui/icons.js'
 import { hideTip } from '../ui/soon.js'
 import { el, tile } from './settings/ui.js'
@@ -99,6 +99,13 @@ export function mount(root) {
   renderMe()
   onMe(renderMe)
   myStatus.onChange(renderMe)
+  // setLanguage retranslates only the page, so tabs built earlier and off it follow here
+  onLanguage((now, before) => {
+    const keep = keptTexts()
+    for (const { panel } of panels.values()) {
+      if (!panel.isConnected) retranslate(panel, before, keep)
+    }
+  })
 
   router.register('settings', {
     show(opts = {}) {
