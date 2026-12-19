@@ -7,6 +7,7 @@ import { el, append, hero, pill, panel, button } from './ui.js'
 import { guardPane } from './dialog.js'
 import { attempt, numberOf, safely, textOf } from '../../safe.js'
 import { canCopy, copyButton, copyText } from '../../copy.js'
+import { advancedNetwork } from './network-advanced.js'
 
 export const id = 'network'
 export const label = () => t('Network')
@@ -47,6 +48,7 @@ function build(root) {
     result
   )
   connection.classList.add('net-card')
+  const advanced = advancedNetwork()
 
   const shown = new Set()
   const entries = [
@@ -139,7 +141,7 @@ function build(root) {
   const foot = el('p', 'net-foot')
   foot.append(icon('lock'), el('span', '', t('Peer to peer. These details stay on this device.')))
 
-  root.append(top.head, connection, keys, foot)
+  root.append(top.head, connection, advanced.element, keys, foot)
 
   bus.on('network', (message) => {
     const next = cleanNet(message)
@@ -243,10 +245,12 @@ function build(root) {
   return {
     show() {
       bus.send('watch-network')
+      advanced.show()
       attempt(paint, null)
     },
     hide() {
       bus.send('unwatch-network')
+      advanced.hide()
       shown.clear()
       for (const entry of entries) attempt(() => paintEntry(entry), null)
     }

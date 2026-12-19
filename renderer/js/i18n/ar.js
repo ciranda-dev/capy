@@ -2288,6 +2288,48 @@ export default {
   'None in the way': 'لا عوائق',
   Consistent: 'ثابت',
   Random: 'عشوائي',
+  'Advanced network': 'الشبكة المتقدمة',
+  'Add your own bootstrap nodes to join a private network. Most people never need this.':
+    'أضف عقد الإقلاع الخاصة بك للانضمام إلى شبكة خاصة. معظم الناس لا يحتاجون هذا أبدًا.',
+  'Bootstrap node|setting': 'عقدة إقلاع',
+  'A node is given as host:port, such as 203.0.113.10:49742.':
+    'تُعطى العقدة بصيغة host:port، مثل ‎203.0.113.10:49742.',
+  'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
+    'هذا ليس عنوانًا. استخدم host:port، مثل ‎203.0.113.10:49742.',
+  'Capy takes up to 16 nodes. Remove one to add another.':
+    'يقبل Capy حتى 16 عقدة. أزل واحدة لإضافة أخرى.',
+  'No nodes added. Capy uses the public network.': 'لا عقد مضافة. Capy يستخدم الشبكة العامة.',
+  'Test {node}': 'اختبار {node}',
+  'Remove {node}': 'إزالة {node}',
+  'Not tested|node': 'لم يُختبر',
+  Reachable: 'متاحة',
+  'Reachable · {ms} ms': 'متاح · {ms} مللي ثانية',
+  Unreachable: 'غير متاحة',
+  Mode: 'الوضع',
+  'Public DHT plus your nodes': 'DHT العامة مع عقدك',
+  'Capy uses your nodes and the public network. The default when nodes are listed.':
+    'Capy يستخدم عقدك والشبكة العامة. الخيار الافتراضي عند إدراج عقد.',
+  'Private DHT only': 'DHT الخاصة فقط',
+  'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
+    'معزولة. Capy يسأل عقدك فقط، فتصل فقط إلى من هم على الشبكة الخاصة نفسها.',
+  'Add a node to choose a mode.': 'أضف عقدة لاختيار الوضع.',
+  'Restart Capy to use the new network.': 'أعد تشغيل Capy لاستخدام الشبكة الجديدة.',
+  'A wrong node means Capy finds nobody': 'عقدة خاطئة تعني أن Capy لا يجد أحدًا',
+  'If people stop appearing, remove the nodes you added here.':
+    'إن توقف ظهور الأشخاص، أزل العقد التي أضفتها هنا.',
+  'Node added': 'أُضيفت العقدة',
+  'Remove this node?': 'إزالة هذه العقدة؟',
+  'Capy stops asking this node. With no node left, Capy uses the public network again.':
+    'يتوقف Capy عن سؤال هذه العقدة. إن لم تبقَ أي عقدة، يعود Capy إلى الشبكة العامة.',
+  'Remove node': 'إزالة العقدة',
+  'Node removed': 'أُزيلت العقدة',
+  'Use the private DHT only?': 'استخدام DHT الخاصة فقط؟',
+  'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
+    'يتوقف Capy عن استخدام الشبكة العامة للعثور على الأشخاص. يسأل فقط العقد التي أضفتها، فتصل فقط إلى من هم على الشبكة الخاصة نفسها.',
+  'When every node is down': 'عندما تتوقف كل العقد',
+  'Capy finds nobody new until one answers. Connections that are already open stay.':
+    'لا يجد Capy أي شخص جديد حتى تستجيب إحداها. الاتصالات المفتوحة تبقى.',
+  'Use private DHT only': 'استخدام DHT الخاصة فقط',
   muted: 'مكتوم',
   'Muted|chat': 'مكتوم',
   'Can post': 'يمكنه الكتابة',

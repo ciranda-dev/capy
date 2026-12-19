@@ -2789,6 +2789,49 @@ export default {
   'None in the way': 'Nenhum no caminho',
   Consistent: 'Consistente',
   Random: 'Aleatório',
+  'Advanced network': 'Rede avançada',
+  'Add your own bootstrap nodes to join a private network. Most people never need this.':
+    'Adicione seus próprios nós de bootstrap para entrar numa rede privada. A maioria das pessoas nunca precisa disso.',
+  'Bootstrap node|setting': 'Nó de bootstrap',
+  'A node is given as host:port, such as 203.0.113.10:49742.':
+    'Um nó se escreve como host:port, por exemplo 203.0.113.10:49742.',
+  'That isn’t an address. Use host:port, such as 203.0.113.10:49742.':
+    'Isso não é um endereço. Use host:port, por exemplo 203.0.113.10:49742.',
+  'Capy takes up to 16 nodes. Remove one to add another.':
+    'O Capy aceita até 16 nós. Remova um para adicionar outro.',
+  'No nodes added. Capy uses the public network.':
+    'Nenhum nó adicionado. O Capy usa a rede pública.',
+  'Test {node}': 'Testar {node}',
+  'Remove {node}': 'Remover {node}',
+  'Not tested|node': 'Não testado',
+  Reachable: 'Acessível',
+  'Reachable · {ms} ms': 'Acessível · {ms} ms',
+  Unreachable: 'Inacessível',
+  Mode: 'Modo',
+  'Public DHT plus your nodes': 'DHT pública e seus nós',
+  'Capy uses your nodes and the public network. The default when nodes are listed.':
+    'O Capy usa seus nós e a rede pública. O padrão quando há nós na lista.',
+  'Private DHT only': 'Só a DHT privada',
+  'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
+    'Isolada. O Capy pergunta só aos seus nós, então você só alcança pessoas na mesma rede privada.',
+  'Add a node to choose a mode.': 'Adicione um nó para escolher um modo.',
+  'Restart Capy to use the new network.': 'Reinicie o Capy para usar a nova rede.',
+  'A wrong node means Capy finds nobody': 'Um nó errado faz o Capy não achar ninguém',
+  'If people stop appearing, remove the nodes you added here.':
+    'Se as pessoas sumirem, remova os nós que você adicionou aqui.',
+  'Node added': 'Nó adicionado',
+  'Remove this node?': 'Remover este nó?',
+  'Capy stops asking this node. With no node left, Capy uses the public network again.':
+    'O Capy para de consultar este nó. Sem nenhum nó, o Capy volta a usar a rede pública.',
+  'Remove node': 'Remover nó',
+  'Node removed': 'Nó removido',
+  'Use the private DHT only?': 'Usar só a DHT privada?',
+  'Capy stops using the public network to find people. It asks only the nodes you added, so you reach only people on the same private network.':
+    'O Capy deixa de usar a rede pública para encontrar pessoas. Ele pergunta só aos nós que você adicionou, então você só alcança pessoas na mesma rede privada.',
+  'When every node is down': 'Quando todos os nós caem',
+  'Capy finds nobody new until one answers. Connections that are already open stay.':
+    'O Capy não encontra ninguém novo até um deles responder. As conexões já abertas continuam.',
+  'Use private DHT only': 'Usar só a DHT privada',
   muted: 'silenciado',
   'Muted|chat': 'Silenciado',
   'Can post': 'Pode escrever',

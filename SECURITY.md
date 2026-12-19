@@ -1271,6 +1271,25 @@ device that has the message was online at that moment. That is the feature, and 
 record is not written while you're hidden (online status off, or the Invisible status). It cannot be made time-free for a member who
 watches the log live: a modified app can note when it saw the record.
 
+## Your own bootstrap nodes (Settings → Network → Advanced network)
+
+- **What it is.** The HyperDHT bootstrap nodes this device starts from, as `IPv4:port` (one at a
+  time, or the whole line `capy-kit key` prints). "Public DHT plus your nodes" starts from
+  HyperDHT's own nodes and these; "Private DHT only" from these alone. HyperDHT takes its
+  bootstrap nodes only when it starts, so a change is used from Capy's next start.
+- **Where it lives.** `bootstrap-nodes.json` in the app's folder on this device only: it is not
+  in the account, never syncs to your other devices, and Log out and erase leaves it, like the
+  window's size. A file Capy didn't write is read as no nodes.
+- **What a node learns.** A bootstrap node sees the IP address and port of each device that
+  starts from it, as Holepunch's public bootstrap nodes do. On a private DHT its nodes are the
+  only DHT nodes, so they also see which topics are announced and looked up (hashes, never a
+  room's name, key or content). Connections stay Noise-encrypted end to end; a node can't read or
+  pose as anyone.
+- **What a wrong node does.** A node that is down or hostile can only keep this device from
+  finding people: with "Private DHT only" and every node down, Capy finds nobody new until one
+  answers (open connections stay), and Capy's own updates, found on the public DHT, don't arrive.
+  Removing the nodes and starting again puts Capy back on the public network.
+
 ## Nothing from the web but a link's preview
 
 There is no GIF search: a GIF comes from your computer and goes to the room as a file. The
