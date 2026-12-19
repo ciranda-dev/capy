@@ -40,9 +40,9 @@ const FETCHES = [
   'renderer/vendor/backdrop/index.js: fetch(model)'
 ]
 
-// the SVG namespace is a name, not a place to go; loopback is this device's own blob server
+// names, never opened: the SVG namespace and Capy's invite link; loopback is the blob server
 const LOOPBACK = /^http:\/\/127\.0\.0\.1(:[0-9*]+)?(\/|;|$)/
-const NAMES = ['http://www.w3.org/2000/svg']
+const NAMES = ['http://www.w3.org/2000/svg', 'https://capy.ciranda.dev/join']
 
 function sources() {
   const files = []
