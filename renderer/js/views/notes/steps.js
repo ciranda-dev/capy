@@ -27,6 +27,7 @@ export function preparingCard(roomId, callId, after) {
   head.append(badge, state)
   const list = el('ul', 'notes-steps__list')
   for (const name of ROWS) {
+    if (name === 'mynotes' && (after.rows.mynotes?.state ?? 'none') === 'none') continue
     const row = attempt(() => stepRow(roomId, callId, name, after.rows[name]), null)
     if (row) list.append(row)
   }
@@ -38,7 +39,8 @@ const ROW_NAMES = {
   minutes: () => t('Minutes'),
   findings: () => t('Decisions and tasks'),
   questions: () => t('Open questions'),
-  chapters: () => t('Chapters')
+  chapters: () => t('Chapters'),
+  mynotes: () => t('My notes')
 }
 
 function stepRow(roomId, callId, name, row) {
@@ -82,9 +84,9 @@ function stepRow(roomId, callId, name, row) {
 function stepStatus(name, row) {
   const counted = shareOf(row) !== null
   if (row.state === 'running') {
-    if (!counted) return name === 'minutes' || name === 'chapters' ? t('Writing…') : t('Reading…')
+    if (!counted) return name === 'findings' || name === 'questions' ? t('Reading…') : t('Writing…')
     const counts = { done: row.done, total: row.total }
-    return name === 'minutes'
+    return name === 'minutes' || name === 'mynotes'
       ? t('Writing · {done} of {total} steps', counts)
       : name === 'chapters'
         ? t('Writing · {done} of {total} parts', counts)
@@ -100,7 +102,7 @@ function stepStatus(name, row) {
         tasks === 1 ? t('1 task') : t('{count} tasks', { count: tasks })
       ].join(' · ')
     }
-    if (name === 'questions') {
+    if (name === 'questions' || name === 'mynotes') {
       const count = row.count || 0
       return count === 0 ? t('Nothing found') : t('{count} found', { count })
     }

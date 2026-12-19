@@ -5889,5 +5889,34 @@ export default {
   'to {name}': 'لـ{name}',
   'to the room': 'للغرفة',
   'Owed to me': 'ما لي على الآخرين',
-  'by {name}': 'على {name}'
+  'by {name}': 'على {name}',
+  'My notes': 'ملاحظاتي',
+  'My note': 'ملاحظتي',
+  'Only you see these. They stay on this computer.': 'لا يراها أحد غيرك، وتبقى على هذا الكمبيوتر.',
+  'Share to shared notes…': 'المشاركة في الملاحظات المشتركة…',
+  'Share to shared notes?': 'المشاركة في الملاحظات المشتركة؟',
+  'Couldn’t save your notes: {error}': 'تعذّر حفظ ملاحظاتك: {error}',
+  'Written at {time} in the call': 'كُتبت عند {time} من المكالمة',
+  'Write a note only you see': 'اكتب ملاحظة لا يراها أحد غيرك',
+  'Shared to this call’s shared notes': 'شوركت في الملاحظات المشتركة لهذه المكالمة',
+  'Couldn’t share your notes: {error}': 'تعذّرت مشاركة ملاحظاتك: {error}',
+  'Your lines go at the end of this call’s shared notes, under your name. Everyone in the room can read them there. Your notes here stay as they are.':
+    'تُضاف أسطرك إلى آخر الملاحظات المشتركة لهذه المكالمة تحت اسمك، ويستطيع كل من في الغرفة قراءتها هناك. وتبقى ملاحظاتك هنا كما هي.',
+  'Also share the AI’s points, marked as the AI’s':
+    'مشاركة نقاط الذكاء الاصطناعي أيضًا، مع الإشارة إلى أنها منه',
+  'Notes by {name}': 'ملاحظات {name}',
+  'Lines marked ✦ were added by an AI from the transcript and can be wrong.':
+    'الأسطر المعلَّمة بـ ✦ أضافها ذكاء اصطناعي من النص المفرَّغ، وقد تكون خاطئة.',
+  '✦ {text} ({time})': '✦ {text} ({time})',
+  'Added by the AI on this computer': 'أضافه الذكاء الاصطناعي على هذا الكمبيوتر',
+  'Your notes are read on this computer after the chapters.':
+    'تُقرأ ملاحظاتك على هذا الكمبيوتر بعد الفصول.',
+  'Adding points on this computer · {done} of {total} lines':
+    'جارٍ إضافة النقاط على هذا الكمبيوتر · {done} من {total} أسطر',
+  'Adding points on this computer…': 'جارٍ إضافة النقاط على هذا الكمبيوتر…',
+  'Couldn’t add the points: {error}': 'تعذّرت إضافة النقاط: {error}',
+  'The AI on this computer can add points from the transcript under each of your lines. Nothing leaves this computer.':
+    'يستطيع الذكاء الاصطناعي على هذا الكمبيوتر أن يضيف تحت كل سطر من أسطرك نقاطًا من النص المفرَّغ. لا يغادر شيء هذا الكمبيوتر.',
+  'Your notes changed after the AI read them.': 'تغيّرت ملاحظاتك بعد أن قرأها الذكاء الاصطناعي.',
+  'Expand with AI': 'التوسيع بالذكاء الاصطناعي'
 }

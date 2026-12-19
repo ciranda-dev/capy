@@ -41,12 +41,14 @@ import {
 import { transcriptView } from './notes/transcript.js'
 import { insightsView } from './notes/insights.js'
 import { exportButton } from './notes/export-menu.js'
+import { mineView, hasMine } from './notes/mine.js'
 
 const TABS = liveWords(() => [
   ['minutes', t('Minutes')],
   ['transcript', t('Transcript')],
   ['insights', t('Insights')],
   ['notes', t('Notes')],
+  ['mine', t('My notes')],
   ['canvas', t('Canvas')],
   ['polls', t('Polls')]
 ])
@@ -131,10 +133,13 @@ export function mount(element) {
   })
   afterCall.onChange((callId) => {
     if (!open || (callId !== null && open.callId !== callId)) return
-    if (open.tab === 'minutes' || open.tab === 'transcript') render()
+    if (open.tab === 'minutes' || open.tab === 'transcript' || open.tab === 'mine') render()
   })
   events.on('my-minutes', ({ roomId, callId }) => {
     if (open?.roomId === roomId && open.callId === callId) readMine(roomId, callId)
+  })
+  events.on('my-notes', ({ roomId, callId }) => {
+    if (open?.roomId === roomId && open.callId === callId) readMyNotes(roomId, callId)
   })
   found.onChange((callId) => {
     if (open?.callId === callId && open.tab === 'minutes') render()
@@ -166,7 +171,7 @@ function closeShared() {
 function ensureShared(roomId, callId) {
   if (shared?.callId === callId) return
   closeShared()
-  const next = { roomId, callId, loaded: false, view: null }
+  const next = { roomId, callId, loaded: false, empty: true, view: null }
   next.view = createNotes({
     roomId,
     callId,
@@ -174,8 +179,11 @@ function ensureShared(roomId, callId) {
     who: (key) => who(roomId, key),
     people: () => members.get(roomId) || [],
     readOnly: true,
-    onLoad: () => {
+    onChange: () => {
+      const empty = next.view.text().trim() === ''
+      if (next.loaded && empty === next.empty) return
       next.loaded = true
+      next.empty = empty
       if (open?.callId === callId) render()
     }
   })
@@ -257,6 +265,7 @@ function show(roomId, callId, tab = 'minutes', at, key = null, mark = null, sect
     key,
     mark,
     mine: null,
+    myNotes: null,
     section,
     source: 'mine'
   }
@@ -264,6 +273,7 @@ function show(roomId, callId, tab = 'minutes', at, key = null, mark = null, sect
   render()
   bus.send('get-notes', { roomId, callId })
   readMine(roomId, callId)
+  readMyNotes(roomId, callId)
   if (!tasks.has(roomId)) bus.send('get-tasks', { roomId })
   if (tab === 'minutes') {
     ai.ready('llm').then(() => {
@@ -279,6 +289,16 @@ function readMine(roomId, callId) {
     .then((mine) => {
       if (open?.roomId !== roomId || open.callId !== callId) return
       open.mine = mine
+      render()
+    })
+    .catch(() => {})
+}
+
+function readMyNotes(roomId, callId) {
+  request('get-my-notes', { roomId, callId }, 'my-notes', (message) => message.callId === callId)
+    .then((kept) => {
+      if (open?.roomId !== roomId || open.callId !== callId) return
+      open.myNotes = { lines: listOf(kept.lines), expanded: kept.expanded || null }
       render()
     })
     .catch(() => {})
@@ -445,7 +465,8 @@ function draw() {
   const has = {
     notes: !!sharedText(),
     canvas: !!board?.loaded && board.board.count() > 0,
-    polls: (notes?.polls || []).length > 0
+    polls: (notes?.polls || []).length > 0,
+    mine: hasMine(open.myNotes)
   }
   for (const [id, label] of TABS.filter(([id]) => has[id] !== false || id === open.tab)) {
     const tab = el('button', 'notes__tab' + (open.tab === id ? ' is-on' : ''))
@@ -489,7 +510,13 @@ function draw() {
       }
       body.append(transcriptView(roomId, notes, open, chapters))
     } else if (open.tab === 'notes') body.append(sharedView(roomId, callId))
-    else if (open.tab === 'canvas') body.append(canvasView(roomId, callId))
+    else if (open.tab === 'mine') {
+      body.append(
+        open.myNotes
+          ? mineView(roomId, callId, notes, open.myNotes, { jump: jumpToMoment, render })
+          : el('p', 'notes__empty', t('Reading the notes…'))
+      )
+    } else if (open.tab === 'canvas') body.append(canvasView(roomId, callId))
     else if (open.tab === 'polls') body.append(pollsView(roomId, notes))
     else body.append(insightsView(roomId, notes))
   } catch (err) {
@@ -532,6 +559,11 @@ function restoreView(kept, body) {
   body.scrollTop = kept.top
   const target = kept.focus ? body.querySelectorAll(kept.focus.selector)[kept.focus.index] : null
   if (target && !target.disabled) target.focus({ preventScroll: true })
+}
+
+function jumpToMoment(ms) {
+  Object.assign(open, { tab: 'transcript', at: ms, found: ms, key: null, mark: null })
+  render()
 }
 
 function jumpToChapter(startMs) {

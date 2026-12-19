@@ -86,7 +86,7 @@ test('should prepare at a start the calls this device was in and never got its n
 })
 
 test('should keep a row per helper, waiting, running, done or off by its switch', (t) => {
-  t.alike(plan.ROWS, ['minutes', 'findings', 'questions', 'chapters'])
+  t.alike(plan.ROWS, ['minutes', 'findings', 'questions', 'chapters', 'mynotes'])
   const rows = plan.rowsFor({ minutes: false })
   t.is(rows.minutes.state, 'off', 'a switch that is off says so')
   t.is(rows.findings.state, 'waiting')
@@ -118,6 +118,37 @@ test('should keep a row per helper, waiting, running, done or off by its switch'
   const going = { ...ran, chapters: { state: 'running', done: 1, total: 3 } }
   t.is(plan.paused(going).chapters.state, 'waiting', 'what ran waits again when it gives way')
   t.is(plan.paused(going).minutes.state, 'done')
+})
+
+test('should read your own notes last, and only for a call where you wrote some', (t) => {
+  t.alike(plan.stepsOf({ mynotes: true }), ['minutes', 'found', 'chapters', 'mynotes'])
+  t.alike(plan.stepsOf({ mynotes: false }), ['minutes', 'found', 'chapters'])
+  t.is(plan.rowsFor({}).mynotes.state, 'none', 'no notes: nothing to do, and no row to show')
+  t.is(plan.rowsFor({ mynotes: true }).mynotes.state, 'waiting')
+  const queued = plan.rowsFor({})
+  const now = plan.rowsAgain(queued, { mynotes: true }, ['mynotes'])
+  t.is(now.mynotes.state, 'waiting', 'notes found when it runs: it waits its turn')
+  t.alike(plan.stepsLeft(now, plan.stepsOf({ mynotes: true })), [
+    'minutes',
+    'found',
+    'chapters',
+    'mynotes'
+  ])
+  const done = { ...now, minutes: { state: 'done' }, mynotes: { state: 'done', count: 3 } }
+  t.is(plan.rowsAgain(done, { mynotes: true }).mynotes.state, 'done', 'done stays done')
+  t.is(plan.rowsAgain(done, {}, ['mynotes']).mynotes.state, 'none', 'read as they are: none to do')
+  const failed = { ...done, mynotes: { state: 'failed', error: 'No answer' } }
+  t.alike(
+    plan.rowsAgain(failed, {}, ['minutes']).mynotes,
+    failed.mynotes,
+    'another step again: your notes keep their row and its Try again'
+  )
+  t.alike(plan.rowsAgain(failed, {}, []).mynotes, failed.mynotes, 'a run without them keeps it too')
+  t.alike(plan.stepsLeft({ mynotes: { state: 'none' } }, ['mynotes']), [])
+  const over = { minutes: done.minutes, findings: done.minutes, questions: done.minutes }
+  t.ok(plan.settled({ ...over, chapters: { state: 'done' }, mynotes: { state: 'none' } }))
+  t.is(plan.ROW_STEP.mynotes, 'mynotes')
+  t.ok(plan.STATES.includes('none'))
 })
 
 test('should fill a bar only with what the worker counted', (t) => {

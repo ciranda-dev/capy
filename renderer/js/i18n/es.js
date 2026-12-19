@@ -5326,5 +5326,36 @@ export default {
   'to {name}': 'a {name}',
   'to the room': 'a la sala',
   'Owed to me': 'Lo que me deben',
-  'by {name}': 'de {name}'
+  'by {name}': 'de {name}',
+  'My notes': 'Mis notas',
+  'My note': 'Mi nota',
+  'Only you see these. They stay on this computer.':
+    'Solo tú ves estas notas. Se quedan en esta computadora.',
+  'Share to shared notes…': 'Compartir en las notas compartidas…',
+  'Share to shared notes?': '¿Compartir en las notas compartidas?',
+  'Couldn’t save your notes: {error}': 'No se pudieron guardar tus notas: {error}',
+  'Written at {time} in the call': 'Escrita en el minuto {time} de la llamada',
+  'Write a note only you see': 'Escribe una nota que solo tú ves',
+  'Shared to this call’s shared notes': 'Compartido en las notas compartidas de esta llamada',
+  'Couldn’t share your notes: {error}': 'No se pudieron compartir tus notas: {error}',
+  'Your lines go at the end of this call’s shared notes, under your name. Everyone in the room can read them there. Your notes here stay as they are.':
+    'Tus líneas van al final de las notas compartidas de esta llamada, con tu nombre. Todos en la sala pueden leerlas allí. Tus notas aquí se quedan como están.',
+  'Also share the AI’s points, marked as the AI’s':
+    'Compartir también los puntos de la IA, marcados como de la IA',
+  'Notes by {name}': 'Notas de {name}',
+  'Lines marked ✦ were added by an AI from the transcript and can be wrong.':
+    'Las líneas marcadas con ✦ las agregó una IA a partir de la transcripción y pueden estar equivocadas.',
+  '✦ {text} ({time})': '✦ {text} ({time})',
+  'Added by the AI on this computer': 'Agregado por la IA en esta computadora',
+  'Your notes are read on this computer after the chapters.':
+    'Tus notas se leen en esta computadora después de los capítulos.',
+  'Adding points on this computer · {done} of {total} lines':
+    'Agregando puntos en esta computadora · {done} de {total} líneas',
+  'Adding points on this computer…': 'Agregando puntos en esta computadora…',
+  'Couldn’t add the points: {error}': 'No se pudieron agregar los puntos: {error}',
+  'The AI on this computer can add points from the transcript under each of your lines. Nothing leaves this computer.':
+    'La IA en esta computadora puede agregar puntos de la transcripción debajo de cada una de tus líneas. Nada sale de esta computadora.',
+  'Your notes changed after the AI read them.':
+    'Tus notas cambiaron después de que la IA las leyera.',
+  'Expand with AI': 'Ampliar con IA'
 }
