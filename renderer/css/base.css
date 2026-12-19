@@ -73,7 +73,8 @@ select {
 }
 
 .app[data-view='onboarding'] .view--onboarding,
-.app[data-view='settings'] .view--settings {
+.app[data-view='settings'] .view--settings,
+.app[data-view='extension'] .view--extension {
   display: block;
 }
 

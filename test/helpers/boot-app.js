@@ -16,7 +16,7 @@ function copyScripts(from, to) {
   }
 }
 
-async function boot() {
+async function boot({ extension = null } = {}) {
   const reported = []
   const uncaught = []
   const previousReportError = globalThis.reportError
@@ -26,6 +26,7 @@ async function boot() {
   process.on('unhandledRejection', onUncaught)
 
   const { ipc, body, uninstall } = dom.install()
+  if (extension) globalThis.bridge.extension = () => Promise.resolve(extension)
   const html = fs.readFileSync(path.join(RENDERER, 'index.html'), 'utf8')
   dom.parseInto(body, html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>')))
 

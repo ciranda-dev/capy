@@ -44,6 +44,12 @@ bytes between the window and the worker. Two contracts break silently when edite
 `electron/guard.js` cuts every file outside `renderer/` and keeps the page's Content Security Policy at `'self'`, so the
 window cannot load from `node_modules`. Code the window needs from a package is vendored under `renderer/vendor/`.
 
+The one exception is the window's extension, the counterpart of the worker's: `electron/extension.js` resolves the `./ui`
+export of `capy-enterprise` when it is installed in the app's own `node_modules` (never one further up or linked from
+elsewhere), and the guard lets the window load files from that export's folder only, under the same CSP.
+`renderer/js/extension.js` imports it and calls its `mount(host)` with an empty place in the sidebar, the `extension`
+view, the worker's pipe and the language; it returns the view's `show` and `hide`. Without the package nothing loads.
+
 ## renderer/
 
 - `js/views/`: one folder or file per screen (call, chat, notes, schedule, settings, onboarding, lock).

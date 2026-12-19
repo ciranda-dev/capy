@@ -21,10 +21,11 @@ import * as workerStrip from './js/views/worker-strip.js'
 import * as bootCard from './js/views/boot-card.js'
 import * as updateChain from './js/views/update-chain.js'
 import { mountContextMenu } from './js/contextmenu.js'
-import { attempt } from './js/safe.js'
+import { attempt, report } from './js/safe.js'
 import { cleanStatus } from './js/views/settings/about.js'
 import * as drafts from './js/views/chat/drafts.js'
 import * as leaving from './js/views/leaving.js'
+import * as extension from './js/extension.js'
 
 window.capyStarted = true
 
@@ -62,6 +63,12 @@ attempt(() => call.mount(document.getElementById('pane-call')))
 attempt(() => notes.mount(document.getElementById('pane-notes')))
 attempt(() => schedule.mount(document.getElementById('pane-upcoming')))
 attempt(() => settingsView.mount(document.getElementById('view-settings')))
+extension
+  .start({
+    sidebar: document.getElementById('side-extension'),
+    view: document.getElementById('view-extension')
+  })
+  .catch(report)
 
 bridge.onAppClosing(() => {
   closing = true

@@ -142,6 +142,7 @@ export function mountSidebar(element, callbacks) {
       h('kbd', { class: 'kbd side__kbd', 'aria-hidden': 'true' }, isMac ? '⌘K' : 'Ctrl K')
     ),
     upcoming,
+    h('div', { class: 'side__extension', id: 'side-extension' }),
     h('div', { class: 'side__heading' }, h('span', {}, t('ROOMS')), newRoom),
     h('nav', { class: 'side__nav', 'aria-label': t('Your rooms') }, list, emptyNote),
     updates.card,
