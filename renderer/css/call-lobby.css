@@ -147,6 +147,21 @@
   flex: none;
 }
 
+.call__note--studio {
+  width: min(560px, calc(100% - 40px));
+  border-radius: var(--radius-lg);
+}
+
+.call__note--studio .call__note-text {
+  display: grid;
+  gap: 2px;
+  white-space: normal;
+}
+
+.call__note-title {
+  font-weight: 600;
+}
+
 .call__tile.has-video {
   overflow: hidden;
 }

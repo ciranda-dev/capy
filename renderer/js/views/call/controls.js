@@ -16,7 +16,8 @@ import { secureOf } from '../chat/secure.js'
 import { attempt, report } from '../../safe.js'
 import { t, rtl } from '../../i18n.js'
 import { startRecording, stopRecording, recordingIn, ruleFor } from './record.js'
-import { recordingNote, refusal } from './record-model.js'
+import { callNote, refusal } from './record-model.js'
+import { studioIn, studioHost, startStudio, stopStudio, joinStudio, leaveStudio } from './studio.js'
 import { roomId, leave, floats, el, BAR_BUTTON, render, root, deck } from '../call.js'
 import { cameraButton, screenStream, toggleScreen, camera, switchCamera } from './camera.js'
 import { canvasOpen, canvasActivity, toggleCanvas } from './canvas-notes.js'
@@ -31,13 +32,16 @@ import {
   nameOf,
   hands,
   callMoment,
-  rooms
+  rooms,
+  people
 } from './people.js'
 import { showTab } from './side-panel.js'
 import { onPanelScroll } from './transcript.js'
 
 let backdropPopover = null
 export const recorders = new Set()
+let studioAsk = null
+const studioDeclined = new Set()
 export let closeReactions = null
 
 export function hangUp(anchor) {
@@ -131,9 +135,60 @@ export function recordingBanner() {
   const people = (calls.get(roomId) || []).map((person) => ({
     me: person.me,
     recording: person.recording,
+    studio: person.studio,
     name: person.me ? '' : nameOf(person.key)
   }))
-  return recordingNote(people, t)
+  return callNote(people, t)
+}
+
+export function syncStudio(list) {
+  if (secureOf(roomId)) return
+  const hosts = list.filter((person) => person.studio && !person.me).map((person) => person.key)
+  for (const key of studioDeclined) if (!hosts.includes(key)) studioDeclined.delete(key)
+  const host = studioHost()
+  if (host && host !== getMe()?.key && !hosts.includes(host)) leaveStudio()
+  if (studioAsk && !hosts.includes(studioAsk)) studioAsk = null
+  if (!studioAsk && !studioHost()) studioAsk = hosts.find((key) => !studioDeclined.has(key)) || null
+}
+
+export function forgetStudioAsks() {
+  studioAsk = null
+  studioDeclined.clear()
+}
+
+export function studioNote() {
+  if (!studioAsk) return null
+  const host = studioAsk
+  const name = nameOf(host)
+  const note = el('div', 'call__note call__note--studio')
+  note.setAttribute('role', 'alert')
+  const text = el('span', 'call__note-text')
+  text.append(
+    el('strong', 'call__note-title', t('{name} started a studio recording', { name })),
+    el(
+      'span',
+      '',
+      t(
+        'Your camera and microphone are recorded on this computer at full quality, and each recording is sent to {name} as soon as it ends.',
+        { name }
+      )
+    )
+  )
+  const yes = el('button', 'btn btn--sm btn--primary call__note-btn', t('Record my side'))
+  yes.type = 'button'
+  yes.addEventListener('click', () => {
+    studioAsk = null
+    joinStudio(roomId, host)
+  })
+  const no = el('button', 'btn btn--sm btn--quiet call__note-btn', t('Not now'))
+  no.type = 'button'
+  no.addEventListener('click', () => {
+    studioDeclined.add(host)
+    studioAsk = null
+    render()
+  })
+  note.append(icon('record'), text, yes, no)
+  return note
 }
 
 function reactButton() {
@@ -178,7 +233,7 @@ export function controlsBar() {
       micControl,
       cameraControl,
       shareButton(),
-      ...[attempt(recordButton, null)].filter(Boolean),
+      ...[attempt(recordControl, null)].filter(Boolean),
       reactButton(),
       markButton('decision', { roomId, moment: callMoment, onChange: render }),
       markButton('task', { roomId, moment: callMoment, onChange: render }),
@@ -224,6 +279,27 @@ function moreMenu(anchor) {
         attempt(() => revealFold(id, 'breakout'))
         const panel = root.querySelector('.call-ins')
         if (panel) onPanelScroll(panel)
+      }
+    })
+  }
+  const host = studioHost()
+  const asking = secureOf(id) ? null : people().find((person) => person.studio && !person.me)
+  if (host && host !== getMe()?.key) {
+    items.push({
+      label: t('Stop recording my side'),
+      icon: 'stop',
+      run: () => {
+        studioDeclined.add(host)
+        leaveStudio()
+      }
+    })
+  } else if (!host && asking) {
+    items.push({
+      label: t('Record my side for {name}', { name: nameOf(asking.key) }),
+      icon: 'record',
+      run: () => {
+        studioAsk = null
+        joinStudio(id, asking.key)
       }
     })
   }
@@ -275,12 +351,57 @@ function recordButton() {
   return button
 }
 
-function recordingName() {
+function recordControl() {
+  const button = recordButton()
+  if (!button) return null
+  const rule = ruleFor(roomId)
+  const hosting = studioIn(roomId)
+  const why = !hosting && !recordingIn(roomId) && !rule.mayRecord ? refusal(rule.who, t) : null
+  const wrap = el('span', 'btn-corner call__split')
+  const caret = el('button', 'btn-corner__caret call__caret call__caret--record')
+  caret.type = 'button'
+  const label = t('Recording options')
+  caret.setAttribute('aria-label', label)
+  caret.title = why || label
+  caret.setAttribute('aria-haspopup', 'menu')
+  if (why) caret.setAttribute('aria-disabled', 'true')
+  caret.append(icon('chevronDown'))
+  caret.addEventListener('click', () => (why ? showTip(caret, why) : recordMenu(caret, button)))
+  wrap.append(button, caret)
+  return wrap
+}
+
+function recordMenu(anchor, button) {
+  const recording = !!recordingIn(roomId)
+  const hosting = studioIn(roomId)
+  showMenu(
+    anchor,
+    [
+      {
+        label: recording ? t('Stop recording') : t('Record the call'),
+        icon: recording ? 'stop' : 'record',
+        on: recording,
+        className: 'call-record__call',
+        run: () => button.click()
+      },
+      {
+        label: hosting ? t('Stop the studio recording') : t('Studio recording'),
+        icon: 'video',
+        on: !!hosting,
+        className: 'call-record__studio',
+        run: () => (hosting ? stopStudio(roomId) : startStudio(roomId))
+      }
+    ],
+    { above: true }
+  )
+}
+
+export function recordingName(suffix = '') {
   const now = new Date()
   const two = (n) => String(n).padStart(2, '0')
   const day = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
   const time = `${two(now.getHours())}.${two(now.getMinutes())}`
-  return `${rooms.get(roomId)?.name || 'Capy'} ${day} ${time}.webm`
+  return `${rooms.get(roomId)?.name || 'Capy'} ${day} ${time}${suffix}.webm`
 }
 
 function recordScene() {

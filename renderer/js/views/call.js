@@ -3,7 +3,7 @@ import * as events from '../events.js'
 import * as router from '../router.js'
 import * as settings from '../settings.js'
 import * as sight from '../sight.js'
-import { onMe } from '../me.js'
+import { onMe, getMe } from '../me.js'
 import { icon } from '../ui/icons.js'
 import { toast } from '../ui/toast.js'
 import { closeMenu } from './chat/popups.js'
@@ -58,6 +58,7 @@ import * as afterCall from '../after-call.js'
 import { t, lang, onLanguage } from '../i18n.js'
 import { resetAsks } from './call/asks.js'
 import { mountRecording, stopRecording, onRule } from './call/record.js'
+import { mountStudio, endStudio } from './call/studio.js'
 import {
   mountCamera,
   startPlayers,
@@ -70,7 +71,10 @@ import {
   backdropStats,
   backdropNote,
   poorNote,
-  mountVideo
+  mountVideo,
+  camera,
+  screenStream,
+  fullCamera
 } from './call/camera.js'
 import { closeCanvas, closeNotes } from './call/canvas-notes.js'
 import {
@@ -83,7 +87,16 @@ import {
   fitShelf,
   refocusShelf
 } from './call/chips.js'
-import { closeReactions, recorders, recordingBanner, controlsBar, hangUp } from './call/controls.js'
+import {
+  closeReactions,
+  recorders,
+  recordingBanner,
+  controlsBar,
+  hangUp,
+  recordingName,
+  studioNote,
+  forgetStudioAsks
+} from './call/controls.js'
 import {
   presentDeck,
   guestsMoved,
@@ -209,6 +222,17 @@ export function mount(element) {
   mountCamera()
   mountGuests()
   mountRecording({ onChange: () => roomId && render() })
+  mountStudio({
+    onChange: () => roomId && render(),
+    camera: () => camera,
+    voice: () => (mic && !mic.muted ? mic.stream : null),
+    screen: () => screenStream,
+    fullCamera,
+    name: (source) =>
+      recordingName(
+        ` · ${getMe()?.name || ''} · ${source === 'screen' ? t('Screen') : t('Camera')}`
+      )
+  })
   onRule((id) => id === roomId && render())
   onLanguage(() => {
     attempt(render)
@@ -469,9 +493,11 @@ export function leave({ quiet = false, tell = true, toChat = tell } = {}) {
   step(() => askPast.reset())
   step(stopRecording)
   recorders.clear()
+  forgetStudioAsks()
   step(stopMic)
   step(() => stopCamera({ tell: false }))
   step(() => stopScreen({ tell: false }))
+  step(endStudio) // after the camera, which it would otherwise open again at the call's size
   step(() => deck.close())
   endGuests()
   resetStageView()
@@ -626,7 +652,7 @@ function draw() {
   const body = el('div', 'call__body')
   const scene = el('div', 'call__scene')
   scene.append(stage, captions.element, follow.element)
-  const note = attempt(backdropNote, null) || attempt(poorNote, null)
+  const note = attempt(studioNote, null) || attempt(backdropNote, null) || attempt(poorNote, null)
   if (note) scene.append(note)
   const line = attempt(() => breakoutLine(roomId, { who: (key) => who(roomId, key) }), null)
   if (line) {

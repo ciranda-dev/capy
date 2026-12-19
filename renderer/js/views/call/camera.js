@@ -22,11 +22,13 @@ import { roomId, el, render, root, BAR_BUTTON } from '../call.js'
 import { presentOnStage } from './guests.js'
 import { calls, who } from './people.js'
 import { noteShape } from './stage.js'
+import { screenChanged, cameraChanged } from './studio.js'
 
 export let camera = null
 let cameraStarting = false
 let cameraTurn = 0
 let cameraTold = false
+let cameraFull = false
 export let video = null
 let backdropStopped = false
 let videoSeq = 0
@@ -136,7 +138,7 @@ async function toggleCamera(button) {
   cameraStarting = true
   const turn = ++cameraTurn
   try {
-    const stream = await openCamera()
+    const stream = await openCamera({ still: cameraFull })
     // left while macOS was asking, or a newer camera started: never a second encoder
     if (roomId && turn === cameraTurn) startCamera(stream)
     else for (const track of stream.getTracks()) track.stop()
@@ -185,6 +187,7 @@ export function startCamera(stream) {
   if (!cameraTold) bus.send('camera', { roomId, on: true })
   cameraTold = true
   backdropStopped = false
+  attempt(cameraChanged)
   const source = backdrop.effectOf(stream)?.source || track
   source?.addEventListener('ended', () => {
     if (camera !== stream) return
@@ -230,6 +233,7 @@ function dropCamera(stream) {
   camera = null
   selfView = null
   video = null
+  attempt(cameraChanged)
   if (cameraTold && roomId) bus.send('camera', { roomId, on: false })
   cameraTold = false
 }
@@ -245,22 +249,24 @@ export function stopCamera({ tell = true } = {}) {
   cameraTurn++
   if (video) video.stop()
   video = null
-  if (camera) for (const track of camera.getTracks()) track.stop()
+  const stopping = camera
   camera = null
+  attempt(cameraChanged) // its take stops before its track
+  if (stopping) for (const track of stopping.getTracks()) track.stop()
   selfView = null
   if (cameraTold && tell && roomId) bus.send('camera', { roomId, on: false })
   cameraTold = false
 }
 
 export async function switchCamera() {
-  if (!camera) return
+  if (!camera && !cameraTold) return // cameraTold alone: a switch is opening, and this one replaces it
   if (video) video.stop()
   video = null
-  for (const track of camera.getTracks()) track.stop()
+  if (camera) for (const track of camera.getTracks()) track.stop()
   camera = null
   const turn = ++cameraTurn
   try {
-    const stream = await openCamera()
+    const stream = await openCamera({ still: cameraFull })
     if (roomId && turn === cameraTurn) startCamera(stream)
     else for (const track of stream.getTracks()) track.stop()
   } catch (err) {
@@ -269,6 +275,12 @@ export async function switchCamera() {
     toast(CAMERA_ERRORS[err.name] || t("Couldn't open that camera."))
   }
   render()
+}
+
+export async function fullCamera(on) {
+  if (cameraFull === on) return
+  cameraFull = on
+  if (roomId) await switchCamera()
 }
 
 function sendVideoFrame(bytes, key) {
@@ -328,6 +340,7 @@ function startScreen(stream) {
   privacy.setSharing(true)
   const me = getMe()
   if (me) presentOnStage(me.key)
+  attempt(screenChanged)
   stream.getVideoTracks()[0]?.addEventListener('ended', () => {
     if (screenStream !== stream) return
     stopScreen()
@@ -346,8 +359,10 @@ export function stopScreen({ tell = true } = {}) {
   if (screenOut) screenOut.stop()
   screenOut = null
   const was = !!screenStream
-  if (screenStream) for (const track of screenStream.getTracks()) track.stop()
+  const stopping = screenStream
   screenStream = null
+  attempt(screenChanged) // its take stops before its track
+  if (stopping) for (const track of stopping.getTracks()) track.stop()
   screenView = null
   privacy.setSharing(false)
   if (was && tell && roomId) bus.send('screen', { roomId, on: false })

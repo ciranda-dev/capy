@@ -265,6 +265,12 @@
   margin-inline: 10px;
 }
 
+.bubble__studio {
+  margin: 0 10px 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
 .bubble__translated {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -24,8 +24,8 @@ const ASK_EVERY = 1000
 const RETRIES = 3
 const RETRY_WINDOW = 5000
 
-export async function openCamera(background) {
-  const stream = await openCameraStream()
+export async function openCamera({ background, still = false } = {}) {
+  const stream = await openCameraStream({ still })
   try {
     return await withBackground(stream, background)
   } catch (err) {

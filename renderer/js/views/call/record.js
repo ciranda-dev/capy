@@ -8,7 +8,7 @@ import { h } from '../chat/dom.js'
 import { Modal, modalHead, modalActions } from '../chat/modal.js'
 import { sendFiles, onShared } from '../chat/files.js'
 import { sizeOf } from '../chat/incoming.js'
-import { pickMime, layoutTiles, ruleOf, refused } from './record-model.js'
+import { pickMime, layoutTiles, ruleOf, refused, isTake } from './record-model.js'
 
 const WIDTH = 1280
 const HEIGHT = 720
@@ -21,6 +21,7 @@ const ruleListeners = new Set()
 const asked = new Set()
 let current = null
 let listedFor = null
+const offers = []
 let changed = () => {}
 
 export function ruleFor(roomId) {
@@ -84,7 +85,8 @@ export function stopRecording() {
   changed()
 }
 
-bus.on('recording-started', ({ roomId, id }) => {
+bus.on('recording-started', ({ roomId, id, source }) => {
+  if (isTake({ source })) return
   if (!current || current.roomId !== roomId) return bus.send('recording-end', { roomId, id })
   if (current.id) return
   current.id = id
@@ -118,7 +120,7 @@ bus.on('recording-ended', (recording) => {
     current = null
     changed()
   }
-  offer(recording)
+  if (!isTake(recording)) offerLater(recording)
 })
 
 bus.on('error', (message) => {
@@ -138,18 +140,45 @@ bus.on('error', (message) => {
 })
 
 bus.on('recordings', ({ recordings }) => {
-  const left = listOf(recordings).filter((item) => item?.id && item.id !== current?.id)
+  const left = listOf(recordings).filter(
+    (item) => item?.id && item.id !== current?.id && !isTake(item)
+  )
   if (left.length === 0) return
   toast(
     left.length === 1
       ? t('A call recording is waiting for you')
       : t('{count} call recordings are waiting for you', { count: left.length }),
-    { action: { label: t('Review'), run: () => offerEach(left) }, duration: 15000 }
+    { action: { label: t('Review'), run: () => left.forEach(offerLater) }, duration: 15000 }
   )
 })
 
-function offerEach(list) {
-  if (list.length > 0) offer(list[0], () => offerEach(list.slice(1)))
+export function offerLater(recording) {
+  if (offers.some((offered) => offered.id === recording.id)) return
+  offers.push(recording)
+  if (offers.length === 1) offer(recording, offerNext)
+}
+
+function offerNext() {
+  offers.shift()
+  if (offers.length > 0) offer(offers[0], offerNext)
+}
+
+export function pipe(recorder, { roomId, id }, onStop) {
+  let chain = Promise.resolve()
+  recorder.ondataavailable = ({ data }) => {
+    if (!data?.size) return
+    chain = chain
+      .then(async () => {
+        const bytes = new Uint8Array(await data.arrayBuffer())
+        bus.send('recording-chunk', { roomId, id, data: toBase64(bytes) })
+      })
+      .catch(report)
+  }
+  recorder.onstop = () => {
+    attempt(onStop)
+    chain.then(() => bus.send('recording-end', { roomId, id }))
+  }
+  recorder.start(PIECE_MS)
 }
 
 function begin(recording) {
@@ -189,24 +218,11 @@ function begin(recording) {
     mimeType: mime,
     videoBitsPerSecond: VIDEO_BITS
   })
-  const { roomId, id } = recording
-  let chain = Promise.resolve()
-  recorder.ondataavailable = ({ data }) => {
-    if (!data?.size) return
-    chain = chain
-      .then(async () => {
-        const bytes = new Uint8Array(await data.arrayBuffer())
-        bus.send('recording-chunk', { roomId, id, data: toBase64(bytes) })
-      })
-      .catch(report)
-  }
-  recorder.onstop = () => {
+  pipe(recorder, recording, () => {
     clearInterval(timer)
     video?.stop()
     sound.close().catch(() => {})
-    chain.then(() => bus.send('recording-end', { roomId, id }))
-  }
-  recorder.start(PIECE_MS)
+  })
   recording.recorder = recorder
 }
 
@@ -281,12 +297,13 @@ function ask(type, reply, recording, extra = {}) {
   })
 }
 
-function discard(recording) {
+export function discard(recording) {
   bus.send('recording-discard', { roomId: recording.roomId, id: recording.id })
 }
 
 function offer(recording, after = () => {}) {
-  const modal = new Modal({ label: t('Your call recording'), onClose: after })
+  const title = isTake(recording) ? t('Your studio recording') : t('Your call recording')
+  const modal = new Modal({ label: title, onClose: after })
   const error = h('p', { class: 'modal__error', role: 'alert' })
   const button = (label, className, run) => {
     const element = h('button', { type: 'button', class: 'btn ' + className }, label)
@@ -345,7 +362,7 @@ function offer(recording, after = () => {}) {
 
   function main() {
     modal.setContent(
-      modalHead(t('Your call recording'), `${recording.name} · ${sizeOf(recording.size || 0)}`),
+      modalHead(title, `${recording.name} · ${sizeOf(recording.size || 0)}`),
       error,
       modalActions(button(t('Discard'), 'btn--quiet', confirmDiscard), send, save)
     )
