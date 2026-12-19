@@ -48,7 +48,7 @@ test('the invite as pasted or scanned: spaces dropped, any case', (t) => {
     OPEN.slice(0, 105) + 'l',
     OPEN.slice(0, 105) + '0',
     'Join my room: ' + OPEN,
-    'https://capy.ciranda.dev/join/' + OPEN,
+    'https://example.com/join/' + OPEN,
     'pear://' + OPEN
   ]) {
     t.is(invite.parseInvite(wrong), null, `refused: ${String(wrong).slice(0, 24)}`)
@@ -56,9 +56,7 @@ test('the invite as pasted or scanned: spaces dropped, any case', (t) => {
   t.is(invite.parseInvite('x'.repeat(5000)), null, 'past any link of an invite')
 })
 
-test('capy://join/<invite> is the link Capy gives, and the other forms read too', (t) => {
-  t.is(invite.inviteLink(OPEN), 'capy://join/' + OPEN)
-  t.is(invite.inviteLink('nope'), '', 'no link for what is no invite')
+test('capy://join/<invite> and its other forms read', (t) => {
   for (const [text, label] of [
     ['capy://join/' + OPEN, 'the canonical form'],
     ['capy://join/' + OPEN + '/', 'a trailing slash'],
@@ -77,6 +75,35 @@ test('capy://join/<invite> is the link Capy gives, and the other forms read too'
   t.ok(invite.isLink('  capy://join/x'))
   t.absent(invite.isLink('https://x'))
   t.absent(invite.isLink(null))
+})
+
+test('the link Capy gives is a web link, and it reads back like the capy:// form', (t) => {
+  t.is(invite.inviteLink(OPEN), 'https://capy.ciranda.dev/join#' + OPEN)
+  t.is(invite.inviteLink('nope'), '', 'no link for what is no invite')
+  for (const [text, label] of [
+    [invite.inviteLink(OPEN), 'the form Capy gives'],
+    ['  https://capy.ciranda.dev/join#' + OPEN + '\n', 'spaces around it'],
+    ['HTTPS://CAPY.CIRANDA.DEV/JOIN#' + OPEN.toUpperCase(), 'upper case'],
+    ['https://capy.ciranda.dev/join/' + OPEN, 'in the path'],
+    ['https://capy.ciranda.dev/join?invite=' + OPEN, '?invite=']
+  ]) {
+    t.is(invite.parseInvite(text), OPEN, label)
+  }
+  t.is(invite.parseInvite('https://capy.ciranda.dev/join#' + SECURE), SECURE, 'a secure room’s')
+  for (const wrong of [
+    'https://capy.ciranda.dev/joinx#' + OPEN,
+    'https://capy.ciranda.dev/downloads#' + OPEN,
+    'http://capy.ciranda.dev/join#' + OPEN,
+    'https://evil.example/join#' + OPEN,
+    'https://capy.ciranda.dev.evil.example/join#' + OPEN
+  ]) {
+    t.is(invite.parseInvite(wrong), null, 'refused: ' + wrong.slice(0, 40))
+  }
+  t.alike(
+    invite.checkInvite('https://capy.ciranda.dev/join').state,
+    'alphabet',
+    'a web link with no invite'
+  )
 })
 
 test('a link that holds no invite says so, as the join field does', (t) => {
