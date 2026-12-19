@@ -531,6 +531,71 @@
   color: var(--text);
 }
 
+.ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ledger h2 {
+  margin: 0;
+}
+
+.ledger__part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ledger__title {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.ledger__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.ledger__row:hover {
+  background: var(--surface-2);
+}
+
+.ledger__task {
+  font-size: 13px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.ledger__meta,
+.ledger__empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
 @keyframes upcoming-pulse {
   50% {
     opacity: 0.35;

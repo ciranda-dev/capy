@@ -63,6 +63,8 @@ const DEFAULTS = {
   backupChecked: {},
   nudges: {},
   wordsShown: {},
+  decisionConflicts: {},
+  stillTrueAsked: {},
   tourDone: false,
   emojiTone: 0,
   recentEmoji: ['🔥', '😂', '👀', '🙏', '❤️', '👍', '🎉', '🤝'],
