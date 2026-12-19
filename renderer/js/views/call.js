@@ -530,7 +530,7 @@ function tick() {
   })
   attempt(() => {
     const speaking = speakingIds()
-    const now = Date.now()
+    const now = performance.now()
     if (stagePages.due(speaking, now) || stripPages.due(speaking, now)) scheduleRender()
   })
   attempt(() => {

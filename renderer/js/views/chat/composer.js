@@ -74,7 +74,7 @@ const TYPING_EVERY = 3000
 
 let ui = null
 let room = null
-let lastTyping = 0
+let lastTyping = -Infinity
 let mainPicker = null
 let lent = null
 let workerAway = false
@@ -527,7 +527,7 @@ function autosize() {
 
 function signalTyping() {
   if (!room || settings.get('typing') === false || !ui.input.value.trim()) return
-  const now = Date.now()
+  const now = performance.now()
   if (now - lastTyping < TYPING_EVERY) return
   lastTyping = now
   bus.send('typing', { roomId: room.id })

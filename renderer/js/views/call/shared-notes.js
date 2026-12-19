@@ -148,7 +148,7 @@ export function createNotes({
 
   function heard(from, note) {
     if (from === me) return
-    model.takeDraft(drafts, from, note, Date.now())
+    model.takeDraft(drafts, from, note, performance.now())
     if (note && active === note.id && typing.id === note.id && model.yields(me, from)) {
       give(note.id)
     }
@@ -158,7 +158,7 @@ export function createNotes({
   }
 
   function expire() {
-    const now = Date.now()
+    const now = performance.now()
     for (const [from, draft] of drafts) if (draft.until <= now) drafts.delete(from)
     expiry = drafts.size > 0 ? setTimeout(expire, 500) : null
     draw()
@@ -379,7 +379,7 @@ export function createNotes({
 
   function paint(row, block) {
     paintRow(row, block, {
-      lock: model.holder(drafts, block.id, Date.now()),
+      lock: model.holder(drafts, block.id, performance.now()),
       mineNow: active === block.id && overlay.get(block.id)?.dirty,
       done: block.kind === 'check' && doneOf(block),
       who,

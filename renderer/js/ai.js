@@ -103,9 +103,9 @@ export function modelIds() {
   return [...MODELS.asr, ...MODELS.llm].map((model) => model.id)
 }
 
-let fitsAsked = 0
+let fitsAsked = -Infinity
 
-export function keepFitsFresh(now = Date.now()) {
+export function keepFitsFresh(now = performance.now()) {
   if (now - fitsAsked < 60000) return
   fitsAsked = now
   assessFit(modelIds())
@@ -139,7 +139,7 @@ let configured = { asr: null, llm: null }
 
 export const WATCH = { QUIET_MS: 30000, PROBE_MS: 30000, EVERY_MS: 5000 }
 
-let lastHeard = Date.now()
+let lastHeard = performance.now()
 
 let probedAt = 0
 
@@ -311,7 +311,7 @@ function settle(id, value) {
 }
 
 function heard() {
-  lastHeard = Date.now()
+  lastHeard = performance.now()
   probedAt = 0
   if (!stalled) return
   stalled = false
@@ -334,7 +334,7 @@ function watch() {
 
 function check() {
   if (!jobsWaiting()) return watch()
-  const now = Date.now()
+  const now = performance.now()
   if (now - lastHeard < WATCH.QUIET_MS) return
   if (!probedAt) {
     probedAt = now
@@ -430,11 +430,11 @@ function done(id) {
 const strain = createStrain()
 
 export function noteCall(reading) {
-  strain.note(reading, Date.now())
+  strain.note(reading, performance.now())
 }
 
 export function strained() {
-  return strain.strained(Date.now())
+  return strain.strained(performance.now())
 }
 
 export function resetStrain() {
@@ -443,7 +443,7 @@ export function resetStrain() {
 
 function ask(id, message, onProgress, onDelta) {
   return new Promise((resolve, reject) => {
-    if (!jobsWaiting()) lastHeard = Date.now()
+    if (!jobsWaiting()) lastHeard = performance.now()
     waiting.set(id, { resolve, reject, onProgress, onDelta })
     const kind = BUSY_OF[message.t]
     if (kind) {

@@ -47,7 +47,7 @@ export function begin() {
     bytes: 0,
     full: false,
     note: '',
-    started: Date.now(),
+    started: performance.now(),
     at: 0,
     timer: null,
     next: null,
@@ -58,7 +58,7 @@ export function begin() {
     if (!event.data || event.data.size === 0) return
     current.pieces.push(event.data)
     current.bytes += event.data.size
-    current.at = Date.now()
+    current.at = performance.now()
     if (current.bytes < STOP_AT || current.full || recording !== current) return
     current.full = true
     stop('review')
@@ -87,7 +87,7 @@ export function begin() {
     document.removeEventListener('visibilitychange', hidden)
   }
   current.timer = setInterval(() => {
-    const seconds = Math.floor((Date.now() - current.started) / 1000)
+    const seconds = Math.floor((performance.now() - current.started) / 1000)
     setState('recording', seconds)
     if (seconds >= MAX_SECONDS) stop('review')
   }, 250)
@@ -126,7 +126,7 @@ function mirroredStream(source) {
   }
 }
 
-export function timeLeft(current, now = Date.now()) {
+export function timeLeft(current, now = performance.now()) {
   if (current.pieces.length < MEASURE_PIECES || current.at <= current.started) return null
   const rate = current.bytes / (current.at - current.started)
   const byBytes = (STOP_AT - current.bytes) / rate - (now - current.at)
@@ -148,7 +148,7 @@ function recorded(current) {
   if (recording === current) recording = null
   if (current.next === 'discard' || !ui || ui.panel.hidden) return
   endHold()
-  const ms = Date.now() - current.started
+  const ms = Math.round(performance.now() - current.started)
   const next = current.next || 'review'
   if (current.pieces.length === 0 || (next === 'released' && ms < MIN_HELD_MS)) {
     again()

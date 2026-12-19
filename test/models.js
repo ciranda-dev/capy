@@ -19,6 +19,7 @@ function module_(file, params = {}) {
 
 const Decoder =
   typeof TextDecoder === 'undefined' ? require('bare-encoding').TextDecoder : TextDecoder
+const clock = typeof performance === 'undefined' ? require('bare-performance') : performance
 
 function deviceSettings(stored = {}) {
   const store = { 'capy:settings': JSON.stringify(stored) }
@@ -85,6 +86,7 @@ function window_(settings, platform) {
     liveWords: (build) => build(),
     window,
     TextDecoder: Decoder,
+    performance: clock,
     attempt: module_('renderer/js/safe.js').attempt
   })
   return {

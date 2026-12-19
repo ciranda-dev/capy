@@ -44,7 +44,7 @@ let root = null
 export let ui = null
 let query = ''
 const AIM_MS = 1000
-let aimedAt = 0
+let aimedAt = -Infinity
 let shownOrder = []
 let catchUp = null
 let flash = null
@@ -242,10 +242,10 @@ export function mountSidebar(element, callbacks) {
   })
   for (const rooms of [list, railRooms]) {
     rooms.addEventListener('pointermove', () => {
-      aimedAt = Date.now()
+      aimedAt = performance.now()
     })
     rooms.addEventListener('pointerleave', () => {
-      aimedAt = 0
+      aimedAt = -Infinity
       if (catchUp) renderSidebar()
     })
   }
@@ -299,7 +299,7 @@ export function mountSidebar(element, callbacks) {
 
   settings.onChange('mutedRooms', () => renderSidebar())
   settings.onChange('pinnedRooms', () => {
-    aimedAt = 0
+    aimedAt = -Infinity
     renderSidebar()
   })
 
@@ -309,7 +309,7 @@ export function mountSidebar(element, callbacks) {
 
 function orderedRooms() {
   const rooms = roomOrder(listedRooms())
-  const wait = aimedAt + AIM_MS - Date.now()
+  const wait = aimedAt + AIM_MS - performance.now()
   if (wait <= 0 || shownOrder.length === 0) return rooms
   clearTimeout(catchUp)
   catchUp = setTimeout(() => renderSidebar(), wait)
@@ -399,7 +399,7 @@ function drawSidebar() {
 }
 
 export function flashRow(key) {
-  flash = { key, at: Date.now() }
+  flash = { key, at: performance.now() }
   renderSidebar()
   for (const element of flashing()) element.scrollIntoView({ block: 'nearest' })
 }
@@ -412,7 +412,7 @@ function flashing() {
 }
 
 function renderFlash() {
-  const elapsed = flash ? Date.now() - flash.at : Infinity
+  const elapsed = flash ? performance.now() - flash.at : Infinity
   if (elapsed >= FLASH_MS) {
     flash = null
     return

@@ -171,7 +171,7 @@ export function openLobby(
   const asks = () => !!asking && attempt(() => asking.applies(), false)
   const left = asking ? attempt(() => asking.deniedFor?.() || 0, 0) : 0
   if (left > 0) {
-    state.ask = { phase: 'denied', until: Date.now() + left * 1000 }
+    state.ask = { phase: 'denied', until: performance.now() + left * 1000 }
     tickAsk()
   }
   join.addEventListener('click', () => {
@@ -180,7 +180,7 @@ export function openLobby(
   })
   function askNow() {
     if (state.joining || state.closed) return
-    const now = Date.now()
+    const now = performance.now()
     if (state.ask?.phase === 'waiting') return
     if (state.ask?.phase === 'denied' && now < state.ask.until) return
     state.ask = { phase: 'waiting', since: now }
@@ -548,7 +548,7 @@ export function openLobby(
         return
       }
       if (answer === 'deny') {
-        state.ask = { phase: 'denied', until: Date.now() + ASK_AGAIN * 1000 }
+        state.ask = { phase: 'denied', until: performance.now() + ASK_AGAIN * 1000 }
         tickAsk()
       }
       draw()

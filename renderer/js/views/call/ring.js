@@ -32,7 +32,7 @@ export function mountRing(handlers) {
 }
 
 export function callChanged(roomId, people, { here, mine = [] }) {
-  const now = Date.now()
+  const now = performance.now()
   const others = people.filter((person) => !person.me)
   const elsewhere = !here && Array.isArray(mine) && mine.length > 0
   const known = seen.get(roomId)

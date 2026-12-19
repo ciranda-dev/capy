@@ -33,7 +33,7 @@ function init({ getWindow, isProtecting = () => false }) {
     }
     if (protecting()) return false
     if (id === 'system') return arm()
-    chosen = { id, at: Date.now() }
+    chosen = { id, at: performance.now() }
     return true
   })
   ipcMain.handle('screen:access', () => access())
@@ -59,7 +59,7 @@ async function onRequest(request, callback) {
   }
   const pick = chosen
   chosen = null
-  if (!pick || Date.now() - pick.at > CHOICE_FOR || protecting()) return callback({})
+  if (!pick || performance.now() - pick.at > CHOICE_FOR || protecting()) return callback({})
   try {
     const list = await desktopCapturer.getSources({ types: ['screen', 'window'] })
     const source = list.find((item) => item.id === pick.id)

@@ -254,7 +254,7 @@ export function select({ label = '', options = [], value = '', className = '', i
       mark()
       return
     }
-    const typing = typed !== '' && Date.now() - typedAt <= TYPED_MS
+    const typing = typed !== '' && performance.now() - typedAt <= TYPED_MS
     if (key === 'Enter' || (key === ' ' && !typing)) {
       if (!box) return
       event.preventDefault()
@@ -269,7 +269,7 @@ export function select({ label = '', options = [], value = '', className = '', i
   }
 
   function type(char) {
-    const now = Date.now()
+    const now = performance.now()
     typed = now - typedAt > TYPED_MS ? char : typed + char
     typedAt = now
     if (!box) open()

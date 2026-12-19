@@ -180,14 +180,14 @@ function render() {
       disabled: !state.me
     }
   )
-  const copied = Date.now() < copiedUntil
+  const copied = performance.now() < copiedUntil
   const invite = item(
     t('Copy invite to current room'),
     copied ? t('Copied') : shortcut(state, 'invite'),
     () => {
       tray.command({ type: 'copy-invite' })
       if (!state.hasInvite) return
-      copiedUntil = Date.now() + 1600
+      copiedUntil = performance.now() + 1600
       render()
       setTimeout(render, 1650)
     },
