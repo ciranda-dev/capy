@@ -58,6 +58,7 @@ export function advancedNetwork() {
 
   const nearby = el('div', 'net-strip net-nearby')
   nearby.setAttribute('role', 'status')
+  nearby.hidden = true
   const nearbyTitle = el('strong')
   const nearbyLine = document.createTextNode('')
   const nearbyText = append(el('p', 'net-strip__text'), nearbyTitle, nearbyLine)

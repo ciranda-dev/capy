@@ -78,6 +78,15 @@ async function heard(h) {
   const settings = require('../lib/settings')(h)
   h.win.setContentSize(1280, 900)
   await settings.open('Network')
+  await h.expect(
+    () =>
+      /local network/.test(document.querySelector('.net-nearby:not([hidden]) strong')?.textContent),
+    'the local network line'
+  )
+  h.win.setContentSize(1280, 1700)
+  await h.sleep(1500)
+  await shot(h, 'running-dark', '.net-nearby')
+  h.win.setContentSize(1280, 900)
   const said = await h.expect(
     () => {
       const line = document.querySelector('.net-nearby')
@@ -93,7 +102,7 @@ async function heard(h) {
 }
 
 async function shot(h, name, selector = '.net-modes') {
-  await h.js((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'start' }), selector)
+  await h.js((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), selector)
   await h.sleep(400)
   return h.shot(name)
 }
