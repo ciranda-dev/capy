@@ -36,7 +36,7 @@ function page({ language = 'en', auto = false, languages = ['en-US'] } = {}) {
     'navigator',
     BODY +
       '\nreturn { LANGUAGES, languageOf, computerLanguage, wanted, t, say, form, lang, rtl, capital,' +
-      ' setLanguage, retranslate, liveWords, phrase, onLanguage, keepTexts,' +
+      ' setLanguage, retranslate, liveWords, phrase, onLanguage, keepTexts, keptTexts,' +
       ' now: () => ({ lang, rtl, clockLocale, words }) }'
   )
   return run(settings, WORDS['pt-BR'], WORDS.es, WORDS.ar, { languages })
@@ -220,6 +220,22 @@ test('what is on screen is written again in the new language, not what people wr
   p.setLanguage('es', { root })
   t.is(button.getAttribute('aria-label'), 'Hola Ana', 'and again, from Portuguese')
   t.is(spaced.textContent, '  Hola ')
+})
+
+test('what is off the page follows a switch from a listener, with what people wrote kept', (t) => {
+  const p = page()
+  const { root, el } = tree()
+  const title = el('h2', {}, p.t('Hello'))
+  const kept = el('span', {}, 'Hello there')
+  const pane = el('section', {}, title, kept)
+  p.keepTexts(() => ['Hello there'])
+  t.alike([...p.keptTexts()], ['Hello there'])
+  p.onLanguage((now, before) => p.retranslate(pane, before, p.keptTexts()))
+  p.setLanguage('ar', { root })
+  t.is(title.textContent, 'مرحبًا')
+  t.is(kept.textContent, 'Hello there')
+  p.setLanguage('en', { root })
+  t.is(title.textContent, 'Hello', 'and back')
 })
 
 test('only words said in the language being left are written again', (t) => {

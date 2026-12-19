@@ -222,13 +222,7 @@ export function setLanguage(code, { root = globalThis.document } = {}) {
     html.setAttribute('lang', lang)
     html.setAttribute('dir', rtl ? 'rtl' : 'ltr')
   }
-  const keep = new Set()
-  for (const fn of keepers) {
-    try {
-      for (const text of fn() || []) if (typeof text === 'string' && text) keep.add(text)
-    } catch {}
-  }
-  if (root?.body) retranslate(root.body, before, keep)
+  if (root?.body) retranslate(root.body, before, keptTexts())
   for (const fn of listeners) {
     try {
       fn(lang, before)
@@ -237,6 +231,16 @@ export function setLanguage(code, { root = globalThis.document } = {}) {
     }
   }
   return true
+}
+
+export function keptTexts() {
+  const keep = new Set()
+  for (const fn of keepers) {
+    try {
+      for (const text of fn() || []) if (typeof text === 'string' && text) keep.add(text)
+    } catch {}
+  }
+  return keep
 }
 
 export function retranslate(node, from, keep = new Set()) {
