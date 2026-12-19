@@ -18,7 +18,8 @@ import {
   migrateRoomPrefs,
   forgetRoom,
   listedRooms,
-  roomOrder
+  roomOrder,
+  seenHere
 } from './state.js'
 import { setSecureRooms, setShown, forgetSecure, erasedReason } from './secure.js'
 import { renderSidebar } from './sidebar.js'
@@ -205,7 +206,7 @@ export function wireWorker() {
   })
 
   bus.on('messages', ({ roomId, messages: sent }) => {
-    const list = records(sent)
+    const list = records(sent).filter(seenHere)
     const room = roomFor(roomId)
     const firstBatch = !room.loaded
     room.loaded = true
@@ -229,7 +230,9 @@ export function wireWorker() {
 
   bus.on('messages-changed', ({ roomId, messages: list }) => {
     const room = roomFor(roomId)
-    const changed = list.filter((message) => replaceMessage(room, message))
+    const changed = records(list)
+      .filter(seenHere)
+      .filter((message) => replaceMessage(room, message))
     if (changed.length === 0) return
     if (room === chat.current) {
       messages.render('keep')
@@ -243,7 +246,7 @@ export function wireWorker() {
     const room = roomFor(roomId)
     room.askedOlder = false
     if (list.length === 0) room.reachedStart = true
-    for (const message of list) insertMessage(room, message)
+    for (const message of list.filter(seenHere)) insertMessage(room, message)
     if (room === chat.current) {
       messages.addedOlder()
       renderThread(room)

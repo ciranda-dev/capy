@@ -60,7 +60,7 @@ export function createReadAhead({ callOf, inCallOf, wasIn, nameOf, namesOf }) {
   function maybeRead() {
     if (!target || job || segments === null) return
     const words = attempt(() => totalWords(segments), 0)
-    if (!readDue({ words, last, now: Date.now() })) return
+    if (!readDue({ words, last, now: performance.now() })) return
     const mine = target
     const transcript = transcriptOf(segments, (key) => nameOf(mine.roomId, key))
     const handle = ai.readAhead(mine.callId, transcript, listOf(namesOf(mine.roomId)), {
@@ -72,7 +72,7 @@ export function createReadAhead({ callOf, inCallOf, wasIn, nameOf, namesOf }) {
         safely((answer) => {
           if (job?.handle !== handle) return
           job = null
-          last = { words: answer?.primed ? words : Infinity, at: Date.now() }
+          last = { words: answer?.primed ? words : Infinity, at: performance.now() }
           if (answer?.primed) kept = mine
         })
       )
@@ -80,10 +80,10 @@ export function createReadAhead({ callOf, inCallOf, wasIn, nameOf, namesOf }) {
         if (job?.handle !== handle) return
         job = null
         if (err?.cancelled) return
-        if (err?.noModel) last = { words: Infinity, at: Date.now() }
+        if (err?.noModel) last = { words: Infinity, at: performance.now() }
         else {
           report(err)
-          last = { words, at: Date.now() }
+          last = { words, at: performance.now() }
         }
       })
   }

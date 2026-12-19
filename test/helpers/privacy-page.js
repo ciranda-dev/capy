@@ -5,6 +5,7 @@ const SOURCE = fs
   .readFileSync(path.join(__dirname, '..', '..', 'renderer', 'js', 'privacy.js'), 'utf8')
   .replace(/^import .*$/gm, '')
   .replace(/^export /gm, '')
+const monotonic = typeof performance === 'undefined' ? require('bare-performance') : performance
 
 function page(values = {}, observer = undefined) {
   const store = { ...values }
@@ -67,6 +68,7 @@ function page(values = {}, observer = undefined) {
     hidden: () => document.hidden || window_.away,
     onChange: (fn) => window_.listeners.push(fn)
   }
+  const clock = { now: () => monotonic.now() }
   const api = new Function(
     'settings',
     'status',
@@ -77,6 +79,7 @@ function page(values = {}, observer = undefined) {
     'MutationObserver',
     'closeViewer',
     'sight',
+    'performance',
     SOURCE +
       '\nreturn { on, manual, reason, toggle, setSharing, onChange, reveal, light, apply, changed }'
   )(
@@ -94,11 +97,13 @@ function page(values = {}, observer = undefined) {
       viewer.open = false
       viewer.refocus = options?.refocus
     },
-    sight
+    sight,
+    clock
   )
 
   return {
     api,
+    clock,
     store,
     toasts,
     status,

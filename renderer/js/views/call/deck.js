@@ -271,7 +271,7 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
 
   function ensurePages() {
     if (!view || !state) return
-    const now = Date.now()
+    const now = performance.now()
     if (state.mine) {
       for (const page of [state.page, ...wanted(state, (p) => pictures.has(p))]) ensureLocal(page)
       prerender()

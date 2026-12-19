@@ -22,7 +22,7 @@ export function isReaction(emoji) {
   return KNOWN.has(emoji)
 }
 
-export function canReact(now = Date.now()) {
+export function canReact(now = performance.now()) {
   while (sent.length && now - sent[0] >= SEND_WINDOW) sent.shift()
   if (sent.length >= SEND) return false
   sent.push(now)

@@ -5174,5 +5174,31 @@ export default {
     '{name} dejó que solo el propietario y los admins graben llamadas · {time}',
   '{name} let everyone record calls · {time}': '{name} dejó que todos graben llamadas · {time}',
   'Everyone in a call sees when someone records it.':
-    'Todos en una llamada ven cuando alguien la graba.'
+    'Todos en una llamada ven cuando alguien la graba.',
+  'You’re recording in studio mode': 'Estás grabando en modo estudio',
+  'You and {names} are recording in studio mode': 'Tú y {names} están grabando en modo estudio',
+  '{name} is recording in studio mode': '{name} está grabando en modo estudio',
+  '{names} are recording in studio mode': '{names} están grabando en modo estudio',
+  'Couldn’t send your studio recording to {name}. Capy tries again the next time it opens.':
+    'No se pudo enviar tu grabación de estudio a {name}. Capy lo intentará de nuevo la próxima vez que se abra.',
+  'Sending your studio recording to {name}': 'Enviando tu grabación de estudio a {name}',
+  'Your studio recording': 'Tu grabación de estudio',
+  'This computer can’t record your side.': 'Esta computadora no puede grabar tu lado.',
+  'The disk is almost full, so your studio recording stopped.':
+    'El disco está casi lleno, así que tu grabación de estudio se detuvo.',
+  'Couldn’t start the studio recording.': 'No se pudo iniciar la grabación de estudio.',
+  Screen: 'Pantalla',
+  '{name} started a studio recording': '{name} inició una grabación de estudio',
+  'Your camera and microphone are recorded on this computer at full quality, and each recording is sent to {name} as soon as it ends.':
+    'Tu cámara y tu micrófono se graban en esta computadora con la máxima calidad, y cada grabación se envía a {name} en cuanto termina.',
+  'Record my side': 'Grabar mi lado',
+  'Stop recording my side': 'Dejar de grabar mi lado',
+  'Record my side for {name}': 'Grabar mi lado para {name}',
+  'Recording options': 'Opciones de grabación',
+  'Studio recording': 'Grabación de estudio',
+  'Stop the studio recording': 'Detener la grabación de estudio',
+  'Camera and microphone': 'Cámara y micrófono',
+  'Your studio recording for {name}': 'Tu grabación de estudio para {name}',
+  'Studio recording from {name}': 'Grabación de estudio de {name}',
+  'This studio recording is over': 'Esta grabación de estudio terminó'
 }

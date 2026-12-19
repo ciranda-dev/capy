@@ -42,7 +42,7 @@ const KINDS = {
 }
 
 let open = null
-const marked = { decision: 0, task: 0 }
+const marked = { decision: -Infinity, task: -Infinity }
 let note = null
 
 bus.on('error', ({ request }) => {
@@ -63,7 +63,7 @@ events.on('call-state', (call) => !call && offScreen())
 
 export function markButton(kind, { roomId, moment, onChange }) {
   const spec = KINDS[kind]
-  const done = Date.now() - marked[kind] < SHOWN
+  const done = performance.now() - marked[kind] < SHOWN
   const button = document.createElement('button')
   button.type = 'button'
   button.className =
@@ -258,7 +258,7 @@ function openMark(kind, anchor, { roomId, at, onChange }) {
       const title = text || t('Task at {time}', { time: clock(at) })
       bus.send(spec.request, { roomId, title, momentMs: at })
     }
-    marked[kind] = Date.now()
+    marked[kind] = performance.now()
     closeMark(true)
     onChange()
     setTimeout(onChange, SHOWN + 50)

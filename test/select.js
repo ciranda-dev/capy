@@ -5,6 +5,7 @@ const path = require('path')
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'ui', 'select.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8')
 const BODY = SOURCE.replace(/^import .*$/gm, '').replace(/^export /gm, '')
+const clock = typeof performance === 'undefined' ? require('bare-performance') : performance
 
 class El {
   constructor(tag, doc) {
@@ -190,8 +191,15 @@ function page() {
     element.dataset.name = name
     return element
   }
-  const factory = new Function('document', 'window', 'Event', 'icon', `${BODY}\nreturn { select }`)
-  const make = factory(doc, win, FakeEvent, icon).select
+  const factory = new Function(
+    'document',
+    'window',
+    'Event',
+    'icon',
+    'performance',
+    `${BODY}\nreturn { select }`
+  )
+  const make = factory(doc, win, FakeEvent, icon, clock).select
   const select = (...args) => {
     const button = make(...args)
     doc.body.append(button)

@@ -254,12 +254,8 @@ test('privacy: a picture open full size closes when the screen comes on, by itse
 
 test('privacy: a focus Capy moves by itself shows nothing, one the person moved does', (t) => {
   const p = page({ privacyScreen: true })
-  const now = Date.now
   let clock = 1_000_000
-  Date.now = () => clock
-  t.teardown(() => {
-    Date.now = now
-  })
+  p.clock.now = () => clock
   const item = element().item
   const target = { closest: () => item }
   p.calls.length = 0

@@ -52,7 +52,7 @@ export async function startSending(
         console.error('voice encoder:', err.message)
         if (made !== encoder || stopped) return
         sent.length = 0
-        const now = Date.now()
+        const now = performance.now()
         errors.push(now)
         while (errors.length && now - errors[0] > RETRY_WINDOW) errors.shift()
         if (errors.length >= RETRIES) {
@@ -164,7 +164,15 @@ export async function createPlayer(onLevel) {
     const node = new window.AudioWorkletNode(context, 'capy-playback')
     node.connect(context.destination)
     if (tap) node.connect(tap)
-    person = { node, time: 0, level: 0, heardAt: 0, delay: null, gaps: [], rebuiltAt: 0 }
+    person = {
+      node,
+      time: 0,
+      level: 0,
+      heardAt: -Infinity,
+      delay: null,
+      gaps: [],
+      rebuiltAt: -Infinity
+    }
     person.decoder = decoderFor(from, person)
     person.order = createReorder((bytes, lost) => play(from, person, bytes, lost))
     people.set(from, person)
@@ -200,7 +208,7 @@ export async function createPlayer(onLevel) {
 
   function play(from, person, bytes, lost) {
     if (person.decoder.state === 'closed') {
-      const now = Date.now()
+      const now = performance.now()
       if (now - person.rebuiltAt < REBUILD_EVERY) return
       person.rebuiltAt = now
       try {
@@ -225,7 +233,7 @@ export async function createPlayer(onLevel) {
 
   const quiet = setInterval(() => {
     try {
-      const now = Date.now()
+      const now = performance.now()
       for (const [from, person] of people) {
         if (person.level > 0 && now - person.heardAt > QUIET_AFTER) {
           person.level = 0
@@ -240,7 +248,7 @@ export async function createPlayer(onLevel) {
   return {
     push(from, seq, at, bytes) {
       const person = personFor(from)
-      person.heardAt = Date.now()
+      person.heardAt = performance.now()
       person.order.push(seq, bytes)
     },
     useSpeaker() {

@@ -254,7 +254,7 @@ test(
       'window',
       'report',
       'openCameraStream',
-      'Date',
+      'performance',
       source.join('\n') + '\nreturn { startVideo, CAMERA }'
     )(window, () => {}, null, clock)
     const video = startVideo(stream, () => {}, CAMERA)

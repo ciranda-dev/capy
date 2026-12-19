@@ -397,7 +397,7 @@ export function modelPicker(kind, name, retry = () => {}) {
         const downloaded = numberOf(event.downloaded, null)
         const total = numberOf(event.total, 0)
         if (downloaded !== null && total > 0) {
-          const now = Date.now()
+          const now = performance.now()
           if (sampled && now - sampled.at >= 400) {
             speed = Math.max(0, (downloaded - sampled.bytes) / ((now - sampled.at) / 1000))
             sampled = { at: now, bytes: downloaded }

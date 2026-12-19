@@ -98,14 +98,14 @@ export function createRetro({
       return
     }
     if (publish()) repaint()
-    if (!revealedAt) revealedAt = Date.now()
+    if (!revealedAt) revealedAt = performance.now()
     if (!laidOut) {
       const list = entries()
       const expected = [...state.ready].every(
         ([key, { count }]) =>
           list.filter((item) => item.by === key && item.data.type === 'sticky').length >= count
       )
-      if (expected || Date.now() - revealedAt > REVEAL_WAIT) {
+      if (expected || performance.now() - revealedAt > REVEAL_WAIT) {
         laidOut = true
         tidy()
       }

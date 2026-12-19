@@ -5712,5 +5712,31 @@ export default {
   '{name} let only the owner and admins record calls · {time}':
     'سمح {name} للمالك والمسؤولين وحدهم بتسجيل المكالمات · {time}',
   '{name} let everyone record calls · {time}': 'سمح {name} للجميع بتسجيل المكالمات · {time}',
-  'Everyone in a call sees when someone records it.': 'يرى كل من في المكالمة عندما يسجّلها أحدهم.'
+  'Everyone in a call sees when someone records it.': 'يرى كل من في المكالمة عندما يسجّلها أحدهم.',
+  'You’re recording in studio mode': 'أنت تسجّل في وضع الاستوديو',
+  'You and {names} are recording in studio mode': 'أنت و{names} تسجّلون في وضع الاستوديو',
+  '{name} is recording in studio mode': '{name} يسجّل في وضع الاستوديو',
+  '{names} are recording in studio mode': '{names} يسجّلون في وضع الاستوديو',
+  'Couldn’t send your studio recording to {name}. Capy tries again the next time it opens.':
+    'تعذّر إرسال تسجيل الاستوديو الخاص بك إلى {name}. سيحاول Capy مجددًا في المرة القادمة التي يُفتح فيها.',
+  'Sending your studio recording to {name}': 'جارٍ إرسال تسجيل الاستوديو الخاص بك إلى {name}',
+  'Your studio recording': 'تسجيل الاستوديو الخاص بك',
+  'This computer can’t record your side.': 'لا يستطيع هذا الحاسوب تسجيل جانبك.',
+  'The disk is almost full, so your studio recording stopped.':
+    'القرص ممتلئ تقريبًا، لذا توقف تسجيل الاستوديو الخاص بك.',
+  'Couldn’t start the studio recording.': 'تعذّر بدء تسجيل الاستوديو.',
+  Screen: 'الشاشة',
+  '{name} started a studio recording': 'بدأ {name} تسجيل استوديو',
+  'Your camera and microphone are recorded on this computer at full quality, and each recording is sent to {name} as soon as it ends.':
+    'تُسجَّل كاميرتك وميكروفونك على هذا الحاسوب بأعلى جودة، ويُرسَل كل تسجيل إلى {name} فور انتهائه.',
+  'Record my side': 'تسجيل جانبي',
+  'Stop recording my side': 'إيقاف تسجيل جانبي',
+  'Record my side for {name}': 'تسجيل جانبي لـ{name}',
+  'Recording options': 'خيارات التسجيل',
+  'Studio recording': 'تسجيل استوديو',
+  'Stop the studio recording': 'إيقاف تسجيل الاستوديو',
+  'Camera and microphone': 'الكاميرا والميكروفون',
+  'Your studio recording for {name}': 'تسجيل الاستوديو الخاص بك لـ{name}',
+  'Studio recording from {name}': 'تسجيل استوديو من {name}',
+  'This studio recording is over': 'انتهى تسجيل الاستوديو هذا'
 }

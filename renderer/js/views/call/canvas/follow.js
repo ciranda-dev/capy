@@ -34,14 +34,14 @@ export function createFollow({
   let leading = false
   let presenting = null
   let pointer = null
-  let leadAt = 0
-  let cursorAt = 0
+  let leadAt = -Infinity
+  let cursorAt = -Infinity
   const followBar = el('div', 'cv-follow')
   followBar.hidden = true
   followBar.setAttribute('role', 'status')
 
   function sendCursor(point, force = false) {
-    const now = Date.now()
+    const now = performance.now()
     pointer = point
     if (!force && now - cursorAt < CURSOR_EVERY) return
     cursorAt = now
@@ -63,20 +63,20 @@ export function createFollow({
       return
     }
     if (cursor.laser) addTrail(from, [cursor.x, cursor.y])
-    const since = leaders.get(from)?.since ?? Date.now()
-    if (cursor.lead) leaders.set(from, { lead: cursor.lead, at: Date.now(), since })
+    const since = leaders.get(from)?.since ?? performance.now()
+    if (cursor.lead) leaders.set(from, { lead: cursor.lead, at: performance.now(), since })
     else leaders.delete(from)
   }
 
   function addTrail(key, [x, y]) {
-    const list = (trails.get(key) || []).filter((p) => Date.now() - p.at < 1200)
-    list.push({ x, y, at: Date.now() })
+    const list = (trails.get(key) || []).filter((p) => performance.now() - p.at < 1200)
+    list.push({ x, y, at: performance.now() })
     trails.set(key, list.slice(-60))
     schedule()
   }
 
   function paintTrails() {
-    const now = Date.now()
+    const now = performance.now()
     let any = false
     for (const [key, list] of trails) {
       const fresh = list.filter((p) => now - p.at < 1200)
@@ -137,7 +137,7 @@ export function createFollow({
   }
 
   function followTick() {
-    const now = Date.now()
+    const now = performance.now()
     for (const [key, item] of leaders) {
       if (now - item.at > 2500) {
         leaders.delete(key)

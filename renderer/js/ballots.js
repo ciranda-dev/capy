@@ -17,7 +17,7 @@ const asked = new Set()
 const pending = new Map()
 const closed = new Set()
 const listeners = new Set()
-let manualClose = 0
+let manualClose = -Infinity
 let mounted = false
 
 export function onBallots(fn) {
@@ -88,7 +88,7 @@ export function mountBallots() {
       for (const roomId of polls.keys()) changed(roomId, 'pending')
       toast(said || t("Couldn't vote. Try again."))
     }
-    if (request === 'close-room-poll' && Date.now() - manualClose < 10000) {
+    if (request === 'close-room-poll' && performance.now() - manualClose < 10000) {
       toast(said || t("Couldn't close the poll. Try again."))
     }
     if (request === 'cancel-proposal') toast(said || t("Couldn't cancel the proposal. Try again."))
@@ -131,12 +131,12 @@ export function pollState(roomId, messageId) {
 }
 
 export function vote(roomId, messageId, choices) {
-  pending.set(roomId + '\n' + messageId, Date.now())
+  pending.set(roomId + '\n' + messageId, performance.now())
   changed(roomId, 'pending')
   bus.send('vote-room-poll', { roomId, messageId, choices })
   setTimeout(() => {
     const at = pending.get(roomId + '\n' + messageId)
-    if (at && Date.now() - at >= BUSY_MS) {
+    if (at && performance.now() - at >= BUSY_MS) {
       pending.delete(roomId + '\n' + messageId)
       changed(roomId, 'pending')
     }
@@ -148,7 +148,7 @@ export function isPending(roomId, messageId) {
 }
 
 export function closePoll(roomId, messageId) {
-  manualClose = Date.now()
+  manualClose = performance.now()
   bus.send('close-room-poll', { roomId, messageId })
 }
 

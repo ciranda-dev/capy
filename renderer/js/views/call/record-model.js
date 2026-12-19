@@ -4,12 +4,23 @@ export const MIMES = [
   'audio/webm;codecs=opus'
 ]
 
+const SILENT = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8']
+
 export const RULES = ['everyone', 'admins', 'owner']
 
 const GAP = 8
 
 export function pickMime(isSupported) {
   return MIMES.find((mime) => isSupported(mime)) || null
+}
+
+export function takeMime(isSupported, { video, audio }) {
+  const wanted = video && audio ? MIMES.slice(0, 2) : video ? SILENT : audio ? MIMES.slice(2) : []
+  return wanted.find((mime) => isSupported(mime)) || null
+}
+
+export function isTake(recording) {
+  return recording?.source === 'camera' || recording?.source === 'screen'
 }
 
 export function layoutTiles(tiles, width, height) {
@@ -47,12 +58,29 @@ export function recordingNote(people, t) {
     : t('{names} are recording', { names: list })
 }
 
-export function refused(current, { request, roomId }) {
+export function refused(current, { request, roomId, id, source }) {
   if (!current || current.roomId !== roomId) return null
-  if (request === 'recording-start' && !current.id) return 'start'
-  if (request === 'recording-end' && current.id) return 'end'
-  if (request === 'recording-discard' && current.id && current.cancelled) return 'end'
+  if (request === 'recording-start') return !current.id && !isTake({ source }) ? 'start' : null
+  if (!current.id || id !== current.id) return null
+  if (request === 'recording-end') return 'end'
+  if (request === 'recording-discard' && current.cancelled) return 'end'
   return null
+}
+
+export function studioNote(people, t) {
+  const me = people.some((person) => person.me && person.studio)
+  const names = people.filter((person) => !person.me && person.studio).map((person) => person.name)
+  if (names.length === 0) return me ? t('You’re recording in studio mode') : ''
+  const list = names.join(', ')
+  if (me) return t('You and {names} are recording in studio mode', { names: list })
+  return names.length === 1
+    ? t('{name} is recording in studio mode', { name: list })
+    : t('{names} are recording in studio mode', { names: list })
+}
+
+export function callNote(people, t) {
+  const others = people.map((person) => (person.studio ? { ...person, recording: false } : person))
+  return [studioNote(people, t), recordingNote(others, t)].filter(Boolean).join(' · ')
 }
 
 export function ruleOf(message) {

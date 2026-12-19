@@ -15,7 +15,7 @@ import { letIn } from './asks.js'
 import { roomId, render, followLoad, scheduleRender, joinedAt, root } from '../call.js'
 import { videoPlayer, screenPlayer, camera, screenStream } from './camera.js'
 import { startCanvas, startNotes } from './canvas-notes.js'
-import { syncRecorders } from './controls.js'
+import { syncRecorders, syncStudio } from './controls.js'
 import { syncGuests } from './guests.js'
 import { lobby } from './join.js'
 import { talking } from './mic.js'
@@ -198,6 +198,7 @@ export function mountPeople() {
     if (before.length > 0 && newHand) handUp()
     syncOthers(list)
     attempt(() => syncRecorders(list))
+    attempt(() => syncStudio(list))
     for (const person of before) {
       const now = list.find((next) => next.key === person.key)
       if (person.video && !now?.video) videoPlayer?.forget(person.key)
@@ -212,6 +213,7 @@ export function mountPeople() {
           !!person.video === !!list[i].video &&
           !!person.screen === !!list[i].screen &&
           !!person.recording === !!list[i].recording &&
+          !!person.studio === !!list[i].studio &&
           (person.handAt === null) === (list[i].handAt === null) &&
           (person.group ?? null) === (list[i].group ?? null) &&
           !!person.unheard === !!list[i].unheard &&

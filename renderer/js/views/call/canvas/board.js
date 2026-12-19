@@ -662,7 +662,7 @@ export function createBoard({
       } else {
         cursor = cleanCursor(cursor)
         if (!cursor) return
-        remote.set(from, { ...cursor, seenAt: Date.now() })
+        remote.set(from, { ...cursor, seenAt: performance.now() })
       }
       follow.heard(from, cursor)
       attempt(follow.syncLeader)

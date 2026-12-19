@@ -29,11 +29,6 @@ function scrypt(pin, salt, { N, r, p, keylen }) {
   })
 }
 
-const monotonic =
-  typeof performance !== 'undefined' && typeof performance.now === 'function'
-    ? () => performance.now()
-    : () => Date.now()
-
 function createPinLock({
   file,
   seal = null,
@@ -41,7 +36,7 @@ function createPinLock({
   kdf = scrypt,
   params = PARAMS,
   now = Date.now,
-  mono = monotonic
+  mono = () => performance.now()
 }) {
   let queue = Promise.resolve()
   let anchor = null
