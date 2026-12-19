@@ -259,9 +259,9 @@
         "LICENSE.TXT": "https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-21.1.0/libcxx/LICENSE.TXT"
       }
     },
-    "bare-1.34.1": {
+    "bare-1.39.0": {
       "name": "Bare",
-      "version": "1.34.1",
+      "version": "1.39.0",
       "license": "Apache-2.0",
       "copyright": "Copyright 2022 Holepunch Inc",
       "url": "https://github.com/holepunchto/bare"
@@ -898,10 +898,10 @@
     "bare-gpu-info": { "version": "0.1.4", "contains": [{ "lib": "libgpuinfo" }] },
     "bare-cpu-info": { "version": "0.1.2", "contains": [{ "lib": "libcpuinfo" }] },
     "bare-sidecar": {
-      "version": "0.5.8",
+      "version": "1.0.0",
       "contains": [
-        { "lib": "bare-1.34.1" },
-        { "lib": "libuv-1.52.1", "linking": "static" },
+        { "lib": "bare-1.39.0" },
+        { "lib": "libuv-1.53.0", "linking": "static" },
         { "lib": "v8", "linking": "static" },
         { "lib": "libcxx", "linking": "static" },
         { "lib": "libjs" },
@@ -1005,8 +1005,8 @@
     "bare-fs": { "version": "4.10.0", "contains": [] },
     "bare-hrtime": { "version": "2.1.2", "contains": [] },
     "bare-inspect": { "version": "3.1.10", "contains": [] },
-    "bare-module": { "version": "7.4.0", "contains": [] },
-    "bare-module-lexer": { "version": "1.7.0", "contains": [] },
+    "bare-module": { "version": "7.5.4", "contains": [] },
+    "bare-module-lexer": { "version": "1.9.0", "contains": [{ "lib": "libnapish" }] },
     "bare-os": { "version": "3.9.4", "contains": [] },
     "bare-path": { "version": "3.1.3", "contains": [] },
     "bare-performance": {
