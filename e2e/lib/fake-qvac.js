@@ -38,7 +38,7 @@ function linesIn(content) {
 
 function complete(history, format) {
   const user = history[1].content
-  const name = format.json_schema.name
+  const name = format.jsonSchema.name
   if (name === 'found_in_the_talk') {
     const lines = linesIn(user)
     const called = /^The call was on \w+, (\d{4}-\d{2}-\d{2})\./m.exec(user)?.[1]
