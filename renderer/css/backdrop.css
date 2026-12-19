@@ -202,7 +202,7 @@
   width: 12px;
   height: 12px;
   border: 2px solid currentColor;
-  border-right-color: transparent;
+  border-inline-end-color: transparent;
   border-radius: 50%;
   animation: bd-spin 0.9s linear infinite;
 }
