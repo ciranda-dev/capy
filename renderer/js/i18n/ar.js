@@ -2312,7 +2312,6 @@ export default {
   'Private DHT only': 'DHT الخاصة فقط',
   'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
     'معزولة. Capy يسأل عقدك فقط، فتصل فقط إلى من هم على الشبكة الخاصة نفسها.',
-  'Add a node to choose a mode.': 'أضف عقدة لاختيار الوضع.',
   'Restart Capy to use the new network.': 'أعد تشغيل Capy لاستخدام الشبكة الجديدة.',
   'A wrong node means Capy finds nobody': 'عقدة خاطئة تعني أن Capy لا يجد أحدًا',
   'If people stop appearing, remove the nodes you added here.':
@@ -2330,6 +2329,39 @@ export default {
   'Capy finds nobody new until one answers. Connections that are already open stay.':
     'لا يجد Capy أي شخص جديد حتى تستجيب إحداها. الاتصالات المفتوحة تبقى.',
   'Use private DHT only': 'استخدام DHT الخاصة فقط',
+  'Local network only': 'الشبكة المحلية فقط',
+  'No internet needed. Capy finds the devices on this Wi-Fi or cable network.':
+    'دون إنترنت. يجد Capy الأجهزة على شبكة Wi-Fi أو الشبكة السلكية هذه.',
+  'Add a node to use the private DHT only.': 'أضف عقدة لاستخدام DHT الخاصة فقط.',
+  'No nodes added. Capy finds people on the local network.':
+    'لا عقد مضافة. Capy يجد الأشخاص على الشبكة المحلية.',
+  'Capy stops asking this node.': 'يتوقف Capy عن سؤال هذه العقدة.',
+  'Use the local network only?': 'استخدام الشبكة المحلية فقط؟',
+  'Capy stops using the internet to find people. It finds the devices on this network, so you reach only people on the same Wi-Fi or cable network.':
+    'يتوقف Capy عن استخدام الإنترنت للعثور على الأشخاص. يجد الأجهزة على هذه الشبكة، فتصل فقط إلى من هم على شبكة Wi-Fi أو الشبكة السلكية نفسها.',
+  'Some things need the internet': 'بعض الأشياء تحتاج إلى الإنترنت',
+  'Pushes to phones and Capy’s updates wait until you go back to the public network.':
+    'تنتظر الإشعارات إلى الهواتف وتحديثات Capy حتى تعود إلى الشبكة العامة.',
+  'Use local network only': 'استخدام الشبكة المحلية فقط',
+  'The local network didn’t start': 'لم تبدأ الشبكة المحلية',
+  'Restart Capy to try again.': 'أعد تشغيل Capy للمحاولة مرة أخرى.',
+  'Capy can’t use the local network': 'لا يستطيع Capy استخدام الشبكة المحلية',
+  'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.':
+    'فعّل Capy في إعدادات النظام ← الخصوصية والأمن ← الشبكة المحلية، ثم أعد تشغيل Capy.',
+  'Let Capy through your firewall on private networks, then restart Capy.':
+    'اسمح لـ Capy بالمرور عبر جدار الحماية على الشبكات الخاصة، ثم أعد تشغيل Capy.',
+  'On the local network · {host}': 'على الشبكة المحلية · {host}',
+  'On the local network': 'على الشبكة المحلية',
+  'Looking for other devices on this network…': 'جارٍ البحث عن أجهزة أخرى على هذه الشبكة…',
+  '1 other device found': 'وُجد جهاز آخر واحد',
+  '{count} other devices found': [
+    'لم يوجد أي جهاز آخر',
+    'وُجد جهاز آخر واحد',
+    'وُجد جهازان آخران',
+    'وُجدت {count} أجهزة أخرى',
+    'وُجد {count} جهازًا آخر',
+    'وُجد {count} جهاز آخر'
+  ],
   muted: 'مكتوم',
   'Muted|chat': 'مكتوم',
   'Can post': 'يمكنه الكتابة',

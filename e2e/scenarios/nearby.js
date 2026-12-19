@@ -1,0 +1,99 @@
+const ROOM = (h) => `Nearby ${h.tag}`
+const HELLO = 'Hello from Ana, no internet needed'
+const HI = 'Hi Ana, Bruno on the same network'
+
+module.exports = {
+  order: 64,
+  plan: [
+    ['a', 'b'],
+    ['a-again', 'b-again']
+  ],
+  timeout: 420000,
+  speech: false,
+  roles: {
+    async a(h) {
+      await h.signUp(`Ana ${h.tag}`)
+      await useNearby(h, true)
+    },
+    async b(h) {
+      await h.signUp(`Bruno ${h.tag}`, { look: 2 })
+      await useNearby(h, false)
+    },
+    async 'a-again'(h) {
+      await h.booted()
+      await heard(h)
+      await shot(h, 'found-dark')
+      const settings = require('../lib/settings')(h)
+      await settings.close()
+      await h.createRoom(ROOM(h))
+      await h.sendMessage(HELLO)
+      await h.shareInvite(ROOM(h))
+      await h.expectMessage(HI, 180000)
+      h.signal('a-done')
+    },
+    async 'b-again'(h) {
+      await h.booted()
+      await heard(h)
+      const settings = require('../lib/settings')(h)
+      await settings.close()
+      const invite = await h.untilFile('invite')
+      await h.joinRoom(invite, ROOM(h))
+      await h.expectMessage(HELLO, 180000)
+      await h.sendMessage(HI)
+      await h.untilFile('a-done')
+    }
+  }
+}
+
+async function useNearby(h, shots) {
+  const settings = require('../lib/settings')(h)
+  h.win.setContentSize(1280, 900)
+  await settings.open('Network')
+  await h.expect(
+    () => !document.querySelector('.net-advanced')?.hidden,
+    'the Advanced network card'
+  )
+  await h.click('Local network only', { within: '.net-advanced' })
+  await h.expect(
+    () => document.querySelector('dialog.set-modal .set-modal__title')?.textContent,
+    'the confirm'
+  )
+  if (shots) {
+    await h.sleep(300)
+    await h.shot('nearby-confirm-dark')
+  }
+  await h.click('Use local network only', { within: 'dialog.set-modal' })
+  await h.expect(
+    () => document.querySelectorAll('.net-mode')[2]?.getAttribute('aria-checked') === 'true',
+    'Local network only is the mode'
+  )
+  await h.expect(
+    () => !document.querySelector('.net-restart')?.hidden,
+    'Restart Capy to use the new network.'
+  )
+  if (shots) await shot(h, 'nearby-saved-dark')
+}
+
+async function heard(h) {
+  const settings = require('../lib/settings')(h)
+  h.win.setContentSize(1280, 900)
+  await settings.open('Network')
+  const told = await h.waitMessage(
+    'bootstrap',
+    (m) => m.active?.mode === 'nearby' && m.nearby?.nodes >= 2,
+    120000,
+    'the worker hears the other device on the local network'
+  )
+  h.check(told.nearby.blocked === false && told.nearby.failed === false, 'nothing in the way')
+  h.log('local network at ' + told.nearby.host)
+  await h.expect(
+    () => /other device found$/.test(document.querySelector('.net-nearby')?.textContent),
+    'the card says it found the other device'
+  )
+}
+
+async function shot(h, name, selector = '.net-modes') {
+  await h.js((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'start' }), selector)
+  await h.sleep(400)
+  return h.shot(name)
+}

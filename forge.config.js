@@ -63,7 +63,9 @@ let packagerConfig = {
     NSMicrophoneUsageDescription:
       'Capy uses your microphone so the people in your rooms can hear you in calls.',
     NSCameraUsageDescription:
-      'Capy uses your camera so the people in your rooms can see you in calls and video messages.'
+      'Capy uses your camera so the people in your rooms can see you in calls and video messages.',
+    NSLocalNetworkUsageDescription:
+      'Capy connects straight to the people in your rooms on the same network, and finds them there when there is no internet.'
   }
 }
 
