@@ -7,6 +7,8 @@ import { request } from '../../request.js'
 import { attempt, report, safely } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import { proposalById, answerTimes, cancelProposal, openProposals } from '../../ballots.js'
+import { calendarsNow } from '../../calendars.js'
+import { toast } from '../../ui/toast.js'
 import { h } from '../chat/dom.js'
 import { Modal, modalHead, modalActions } from '../chat/modal.js'
 import { showMenu } from '../chat/popups.js'
@@ -307,7 +309,7 @@ function drawCard(roomId, message) {
     )
   }
   parts.push(foot)
-  const actions = actionsOf(roomId, message, proposal, { open, expired, organizer })
+  const actions = actionsOf(roomId, message, proposal, { open, expired, organizer, blocked })
   if (actions) parts.push(actions)
   element.append(h('div', { class: 'meeting-card__box' }, ...parts))
   return element
@@ -379,8 +381,11 @@ function facesOf(roomId, proposal, index, when, people) {
   return button
 }
 
-function actionsOf(roomId, message, proposal, { open, expired, organizer }) {
+function actionsOf(roomId, message, proposal, { open, expired, organizer, blocked }) {
   const row = h('div', { class: 'actions proposal__actions' })
+  if (open && !expired && !blocked && !proposal.answers.mine && calendarsNow().calendars.length) {
+    row.append(fromCalendar(roomId, proposal))
+  }
   if (open && proposal.answers.mine) {
     const back = h(
       'button',
@@ -464,6 +469,43 @@ function actionsOf(roomId, message, proposal, { open, expired, organizer }) {
     }
   }
   return row.children.length > 0 ? row : null
+}
+
+// Your device answers every time from the calendars imported in Settings; only the answers go
+function fromCalendar(roomId, proposal) {
+  const label = fitLabel([t('Answer from my calendar'), t('Answering…')])
+  const go = h(
+    'button',
+    { type: 'button', class: 'btn btn--sm proposal__calendar' },
+    icon('calendar')
+  )
+  go.append(label.element)
+  go.addEventListener(
+    'click',
+    safely(async (event) => {
+      event.stopPropagation()
+      if (go.disabled) return
+      const ref = 'calendar:' + ++nextRef
+      go.disabled = true
+      label.show(t('Answering…'))
+      try {
+        await request(
+          'answer-from-calendar',
+          { roomId, proposalId: proposal.id, ref },
+          'calendar-answered',
+          (message) => message.ref === ref,
+          60000
+        )
+        drafts.delete(roomId + '\n' + proposal.id)
+      } catch (err) {
+        toast(t('Couldn’t answer from your calendar: {reason}', { reason: err.message }))
+      } finally {
+        go.disabled = false
+        label.show(t('Answer from my calendar'))
+      }
+    })
+  )
+  return go
 }
 
 function pickMenu(anchor, roomId, proposal) {

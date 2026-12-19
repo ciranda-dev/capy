@@ -45,6 +45,7 @@ import { listOf } from '../../safe.js'
 import { unlinkedIn } from '../call/limit.js'
 import { onAsks } from '../call/asks.js'
 import { mountBallots, onBallots } from '../../ballots.js'
+import { mountCalendars } from '../../calendars.js'
 import { forgetTranslations } from './translate.js'
 import {
   paneUi,
@@ -84,6 +85,7 @@ function objectOf(value) {
 
 export function wireWorker() {
   mountBallots()
+  mountCalendars()
   onBallots(({ roomId }) => {
     if (chat.current?.id === roomId && panelOpen === 'thread') renderThread(chat.current)
   })
