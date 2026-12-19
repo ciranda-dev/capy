@@ -12,8 +12,9 @@ function extensionEntry(app = APP) {
     if (err.code === 'MODULE_NOT_FOUND' || err.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED') return null
     throw err
   }
-  const home = path.join(app, 'node_modules', PACKAGE) + path.sep
-  return entry.startsWith(home) ? entry : null
+  const home = path.join(app, 'node_modules', PACKAGE)
+  // the guard opens the entry's folder to the window, so it must be a folder of its own
+  return entry.startsWith(home + path.sep) && path.dirname(entry) !== home ? entry : null
 }
 
 module.exports = { extensionEntry }

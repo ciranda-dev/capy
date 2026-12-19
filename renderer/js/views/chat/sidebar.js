@@ -197,6 +197,7 @@ export function mountSidebar(element, callbacks) {
     railPrivacy,
     railSearch,
     railUpcoming,
+    h('div', { class: 'rail__extension', id: 'rail-extension' }),
     h('hr', { class: 'rail__rule' }),
     railNew,
     h('nav', { class: 'rail__nav', 'aria-label': t('Your rooms') }, railRooms),

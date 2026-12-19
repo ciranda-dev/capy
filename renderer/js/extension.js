@@ -1,6 +1,7 @@
 import * as bus from './bus.js'
 import * as router from './router.js'
 import * as i18n from './i18n.js'
+import { attempt } from './safe.js'
 
 const bridge = window.bridge
 
@@ -23,5 +24,8 @@ export async function start(slots) {
     open: (opts) => router.go('extension', opts),
     close: () => router.go('main')
   })
-  router.register('extension', view)
+  router.register('extension', {
+    show: (opts) => attempt(() => view.show(opts)),
+    hide: () => attempt(() => view.hide())
+  })
 }

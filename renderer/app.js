@@ -66,6 +66,7 @@ attempt(() => settingsView.mount(document.getElementById('view-settings')))
 extension
   .start({
     sidebar: document.getElementById('side-extension'),
+    rail: document.getElementById('rail-extension'),
     view: document.getElementById('view-extension')
   })
   .catch(report)

@@ -51,6 +51,18 @@ test('should find no extension in a package without a ui export', { skip: isBare
   t.is(extensionEntry(app), null)
 })
 
+test('should not open the whole package to the window', { skip: isBare }, (t) => {
+  const { extensionEntry } = require('../electron/extension')
+  const app = tmp(t)
+  writePackage(app, { name: 'capy' })
+  writePackage(
+    path.join(app, 'node_modules', 'capy-enterprise'),
+    { name: 'capy-enterprise', exports: { './ui': './ui.js' } },
+    { 'ui.js': 'export function mount() {}' }
+  )
+  t.is(extensionEntry(app), null)
+})
+
 test('should not take a package from a folder above the app', { skip: isBare }, (t) => {
   const { extensionEntry } = require('../electron/extension')
   const root = tmp(t)
@@ -70,7 +82,7 @@ test('should not take a package linked from outside the app', { skip: isBare }, 
   fs.symlinkSync(
     path.join(root, 'elsewhere'),
     path.join(app, 'node_modules', 'capy-enterprise'),
-    'dir'
+    'junction'
   )
   t.is(extensionEntry(app), null)
 })
@@ -145,6 +157,8 @@ test('should mount the extension in its slots and route its view', { skip: isBar
   t.ok(document.getElementById('sidebar').contains(host.slots.sidebar), 'inside the sidebar')
   t.is(host.slots.sidebar.childNodes.length, 1, 'what it drew stays')
   t.is(host.slots.view, document.getElementById('view-extension'), 'the view')
+  t.is(host.slots.rail, document.getElementById('rail-extension'), 'the collapsed sidebar’s slot')
+  t.ok(document.getElementById('sidebar').contains(host.slots.rail), 'inside the sidebar too')
   t.is(host.identity().enterprise, true, 'the last identity')
   t.is(host.lang(), 'en')
   t.is(host.rtl(), false)
