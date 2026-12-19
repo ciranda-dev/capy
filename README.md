@@ -22,6 +22,7 @@
 - **Notes made on your device.** A transcript by speaker, the minutes, decisions and action items, written on your own computer with [QVAC](https://github.com/tetherto/qvac), never by a cloud service. Your own private notes from the call stay on your computer, with points from the transcript under each line, and go to the shared notes only if you share them.
 - **Secure rooms.** For 2 to 16 people: they keep nothing but their chat and are erased when the call ends.
 - **Peer to peer.** Rooms, messages and files go straight between the people in them, end-to-end encrypted.
+- **Memory for your AI tools.** Share a room with an AI tool on your computer, such as Claude Code, and it can read its notes, decisions and tasks, never write ([docs/ai-tools.md](docs/ai-tools.md)).
 - **No accounts, no servers that can read them.** You sign in with 24 words that stay on your device.
 
 ## Platforms
@@ -75,6 +76,7 @@ You need Node.js with npm. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest, and 
 | [Changelog](https://capy.ciranda.dev/changelog)                                        | What changed in each version                                                      |
 | [CONTRIBUTING.md](CONTRIBUTING.md)                                                     | How to build, test and send a pull request                                        |
 | [STRUCTURE.md](STRUCTURE.md)                                                           | Where the code lives                                                              |
+| [docs/ai-tools.md](docs/ai-tools.md)                                                   | Let an AI tool on your computer read the rooms you share with it                  |
 | [SECURITY.md](SECURITY.md)                                                             | How to report a vulnerability, privately, and how Capy is built to resist attacks |
 | [SUPPORT.md](SUPPORT.md)                                                               | Questions, bugs and feature requests                                              |
 | [Code of Conduct](https://github.com/ciranda-dev/.github/blob/main/CODE_OF_CONDUCT.md) | How we treat each other                                                           |

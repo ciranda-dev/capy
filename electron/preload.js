@@ -54,6 +54,9 @@ contextBridge.exposeInMainWorld('bridge', {
   setAppState: (state) => ipcRenderer.send('app:state', state),
   keepInfo: () => ipcRenderer.invoke('app:keep-info'),
   snapAccess: () => ipcRenderer.invoke('app:snap-access'),
+  // Settings → Privacy & security → AI tools: { command, args } an AI tool runs to read the rooms
+  // shared with it (electron/mcp.js)
+  mcpCommand: () => ipcRenderer.invoke('app:mcp-command'),
   setLook: (look) => ipcRenderer.send('app:look', look),
   openLegal: (doc) => ipcRenderer.send('app:open-legal', doc),
   licenses: () => ipcRenderer.invoke('app:licenses'),
