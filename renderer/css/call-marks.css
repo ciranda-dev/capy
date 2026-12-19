@@ -1,0 +1,272 @@
+/* Voice call: the Decision and Task marks, your raised hand and a shared tile's corner */
+
+/* Decision and Task: stage pills lit while their box is open, which opens over the controls */
+.call__mark[aria-expanded='true'] {
+  --_bg: var(--btn-on-bg);
+  --_bg-hover: var(--btn-on-bg);
+  --_bg-active: var(--btn-on-bg);
+  --_line: var(--btn-on-line);
+  --_ink: var(--btn-on-ink);
+  --_ink-hover: var(--btn-on-ink);
+}
+
+.call-mark {
+  width: 340px;
+  gap: 10px;
+  padding: 14px;
+}
+
+.call-mark__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.call-mark__head .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--accent-hover);
+}
+
+.call-mark__title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.call-mark__at {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.call-mark__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-4);
+}
+
+.call-mark__actions {
+  margin-top: 0; /* .actions: the box's own gap is enough */
+}
+
+/* Decision and Task carry their word while the bar has room; it keeps its longest variant's width */
+.call__controls {
+  container: call-bar / inline-size;
+}
+
+@container call-bar (max-width: 820px) {
+  /* The narrow bar: the pill takes .btn--icon.btn--round's box, which a container query can't add as a class */
+  .call__mark {
+    width: var(--_h);
+    min-width: var(--_h);
+    padding: 0;
+    gap: 0;
+    border-radius: 50%;
+  }
+
+  .call__mark .call__control-word {
+    display: none;
+  }
+}
+
+/* The line over the two: the first call's hint, then where a mark went; over the bar, so nothing moves */
+.call-marks-note {
+  position: fixed;
+  z-index: 35; /* under the bar's menus and the reactions, which open over it */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(440px, calc(100vw - 16px));
+  padding-block: 10px;
+  padding-inline: 14px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-pop);
+}
+
+.call-marks-note > .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--success);
+}
+
+.call-marks-note--hint > .icon {
+  color: var(--accent);
+}
+
+.call-marks-note__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.call-marks-note__text strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.call-marks-note--hint .call-marks-note__text strong {
+  font-weight: 500;
+}
+
+.call-marks-note__sub {
+  color: var(--text-3);
+}
+
+.call-marks-note__action {
+  flex: none;
+}
+
+/* Your raised hand: your place in line on the Reactions button, and a chip in the header with Lower */
+.call__badge {
+  color: var(--warning-soft);
+  background: var(--warning);
+  pointer-events: none;
+}
+
+/* The hand's colours, as on the tiles' badge */
+.shelf-chip.call-myhand {
+  padding-inline-end: 4px;
+  border-color: color-mix(in oklab, var(--warning) 40%, var(--border-strong));
+}
+
+.call-myhand__icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-radius: 50%;
+}
+
+.call-myhand__icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* A shared tile's corner: zoom, Side by side, Full screen, Minimize and Pin in one row, always there */
+.call__corner {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 28px);
+}
+
+.call__corner > .call__pin,
+.call__corner > .call__min {
+  position: static;
+  flex: none;
+}
+
+.call__corner > .btn {
+  flex: none;
+}
+
+.call__tile--strip .call__corner {
+  top: 10px;
+  inset-inline-end: 10px;
+  gap: 6px;
+}
+
+/* the zoom: − level + Fit 1:1, one stage group of the corner's height, its buttons on its fill */
+.call__zoom {
+  display: flex;
+  align-items: center;
+  background: var(--btn-stage-bg);
+  border-radius: var(--ctl-radius-sm);
+}
+
+.call__zoom-level {
+  min-width: 5ch;
+  text-align: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--btn-stage-ink);
+}
+
+/* a narrow main place: Fit and 1:1 give way (the keys still do them) */
+.call__tile--main {
+  container-type: inline-size;
+}
+
+@container (max-width: 560px) {
+  .call__zoom [data-zoom='fit'],
+  .call__zoom [data-zoom='actual'] {
+    display: none;
+  }
+}
+
+@container (max-width: 400px) {
+  .call__zoom {
+    display: none;
+  }
+}
+
+/* the presentation's name keeps clear of the corner */
+.call__tile--main.has-corner .deck__title {
+  max-width: calc(100% - 440px);
+  min-width: 120px;
+}
+
+.call__tile--grid.has-corner .deck__title,
+.call__tile--strip.has-corner .deck__title {
+  max-width: calc(100% - 140px);
+}
+
+/* zoomed: the picture is dragged, and only what is in the tile shows */
+.call__tile--main.is-zoomed {
+  cursor: grab;
+}
+
+.call__tile--main.is-panning {
+  cursor: grabbing;
+}
+
+.call__tile--main.is-zoomed .deck__stage {
+  overflow: hidden;
+}
+
+.call__tile--main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Side by side: the two halves of the main place */
+.call__pinned--beside .call__main {
+  gap: 20px;
+}
+
+.call__pinned--beside .call__main > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Full screen: the thing alone on the stage, the sidebar away while it lasts */
+html.is-call-full #sidebar {
+  display: none;
+}
+
+.call__pinned--expanded {
+  padding: 16px;
+}
+
+/* The countdown before you may ask again, in mono and left to right in any language */
+.lobby__clock {
+  unicode-bidi: isolate;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}

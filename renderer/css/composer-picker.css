@@ -1,0 +1,442 @@
+/* Composer: the picker (Emoji, GIFs, Stickers) */
+
+/* Picker: above the composer, on the right */
+.picker {
+  position: absolute;
+  inset-inline-end: 108px;
+  bottom: calc(100% + 4px);
+  z-index: 10;
+  width: min(420px, calc(100% - 80px));
+  height: min(560px, calc(100vh - 220px));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  animation: picker-in 0.16s var(--ease);
+}
+
+.picker[hidden] {
+  display: none;
+}
+
+@keyframes picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.picker__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.picker__tab {
+  flex: 1;
+  height: 38px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.picker__tab:hover {
+  color: var(--text);
+}
+
+.picker__tab[aria-selected='true'] {
+  color: var(--accent-hover);
+  background: var(--surface-selected);
+}
+
+/* The search: the standard's search box (.input--search), placed in the panel */
+.picker__search {
+  flex: none;
+  width: auto;
+  margin: 12px 12px 4px;
+}
+
+.picker__search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* The skin tone, picked once for every emoji: the system's hand and the five tones */
+.picker__tones {
+  display: flex;
+  gap: 2px;
+  margin: 2px 12px 0;
+  padding: 2px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.picker__tones[hidden] {
+  display: none;
+}
+
+.picker__tone {
+  flex: 1;
+  height: 32px;
+  padding: 0;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', var(--font-sans);
+  font-size: 17px;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.picker__tone:hover,
+.picker__tone:focus-visible {
+  background: var(--surface-2);
+}
+
+.picker__tone[aria-pressed='true'] {
+  background: rgba(var(--accent-rgb), 0.2);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+/* The strip that jumps to a shelf of the Emoji tab: one icon each */
+.picker__cats {
+  display: flex;
+  gap: 2px;
+  margin: 6px 12px 0;
+}
+
+.picker__cats[hidden] {
+  display: none;
+}
+
+.picker__cat {
+  flex: 1;
+  height: 30px;
+  padding: 0;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', var(--font-sans);
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.7;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.picker__cat:hover,
+.picker__cat:focus-visible {
+  opacity: 1;
+  background: var(--surface-2);
+}
+
+.picker__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 12px 12px;
+  overflow-y: auto;
+}
+
+.picker__heading {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-4);
+}
+
+/* The Stickers tab's packs, one tab each */
+.picker__packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 12px 0;
+}
+
+.picker__packs[hidden] {
+  display: none;
+}
+
+.picker__pack {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.picker__pack:hover,
+.picker__pack:focus-visible {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.picker__pack[aria-selected='true'] {
+  color: var(--accent-hover);
+  background: var(--surface-selected);
+  border-color: var(--accent-border);
+}
+
+.picker__grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.emoji {
+  height: 44px;
+  padding: 0;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', var(--font-sans);
+  font-size: 26px;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.emoji:hover,
+.emoji:focus-visible {
+  background: var(--surface-2);
+}
+
+/* Capy's own emoji: the face, and its name under it */
+.picker__capy {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.capy {
+  height: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  font-size: 11px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.capy:hover,
+.capy:focus-visible {
+  background: var(--surface-2);
+}
+
+.capy .sticker__art {
+  width: 42px;
+  height: 42px;
+}
+
+.capy__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker__none {
+  margin: 12px 4px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* The GIFs tab: GIFs from your computer, and the ones sent from here before */
+.gif-add {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  padding: 14px;
+  background: color-mix(in oklab, var(--accent-soft) 40%, var(--panel));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.gif-add__mark {
+  grid-row: span 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 12px;
+}
+
+.gif-add__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.gif-add__text strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* Choose GIFs: a small button of the standard */
+.gif-add__btn {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 6px;
+}
+
+.gif-notice {
+  margin: 0;
+  font-size: 13px;
+  color: var(--warning);
+}
+
+.gif-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.gif-tile__wrap {
+  position: relative;
+}
+
+.gif-tile {
+  position: relative;
+  width: 100%;
+  height: 96px;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.gif-tile:hover,
+.gif-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.gif-tile__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.gif-tile__name {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  padding: 14px 6px 4px;
+  overflow: hidden;
+  font-size: 11px;
+  color: #fff;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: linear-gradient(transparent, rgba(8, 6, 16, 0.72));
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* Remove from recent: a small round over the GIF's corner, shown on hover or focus */
+.gif-tile__remove {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  opacity: 0;
+}
+
+.gif-tile__wrap:hover .gif-tile__name,
+.gif-tile__wrap:hover .gif-tile__remove,
+.gif-tile:focus-visible .gif-tile__name,
+.gif-tile__remove:focus-visible {
+  opacity: 1;
+}
+
+.picker__stickers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sticker {
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.sticker:nth-child(3n + 2) {
+  background: color-mix(in oklab, var(--accent-soft) 45%, var(--surface-2));
+}
+
+.sticker:nth-child(3n) {
+  background: color-mix(in oklab, var(--look-3) 10%, var(--surface));
+}
+
+.sticker:hover {
+  outline: 1px solid var(--border-muted);
+}
+
+.sticker .sticker__art {
+  width: 54px;
+  height: 54px;
+}
+
+@media (max-width: 1040px) {
+  .composer {
+    padding: 0 20px 8px;
+  }
+
+  .picker {
+    inset-inline-end: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker {
+    animation: none;
+  }
+
+  .composer__action-icon {
+    transition: none;
+  }
+}

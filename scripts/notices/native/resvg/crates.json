@@ -1,0 +1,572 @@
+[
+  {
+    "name": "adler2",
+    "version": "2.0.1",
+    "license": "0BSD OR MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/oyvindln/adler2",
+    "files": [
+      "adler2-2.0.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "arrayref",
+    "version": "0.3.9",
+    "license": "BSD-2-Clause",
+    "elected": "BSD-2-Clause",
+    "repository": "https://github.com/droundy/arrayref",
+    "files": [
+      "arrayref-0.3.9/LICENSE"
+    ]
+  },
+  {
+    "name": "arrayvec",
+    "version": "0.7.6",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/bluss/arrayvec",
+    "files": [
+      "arrayvec-0.7.6/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "base64",
+    "version": "0.22.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/marshallpierce/rust-base64",
+    "files": [
+      "base64-0.22.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "bitflags",
+    "version": "1.3.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/bitflags/bitflags",
+    "files": [
+      "bitflags-1.3.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "bitflags",
+    "version": "2.10.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/bitflags/bitflags",
+    "files": [
+      "bitflags-2.10.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "bytemuck",
+    "version": "1.24.0",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/Lokathor/bytemuck",
+    "files": [
+      "bytemuck-1.24.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "byteorder-lite",
+    "version": "0.1.0",
+    "license": "Unlicense OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/image-rs/byteorder-lite",
+    "files": [
+      "byteorder-lite-0.1.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "cfg-if",
+    "version": "1.0.4",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/cfg-if",
+    "files": [
+      "cfg-if-1.0.4/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "color_quant",
+    "version": "1.1.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/image-rs/color_quant.git",
+    "files": [
+      "color_quant-1.1.0/LICENSE"
+    ]
+  },
+  {
+    "name": "core_maths",
+    "version": "0.1.1",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/robertbastian/core_maths",
+    "files": [
+      "core_maths-0.1.1/LICENSE"
+    ]
+  },
+  {
+    "name": "crc32fast",
+    "version": "1.5.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/srijs/rust-crc32fast",
+    "files": [
+      "crc32fast-1.5.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "data-url",
+    "version": "0.3.2",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/servo/rust-url",
+    "files": [
+      "data-url-0.3.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "fdeflate",
+    "version": "0.3.7",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/image-rs/fdeflate",
+    "files": [
+      "fdeflate-0.3.7/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "flate2",
+    "version": "1.1.5",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/flate2-rs",
+    "files": [
+      "flate2-1.1.5/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "float-cmp",
+    "version": "0.9.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/mikedilger/float-cmp",
+    "files": [
+      "float-cmp-0.9.0/LICENSE"
+    ]
+  },
+  {
+    "name": "fontconfig-parser",
+    "version": "0.5.8",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/Riey/fontconfig-parser",
+    "files": [
+      "fontconfig-parser-0.5.8/LICENSE"
+    ]
+  },
+  {
+    "name": "fontdb",
+    "version": "0.23.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/fontdb",
+    "files": [
+      "fontdb-0.23.0/LICENSE"
+    ]
+  },
+  {
+    "name": "gif",
+    "version": "0.14.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/image-rs/image-gif",
+    "files": [
+      "gif-0.14.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "image-webp",
+    "version": "0.2.4",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/image-rs/image-webp",
+    "files": [
+      "image-webp-0.2.4/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "imagesize",
+    "version": "0.14.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/Roughsketch/imagesize",
+    "files": [
+      "imagesize-0.14.0/LICENSE"
+    ]
+  },
+  {
+    "name": "kurbo",
+    "version": "0.13.0",
+    "license": "Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/linebender/kurbo",
+    "files": [
+      "kurbo-0.13.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "libc",
+    "version": "0.2.180",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/libc",
+    "files": [
+      "libc-0.2.180/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "libm",
+    "version": "0.2.15",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/compiler-builtins",
+    "files": [
+      "libm-0.2.15/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "log",
+    "version": "0.4.29",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/rust-lang/log",
+    "files": [
+      "log-0.4.29/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "memchr",
+    "version": "2.7.6",
+    "license": "Unlicense OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/BurntSushi/memchr",
+    "files": [
+      "memchr-2.7.6/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "memmap2",
+    "version": "0.9.9",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/memmap2-rs",
+    "files": [
+      "memmap2-0.9.9/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "miniz_oxide",
+    "version": "0.8.9",
+    "license": "MIT OR Zlib OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
+    "files": [
+      "miniz_oxide-0.8.9/LICENSE-MIT.md"
+    ]
+  },
+  {
+    "name": "pico-args",
+    "version": "0.5.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/pico-args",
+    "files": [
+      "pico-args-0.5.0/LICENSE"
+    ]
+  },
+  {
+    "name": "png",
+    "version": "0.17.16",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/image-rs/image-png",
+    "files": [
+      "png-0.17.16/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "quick-error",
+    "version": "2.0.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "http://github.com/tailhook/quick-error",
+    "files": [
+      "quick-error-2.0.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rgb",
+    "version": "0.8.52",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/kornelski/rust-rgb",
+    "files": [
+      "rgb-0.8.52/LICENSE"
+    ]
+  },
+  {
+    "name": "roxmltree",
+    "version": "0.20.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/roxmltree",
+    "files": [
+      "roxmltree-0.20.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "roxmltree",
+    "version": "0.21.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/roxmltree",
+    "files": [
+      "roxmltree-0.21.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "rustybuzz",
+    "version": "0.20.1",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/harfbuzz/rustybuzz",
+    "files": [
+      "rustybuzz-0.20.1/LICENSE"
+    ]
+  },
+  {
+    "name": "simd-adler32",
+    "version": "0.3.8",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/mcountryman/simd-adler32",
+    "files": [
+      "simd-adler32-0.3.8/LICENSE.md"
+    ]
+  },
+  {
+    "name": "simplecss",
+    "version": "0.2.2",
+    "license": "Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/linebender/simplecss",
+    "files": [
+      "simplecss-0.2.2/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "siphasher",
+    "version": "1.0.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT OR Apache-2.0",
+    "repository": "https://github.com/jedisct1/rust-siphash",
+    "files": [
+      "siphasher-1.0.1/COPYING"
+    ]
+  },
+  {
+    "name": "slotmap",
+    "version": "1.1.1",
+    "license": "Zlib",
+    "elected": "Zlib",
+    "repository": "https://github.com/orlp/slotmap",
+    "files": [
+      "slotmap-1.1.1/LICENSE"
+    ]
+  },
+  {
+    "name": "smallvec",
+    "version": "1.15.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/servo/rust-smallvec",
+    "files": [
+      "smallvec-1.15.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "strict-num",
+    "version": "0.1.1",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/strict-num",
+    "files": [
+      "strict-num-0.1.1/LICENSE"
+    ]
+  },
+  {
+    "name": "svgtypes",
+    "version": "0.16.1",
+    "license": "Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/linebender/svgtypes",
+    "files": [
+      "svgtypes-0.16.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "tiny-skia",
+    "version": "0.11.4",
+    "license": "BSD-3-Clause",
+    "elected": "BSD-3-Clause",
+    "repository": "https://github.com/RazrFalcon/tiny-skia",
+    "files": [
+      "tiny-skia-0.11.4/LICENSE"
+    ]
+  },
+  {
+    "name": "tiny-skia-path",
+    "version": "0.11.4",
+    "license": "BSD-3-Clause",
+    "elected": "BSD-3-Clause",
+    "repository": "https://github.com/RazrFalcon/tiny-skia/tree/master/path",
+    "files": [
+      "tiny-skia-path-0.11.4/LICENSE"
+    ]
+  },
+  {
+    "name": "tinyvec",
+    "version": "1.10.0",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/Lokathor/tinyvec",
+    "files": [
+      "tinyvec-1.10.0/LICENSE-MIT.md"
+    ]
+  },
+  {
+    "name": "tinyvec_macros",
+    "version": "0.1.1",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "elected": "MIT",
+    "repository": "https://github.com/Soveu/tinyvec_macros",
+    "files": [
+      "tinyvec_macros-0.1.1/LICENSE-MIT.md"
+    ]
+  },
+  {
+    "name": "ttf-parser",
+    "version": "0.25.1",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/harfbuzz/ttf-parser",
+    "files": [
+      "ttf-parser-0.25.1/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "unicode-bidi",
+    "version": "0.3.18",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/servo/unicode-bidi",
+    "files": [
+      "unicode-bidi-0.3.18/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "unicode-bidi-mirroring",
+    "version": "0.4.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/unicode-bidi-mirroring",
+    "files": [
+      "unicode-bidi-mirroring-0.4.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "unicode-ccc",
+    "version": "0.4.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/unicode-ccc",
+    "files": [
+      "unicode-ccc-0.4.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "unicode-properties",
+    "version": "0.1.4",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/unicode-rs/unicode-properties",
+    "files": [
+      "unicode-properties-0.1.4/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "unicode-script",
+    "version": "0.5.8",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/unicode-rs/unicode-script",
+    "files": [
+      "unicode-script-0.5.8/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "unicode-vo",
+    "version": "0.1.0",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/unicode-vo",
+    "files": [
+      "unicode-vo-0.1.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "weezl",
+    "version": "0.1.12",
+    "license": "MIT OR Apache-2.0",
+    "elected": "MIT",
+    "repository": "https://github.com/image-rs/weezl",
+    "files": [
+      "weezl-0.1.12/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "xmlwriter",
+    "version": "0.1.0",
+    "license": "MIT",
+    "elected": "MIT",
+    "repository": "https://github.com/RazrFalcon/xmlwriter",
+    "files": [
+      "xmlwriter-0.1.0/LICENSE"
+    ]
+  },
+  {
+    "name": "zune-core",
+    "version": "0.5.0",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "elected": "MIT",
+    "repository": "https://github.com/etemesi254/zune-image",
+    "files": [
+      "zune-core-0.5.0/LICENSE-MIT"
+    ]
+  },
+  {
+    "name": "zune-jpeg",
+    "version": "0.5.8",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "elected": "MIT",
+    "repository": "https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg",
+    "files": [
+      "zune-jpeg-0.5.8/LICENSE-MIT"
+    ]
+  }
+]

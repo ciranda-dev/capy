@@ -1,0 +1,157 @@
+name: Flatpak Video
+
+# A screen recording of Capy's Flatpak on Linux, for the Flathub submission ("a video showcasing
+# the application on Linux using the Flatpak"). The Flatpak is built from the committed
+# flatpak/dev.ciranda.Capy.yml with Flathub's own builder, as linux-stores.yml builds it (the
+# release's tarball, checked against its sha512), and installed; then two people,
+# Ana and Bruno, use it side by side on a virtual display (Xvfb, openbox): the e2e's `demo`
+# scenario, everyday's flows at a person's pace, each person a `flatpak run` of the installed app
+# (e2e/flatpak/prepare.sh, e2e/README.md). A strip at the bottom shows `flatpak list` and
+# `flatpak ps` as they run. ffmpeg records the whole screen; the mp4 and the logs stay on a draft
+# release ci-<run id>-flatpak-video of this repository, and nothing leaves the runner otherwise.
+#
+# A push to this branch runs it: GitHub dispatches a workflow only once it is on the default branch
+
+on:
+  push:
+    branches: [ci/flatpak-video]
+  workflow_dispatch:
+
+env:
+  APP_ID: dev.ciranda.Capy
+  SCREEN: 1600x1080 # two windows of 800×840 side by side (e2e/lib/harness.js), the strip below
+  VIDEO: 1280x864
+
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write # the draft release that keeps the video
+      packages: read
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift \
+            /usr/local/share/powershell /opt/microsoft /opt/google/chrome || true
+          df -h /
+      - uses: actions/checkout@v4
+      - uses: holepunchto/actions/node-base-extended@v1
+        with:
+          allow-git: root
+          clean-install: true
+          version: 20
+          registry-url: 'https://npm.pkg.github.com'
+          node-auth-token: ${{ github.token }}
+      - uses: holepunchto/actions/run-npm-script@v1
+        with:
+          script: postinstall:all
+
+      # ---- The Flatpak, as linux-stores.yml builds and installs it
+      - name: Install Flatpak and Flathub's builder
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak xvfb openbox xterm x11-xserver-utils ffmpeg
+          # Ubuntu 24.04 keeps unprivileged user namespaces from bubblewrap (and the dev Electron
+          # that draws the fixtures) unless told otherwise
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          # flatpak run wants a runtime dir and a session bus, which a runner has no login for
+          uid=$(id -u)
+          sudo mkdir -p "/run/user/$uid"
+          sudo chown "$uid:$(id -g)" "/run/user/$uid"
+          sudo chmod 700 "/run/user/$uid"
+          echo "XDG_RUNTIME_DIR=/run/user/$uid" >> "$GITHUB_ENV"
+          flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.flatpak.Builder
+      - name: Build and install the flatpak from the committed manifest
+        timeout-minutes: 25
+        run: |
+          mkdir -p flatpak-ci
+          cp "flatpak/$APP_ID.yml" "flatpak/$APP_ID.metainfo.xml" flatpak-ci/
+          grep -n -E 'url:|sha512:' "flatpak-ci/$APP_ID.yml"
+          cd flatpak-ci
+          dbus-run-session -- flatpak run --command=flathub-build org.flatpak.Builder --disable-rofiles-fuse "$APP_ID.yml"
+          flatpak install --user -y --noninteractive ./repo "$APP_ID"
+          flatpak info --user "$APP_ID"
+          rm -rf .flatpak-builder builddir
+          df -h /
+
+      # ---- Two people on it, recorded
+      - name: Record two people on the installed flatpak (e2e demo)
+        timeout-minutes: 20
+        run: |
+          set -o pipefail # the e2e's result, not tee's
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 "${SCREEN}x24" -ac -nolisten tcp > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          sleep 2
+          openbox > "$RUNNER_TEMP/openbox.log" 2>&1 &
+          sleep 1
+          xsetroot -solid '#14121c' || true
+          node e2e/fixtures/make.js
+          # Everything the flatpak reads or writes for the e2e is under the home: the checkout
+          # (read-only) and the work dirs
+          export TMPDIR="$HOME/capy-e2e/tmp"
+          mkdir -p "$TMPDIR"
+          sh e2e/flatpak/prepare.sh "$HOME/capy-e2e/app" "$APP_ID"
+          export CAPY_E2E_FLATPAK_APP="$HOME/capy-e2e/app"
+          export CAPY_TEST_HIDDEN=0 # the video is a recording of the screen
+          height=${SCREEN#*x}
+          # The strip under the two windows (840 px tall): every sandbox `flatpak ps` lists, zypak's too
+          xterm -T "flatpak: $APP_ID" -geometry 170x10+0+$((height - 212)) -fa 'DejaVu Sans Mono' -fs 11 \
+            -bg '#14121c' -fg '#d8d4e8' +sb -e sh .github/scripts/flatpak-status.sh "$APP_ID" &
+          sleep 2
+          ffmpeg -y -loglevel error -f x11grab -draw_mouse 0 -framerate 20 -video_size "$SCREEN" -i :99.0 \
+            -c:v libx264 -preset ultrafast -crf 18 -pix_fmt yuv420p "$RUNNER_TEMP/raw.mkv" &
+          recorder=$!
+          sleep 3
+          status=0
+          dbus-run-session -- npm run e2e -- demo 2>&1 | tee "$RUNNER_TEMP/e2e.log" || status=$?
+          sleep 4
+          kill -INT "$recorder" || true
+          wait "$recorder" || true
+          exit "$status"
+      - name: Encode the video
+        if: always()
+        run: |
+          mkdir -p video
+          [ -f "$RUNNER_TEMP/raw.mkv" ] || { echo "no recording"; exit 1; }
+          ffmpeg -y -loglevel error -i "$RUNNER_TEMP/raw.mkv" \
+            -vf "scale=${VIDEO%x*}:${VIDEO#*x}:flags=lanczos" -r 20 \
+            -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -movflags +faststart \
+            video/capy-flatpak.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 video/capy-flatpak.mp4
+          ls -l video
+      - name: Keep the e2e's logs and screenshots
+        if: always()
+        run: |
+          out=logs
+          mkdir -p "$out"
+          for work in "$HOME"/capy-e2e/tmp/capy-e2e-*; do
+            [ -d "$work" ] || continue
+            cp "$work"/shots/*.png "$out"/ 2>/dev/null || true
+            # The roles' logs without the worker's messages (the throwaway identities' words and
+            # the room's invite are among them)
+            for log in "$work"/*.log; do
+              [ -f "$log" ] && grep -v -E '^ *[0-9]+s ipc ' "$log" > "$out/$(basename "$log")" || true
+            done
+          done
+          cp "$RUNNER_TEMP"/*.log "$out"/ 2>/dev/null || true
+          ls -l "$out"
+          {
+            echo "### The installed flatpak: two people's flows, recorded"
+            echo '```'
+            grep -E '^\[(a|b|demo)\] |^== ' "$RUNNER_TEMP/e2e.log" || echo "no e2e output"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      # A private draft release ci-<run id>-flatpak-video of this repository keeps the video and the
+      # logs, as linux-stores.yml keeps its packages: the account's artifact storage is full
+      - name: Keep the video and the logs on a draft release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf video/logs.tar.gz logs
+          sh .github/scripts/draft-release.sh flatpak-video video/*
+          echo "The video: the draft release ci-$GITHUB_RUN_ID-flatpak-video (https://github.com/$GITHUB_REPOSITORY/releases)" >> "$GITHUB_STEP_SUMMARY"

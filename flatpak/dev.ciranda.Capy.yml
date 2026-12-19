@@ -1,0 +1,75 @@
+id: dev.ciranda.Capy
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+# The Electron base app's branch is the runtime it was built on: 26.08 is on Flathub for x86_64
+# and aarch64 (zypak, which entrypoint.sh runs, and libsecret for safeStorage are in it)
+base: org.electronjs.Electron2.BaseApp
+base-version: '26.08'
+command: Capy # the launcher script installed below
+separate-locales: false
+finish-args:
+  - --share=ipc
+  # Hyperswarm and the DHT over UDP, the blob server on 127.0.0.1, link previews
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  # calls, voice and video messages (PulseAudio, or PipeWire's PulseAudio server)
+  - --socket=pulseaudio
+  # cameras (/dev/video*) and the GPU; screen and window sharing and the file dialogs go
+  # through xdg-desktop-portal, which needs no permission here
+  - --device=all
+  # the tray (StatusNotifierItem)
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # notifications
+  - --talk-name=org.freedesktop.Notifications
+  # the system keychain that seals each secure room's file (electron/secure.js; plain without it)
+  - --talk-name=org.freedesktop.secrets
+  # where saved files land by default, and files dropped from there
+  - --filesystem=xdg-download
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
+modules:
+  - name: Capy
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 ${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo/
+      - install -Dm644 flatpak/${FLATPAK_ID}.desktop -t /app/share/applications/
+      - install -Dm644 flatpak/${FLATPAK_ID}.png -t /app/share/icons/hicolor/512x512/apps/
+      - install -Dm755 flatpak/entrypoint.sh /app/bin/Capy
+      - mkdir -p /app/lib/${FLATPAK_ID}
+      - cp -r ./Capy-*/* /app/lib/${FLATPAK_ID}
+      # The licenses, where Flathub wants them: Capy's (AGPL-3.0-only), its third-party notices
+      # (scripts/notices.js writes them into the app), Electron's and Chromium's
+      - install -Dm644 Capy-*/resources/app/LICENSE -t /app/share/licenses/${FLATPAK_ID}/
+      - install -Dm644 Capy-*/resources/app/THIRD-PARTY-NOTICES.txt -t /app/share/licenses/${FLATPAK_ID}/
+      - install -Dm644 Capy-*/LICENSE /app/share/licenses/${FLATPAK_ID}/LICENSE.electron
+      - install -Dm644 Capy-*/LICENSES.chromium.html -t /app/share/licenses/${FLATPAK_ID}/
+    sources:
+      # The tarballs pear-electron-forge-maker-flatpak makes (npm run make:stores) on the
+      # release v<version>: .github/workflows/linux-stores.yml keeps them on a
+      # draft release of each run (or attaches them, with `attach`) and prints this file with
+      # their sha512 in its summary
+      - type: archive
+        url: https://github.com/ciranda-dev/capy-releases/releases/download/v1.0.17/Capy-linux-arm64-flatpak.tar.gz
+        only-arches:
+          - aarch64
+        strip-components: 0
+        sha512: 'f40c90d05dd2b07c3c46f9c7050a257389a1b6c165d7f335f05ed1680c3ce62905837e2b707079715d56ac0f3fc3d35bfcaf2b8c905cc60089491c670fcf7b7d'
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/ciranda-dev/capy/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: .assets[] | select(.name == "Capy-linux-arm64-flatpak.tar.gz") | .browser_download_url
+      - type: archive
+        url: https://github.com/ciranda-dev/capy-releases/releases/download/v1.0.17/Capy-linux-x64-flatpak.tar.gz
+        only-arches:
+          - x86_64
+        strip-components: 0
+        sha512: '3f49d4f6a92bc14314d59d0bf5b0ac8e176b8e647dfaea9814102f074013be8a06b0513117dcad129aef0d359b916e62941bc300efbf9646084bd50885863bc1'
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/ciranda-dev/capy/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: .assets[] | select(.name == "Capy-linux-x64-flatpak.tar.gz") | .browser_download_url
+      - type: file
+        path: dev.ciranda.Capy.metainfo.xml

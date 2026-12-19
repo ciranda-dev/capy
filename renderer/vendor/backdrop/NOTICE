@@ -1,0 +1,26 @@
+@ciranda/backdrop
+Copyright 2026 Ciranda (https://ciranda.dev)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes the following third-party material, unmodified:
+
+1. MediaPipe Selfie Segmentation, landscape model
+   File: models/selfie_segmentation_landscape.tflite (250,145 bytes)
+   SHA-256: a77d03f4659b9f6b6c1f5106947bf40e99d7655094b6527f214ea7d451106edd
+   Source: https://storage.googleapis.com/mediapipe-assets/selfie_segmentation_landscape.tflite
+   Model card: https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf
+   Authors (per the model card): Tingbo Hou, Siargey Pisarchyk, Karthik Raveendran, Google
+   Copyright 2021 Google LLC
+   Licensed under the Apache License, Version 2.0 (per the model card, May 6, 2021).
+   The model is run by this package's own code; no MediaPipe, TensorFlow or LiteRT code is
+   included.
+
+The four pictures in backgrounds/ (mist, linen, lamp, dusk) are rendered from code by
+scripts/render-backgrounds.swift and encoded by scripts/make-backgrounds.sh (the same script and
+files as @ciranda/backdrop-react-native, so both packages ship the same pictures). They are
+Ciranda's own and are covered by this product's license.
+
+The test photos under docs/quality/frames/ are crops of public-domain photographs (works of
+the U.S. federal government); docs/quality/README.md lists each source page. They are not part
+of the published package.

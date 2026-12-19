@@ -1,0 +1,268 @@
+/* Members panel */
+.members {
+  flex: none;
+  width: var(--side-width);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 18px;
+  /* A panel that needs more room scrolls or truncates inside its box, it never grows it */
+  overflow: hidden auto;
+  background: var(--sidebar);
+  border-inline-start: 1px solid var(--border);
+}
+
+.members[hidden] {
+  display: none;
+}
+
+.members__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.members__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.members__count {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-4);
+}
+
+.members__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.member .avatar__online {
+  border-color: var(--sidebar);
+}
+
+.member__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.member__name {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.member__tag {
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.member__you {
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--surface-selected);
+  border-radius: var(--radius-pill);
+}
+
+.member__owner {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+/* An admin, and a moderator in a quieter tone */
+.member__role {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.member__role--mod {
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+
+.member__status {
+  font-size: 13px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.members__empty,
+.members__note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+/* "Reading…" and the empty message take the same three lines, so what follows doesn't move */
+.members__empty {
+  min-height: 4.5em;
+}
+
+.members__note {
+  margin: auto 0 0;
+}
+
+/* Reports: one card a report, on top of a Members panel */
+.reports > * {
+  flex: none;
+}
+
+.reports__list {
+  gap: 8px;
+}
+
+/* Try again, under "Something went wrong" (the line keeps members__empty's three lines) */
+.reports__again {
+  display: flex;
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.report__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.report__head .avatar {
+  flex: none;
+}
+
+/* the title and the meta beside the face (.report__text is the feedback dialog's field) */
+.report__lines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.report__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* The reason, how long ago, then the member list's pill if the room muted or removed them since */
+.report__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-4);
+}
+
+.report__reason {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.report__when {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The reporter's note: their words, whole (500 at most) */
+.report__note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The message as a quote: a bar down its start edge, on the panel's second surface */
+.report__message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border-inline-start: 3px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+}
+
+.report__quote {
+  align-self: stretch;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A long message shows six lines until Show all */
+.report__quote.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+}
+
+/* "Message deleted" and "This computer doesn’t have this message." are not the message */
+.report__quote--gone {
+  font-style: italic;
+  color: var(--text-4);
+}
+
+/* A report keeps the text as it was sent: "Edited since", and whether it could be checked */
+.report__notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.report__edited {
+  height: 24px;
+  cursor: default;
+}
+
+.report__snapshot {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+/* The message's row and the card's foot are the standard's .actions: here only their place */
+.report__message-actions,
+.report__actions {
+  align-self: stretch;
+  margin-top: 0;
+}

@@ -1,0 +1,431 @@
+/* Controls: a view may place one, never restyle it; no state changes a size, and no alpha in their paint */
+
+/* ============================================================ buttons ==================== */
+
+/* .btn alone is the secondary; variants --primary --quiet --danger --hangup --join, sizes --sm --lg --xl */
+.btn {
+  --_h: var(--ctl-md);
+  --_r: var(--ctl-radius-md);
+  --_fs: var(--ctl-font-md);
+  --_px: var(--ctl-pad-md);
+  --_bg: var(--btn-2-bg);
+  --_bg-hover: var(--btn-2-bg-hover);
+  --_bg-active: var(--btn-2-bg-active);
+  --_line: var(--btn-2-line);
+  --_ink: var(--btn-2-ink);
+  --_ink-hover: var(--btn-2-ink);
+  --_bg-off: var(--btn-2-bg-off);
+  --_line-off: var(--btn-2-line-off);
+  --_ink-off: var(--btn-2-ink-off);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--_h);
+  padding: 0 var(--_px);
+  font: var(--ctl-weight) var(--_fs) / 1.2 var(--font-sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--_ink);
+  background: var(--_bg);
+  border: 1px solid var(--_line);
+  border-radius: var(--_r);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.btn .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.btn:hover:not(:disabled):not([aria-disabled='true']):not(.is-busy) {
+  color: var(--_ink-hover);
+  background: var(--_bg-hover);
+}
+
+.btn:active:not(:disabled):not([aria-disabled='true']):not(.is-busy) {
+  background: var(--_bg-active);
+  transition-duration: 0s;
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  color: var(--_ink-off);
+  background: var(--_bg-off);
+  border-color: var(--_line-off);
+  cursor: not-allowed;
+}
+
+/* a pressed choice keeps its mark once the row is closed (your vote in a poll that ended) */
+.btn[aria-pressed='true']:disabled {
+  border-color: var(--btn-on-line);
+}
+
+.btn:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---- variants ---- */
+.btn--primary {
+  --_bg: var(--btn-primary-bg);
+  --_bg-hover: var(--btn-primary-bg-hover);
+  --_bg-active: var(--btn-primary-bg-active);
+  --_line: var(--btn-primary-bg);
+  --_ink: var(--btn-primary-ink);
+  --_ink-hover: var(--btn-primary-ink);
+  --_bg-off: var(--btn-primary-bg-off);
+  --_line-off: var(--btn-primary-bg-off);
+  --_ink-off: var(--btn-primary-ink-off);
+}
+
+.btn--primary:hover:not(:disabled):not([aria-disabled='true']):not(.is-busy) {
+  border-color: var(--btn-primary-bg-hover);
+}
+
+.btn--primary:active:not(:disabled):not([aria-disabled='true']):not(.is-busy) {
+  border-color: var(--btn-primary-bg-active);
+}
+
+.btn--quiet {
+  --_bg: transparent;
+  --_bg-hover: var(--btn-quiet-bg-hover);
+  --_bg-active: var(--btn-quiet-bg-active);
+  --_line: transparent;
+  --_ink: var(--btn-quiet-ink);
+  --_ink-hover: var(--btn-quiet-ink-hover);
+  --_bg-off: transparent;
+  --_line-off: transparent;
+  --_ink-off: var(--btn-quiet-ink-off);
+}
+
+.btn--danger {
+  --_bg: var(--btn-danger-bg);
+  --_bg-hover: var(--btn-danger-bg-hover);
+  --_bg-active: var(--btn-danger-bg-active);
+  --_line: var(--btn-danger-line);
+  --_ink: var(--btn-danger-ink);
+  --_ink-hover: var(--btn-danger-ink);
+  --_bg-off: var(--btn-danger-bg-off);
+  --_line-off: var(--btn-danger-bg-off);
+  --_ink-off: var(--btn-danger-ink-off);
+}
+
+/* Solid, for a call only: Leave, Decline, End call for everyone · Join, Join call */
+.btn--hangup {
+  --_bg: var(--btn-hangup-bg);
+  --_bg-hover: var(--btn-hangup-bg-hover);
+  --_bg-active: var(--btn-hangup-bg-active);
+  --_line: var(--btn-hangup-bg);
+  --_ink: var(--btn-hangup-ink);
+  --_ink-hover: var(--btn-hangup-ink);
+  --_bg-off: var(--btn-2-bg-off);
+  --_line-off: var(--btn-2-line-off);
+  --_ink-off: var(--btn-2-ink-off);
+}
+
+.btn--join {
+  --_bg: var(--btn-join-bg);
+  --_bg-hover: var(--btn-join-bg-hover);
+  --_bg-active: var(--btn-join-bg-active);
+  --_line: var(--btn-join-bg);
+  --_ink: var(--btn-join-ink);
+  --_ink-hover: var(--btn-join-ink);
+  --_bg-off: var(--btn-2-bg-off);
+  --_line-off: var(--btn-2-line-off);
+  --_ink-off: var(--btn-2-ink-off);
+}
+
+.btn--hangup:hover:not(:disabled):not([aria-disabled='true']):not(.is-busy),
+.btn--join:hover:not(:disabled):not([aria-disabled='true']):not(.is-busy) {
+  border-color: var(--_bg-hover);
+}
+
+/* A round button on the call's stage (over video): one fill whatever the theme */
+.btn--stage {
+  --_bg: var(--btn-stage-bg);
+  --_bg-hover: var(--btn-stage-bg-hover);
+  --_bg-active: var(--btn-stage-bg);
+  --_line: var(--btn-stage-bg);
+  --_ink: var(--btn-stage-ink);
+  --_ink-hover: var(--btn-stage-ink);
+  /* off over video too: the stage's own fill with its ink faded into it (opaque) */
+  --_bg-off: var(--btn-stage-bg);
+  --_line-off: var(--btn-stage-bg);
+  --_ink-off: color-mix(in oklab, var(--btn-stage-ink) 45%, var(--btn-stage-bg));
+}
+
+/* ---- toggles: a lit button and one off in the dangerous sense (mic muted): the colour says it, not a size ---- */
+.btn[aria-pressed='true'],
+.btn.is-on {
+  --_bg: var(--btn-on-bg);
+  --_bg-hover: var(--btn-on-bg);
+  --_bg-active: var(--btn-on-bg);
+  --_line: var(--btn-on-line);
+  --_ink: var(--btn-on-ink);
+  --_ink-hover: var(--btn-on-ink);
+}
+
+.btn.is-muted {
+  --_bg: var(--btn-muted-bg);
+  --_bg-hover: var(--btn-danger-bg-hover);
+  --_bg-active: var(--btn-danger-bg-active);
+  --_line: var(--btn-muted-bg);
+  --_ink: var(--btn-muted-ink);
+  --_ink-hover: var(--btn-muted-ink);
+}
+
+/* the same two states on the stage, which is dark in both themes */
+.btn--stage[aria-pressed='true'],
+.btn--stage.is-on {
+  --_bg: var(--btn-stage-on-bg);
+  --_bg-hover: var(--btn-stage-on-bg);
+  --_bg-active: var(--btn-stage-on-bg);
+  --_line: var(--btn-stage-on-line);
+  --_ink: var(--btn-stage-on-ink);
+  --_ink-hover: var(--btn-stage-on-ink);
+}
+
+.btn--stage.is-muted {
+  --_bg: var(--btn-stage-muted-bg);
+  --_bg-hover: var(--btn-stage-muted-bg-hover);
+  --_bg-active: var(--btn-stage-muted-bg);
+  --_line: var(--btn-stage-muted-bg);
+  --_ink: var(--btn-stage-muted-ink);
+  --_ink-hover: var(--btn-stage-muted-ink);
+}
+
+/* ---- sizes ---- */
+.btn--sm {
+  --_h: var(--ctl-sm);
+  --_r: var(--ctl-radius-sm);
+  --_fs: var(--ctl-font-sm);
+  --_px: var(--ctl-pad-sm);
+  gap: 6px;
+}
+
+.btn--sm .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.btn--lg {
+  --_h: var(--ctl-lg);
+  --_r: var(--ctl-radius-lg);
+  --_fs: var(--ctl-font-lg);
+  --_px: var(--ctl-pad-lg);
+}
+
+.btn--xl {
+  --_h: var(--ctl-xl);
+  --_r: var(--ctl-radius-xl);
+  --_fs: var(--ctl-font-xl);
+  --_px: var(--ctl-pad-xl);
+  gap: 10px;
+}
+
+.btn--xl .icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---- shapes ---- */
+/* An icon alone: a square of the size; the label is aria-label (or .visually-hidden) */
+.btn--icon {
+  width: var(--_h);
+  min-width: var(--_h);
+  height: var(--_h);
+  padding: 0;
+  gap: 0;
+}
+
+.btn--round {
+  border-radius: 50%;
+}
+
+.btn--icon.btn--round {
+  border-radius: 50%;
+}
+
+.btn--pill {
+  border-radius: var(--radius-pill);
+}
+
+/* A wide round one (the call's Leave): the pill of a circle */
+.btn--round.btn--wide {
+  width: auto;
+  min-width: calc(var(--_h) * 1.4);
+  padding: 0 var(--_px);
+  border-radius: var(--radius-pill);
+}
+
+/* A badge on a button's corner, outside the box, so the button keeps its size */
+.btn__badge {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+  min-width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+  font: 600 11px / 1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--btn-primary-ink);
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  border-radius: var(--radius-pill);
+}
+
+.btn__badge[hidden] {
+  display: none;
+}
+
+/* ---- loading, without moving: the label stays in the box, invisible, the ring over it ---- */
+.btn.is-busy {
+  cursor: progress;
+  pointer-events: none;
+  color: transparent;
+}
+
+.btn.is-busy > * {
+  visibility: hidden;
+}
+
+.btn.is-busy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--_ink);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.8s linear infinite;
+}
+
+.btn--sm.is-busy::after {
+  width: 14px;
+  height: 14px;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- the label's variants (js/ui/fit.js): the box takes the longest one ---- */
+.btn > .fit {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.btn > .fit > .fit__v {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.btn > .fit > .fit__v.is-off {
+  visibility: hidden;
+}
+
+/* ============================================================ split button ================= */
+/* The Call pill, a Save with options: a main button and a caret that share the variant; the wrapper only glues them */
+.btn-split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.btn-split > .btn:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.btn-split__caret {
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
+  margin-inline-start: -1px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.btn-split__caret .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* the seam: the ink at a quarter, mixed into the fill (opaque) */
+.btn-split__caret::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 1px;
+  background: color-mix(in oklab, var(--_ink) 25%, var(--_bg));
+}
+
+.btn-split__caret[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+
+/* A caret on a round button's corner (the call bar's Mic and Camera): 28px seen, a 32px hit */
+.btn-corner {
+  position: relative;
+  display: inline-grid;
+}
+
+.btn-corner__caret {
+  position: absolute;
+  inset-inline-end: -6px;
+  bottom: -4px;
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  color: var(--btn-stage-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.btn-corner__caret::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: var(--btn-stage-bg);
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  transition: background-color 0.12s ease;
+}
+
+.btn-corner__caret:hover::before {
+  background: var(--btn-stage-bg-hover);
+}
+
+.btn-corner__caret .icon {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  transform: rotate(180deg); /* it opens upwards */
+}
+
+.btn-corner__caret:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 0;
+}

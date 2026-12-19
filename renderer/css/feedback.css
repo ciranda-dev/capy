@@ -1,0 +1,176 @@
+/* Help & feedback: the strip that offers a report when something went wrong, the dialog that writes one (Settings'
+   modal, wider), and "Your reports". */
+
+/* ---------- The strip: across the top, floating over the app: the app keeps its size, so nothing under it moves
+   when the strip comes ---------- */
+
+.report-strip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 0;
+  padding-inline: 16px 10px;
+  font-size: 14px;
+  color: var(--text-2);
+  background: linear-gradient(90deg, var(--warning-soft), var(--surface-raised) 70%);
+  border-bottom: 1px solid color-mix(in oklab, var(--warning) 30%, transparent);
+  animation: modal-fade 0.2s var(--ease);
+}
+
+.report-strip[hidden] {
+  display: none;
+}
+
+.report-strip__icon {
+  display: flex;
+  color: var(--warning);
+}
+
+.report-strip--sent {
+  background: linear-gradient(90deg, var(--success-soft), var(--surface-raised) 70%);
+  border-bottom-color: color-mix(in oklab, var(--success) 30%, transparent);
+}
+
+.report-strip--sent .report-strip__icon {
+  color: var(--success);
+}
+
+.report-strip__icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.report-strip__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Dismiss is the standard's small quiet square (.btn.btn--sm.btn--icon.btn--quiet), whichever strip
+   draws it: the report's, the update's, how the rooms come over */
+
+/* How the rooms come over, once, on a device that went on without your other ones. The report strip's look in the accent;
+   the line may wrap, the strip is fixed so nothing moves */
+.come-over {
+  height: auto;
+  min-height: 44px;
+  padding-block: 7px;
+  background: linear-gradient(90deg, var(--accent-soft), var(--surface-raised) 70%);
+  border-bottom-color: var(--accent-border);
+}
+
+.come-over .report-strip__icon {
+  color: var(--accent);
+}
+
+.come-over__text {
+  white-space: normal;
+  line-height: 1.4;
+}
+
+/* ---------- The dialog ---------- */
+
+.set-modal.report {
+  width: min(620px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.report__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.report__field {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each field is the standard's .input.input--multi under its .input-label; the person may still
+   make it taller (only by dragging it: no state of the dialog changes its size) */
+.report__text {
+  resize: vertical;
+}
+
+.report__shot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: 16px;
+}
+
+.report__shot .set-hint {
+  flex-basis: 100%;
+}
+
+.report__thumb {
+  max-width: 220px;
+  max-height: 130px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.report__thumb[hidden],
+.report__shot button[hidden] {
+  display: none;
+}
+
+.report__check {
+  margin-top: 16px;
+}
+
+.report__check-note {
+  margin-block: 6px 0;
+  margin-inline: 28px 0;
+}
+
+.report__preview {
+  margin-top: 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.report__preview-head {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.report__json {
+  max-height: 220px;
+  margin: 0;
+  padding: 0 14px 12px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.report__preview + .set-hint {
+  margin-top: 10px;
+}
+
+.report__status {
+  margin-top: 12px;
+}
+
+/* ---------- Your reports ---------- */
+
+.report-list__empty {
+  padding: 6px 0;
+}

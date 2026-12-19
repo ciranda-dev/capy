@@ -1,0 +1,29 @@
+{
+  "about": "Vendored by scripts/vendor-backdrop.js from the npm package @ciranda/backdrop (node_modules/@ciranda/backdrop); do not edit these files here: change the module, publish it, bump package.json and vendor it again.",
+  "name": "@ciranda/backdrop",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "repository": "github:ciranda-dev/backdrop",
+  "integrity": "sha512-whlLYSKXtYWgTTYQsT597F49fS+p3WqhSJNivT4s89HN9IN8Cl5tRMykzZY3ucuz3+UtM7JjgatTh+On/1i65g==",
+  "files": {
+    "index.js": "a1d6fee16d40da7c8f4743b058afc920be7d87b1506ef473760289569f1f5be8",
+    "lib/cleanup.js": "1e76731435bc30d7c760ca0f8365b1e684689b286a023dc2fdf9ada49f9217dd",
+    "lib/fp16.js": "9439814fed79f69e6650f6dd7d6d663b5f58298990c437385000ddee2fcacb4e",
+    "lib/governor.js": "69ce6f21d4dcc266beec71c187da338455ea432b8f72f87436fe9dbcf79b93c8",
+    "lib/gpu/compositor.js": "775ec81667bd9347d54a38b21191bf89f988d671e2b4deec53220824c3f671d1",
+    "lib/gpu/engine.js": "684c041270f64b0197d12c53ead2b58271c30a352a2dd703c411af0322238f6d",
+    "lib/gpu/gl.js": "48baf08478d4aea72f14c47b8ac4110ac3f4fab41d29042c3a21b6061a03d92c",
+    "lib/graph.js": "9e6693175a129ce3673ff62f8be4d9cba0d170a4218c34b9e2f71f9c18972542",
+    "lib/pack.js": "e14a2d0b4c43214dab18a8f6587af094125c50c8930514d942381d219e857267",
+    "lib/reference.js": "007d71b418cb12c1473984a4b6e499a448889aa845b1ac174a90d17886fdf940",
+    "lib/tflite.js": "a067db9d4b709a2e88918b7fd162f75821b0d0198f8803501d5f7e347d85b81d",
+    "lib/worker.js": "f1b036673f358785486a0a59a1682e9d68e8dda5a3548136a3b9ad953dbb3af1",
+    "models/selfie_segmentation_landscape.tflite": "a77d03f4659b9f6b6c1f5106947bf40e99d7655094b6527f214ea7d451106edd",
+    "backgrounds/dusk.webp": "f2dbb348de540232d69de06a9329a74830d80e4c3b552c94d98ae28be7aba6f6",
+    "backgrounds/lamp.webp": "29b72d7eef7a8e5e58f151c6c860bc8cfb4cd1b4331c95638d4f00367b3f6671",
+    "backgrounds/linen.webp": "e1c95578423afcfcda081b88455d35cca5e0098d69853b8ee7a4fb508f795e7a",
+    "backgrounds/mist.webp": "72c96d0a847f69f9e9ee4bb1021f85cd1f2e602886f3310c5cba65c0873a0c45",
+    "LICENSE": "d209ccc776ff0f11178f5517826f8a5fcf39f7d96072f4636a33c5fbcc1d926f",
+    "NOTICE": "fb43c18ebbe7975c87ac2a47ced702bb7448b0ca39ccf97052efe928f5f71f4c"
+  }
+}

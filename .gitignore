@@ -1,0 +1,24 @@
+# Private notes and agent files: never on GitHub
+/AGENTS.md
+/CLAUDE.md
+/ROADMAP.md
+/agent_docs/
+/.mcp.json
+/flatpak/flathub-submission/README.md
+.claude/
+*.local.md
+.local/
+
+# Secrets
+*.key
+.env
+.env.*
+
+out/
+node_modules/
+todo
+.claude/settings.local.json
+CLAUDE.local.md
+coverage/
+e2e/.cache/
+.DS_Store

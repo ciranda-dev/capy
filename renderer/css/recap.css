@@ -1,0 +1,526 @@
+/* The agenda's end, "Last time" and the call's recap. Every box here has a size of its own, so
+   nothing moves when an answer arrives or an item runs over */
+
+.agenda-list__min {
+  flex: none;
+  min-width: 9ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The quiet line and the warning share one box; the card never grows when an item runs over */
+.agenda-now__over {
+  display: grid;
+  height: 104px;
+  margin: 2px 0;
+}
+
+.agenda-now__quiet,
+.agenda-now__warn {
+  grid-area: 1 / 1;
+}
+
+.agenda-now__quiet {
+  margin: 0;
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.agenda-now__warn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-muted);
+  border-radius: 12px;
+  visibility: hidden;
+}
+
+.agenda-now.is-over .agenda-now__quiet {
+  visibility: hidden;
+}
+
+.agenda-now.is-over .agenda-now__warn {
+  visibility: visible;
+}
+
+.agenda-now__warn-text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--warning);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.agenda-now__vote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.agenda-now__dots {
+  display: flex;
+  gap: 4px;
+}
+
+.agenda-now__dots i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--border-muted);
+  border-radius: 50%;
+}
+
+.agenda-now__dots i.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.agenda-now__count {
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.agenda-now__end {
+  align-self: flex-start;
+}
+
+.agenda-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+}
+
+.agenda-left__item {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.agenda-left__row {
+  display: flex;
+  margin-top: 4px;
+}
+
+.agenda-left__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.last-time {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.last-time__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 48px;
+  padding: 0 8px 0 14px;
+}
+
+.last-time__text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.last-time__title {
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.last-time__title {
+  flex: none;
+}
+
+.last-time__when {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Fold: the standard's small quiet icon button; its chevron turns with the card */
+.last-time__fold {
+  flex: none;
+}
+
+.last-time__fold .icon {
+  transition: transform 0.15s ease;
+}
+
+.last-time.is-folded .last-time__fold .icon {
+  transform: rotate(-90deg);
+}
+
+.last-time.is-folded .last-time__body {
+  display: none;
+}
+
+/* A body of a fixed height: what it holds scrolls inside it, it never grows */
+.last-time__body {
+  height: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 14px 12px;
+  overflow-y: auto;
+}
+
+.last-time__section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.last-time__label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.last-time__row {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  background: var(--surface-raised);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.last-time__heading {
+  font-weight: 700;
+}
+
+.last-time__summary {
+  color: var(--text-2);
+}
+
+.last-time__task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.last-time__box {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--text-4);
+  border-radius: 4px;
+}
+
+.last-time__task-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.last-time__owner {
+  flex: none;
+  max-width: 40%;
+  font-size: 12px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.last-time__add {
+  align-self: flex-start;
+}
+
+.last-time__empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* In the lobby the card goes across the top, over the preview and the devices */
+.lobby__last {
+  flex: none;
+  padding: 18px 48px 0;
+}
+
+@media (max-width: 1000px) {
+  .lobby__last {
+    padding: 18px 24px 0;
+  }
+}
+
+.recap-card {
+  display: flex;
+  justify-content: center;
+  margin: -6px 0 14px;
+}
+
+.recap-card__box {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 16px;
+}
+
+.recap-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recap-card__titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recap-card__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.recap-card__title {
+  font-size: 16px;
+  font-weight: 750;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recap-card__length {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.recap-card__length.is-over {
+  color: var(--warning);
+}
+
+.recap-card__who {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.recap-card__none {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* This computer's own (the minutes being written here, the AI's suggestions waiting) */
+.recap-card__local {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.recap-card__suggest .recap-card__text {
+  flex: 1 1 160px;
+  color: var(--text-2);
+}
+
+.recap-card__review {
+  flex: none;
+}
+
+.recap-card__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.recap-card__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  border-radius: 12px;
+}
+
+.recap-card__num {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.recap-card__label {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.recap-card__section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recap-card__heading {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.recap-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.recap-card__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recap-card__owner {
+  flex: none;
+  max-width: 40%;
+  font-size: 12px;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recap-card__more {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+/* The card's foot is the standard's .actions; the box's gap is the space above it */
+.recap-card__actions {
+  gap: 8px;
+  margin-top: 0;
+}
+
+/* One card per call. The recap is the call's own card grown: its line (the call card's: the
+   mark, the title, when and how long, the notes' chip) at the top opens the notes, the tiles open
+   the room's Decisions and Tasks on this call, and a decision's or a task's row its moment */
+.call-card.recap-card {
+  margin: 14px 0;
+}
+
+.call-card__open.recap-card__open {
+  width: auto;
+  margin: -6px;
+  padding: 6px;
+  background: none;
+  border: none;
+  border-radius: 12px;
+}
+
+.call-card__open.recap-card__open:hover {
+  background: var(--surface-raised);
+}
+
+.call-card__open.recap-card__open:focus-visible,
+.recap-card__tile:focus-visible,
+.recap-card__row--go:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.recap-card__open .recap-card__eyebrow {
+  line-height: 1.3;
+}
+
+.recap-card__open .recap-card__length {
+  font-size: inherit;
+}
+
+button.recap-card__tile {
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+button.recap-card__tile:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.recap-card__row--go {
+  width: calc(100% + 12px);
+  margin-inline: -6px;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.recap-card__row--go:hover {
+  background: var(--surface-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.recap-card__tile {
+    transition: none;
+  }
+}
+
+/* The call's notes: what the agenda left out, and what to do with it */
+.notes-agenda__foot {
+  display: flex;
+  margin-top: 10px;
+}
+
+.notes-agenda__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}

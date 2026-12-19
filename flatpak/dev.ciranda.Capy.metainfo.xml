@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.ciranda.Capy</id>
+
+  <name>Capy</name>
+  <summary>Private peer-to-peer meeting rooms</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+
+  <developer id="dev.ciranda">
+    <name>Ciranda</name>
+  </developer>
+
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+    <content_attribute id="social-audio">intense</content_attribute>
+    <content_attribute id="social-contacts">intense</content_attribute>
+  </content_rating>
+
+  <url type="homepage">https://capy.ciranda.dev</url>
+  <url type="bugtracker">https://github.com/ciranda-dev/capy/issues</url>
+
+  <releases>
+    <release date="2026-12-19" version="1.1.0">
+      <description>
+        <p>Capy is open source, under the AGPL-3.0. Record a call to this computer, with a banner everyone in it sees and a room rule for who may record. The minutes' decisions and action items link to their moment in the call. A room invite in a message shows as a card to join or open. The menu bar list opens where you are.</p>
+      </description>
+    </release>
+    <release date="2026-11-06" version="1.0.22">
+      <description>
+        <p>A closed poll's result can no longer change after its close. Translate a message tells a short message's language only when it is sure of it, and asks otherwise. The owner of a room with no admin can report someone again.</p>
+      </description>
+    </release>
+    <release date="2026-11-05" version="1.0.21">
+      <description>
+        <p>Edit a message you sent. Polls in a room, with open, named votes and a close that lists what it counts. Propose times for a meeting and let everyone answer. Approve a call's shared minutes. Translate a message on this computer. Present a PDF, read by PDFium in a worker of its own. Catch me up answers sooner. On the snap, the microphone and the camera connect by themselves.</p>
+      </description>
+    </release>
+    <release date="2026-11-04" version="1.0.20">
+      <description>
+        <p>The owner or an admin can turn on Ask to join for a room's calls: everyone else waits in the lobby until someone who runs the room lets them in. In a call, your background can be blurred or replaced by a picture, worked out on this computer. A call's notes save as Markdown or PDF, the room's tasks as Markdown or CSV and its decisions as Markdown. Capy tells the team's blind peer nothing about its software.</p>
+      </description>
+    </release>
+    <release date="2026-11-02" version="1.0.19">
+      <description>
+        <p>Every kind of message wakes the people of a room on their iPhone, one notification for each message, and an incoming call rings at once when the window is minimized. Settings → Notes &amp; AI says the number is the memory free, and the report error says what to do when only the person you are reporting runs the room.</p>
+      </description>
+    </release>
+    <release date="2026-11-01" version="1.0.18">
+      <description>
+        <p>Capy runs on a supported Electron, so a Mac needs macOS 13 or later, and an update a Mac can't run is held. Settings → Notes &amp; AI says whether each model fits this computer. Sharing your screen keeps going while Capy's window is behind others. A room opens at its newest message after Capy opens again, a tall photo fits the viewer whole and zooms out, the privacy screen hides a person's card, your profile, the menu bar's popover and the mention list too, the microphone and camera you picked are the ones that open, and Copy words works again.</p>
+      </description>
+    </release>
+    <release date="2026-10-28" version="1.0.17">
+      <description>
+        <p>A simpler first run: pick your name and you're in; a card asks you to save your 24 words once you have a room, and locking Capy and adding a device come up the same way, each easy to put off. Logging out covers the window until it's done. The privacy screen hides people's and rooms' photos and names too. The room's header no longer slides under the title bar. Capy no longer filters your voice, and uses only the team's new relay.</p>
+      </description>
+    </release>
+    <release date="2026-10-28" version="1.0.16">
+      <description>
+        <p>People in a room find each other more reliably: a busy computer keeps reaching the people a room finds, and the team's relay runs on its own and no longer goes down when someone quits. A call says how many of its people aren't connected to you yet, and a card says why when this computer reaches nobody. One restart now takes an older Capy to the newest version. Holding the camera button stops into a review before anything is sent, breakout rooms no longer push the call up, Captions has its icon, the composer's text is no longer cut in half, and the AI worker stops when Capy does.</p>
+      </description>
+    </release>
+    <release date="2026-10-26" version="1.0.15">
+      <description>
+        <p>Video messages and files up to 10 MB; bigger files go straight between computers with no limit but the disk, and a room's Files have no cap. A secure room holds 2 to 16 people. The 24 words are sealed by the system's keychain, and the first run only shows them. Lock Capy asks for the current lock before it changes. Big calls stay smooth: the stage pages its tiles and video comes from the people on your page. The relay skips a machine that's down, linking a device says each step, Settings → Network has Copy all, the camera is steadier, and the update card no longer says "null".</p>
+      </description>
+    </release>
+    <release date="2026-10-26" version="1.0.14">
+      <description>
+        <p>A second always-on relay and blind peer: when one is down, people still reach each other and messages for someone offline still wait for them.</p>
+      </description>
+    </release>
+    <release date="2026-10-25" version="1.0.12">
+      <description>
+        <p>Add a device from the one that keeps your 24 words, by a link or QR code it accepts; remove one from any device. Touch ID first on the lock screen, and a forgotten PIN reset only with proof. Deletes give the disk space back. Voice messages are checked before they go. A status to stay invisible. Every text field has a limit, the call test measures a real burst, and its third-party licences are in About.</p>
+      </description>
+    </release>
+    <release date="2026-10-23" version="1.0.11">
+      <description>
+        <p>Capy on Flathub. A clicked capy:// link no longer stops Capy at launch, the minutes show each action item whole, counts say one decision or task, and a call with cameras on is called a video call.</p>
+      </description>
+    </release>
+  </releases>
+
+  <recommends>
+    <display_length compare="ge">600</display_length>
+  </recommends>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <description>
+    <p>Capy is for private meetings between people who invite each other. Rooms replicate directly between participants, with no accounts; while everyone is offline, an always-on peer keeps an encrypted copy it cannot read. Everything the AI does runs on your own computer.</p>
+    <ul>
+      <li>Invite-only rooms: a member lets each new person in</li>
+      <li>Messages, files, voice and video messages, kept on the members' devices</li>
+      <li>Audio and video calls, screen sharing and a shared whiteboard</li>
+      <li>After a call: a transcript by speaker, a summary and speaking insights, made on this computer</li>
+      <li>One identity from 24 words, on as many devices as you like</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">dev.ciranda.Capy.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://static.ciranda.dev/screenshots/1.Chat.png</image>
+      <caption>A room's chat with replies, reactions and files</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://static.ciranda.dev/screenshots/2.Call.png</image>
+      <caption>A video call with a live transcript made on each computer</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://static.ciranda.dev/screenshots/3.Notes.png</image>
+      <caption>A call's notes with who came, decisions and tasks</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://static.ciranda.dev/screenshots/4.Files.png</image>
+      <caption>A room's files shared between its members</caption>
+    </screenshot>
+  </screenshots>
+</component>

@@ -1,0 +1,480 @@
+/* Scheduled meetings: the card in the room, the reminder, the call's Agenda tab and the notes' agenda */
+
+/* ---------- A meeting in the room's messages ---------- */
+
+.meeting-card {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0;
+  list-style: none;
+}
+
+.meeting-card__box {
+  width: min(560px, 100%);
+  padding: 12px 14px 14px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+}
+
+.meeting-card--cancelled .meeting-card__box {
+  background: var(--surface);
+}
+
+.meeting-card__by {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.meeting-card__by .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.meeting-card__open {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 4px;
+  text-align: start;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.meeting-card__open:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.meeting-card__mark {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+
+.meeting-card__mark .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.meeting-card__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meeting-card__title {
+  font-size: 16px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.meeting-card__lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.meeting-card__lines span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.meeting-card__lines .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--text-4);
+}
+
+/* Cancelled and Changed are the standard's chips */
+.meeting-card__pill {
+  flex: none;
+}
+
+/* The card's foot is the standard's .actions, under the text past the mark */
+.meeting-card__actions {
+  gap: 8px;
+  margin-block: 10px 0;
+  margin-inline: 56px 0;
+}
+
+.meeting-card__actions:empty {
+  display: none;
+}
+
+.meeting-card__gone {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-4);
+}
+
+/* ---------- The reminder banner ---------- */
+
+/* A strip floating over the top of the pane, so what is under it doesn't move down when it comes */
+.reminder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 0;
+  padding-inline: 14px 12px;
+  background: linear-gradient(90deg, var(--accent-soft), var(--surface-raised) 70%);
+  border-bottom: 1px solid var(--accent-border);
+  animation: modal-fade 0.2s var(--ease);
+}
+
+.reminder .reminder__text {
+  flex: 1;
+}
+
+.reminder[hidden] {
+  display: none;
+}
+
+.reminder__text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: 14px;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.reminder__text .icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+
+.reminder__text strong {
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.reminder__text span {
+  overflow: hidden;
+  color: var(--text-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Join and Dismiss are the standard's small buttons */
+.reminder__join,
+.reminder__close {
+  flex: none;
+}
+
+/* ---------- The call's Agenda tab ---------- */
+
+.call__meeting {
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.agenda-now {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: color-mix(in oklab, var(--success-soft) 55%, var(--surface));
+  border: 1px solid var(--success-border);
+  border-radius: 14px;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.agenda-now.is-idle {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.agenda-now.is-over {
+  background: color-mix(in oklab, var(--warning-soft) 70%, var(--surface));
+  border-color: color-mix(in oklab, var(--warning) 45%, transparent);
+}
+
+.agenda-now__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--success);
+}
+
+.agenda-now.is-over .agenda-now__eyebrow {
+  color: var(--warning);
+}
+
+.agenda-now.is-idle .agenda-now__eyebrow {
+  color: var(--text-4);
+}
+
+.agenda-now__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.agenda-now__owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.agenda-now__notes {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+  white-space: pre-wrap;
+}
+
+.agenda-now__bar {
+  height: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--bg) 60%, transparent);
+  border-radius: 4px;
+}
+
+.agenda-now__bar i {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  border-radius: 4px;
+  transition: width 0.9s linear;
+}
+
+.agenda-now.is-over .agenda-now__bar i {
+  background: var(--warning);
+}
+
+.agenda-now__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.agenda-now__row {
+  flex-wrap: wrap;
+}
+
+.agenda-now__next {
+  flex: 1;
+}
+
+.agenda-now__timer {
+  flex: 1 0 100%;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.agenda-now.is-over .agenda-now__timer {
+  color: var(--warning);
+}
+
+.agenda-now__start {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda-list__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+
+.agenda-list__item.is-current {
+  background: var(--surface-2);
+}
+
+/* An item's Done is the standard's .check (aria-checked) */
+.agenda-list__title {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: start;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.agenda-list__item.is-done .agenda-list__title {
+  color: var(--text-4);
+  text-decoration: line-through;
+}
+
+.agenda-list__min {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.agenda-list__min.is-over {
+  color: var(--warning);
+}
+
+.agenda-add {
+  display: flex;
+  gap: 6px;
+}
+
+/* The field and its + are the standard's .input and .btn.btn--icon, one height */
+.agenda-add__input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- The notes: how the agenda went ---------- */
+
+.notes-agenda__count {
+  margin-inline-start: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-3);
+  text-transform: none;
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.notes-agenda__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-agenda__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.notes-agenda__mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.notes-agenda__item.is-covered .notes-agenda__mark {
+  color: var(--on-success);
+  background: var(--success);
+}
+
+.notes-agenda__item.is-missed .notes-agenda__mark {
+  color: var(--text-4);
+  background: var(--surface-2);
+}
+
+.notes-agenda__mark .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.notes-agenda__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.notes-agenda__text strong {
+  font-size: 15px;
+}
+
+.notes-agenda__text p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.notes-agenda__text .notes-agenda__missed {
+  color: var(--text-4);
+}
+
+.notes-agenda__time {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.notes-agenda__over {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- Settings ---------- */
+
+.set-select {
+  min-width: 200px;
+}

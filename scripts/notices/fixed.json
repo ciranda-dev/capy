@@ -1,0 +1,273 @@
+{
+  "about": "The parts of Capy's notices that no package.json says: the runtime Electron brings, the code Capy started from or ported, its fonts and data files, what is vendored into the window with the models and pictures it includes (`included`: each `vendored` folder under renderer/vendor/ and each model `file`, checked against its `sha256`; a `vendored` folder with `npm` is that npm package's copy, checked against its manifest.json and package.json's version and listed with the npm packages, its name, version and license from the manifest), and what the Linux packages add. Read by scripts/notices.js; `files` under native/<id>/ are saved by scripts/notices-fetch.js, and `local` files are read from the app being packaged.",
+  "hosts": {
+    "github": "https://github.com/",
+    "gitlab": "https://gitlab.com/",
+    "bitbucket": "https://bitbucket.org/"
+  },
+  "lgpl": [
+    {
+      "id": "chromium-ffmpeg",
+      "name": "FFmpeg (Chromium’s, in Electron)",
+      "license": "LGPL-2.1-or-later",
+      "copyright": "Copyright (c) the FFmpeg developers",
+      "url": "https://chromium.googlesource.com/chromium/third_party/ffmpeg",
+      "in": ["Electron (libffmpeg, a library of its own)"],
+      "note": "Chromium's own build of FFmpeg, which Electron ships as a separate library. Its source, at the revision the Chromium of this Electron names in its DEPS, is in the tarball too.",
+      "sources": {
+        "deps": "https://chromium.googlesource.com/chromium/src/+/refs/tags/{chrome}/DEPS?format=TEXT",
+        "archive": "https://chromium.googlesource.com/chromium/third_party/ffmpeg/+archive/{revision}.tar.gz",
+        "electronPatches": "https://api.github.com/repos/electron/electron/contents/patches/ffmpeg?ref=v{electron}"
+      }
+    },
+    {
+      "id": "libfuse",
+      "name": "libfuse (in the AppImage runtime)",
+      "version": "3.15.0",
+      "platforms": ["linux"],
+      "license": "LGPL-2.1-only",
+      "copyright": "Copyright (C) 2001-2007 Miklos Szeredi <miklos@szeredi.hu>",
+      "url": "https://github.com/libfuse/libfuse",
+      "in": ["the AppImage runtime (AppImage/type2-runtime 20251108)"],
+      "note": "Linked statically into the AppImage's runtime, with the runtime's one patch to its mount.c; in the AppImage only. Its source, the patch and the runtime's own source, to build the runtime again with a modified libfuse, are in the tarball too.",
+      "sources": {
+        "archive": "https://github.com/libfuse/libfuse/releases/download/fuse-3.15.0/fuse-3.15.0.tar.xz",
+        "sha256": "70589cfd5e1cff7ccd6ac91c86c01be340b227285c5e200baa284e401eea2ca0",
+        "runtime": "https://github.com/AppImage/type2-runtime",
+        "runtimeRef": "20251108"
+      }
+    }
+  ],
+  "electron": [
+    {
+      "id": "electron",
+      "name": "Electron",
+      "license": "MIT",
+      "url": "https://www.electronjs.org",
+      "electron": "LICENSE"
+    },
+    {
+      "id": "chromium",
+      "name": "Chromium",
+      "license": "BSD-3-Clause and others",
+      "url": "https://www.chromium.org",
+      "note": "Electron is built on Chromium, which includes hundreds of open-source components under their own licenses (among them FFmpeg under the LGPL 2.1, as libffmpeg). All of them are listed in LICENSES.chromium.html, which comes with Capy next to this file and opens from Settings > About > Open-source licenses. The source of Chromium's FFmpeg is in capy-<version>-lgpl-sources.tar.gz too."
+    },
+    {
+      "id": "squirrel-mac",
+      "name": "Squirrel.Mac",
+      "license": "MIT",
+      "url": "https://github.com/Squirrel/Squirrel.Mac",
+      "platforms": ["darwin"],
+      "note": "In Capy.app's Frameworks, as Electron builds it.",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/Squirrel/Squirrel.Mac/master/LICENSE"
+      }
+    },
+    {
+      "id": "mantle",
+      "name": "Mantle",
+      "license": "MIT",
+      "url": "https://github.com/Mantle/Mantle",
+      "platforms": ["darwin"],
+      "note": "In Capy.app's Frameworks, as Electron builds it.",
+      "files": {
+        "LICENSE.md": "https://raw.githubusercontent.com/Mantle/Mantle/master/LICENSE.md"
+      }
+    },
+    {
+      "id": "reactiveobjc",
+      "name": "ReactiveObjC",
+      "license": "MIT",
+      "url": "https://github.com/ReactiveCocoa/ReactiveObjC",
+      "platforms": ["darwin"],
+      "note": "In Capy.app's Frameworks, as Electron builds it.",
+      "files": {
+        "LICENSE.md": "https://raw.githubusercontent.com/ReactiveCocoa/ReactiveObjC/master/LICENSE.md"
+      }
+    }
+  ],
+  "code": [
+    {
+      "id": "hello-pear-electron",
+      "name": "hello-pear-electron (Holepunch)",
+      "license": "ISC",
+      "copyright": "Copyright (c) Holepunch Inc and the hello-pear-electron contributors",
+      "url": "https://github.com/holepunchto/hello-pear-electron",
+      "note": "Capy's desktop app started from Holepunch's hello-pear-electron template, published under the ISC License when Capy forked it, and parts of it are still in electron/, renderer/app.js, renderer/index.html, forge.config.js, build/ and package.json."
+    },
+    {
+      "id": "hello-pear-worker",
+      "name": "hello-pear-worker (Holepunch)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/hello-pear-worker",
+      "note": "The structure of Capy's worker (capy-worker/workers/main.js) comes from it, changed by Ciranda."
+    },
+    {
+      "id": "hello-pear-qvac-tui",
+      "name": "hello-pear-qvac-tui (Holepunch)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright Holepunch Inc",
+      "url": "https://github.com/holepunchto/hello-pear-qvac-tui",
+      "note": "The pattern of Capy's AI worker (capy-worker/workers/qvac.js) comes from its workers/qvac.js, changed by Ciranda."
+    },
+    {
+      "id": "qr-code-generator",
+      "name": "QR Code generator library (Project Nayuki)",
+      "license": "MIT",
+      "url": "https://www.nayuki.io/page/qr-code-generator-library",
+      "note": "Capy's QR code encoder (capy-worker/workers/lib/qr.js) follows it, cut down to what an invite needs.",
+      "text": "Copyright © 2026 Project Nayuki. (MIT License)\nhttps://www.nayuki.io/page/qr-code-generator-library\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software is furnished to do so,\nsubject to the following conditions:\n\n* The above copyright notice and this permission notice shall be included in\n  all copies or substantial portions of the Software.\n\n* The Software is provided \"as is\", without warranty of any kind, express or\n  implied, including but not limited to the warranties of merchantability,\n  fitness for a particular purpose and noninfringement. In no event shall the\n  authors or copyright holders be liable for any claim, damages or other\n  liability, whether in an action of contract, tort or otherwise, arising from,\n  out of or in connection with the Software or the use or other dealings in the\n  Software.\n"
+    },
+    {
+      "id": "pear-docs",
+      "name": "Pear documentation examples (Holepunch)",
+      "license": "NONE",
+      "copyright": "Holepunch",
+      "url": "https://docs.pears.com",
+      "note": "Capy's rooms, devices and identity follow the examples of the Pear documentation (its multi-room chat, account and Keet identity guides). The documentation states no license; the patterns are credited to Holepunch."
+    }
+  ],
+  "fonts": [
+    {
+      "id": "figtree",
+      "name": "Figtree",
+      "license": "OFL-1.1",
+      "url": "https://github.com/erikdkennedy/figtree",
+      "local": "renderer/fonts/Figtree-OFL.txt"
+    },
+    {
+      "id": "jetbrains-mono",
+      "name": "JetBrains Mono",
+      "license": "OFL-1.1",
+      "url": "https://github.com/JetBrains/JetBrainsMono",
+      "local": "renderer/fonts/JetBrainsMono-OFL.txt"
+    },
+    {
+      "id": "noto-sans-arabic",
+      "name": "Noto Sans Arabic",
+      "license": "OFL-1.1",
+      "url": "https://github.com/notofonts/arabic",
+      "local": "renderer/fonts/NotoSansArabic-OFL.txt"
+    }
+  ],
+  "data": [
+    {
+      "id": "unicode-emoji",
+      "name": "Unicode emoji data and CLDR annotations",
+      "version": "Unicode 17.0",
+      "license": "Unicode-3.0",
+      "copyright": "Copyright © 1991-2026 Unicode, Inc.",
+      "url": "https://www.unicode.org/license.txt",
+      "note": "The emoji picker's list (emoji-test.txt) and its names and search words in English and Portuguese (CLDR), in renderer/js/data/emoji.js."
+    },
+    {
+      "id": "bip39-wordlist",
+      "name": "BIP-39 English wordlist",
+      "license": "MIT",
+      "copyright": "Copyright (c) the BIP-39 authors: Marek Palatinus, Pavol Rusnak, Aaron Voisine and Sean Bowe",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki",
+      "note": "The 2,048 words the 24 recovery words are chosen from (capy-worker/workers/lib/wordlist.json)."
+    }
+  ],
+  "included": [
+    {
+      "id": "ciranda-backdrop",
+      "npm": "@ciranda/backdrop",
+      "copyright": "Copyright 2026 Ciranda",
+      "url": "https://github.com/ciranda-dev/backdrop",
+      "vendored": "renderer/vendor/backdrop",
+      "note": "The background blur and pictures in calls (1.0.20), Ciranda's own open-source module, from npm. The window loads it from its copy in renderer/vendor/backdrop/ (scripts/vendor-backdrop.js copies the package's files there, each checked against its manifest), since it loads nothing outside its own folder. Its four pictures (Mist, Linen, Lamp light, Dusk) are drawn by its own code. It runs on this computer in WebGL2, fetches nothing and sends nothing."
+    },
+    {
+      "id": "mediapipe-selfie-segmentation",
+      "name": "MediaPipe Selfie Segmentation, landscape model (Google)",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2021 Google LLC",
+      "url": "https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf",
+      "file": "renderer/vendor/backdrop/models/selfie_segmentation_landscape.tflite",
+      "sha256": "a77d03f4659b9f6b6c1f5106947bf40e99d7655094b6527f214ea7d451106edd",
+      "note": "The person mask of the background effects, inside @ciranda/backdrop, included with Capy (not downloaded) and run on this computer. By Tingbo Hou, Siargey Pisarchyk and Karthik Raveendran (Google), under the Apache License 2.0 per its model card (May 6, 2021); from storage.googleapis.com/mediapipe-assets/selfie_segmentation_landscape.tflite, unmodified."
+    }
+  ],
+  "linux": [
+    {
+      "id": "apprun",
+      "name": "AppRun (pear-electron-forge-maker-appimage)",
+      "license": "MIT",
+      "url": "https://github.com/holepunchto/pear-electron-forge-maker-appimage",
+      "note": "The AppImage's start script, in the AppImage only.",
+      "module": "pear-electron-forge-maker-appimage/LICENSE"
+    },
+    {
+      "id": "appimage-runtime",
+      "name": "AppImage runtime (AppImage/type2-runtime)",
+      "version": "20251108",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2004-23 probonopd",
+      "url": "https://github.com/AppImage/type2-runtime",
+      "downloads": {
+        "x64": {
+          "url": "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64",
+          "size": 944632,
+          "sha256": "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
+        },
+        "arm64": {
+          "url": "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-aarch64",
+          "size": 936456,
+          "sha256": "00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444"
+        }
+      },
+      "note": "The program at the start of the AppImage that mounts the rest of it and starts Capy; in the AppImage only. It is linked statically, so the AppImage needs no libfuse2: it carries musl, libfuse (among the LGPL components), squashfuse, zstd, zlib and mimalloc, each listed here."
+    },
+    {
+      "id": "appimage-musl",
+      "name": "musl libc (in the AppImage runtime, Alpine Linux 3.21's)",
+      "license": "MIT",
+      "copyright": "Copyright © 2005-2020 Rich Felker, et al.",
+      "url": "https://musl.libc.org",
+      "note": "Linked statically into the AppImage runtime."
+    },
+    {
+      "id": "appimage-squashfuse",
+      "name": "squashfuse (in the AppImage runtime)",
+      "version": "0.5.2",
+      "license": "BSD-2-Clause",
+      "copyright": "Copyright (c) 2012 Dave Vasilevsky <dave@vasilevsky.ca>, Phillip Lougher <phillip@squashfs.org.uk>",
+      "url": "https://github.com/vasi/squashfuse",
+      "note": "Linked statically into the AppImage runtime: it reads the AppImage's squashfs."
+    },
+    {
+      "id": "appimage-zstd",
+      "name": "Zstandard (in the AppImage runtime, Alpine Linux 3.21's)",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.",
+      "url": "https://github.com/facebook/zstd",
+      "note": "Linked statically into the AppImage runtime."
+    },
+    {
+      "id": "appimage-zlib",
+      "name": "zlib (in the AppImage runtime, Alpine Linux 3.21's)",
+      "license": "Zlib",
+      "copyright": "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
+      "url": "https://zlib.net",
+      "note": "Linked statically into the AppImage runtime."
+    },
+    {
+      "id": "appimage-mimalloc",
+      "name": "mimalloc (in the AppImage runtime, Alpine Linux 3.21's)",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen",
+      "url": "https://github.com/microsoft/mimalloc",
+      "note": "Linked statically into the AppImage runtime."
+    },
+    {
+      "id": "libatomic1",
+      "name": "libatomic1 (GCC runtime library, Ubuntu 24.04)",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "url": "https://launchpad.net/ubuntu/+source/gcc-14",
+      "note": "In the snap only (its stage-packages), with its copyright file at usr/share/doc/libatomic1/copyright. A runtime library under the GCC Runtime Library Exception; its source is Ubuntu's gcc-14 source package (apt-get source gcc-14 on Ubuntu 24.04)."
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+/* ---------- A meeting's details ---------- */
+
+.modal-dialog.sched-detail {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 26px 26px 20px;
+}
+
+.sched-detail__close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+}
+
+.sched-detail__head {
+  padding-inline-end: 40px;
+}
+
+.sched-detail__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.sched-detail__title {
+  margin: 6px 0 10px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.is-cancelled {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-4);
+  color: var(--text-3);
+}
+
+.sched-detail__when,
+.sched-detail__zone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.sched-detail__zone {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.sched-detail__when .icon,
+.sched-detail__zone .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--text-4);
+}
+
+.sched-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.sched-detail__description {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.sched-detail__section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sched-detail__section h3 .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.sched-detail__total {
+  margin-inline-start: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-4);
+}
+
+.sched-detail__total.is-over {
+  color: var(--warning);
+}
+
+.sched-detail__agenda,
+.sched-detail__people {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sched-detail__agenda li,
+.sched-detail__people li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 14px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.sched-detail__n {
+  width: 18px;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.sched-detail__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sched-detail__item-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.sched-detail__item-notes {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.sched-detail__owner-chip {
+  flex: none;
+}
+
+.sched-detail__min {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.sched-detail__people li > span:nth-child(2) {
+  flex: 1;
+}
+
+.sched-detail__badge {
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-pill);
+}
+
+.sched-detail__answer {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sched-detail__answer--yes {
+  color: var(--success);
+}
+
+.sched-detail__answer--maybe {
+  color: var(--warning);
+}
+
+.sched-detail__answer--no {
+  color: var(--danger);
+}
+
+/* The dialog's foot is the standard's .actions, under a line */
+.sched-detail__actions {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}

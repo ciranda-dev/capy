@@ -1,0 +1,419 @@
+/* Chat: the update cards, nudges and the update chip in the sidebar */
+
+.side__update {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  color: var(--text-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.side__update[hidden] {
+  display: none;
+}
+
+.side__update-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.side__update-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.side__update-title--big {
+  font-size: 16px;
+}
+
+.side__update-pct {
+  min-width: 3ch;
+  font-size: 12.5px;
+  text-align: end;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.side__update-bar {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.side__update-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+/* No percent yet: the same bar, with a piece of it going to and fro */
+.side__update-bar.is-unknown > span {
+  width: 35%;
+  animation: update-seek 1.4s var(--ease) infinite alternate;
+}
+
+@keyframes update-seek {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(185%);
+  }
+}
+
+.side__update-note,
+.side__update-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* What the download measured: bytes of the whole, speed, time left */
+.side__update-detail {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.side__update-detail[hidden] {
+  display: none;
+}
+
+/* The download's note keeps two lines, so a stall's words don't move the card */
+.side__update--down .side__update-note {
+  min-height: calc(2em * 1.45);
+}
+
+.side__update--ready {
+  gap: 14px;
+  padding: 18px;
+  background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+  border-color: color-mix(in oklab, var(--accent) 30%, var(--border));
+}
+
+.side__update--call {
+  gap: 12px;
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+/* The nudges (nudges.js): the card's plain frame with the ready card's spacing */
+.side__update--nudge {
+  gap: 14px;
+  padding: 18px;
+}
+
+.side__update-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.side__update-tile {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 12px;
+}
+
+.side__update-tile .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.side__update-tile--call {
+  color: var(--success);
+  background: var(--success-soft);
+  box-shadow: inset 0 0 0 1px var(--success-border);
+}
+
+.side__update-who {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.side__update-ver {
+  font-size: 12.5px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.side__update--call .side__update-ver {
+  color: var(--text-3);
+}
+
+/* The card's buttons share its width and wrap when a row is too narrow for both */
+.side__update-actions {
+  margin-top: 0;
+}
+
+.side__update-actions > .btn {
+  flex: 1 1 auto;
+}
+
+/* "Restarts when the call ends": a row that is its switch's label (.switch-row), one button */
+.side__update-wait {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.side__update-wait:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--ctl-radius-sm);
+}
+
+/* Restart now anyway: a quiet button at the card's start, its words in line with the card's */
+.side__update-anyway {
+  align-self: flex-start;
+  margin-inline-start: calc(-1 * var(--ctl-pad-md));
+}
+
+/* An update that didn't go in: the ready card in the warning tint, to know rather than alarm */
+.side__update--problem {
+  gap: 14px;
+  padding: 18px;
+  background: color-mix(in oklab, var(--warning) 7%, var(--surface));
+  border-color: color-mix(in oklab, var(--warning) 32%, var(--border));
+}
+
+.side__update-tile--problem {
+  color: var(--warning);
+  background: var(--warning-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warning) 35%, transparent);
+}
+
+.side__update--problem .side__update-ver {
+  color: var(--text-3);
+}
+
+.side__update--problem .side__update-body {
+  color: var(--text-2);
+}
+
+/* The AppImage's card about the snap: the command on its own line, Copy beside it, and Got it */
+.side__update--stores .side__update-body {
+  color: var(--text-2);
+}
+
+.side__update-command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.side__update-code {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.side__update-copy {
+  flex: none;
+}
+
+/* The logo row keeps its height: the chip takes the Beta tag's place while it shows */
+.side__top:has(.update-chip:not([hidden])) .lockup__beta {
+  display: none;
+}
+
+/* After Later: "Update" beside the logo (a dot alone in the rail) */
+.update-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding-block: 0;
+  padding-inline: 10px 11px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.update-chip[hidden] {
+  display: none;
+}
+
+.update-chip:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--accent) 22%, var(--bg));
+}
+
+.update-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.update-chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.update-chip__dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.update-chip--dot {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* The cards that ask (views/chat/ask-cards.js), stacked under the top bar; their look is devices.css's */
+.ask-cards {
+  display: grid;
+  gap: 10px;
+}
+
+.ask-cards:empty {
+  display: none;
+}
+
+.rail__ask {
+  align-self: center;
+}
+
+/* The restart by itself: the ready card's quiet foot, a promise rather than a prompt */
+.side__update-auto {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-4);
+}
+
+.side__update-auto .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  opacity: 0.8;
+}
+
+.side__update-auto .mono {
+  color: var(--text-3);
+}
+
+/* The countdown: the ready card's tint, the download card's bar, draining (time left) */
+.side__update--soon {
+  gap: 12px;
+  padding: 18px;
+  background: color-mix(in oklab, var(--accent) 9%, var(--surface));
+  border-color: color-mix(in oklab, var(--accent) 30%, var(--border));
+}
+
+.side__update-left {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.side__update--soon .side__update-bar {
+  background: color-mix(in oklab, var(--accent) 18%, var(--surface));
+}
+
+.side__update--soon .side__update-bar > span {
+  width: 100%;
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+[dir='rtl'] .side__update--soon .side__update-bar > span {
+  transform-origin: right;
+}
+
+/* The rail's dot during the countdown: the same countdown as a ring that drains */
+.update-chip--dot {
+  position: relative;
+}
+
+.update-chip__ring {
+  position: absolute;
+  inset: -1px;
+  width: 28px;
+  height: 28px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+[dir='rtl'] .update-chip__ring {
+  transform: rotate(-90deg) scaleY(-1);
+}
+
+.update-chip__ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.update-chip__ring .update-chip__track {
+  stroke: var(--accent-border);
+}
+
+.update-chip__ring .update-chip__left {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 75.4;
+  transition: stroke-dashoffset 1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side__update-bar > span,
+  .side__update--soon .side__update-bar > span,
+  .update-chip__ring .update-chip__left {
+    transition: none;
+  }
+
+  .side__update-bar.is-unknown > span {
+    width: 100%;
+    opacity: 0.4;
+    animation: none;
+  }
+}

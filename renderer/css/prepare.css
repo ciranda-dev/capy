@@ -1,0 +1,644 @@
+/* AI that gets you ready, on this computer: "Prepare me", the daily written for you and asking the past from a call. Every box that fills in later has a size of its own: the summary, the draft and the week sit in boxes that scroll inside, so nothing is pushed when the words arrive. The dashed edge and the mono tag mark what an AI wrote here. */
+
+.ai-tag,
+.prepare__tag,
+.checkin-draft__tag,
+.checkin-week__tag {
+  flex: none;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-4);
+  white-space: nowrap;
+  border: 1px dashed var(--accent-border);
+  border-radius: var(--radius-pill);
+}
+
+/* An AI text still waiting or with nothing in it. Scoped: .is-muted alone is the call's muted mic and camera off, which this would grey out */
+.prepare__text.is-muted,
+.checkin-draft__text.is-muted,
+.checkin-week__text.is-muted {
+  color: var(--text-3);
+}
+
+.modal-dialog.prepare {
+  position: relative;
+  width: min(640px, 100%);
+  padding: 26px 26px 22px;
+}
+
+.prepare__close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+}
+
+.prepare__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline-end: 44px;
+  min-height: 78px;
+}
+
+.prepare__eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.prepare__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.prepare__sub {
+  margin: 0;
+  min-height: 18px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.prepare__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 176px;
+  box-sizing: border-box;
+  margin-top: 14px;
+  padding: 14px 18px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.prepare__summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.prepare__summary-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+
+.prepare__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.prepare__foot {
+  margin: auto 0 0;
+  font-size: 11.5px;
+  color: var(--text-4);
+}
+
+.prepare__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .prepare__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.prepare__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 188px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.prepare__card.is-waiting {
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+}
+
+.prepare__label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-4);
+}
+
+.prepare__card-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.prepare__list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prepare__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.prepare__line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.prepare__strong {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.prepare__sublabel {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.prepare__meta {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.prepare__who {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prepare__none {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-4);
+}
+
+.prepare__more {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.prepare__open {
+  align-self: flex-start;
+}
+
+/* The lobby's Prepare me is the call's (call/lobby.js): its icon keeps this until it moves */
+
+.checkin-draft {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 214px;
+  box-sizing: border-box;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1.5px dashed var(--accent-border);
+  border-radius: var(--radius-lg);
+}
+
+.checkin-draft[data-phase='closed'] {
+  border-style: solid;
+  border-color: var(--border);
+}
+
+.checkin-draft__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+}
+
+.checkin-draft__title {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+
+.checkin-draft__title .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.checkin-draft__text {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.checkin-draft__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.checkin-draft__field {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.checkin-draft__points {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkin-draft__label {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-4);
+}
+
+.checkin-draft__point {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.checkin-draft__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+/* Write a draft, Use this draft and Dismiss are the standard's: the box's foot is as tall as a button, whichever it shows */
+
+.checkin-draft__note {
+  min-width: 0;
+  margin-inline-start: auto;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--text-4);
+  text-align: end;
+}
+
+.checkin-week {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 300px;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.checkin-week__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.checkin-week__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+
+.checkin-week__title .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.checkin-week__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.checkin-week__people {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkin-week__person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkin-week__name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.checkin-week__row {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.checkin-week__row b {
+  flex: none;
+  width: 62px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-4);
+}
+
+.checkin-week__row.is-blocked b {
+  color: var(--warning);
+}
+
+.checkin-week__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.checkin-week__note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-4);
+}
+
+.call-ins--ask {
+  overflow: hidden;
+}
+
+.call-ins--ask .call-ins__content {
+  min-height: 0;
+}
+
+.call-ask {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.call-ask__form {
+  display: flex;
+  gap: 8px;
+}
+
+/* The question is the standard's .input, Ask its primary icon button, one height */
+.call-ask__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.call-ask__go {
+  flex: none;
+}
+
+.call-ask__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 18px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.call-ask__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--success);
+  border-radius: 50%;
+}
+
+.call-ask__dot--busy {
+  background: var(--warning);
+}
+
+.call-ask__dot--off {
+  background: var(--text-4);
+}
+
+.call-ask__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.call-ask__hints {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.call-ask__hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* The examples are the standard's pressable chips */
+.call-ask__examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.call-ask__answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.call-ask__answer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.call-ask__label {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-4);
+}
+
+.call-ask__question {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.call-ask__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.call-ask__cite {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  margin: 0 2px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: 1px;
+  color: var(--accent);
+  cursor: pointer;
+  background: var(--accent-soft);
+  border: 0;
+  border-radius: 6px;
+}
+
+.call-ask__cite:hover {
+  background: var(--accent-border);
+}
+
+.call-ask__from {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.call-ask__sources {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call-ask__source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  font: inherit;
+  text-align: start;
+  color: var(--text-2);
+  cursor: pointer;
+  background: var(--surface-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.call-ask__source .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: auto;
+  color: var(--text-4);
+}
+
+.call-ask__n {
+  flex: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.call-ask__where {
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.call-ask__quote {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow-y: auto;
+  border-inline-start: 2px solid var(--accent-border);
+}
+
+.call-ask__line {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.call-ask__foot {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-ask__cite {
+    transition: none;
+  }
+}

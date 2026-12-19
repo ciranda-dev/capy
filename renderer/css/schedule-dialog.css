@@ -1,0 +1,493 @@
+/* Scheduled meetings: rooms' looks, Upcoming in the sidebar, the header chip and the schedule dialog */
+
+[data-look='0'] {
+  --look: var(--look-0);
+}
+[data-look='1'] {
+  --look: var(--look-1);
+}
+[data-look='2'] {
+  --look: var(--look-2);
+}
+[data-look='3'] {
+  --look: var(--look-3);
+}
+[data-look='4'] {
+  --look: var(--look-4);
+}
+
+/* ---------- Sidebar: Upcoming ---------- */
+
+.side__upcoming {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.side__upcoming:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.side__upcoming.is-active {
+  color: var(--text);
+  background: var(--surface-selected);
+  border-color: var(--accent-border);
+}
+
+.side__upcoming .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.side__upcoming-label {
+  flex: 1;
+  text-align: start;
+}
+
+.side__upcoming-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.side__upcoming-count:empty {
+  display: none;
+}
+
+.side__upcoming-count.is-on {
+  color: var(--success);
+  background: var(--success-soft);
+  border: 1px solid var(--success-border);
+}
+
+.rail__upcoming {
+  position: relative;
+  border-color: transparent;
+}
+
+.rail__upcoming.is-active {
+  color: var(--accent);
+  background: var(--surface-selected);
+}
+
+.rail__upcoming.is-on::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border: 2px solid var(--sidebar);
+  border-radius: 50%;
+}
+
+/* ---------- Room header: the next meeting ---------- */
+
+.meeting-chip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+  margin-inline-end: 10px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  max-width: 340px;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+/* The header is short of room: the chip keeps the time and Join, not the title */
+.chat-header--tight .meeting-chip {
+  flex: none;
+}
+
+.chat-header--tight .meeting-chip__title,
+.chat-header--tighter .meeting-chip {
+  display: none;
+}
+
+.meeting-chip[hidden] {
+  display: none;
+}
+
+.meeting-chip.is-on {
+  border-color: var(--success-border);
+  background: color-mix(in oklab, var(--success-soft) 70%, var(--surface));
+}
+
+/* The chip only holds its two small pills, and the open one shrinks so its title can be cut */
+.meeting-chip__open {
+  min-width: 0;
+}
+
+.meeting-chip__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meeting-chip__when {
+  flex: none;
+  color: var(--text-3);
+}
+
+.meeting-chip.is-on .meeting-chip__when {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.meeting-chip__join {
+  flex: none;
+}
+
+/* ---------- The schedule dialog ---------- */
+
+.modal-dialog.sched-dialog {
+  width: min(720px, 100%);
+  padding: 26px 28px 22px;
+}
+
+.sched-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sched-form .modal__head {
+  margin-bottom: 2px;
+}
+
+/* This one or all of them: the standard's .seg */
+.sched-scope {
+  align-self: flex-start;
+}
+
+.sched-templates {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.sched-template {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  text-align: start;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.sched-template:hover {
+  background: var(--surface-2);
+}
+
+.sched-template.is-on {
+  background: var(--surface-selected);
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
+}
+
+.sched-template__icon {
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 10px;
+}
+
+.sched-template__icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.sched-template__name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sched-template__meta {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.sched-row {
+  display: flex;
+  gap: 12px;
+}
+
+.sched-row > .sched-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.sched-row--zone > .sched-label {
+  flex: 1;
+}
+
+.sched-label[hidden] {
+  display: none;
+}
+
+/* The native date and time pickers keep their dark scheme */
+.sched-input {
+  color-scheme: dark;
+}
+
+.sched-when,
+.sched-repeat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: color-mix(in oklab, var(--surface) 60%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.sched-repeat[hidden] {
+  display: none;
+}
+
+/* The time zone and the repeat behind a line that says what they are */
+.sched-fold > .disclosure__head .disclosure__summary {
+  padding-block: 2px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.sched-fold .disclosure__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sched-fold.is-open > .disclosure__body {
+  padding-top: 10px;
+}
+
+.sched-repeat:has(.sched-fold:not(.is-open)) {
+  padding-block: 8px;
+}
+
+.sched-days {
+  display: flex;
+  gap: 6px;
+}
+
+.sched-days[hidden] {
+  display: none;
+}
+
+.sched-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -2px 2px 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.sched-summary .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+}
+
+.sched-agenda-box {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.sched-agenda__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sched-agenda__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sched-agenda__label .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+
+.sched-agenda__total {
+  padding: 3px 9px;
+  font-size: 12px;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.sched-agenda__total.is-over {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.sched-agenda__add {
+  margin-inline-start: auto;
+}
+
+.sched-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sched-agenda__empty {
+  padding: 14px;
+  font-size: 13px;
+  color: var(--text-4);
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.sched-item {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.sched-item.is-dragging {
+  opacity: 0.45;
+}
+
+.sched-item.is-target {
+  border-color: var(--accent-border);
+}
+
+.sched-item__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 4px;
+  padding-inline: 2px 6px;
+}
+
+/* The item's grip, notes and remove are the standard's small quiet icon buttons */
+.sched-item__grip,
+.sched-item__more,
+.sched-item__remove {
+  flex: none;
+}
+
+.sched-item__grip {
+  cursor: grab;
+}
+
+/* An item with notes lights its Notes button while they are folded (a status, not a toggle) */
+.sched-item__more.has-notes {
+  --_ink: var(--btn-on-ink);
+  --_ink-hover: var(--btn-on-ink);
+}
+
+.sched-item__n {
+  flex: none;
+  width: 22px;
+  font-size: 12px;
+  color: var(--text-4);
+  text-align: center;
+}
+
+/* The item's title, minutes and owner are the standard's small fields (.input.input--sm) */
+.sched-item__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.sched-item__min-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.sched-item__min {
+  width: 64px;
+  text-align: end;
+}
+
+/* The owner of an agenda item: a select of fixed width, so the row never moves when another is picked */
+.sched-item__owner {
+  flex: none;
+  width: 140px;
+}
+
+.sched-item__notes {
+  display: block;
+  width: calc(100% - 72px);
+  margin-block: 0 8px;
+  margin-inline: 60px 0;
+}
+
+.sched-carry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--text-3);
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+}
+
+.sched-carry[hidden] {
+  display: none;
+}

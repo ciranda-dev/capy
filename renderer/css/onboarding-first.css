@@ -1,0 +1,204 @@
+/* Onboarding: the first screen, its languages and the device flow's screens */
+
+/* Capy keeps the accent's pastel in the light theme, where the accent tokens darken for text */
+:root[data-theme='light'] .ob-capy__art {
+  --accent: #c7a6ff;
+  --accent-light: #e6d6ff;
+  --accent-deep: #a77ef0;
+  --accent-ink: #2a1850;
+}
+
+:root[data-theme='light'][data-accent='1'] .ob-capy__art {
+  --accent: #7fd8b4;
+  --accent-light: #c9f2e1;
+  --accent-deep: #4fbf94;
+  --accent-ink: #0d3326;
+}
+
+:root[data-theme='light'][data-accent='2'] .ob-capy__art {
+  --accent: #f2c47a;
+  --accent-light: #fbe7c4;
+  --accent-deep: #e0a64e;
+  --accent-ink: #3d2806;
+}
+
+:root[data-theme='light'][data-accent='3'] .ob-capy__art {
+  --accent: #8cc8ff;
+  --accent-light: #d3eaff;
+  --accent-deep: #5aa5ee;
+  --accent-ink: #0b2a4a;
+}
+
+:root[data-theme='light'][data-accent='4'] .ob-capy__art {
+  --accent: #ff9ec4;
+  --accent-light: #ffd9e8;
+  --accent-deep: #ec76a0;
+  --accent-ink: #4a1029;
+}
+
+/* What creating an identity agrees to: the Terms and the Privacy Policy, on the website */
+.ob-legal {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.ob-legal__link {
+  padding: 0;
+  font: inherit;
+  color: var(--accent-hover);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.ob-legal__link:hover {
+  color: var(--text);
+}
+
+/* The first screen: its card, and under it the language picker; picking another restarts the app */
+.ob-first {
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ob-first > .ob-card {
+  margin: 0;
+}
+
+/* Every language's version of a text in one grid cell (fit() in onboarding/dom.js), so the language moves nothing */
+.ob-fit {
+  display: grid;
+}
+
+.ob-fit__v {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+/* A label on one line: as wide as the longest, the shown one centred in a button */
+.ob-fit--line {
+  display: inline-grid;
+  justify-items: start;
+}
+
+.ob-fit--line .ob-fit__v {
+  white-space: nowrap;
+}
+
+.btn .ob-fit--line,
+.chip .ob-fit--line {
+  justify-items: center;
+}
+
+.ob-fit__v.is-off {
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.ob-fit__v.is-off::before,
+.ob-fit__part::before {
+  content: attr(data-label);
+}
+
+/* A link of the agreement is one box, as its button is */
+.ob-fit__part--link {
+  display: inline-block;
+}
+
+/* Arabic is drawn as its own page draws it (rtl.css): its letters join, so never spaced out */
+.ob-fit__v.is-off:lang(ar),
+.ob-fit__v.is-off:lang(ar)::before,
+.ob-fit__v.is-off:lang(ar) .ob-fit__part::before {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* In the Arabic page the other languages keep their own pages' spacing, so each takes the room it takes there */
+:root[lang='ar'] .ob-card__title .ob-fit__v.is-off:not(:lang(ar))::before {
+  letter-spacing: -0.02em !important;
+}
+
+:root[lang='ar'] .ob-stepper__count .ob-fit__v.is-off:not(:lang(ar))::before {
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+:root[lang='ar'] .ob-card__label .ob-fit__v.is-off:not(:lang(ar))::before {
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+.ob-lang {
+  align-self: center;
+  display: flex;
+  animation: ob-card 0.3s var(--ease);
+}
+
+/* The closed box is the standard's select, as wide as the list it opens */
+.ob-lang__select {
+  min-inline-size: 220px;
+}
+
+/* The flag: an 18 px circle clipped as Settings → Appearance clips its own, with a hairline for white stripes */
+.ob-lang__flag {
+  flex: none;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.ob-lang__flag .lang-flag__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-lang {
+    animation: none;
+  }
+}
+
+/* The device flow's screens (onboarding/link.js): two lines kept for the title, subtitle and status row, so nothing moves */
+.ob-card__title--2 {
+  min-height: calc(2 * 1.15em);
+}
+
+.ob-card__subtitle--2 {
+  min-height: calc(2 * 1.5em);
+}
+
+.ob-row--top {
+  align-items: flex-start;
+}
+
+.ob-row__copy--2 {
+  min-height: calc(15px * 1.3 + 2px + 2 * 13.5px * 1.4);
+}
+
+.ob-row__icon--warn {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.ob-row__icon--quiet {
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+
+.ob-stepper__count--warn {
+  color: var(--warning);
+}

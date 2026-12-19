@@ -1,0 +1,428 @@
+/* ---- Boards: the template picker, the retro's round, dots, cards and lanes */
+
+.cv__flash {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  z-index: 4;
+  max-width: calc(100% - 48px);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.cv__flash.is-on {
+  opacity: 1;
+}
+
+.cv-picker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: min(880px, calc(100% - 48px));
+  max-height: calc(100% - 150px);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+}
+
+.cv-picker[hidden] {
+  display: none;
+}
+
+.cv-picker__head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  column-gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cv-picker__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cv-picker__sub {
+  grid-column: 1;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.cv-picker__head > .btn {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* Start over: a .check-row of the standard, the head's whole width */
+.cv-picker__over {
+  grid-column: 1 / -1;
+}
+
+.cv-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.cv-picker__card {
+  display: grid;
+  grid-template-rows: 96px auto auto;
+  gap: 4px;
+  padding: 8px 8px 10px;
+  font: inherit;
+  text-align: start;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.cv-picker__card:hover {
+  border-color: var(--accent-border);
+  background: color-mix(in oklab, var(--accent) 6%, var(--surface));
+}
+
+.cv-picker__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cv-picker__art {
+  display: block;
+  overflow: hidden;
+  background: #0a0912;
+  border-radius: 9px;
+}
+
+.cv-picker__svg {
+  display: block;
+  width: 100%;
+  height: 96px;
+}
+
+.cv-picker__name {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cv-picker__hint {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-4);
+}
+
+/* The retro's round: who is in the call, who is ready and the way to show the notes, in one size */
+.cv-retro {
+  position: absolute;
+  top: 68px;
+  inset-inline-start: 12px;
+  z-index: 2;
+  width: min(560px, calc(100% - 290px));
+  min-width: 0;
+  height: 112px;
+  display: grid;
+  grid-template-rows: 20px 34px 32px;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cv-retro[hidden] {
+  display: none;
+}
+
+.cv-retro__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cv-retro__label {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.cv-retro__status {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cv-retro__people {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cv-retro__person {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-block: 0;
+  padding-inline: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.cv-retro__person.is-ready {
+  color: var(--text);
+  border-color: var(--success-border);
+  background: var(--success-soft);
+}
+
+.cv-retro__avatar {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1a1030;
+  background: var(--look);
+  border-radius: 50%;
+}
+
+.cv-retro__name {
+  max-width: 110px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cv-retro__count {
+  min-width: 2.5ch;
+  font-size: 11.5px;
+  color: var(--text-4);
+}
+
+.cv-retro__person.is-ready .cv-retro__count {
+  color: var(--success);
+}
+
+/* The round's buttons: an .actions row of one height that scrolls rather than wraps */
+.cv-retro__actions {
+  min-width: 0;
+  margin-top: 0;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* I'm ready, lit (aria-pressed) once you are: one width for both its words */
+.cv-retro__ready {
+  flex: none;
+  width: 104px;
+}
+
+.cv-retro__or {
+  flex: none;
+  margin-block: 0;
+  margin-inline: 6px 2px;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.cv-retro__small {
+  flex: none;
+}
+
+.cv-retro__clock {
+  width: 6ch;
+  margin-inline-start: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--warning);
+}
+
+.cv-retro__dots {
+  display: flex;
+  gap: 5px;
+}
+
+.cv-retro__dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--border-muted);
+}
+
+.cv-retro__dots i.is-left {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.cv-retro__left {
+  width: 7ch;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* Dots on an element: the count, yours ringed */
+.cv-vote {
+  cursor: pointer;
+}
+
+.cv-vote__pill {
+  fill: #2c2742;
+  stroke: #3a3550;
+  stroke-width: 1;
+}
+
+.cv-vote__dot {
+  fill: #c7a6ff;
+}
+
+.cv-vote__count {
+  fill: #ece9f7;
+}
+
+.cv-vote.is-empty {
+  opacity: 0.55;
+}
+
+.cv-vote.is-empty .cv-vote__dot {
+  fill: #8e88a8;
+}
+
+.cv-vote.is-mine .cv-vote__pill {
+  fill: #3a2a66;
+  stroke: #c7a6ff;
+  stroke-width: 1.5;
+}
+
+.cv-vote:hover {
+  opacity: 1;
+}
+
+.cv-mark {
+  pointer-events: none;
+}
+
+.cv-el.is-private > rect:nth-child(2) {
+  stroke: #c7a6ff;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.cv-lane__add,
+.cv-frame__add {
+  cursor: pointer;
+}
+
+.cv-lane__add:hover rect {
+  stroke: #c7a6ff;
+}
+
+.cv-frame__add:hover rect {
+  fill-opacity: 0.3;
+}
+
+.cv--read .cv-lane__add,
+.cv--read .cv-frame__add,
+.cv.is-locked .cv-lane__add,
+.cv.is-locked .cv-frame__add {
+  display: none;
+}
+
+/* A card's details in the style panel */
+.cv__style--card {
+  width: 248px;
+}
+
+.cv__label {
+  flex: 0 0 calc(50% - 2px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+.cv__label i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--label);
+}
+
+.cv__checklist {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* A checklist item: a .check-row of the standard, laid out as the check, its words and Remove */
+.cv__check {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 6px;
+}
+
+.cv__check-text {
+  overflow-wrap: anywhere;
+}
+
+.cv__limit {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.cv__make-task {
+  flex: 1 0 100%;
+}
+
+.cv__task-state {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.cv__task-state.is-done {
+  color: var(--success);
+}

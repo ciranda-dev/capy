@@ -1,0 +1,224 @@
+/* Chat: the welcome, small windows, the Call pill and the rail's room marks */
+
+/* No room yet: a short welcome, two normal buttons */
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+}
+
+.welcome__mark {
+  width: 96px;
+  height: 76px;
+  margin-bottom: 6px;
+  background:
+    url('../../brand/capy-logo-gradient.svg') center 0 / 56px 56px no-repeat,
+    radial-gradient(closest-side, rgba(var(--accent-rgb), 0.2), transparent) center bottom / 96px
+      20px no-repeat;
+}
+
+.welcome__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.welcome__text {
+  max-width: 340px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.welcome__actions {
+  margin-top: 16px;
+}
+
+/* Small windows (down to 720 × 520): tighter gutters, the members panel over the chat */
+@media (max-width: 1040px) {
+  .side-host:not(.side-host--collapsed) {
+    width: 260px;
+  }
+
+  .side {
+    width: 260px;
+    padding: 16px 12px;
+  }
+
+  .chat-header {
+    padding: 0 18px;
+  }
+
+  .messages {
+    padding: 16px 20px 12px;
+  }
+
+  .jump {
+    inset-inline-end: 20px;
+  }
+
+  .members {
+    position: absolute;
+    top: 84px;
+    inset-inline-end: 0;
+    bottom: 0;
+    z-index: 5;
+    box-shadow: var(--shadow-pop);
+  }
+}
+
+@media (max-width: 860px) {
+  .side-host:not(.side-host--collapsed),
+  .side {
+    width: 236px;
+  }
+
+  .chat-header {
+    gap: 10px;
+    padding: 0 14px;
+  }
+
+  .chat-header .avatar {
+    --avatar-size: 40px !important;
+  }
+
+  .chat-header__name {
+    font-size: 17px;
+  }
+
+  .chat-header__actions {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-host,
+  .typing__dots i,
+  .invite__icons .icon,
+  .modal-overlay,
+  .modal-dialog {
+    animation: none;
+    transition: none;
+  }
+
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* The Call pill: as wide as its longest label (the .fit in the button), its icon kept when compact */
+/* The badge is placed against the wrapper (.btn-split is relative), not the main half */
+.call-pill > .call-pill__main {
+  position: static;
+}
+
+.call-pill .btn__badge {
+  z-index: 1; /* over the caret, which comes after it */
+}
+
+/* A call in the room glows around both halves while you're not in it */
+.call-pill.is-live {
+  border-radius: var(--ctl-radius-md);
+  animation: join-glow 2s var(--ease) infinite;
+}
+
+.call-pill.is-here,
+.call-pill.is-full {
+  animation: none;
+}
+
+/* A call you can't join is aria-disabled, so the click still says why */
+
+/* Compact: the words and caret go, and the main half alone is an icon button with its corners back */
+.chat-header--compact .call-pill__label,
+.chat-header--compact .call-pill__more {
+  display: none;
+}
+
+.chat-header--compact .call-pill > .call-pill__main {
+  border-start-end-radius: var(--ctl-radius-md);
+  border-end-end-radius: var(--ctl-radius-md);
+}
+
+@keyframes join-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.room-row__call {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--success);
+  background: var(--success-soft);
+  border-radius: var(--radius-pill);
+}
+
+.room-row__call .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.room-row--call .room-row__preview {
+  color: var(--success);
+}
+
+.rail-room__call {
+  position: absolute;
+  inset-inline-end: -3px;
+  bottom: -3px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+  background: var(--success);
+  border: 2px solid var(--sidebar);
+  border-radius: 50%;
+}
+
+.rail-room__call .icon {
+  width: 11px;
+  height: 11px;
+}
+
+/* pinned: a pin on the avatar's other corner */
+.rail-room__pin {
+  position: absolute;
+  inset-inline-start: -3px;
+  bottom: -3px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 2px solid var(--sidebar);
+  border-radius: 50%;
+}
+
+.rail-room__pin .icon {
+  width: 11px;
+  height: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-pill.is-live {
+    animation: none;
+  }
+}

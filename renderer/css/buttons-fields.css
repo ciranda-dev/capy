@@ -1,0 +1,431 @@
+/* Controls: action rows, inputs, the switch and the check */
+
+/* ============================================================ the footer / action rows ====== */
+/* .actions: a dialog's footer, a card's foot, a row's end; end-aligned, the way out first, the commit last */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.actions__start {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-end: auto;
+}
+
+.actions--wizard {
+  margin-top: 6px;
+}
+
+.actions--fill > .btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.actions--center {
+  justify-content: center;
+}
+
+.actions--tight {
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* ============================================================ inputs ====================== */
+/* .input is the box, on the field itself or wrapping .input__control; md is a button's 40px, so they share a row */
+.input {
+  --_h: var(--ctl-md);
+  --_r: var(--ctl-radius-md);
+  --_fs: var(--ctl-font-md);
+  --_px: 12px;
+  width: 100%;
+  min-height: var(--_h);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--_px);
+  font: 400 var(--_fs) / 1.3 var(--font-sans);
+  color: var(--input-ink);
+  background: var(--input-bg);
+  border: 1px solid var(--input-line);
+  border-radius: var(--_r);
+  box-shadow: 0 0 0 0 var(--input-line-focus); /* the focus thickens the line without moving */
+  outline: none;
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.input:hover:not(:disabled):not(:focus-within) {
+  border-color: var(--input-line-hover);
+}
+
+.input:focus,
+.input:focus-within {
+  border-color: var(--input-line-focus);
+  box-shadow: 0 0 0 1px var(--input-line-focus);
+}
+
+.input::placeholder,
+.input__control::placeholder {
+  color: var(--input-placeholder);
+  opacity: 1;
+}
+
+.input:disabled,
+.input.is-off {
+  color: var(--input-ink-off);
+  background: var(--input-bg-off);
+  border-color: var(--btn-2-line-off);
+  cursor: not-allowed;
+}
+
+.input.is-invalid,
+.input.is-invalid:focus,
+.input.is-invalid:focus-within,
+.input[aria-invalid='true'],
+.input[aria-invalid='true']:focus {
+  border-color: var(--input-invalid);
+  box-shadow: 0 0 0 1px var(--input-invalid);
+}
+
+/* inside a wrapper: the real control fills it, with no box of its own */
+.input__control {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: calc(var(--_h) - 2px);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.input__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--input-icon);
+}
+
+.input__suffix {
+  flex: none;
+  font-size: var(--ctl-font-sm);
+  color: var(--text-4);
+}
+
+.input--sm {
+  --_h: var(--ctl-sm);
+  --_r: var(--ctl-radius-sm);
+  --_fs: var(--ctl-font-sm);
+  --_px: 10px;
+}
+
+.input--lg {
+  --_h: var(--ctl-lg);
+  --_r: var(--ctl-radius-lg);
+  --_fs: 16px;
+  --_px: 14px;
+}
+
+.input--search {
+  border-radius: var(--radius-pill);
+}
+
+.input--mono,
+.input--mono .input__control {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: calc(var(--_fs) - 1px);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+textarea.input,
+.input--multi {
+  min-height: calc(var(--_h) * 2);
+  padding-block: 10px;
+  line-height: 1.45;
+  resize: none;
+}
+
+/* the closed select: a button that looks like the input, the chevron at the end */
+.input--select {
+  text-align: start;
+  cursor: pointer;
+}
+
+.input__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.input__chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--input-icon);
+  transition: transform 0.15s var(--ease);
+}
+
+[aria-expanded='true'] > .input__chevron {
+  transform: rotate(180deg);
+}
+
+.input--select:focus-visible {
+  border-color: var(--input-line-focus);
+  box-shadow: 0 0 0 1px var(--input-line-focus);
+  outline: none;
+}
+
+/* a label and a hint around a field; the hint's line is reserved so an error moves nothing */
+.input-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.input-hint {
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.input-hint.is-invalid {
+  color: var(--danger);
+}
+
+.input-hint.is-ok {
+  color: var(--success);
+}
+
+/* ============================================================ switch ====================== */
+/* <button class="switch" role="switch" aria-checked="true|false"> · --sm in dense rows */
+.switch {
+  --_w: 42px;
+  --_h: 26px;
+  --_k: 20px;
+  position: relative;
+  flex: none;
+  width: var(--_w);
+  height: var(--_h);
+  padding: 0;
+  background: var(--switch-off);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: calc((var(--_h) - var(--_k)) / 2);
+  inset-inline-start: calc((var(--_h) - var(--_k)) / 2);
+  width: var(--_k);
+  height: var(--_k);
+  border-radius: 50%;
+  background: var(--switch-knob-off);
+  transition:
+    inset-inline-start 0.18s var(--ease),
+    background-color 0.15s ease;
+}
+
+.switch:hover:not(:disabled) {
+  background: var(--switch-off-hover);
+}
+
+.switch[aria-checked='true'] {
+  background: var(--switch-on);
+}
+
+.switch[aria-checked='true']:hover:not(:disabled) {
+  background: var(--switch-on-hover);
+}
+
+/* on: the knob goes to the inline end (the logical side, so an Arabic window needs no rule) */
+.switch[aria-checked='true']::after {
+  background: var(--switch-knob);
+  inset-inline-start: calc(var(--_w) - var(--_k) - (var(--_h) - var(--_k)) / 2);
+}
+
+.switch:disabled {
+  background: var(--btn-2-bg-off);
+  cursor: not-allowed;
+}
+
+.switch:disabled::after {
+  background: var(--btn-2-line-off);
+}
+
+.switch:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.switch--sm {
+  --_w: 34px;
+  --_h: 20px;
+  --_k: 14px;
+}
+
+/* a row that is a switch's label: the text, then the switch at the end (Settings' rows) */
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.switch-row__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.switch-row__text small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* ============================================================ check ======================= */
+/* A checkbox button with the tick icon inside, or a <span class="check"> drawn by its row */
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  color: var(--check-ink);
+  background: var(--input-bg);
+  border: 1.5px solid var(--check-line);
+  border-radius: 5px;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.check .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+  visibility: hidden;
+}
+
+.check:hover:not(:disabled) {
+  border-color: var(--check-line-hover);
+}
+
+.check[aria-checked='true'],
+.check.is-on {
+  background: var(--check-on);
+  border-color: var(--check-on);
+}
+
+.check[aria-checked='true'] .icon,
+.check.is-on .icon {
+  visibility: visible;
+}
+
+.check[aria-checked='mixed']::after {
+  content: '';
+  width: 8px;
+  height: 2px;
+  background: var(--check-ink);
+}
+
+.check[aria-checked='mixed'] {
+  background: var(--check-on);
+  border-color: var(--check-on);
+}
+
+/* a field that can be read but not changed (a closed check-in): the off fill, its text kept */
+input.input:read-only,
+textarea.input:read-only {
+  color: var(--input-ink-off);
+  background: var(--input-bg-off);
+}
+
+.check:disabled {
+  background: var(--input-bg-off);
+  border-color: var(--btn-2-line-off);
+  cursor: not-allowed;
+}
+
+/* ticked and off (a check nobody may change now): the primary's off fill, its tick still read */
+.check[aria-checked='true']:disabled,
+.check.is-on:disabled,
+input.check:checked:disabled {
+  color: var(--text-2);
+  background: var(--btn-primary-bg-off);
+  border-color: var(--btn-primary-bg-off);
+}
+
+input.check:checked:disabled::after {
+  border-color: var(--text-2);
+}
+
+.check:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* a row that is a check's label */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check-row .check {
+  margin-top: 0;
+}
+
+/* A native <input type="checkbox" class="check">: the same box, its tick drawn as an input holds no icon */
+input.check {
+  appearance: none;
+  margin: 0;
+}
+
+input.check::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--check-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  visibility: hidden;
+}
+
+input.check:checked {
+  background: var(--check-on);
+  border-color: var(--check-on);
+}
+
+input.check:checked::after {
+  visibility: visible;
+}

@@ -1,0 +1,352 @@
+/* The call's connection: a card for each person in the call's Insights tab, and "Your
+   connection" in the lobby. Measures and colours from the design, in the
+   --conn-* tokens. Every box has a fixed size, so a
+   new reading only changes colours and text. A card is the signal, its word and
+   one line: no delay, loss or route */
+
+.conn {
+  gap: 12px;
+}
+
+.conn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  color: var(--conn-ink);
+  background: var(--conn-card);
+  border: 1px solid var(--conn-line);
+  border-radius: 18px;
+}
+
+.conn-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+}
+
+.conn-card__face {
+  display: flex;
+  flex: none;
+}
+
+.conn-card__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The signal: four bars, 6, 10, 14 and 18 px high, as many lit as the level says */
+.conn-bars {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.conn-bars i {
+  width: 4px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--conn-muted) 32%, transparent);
+}
+
+.conn-bars i:nth-child(1) {
+  height: 6px;
+}
+
+.conn-bars i:nth-child(2) {
+  height: 10px;
+}
+
+.conn-bars i:nth-child(3) {
+  height: 14px;
+}
+
+.conn-bars i:nth-child(4) {
+  height: 18px;
+}
+
+.conn-bars[data-level='good'] i.is-lit {
+  background: var(--conn-good);
+}
+
+.conn-bars[data-level='fair'] i.is-lit {
+  background: var(--conn-fair);
+}
+
+.conn-bars[data-level='poor'] i.is-lit {
+  background: var(--conn-poor);
+}
+
+.conn-pill {
+  flex: none;
+  min-width: 56px;
+  padding: 4px 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--conn-muted);
+  background: color-mix(in oklab, var(--conn-muted) 14%, transparent);
+  border-radius: var(--radius-pill);
+}
+
+.conn-card[data-level='good'] .conn-pill {
+  color: var(--conn-good);
+  background: var(--conn-good-soft);
+}
+
+.conn-card[data-level='fair'] .conn-pill {
+  color: var(--conn-fair);
+  background: var(--conn-fair-soft);
+}
+
+.conn-card[data-level='poor'] .conn-pill {
+  color: var(--conn-poor);
+  background: var(--conn-poor-soft);
+}
+
+.conn-card__line {
+  margin: 0;
+  height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--conn-muted);
+}
+
+/* While nobody else is in: an empty place with the height of a card's header and its padding */
+.conn-slot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 60px;
+  padding: 0 16px;
+  border: 1px dashed var(--conn-line);
+  border-radius: 18px;
+}
+
+.conn-slot__dot {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px dashed var(--conn-line);
+  border-radius: 50%;
+}
+
+.conn-slot__text {
+  font-size: 15px;
+  color: var(--conn-ink-2);
+}
+
+/* The Insights tab, as the mockup draws it: a 24 px frame, 22 px between the blocks, and the
+   footer at the bottom of the panel */
+.call-ins__foot {
+  margin: auto 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--conn-muted);
+}
+
+.conn-lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  color: var(--conn-ink);
+  background: var(--conn-card);
+  border: 1px solid var(--conn-line);
+  border-radius: 16px;
+}
+
+.conn-lobby__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+}
+
+.conn-lobby__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: color-mix(in oklab, var(--conn-muted) 14%, transparent);
+  border-radius: 10px;
+}
+
+.conn-lobby[data-level='good'] .conn-lobby__badge {
+  background: var(--conn-good-soft);
+}
+
+.conn-lobby[data-level='fair'] .conn-lobby__badge {
+  background: var(--conn-fair-soft);
+}
+
+.conn-lobby[data-level='poor'] .conn-lobby__badge {
+  background: var(--conn-poor-soft);
+}
+
+.conn-lobby__badge .conn-bars {
+  gap: 2px;
+  height: 14px;
+}
+
+.conn-lobby__badge .conn-bars i {
+  width: 3px;
+  border-radius: 1.5px;
+}
+
+.conn-lobby__badge .conn-bars i:nth-child(1) {
+  height: 5px;
+}
+
+.conn-lobby__badge .conn-bars i:nth-child(2) {
+  height: 8px;
+}
+
+.conn-lobby__badge .conn-bars i:nth-child(3) {
+  height: 11px;
+}
+
+.conn-lobby__badge .conn-bars i:nth-child(4) {
+  height: 14px;
+}
+
+.conn-lobby__title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.conn-lobby__eyebrow {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--conn-muted);
+}
+
+.conn-lobby__level {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  height: 24px;
+}
+
+.conn-lobby__word {
+  flex: none;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--conn-muted);
+}
+
+.conn-lobby[data-level='good'] .conn-lobby__word {
+  color: var(--conn-good);
+}
+
+.conn-lobby[data-level='fair'] .conn-lobby__word {
+  color: var(--conn-fair);
+}
+
+.conn-lobby[data-level='poor'] .conn-lobby__word {
+  color: var(--conn-poor);
+}
+
+.conn-lobby__measured {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--conn-muted);
+}
+
+/* Test: the standard's small secondary, .is-busy while it measures, its label (Test,
+   Testing…) keeping the width of the longer one */
+.conn-lobby__test {
+  flex: none;
+}
+
+/* What it means, what to expect and what to change: two lines, always their room, so a
+   longer sentence never moves the devices below */
+.conn-lobby__line {
+  display: -webkit-box;
+  margin: 0;
+  height: 32px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--conn-muted);
+}
+
+/* Details: only what the test measured, one line; its room is kept while it is empty */
+.conn-lobby__details {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--conn-muted);
+}
+
+.conn-lobby__details.is-empty {
+  visibility: hidden;
+}
+
+.conn-lobby__details-label {
+  flex: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.conn-lobby__facts {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--conn-ink-2);
+}
+
+/* A narrow window: the panel is 272 px wide, so the cards give up some of their padding */
+@media (max-width: 1100px) {
+  .conn-card {
+    padding: 14px;
+  }
+
+  .call-ins__tabs button {
+    font-size: 12px;
+  }
+}
+
+/* Talk share and Interruptions: a body that keeps the height of its rows (set by insights.js) */
+.call-ins__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

@@ -1,0 +1,15 @@
+/*
+ The button that copies a thing and turns into a check for a moment: a small quiet .btn--icon (js/copy.js) that
+ keeps its size and colours, only the glyph changes. It sits beside the thing it copies, so nothing moves when it
+ is pressed
+*/
+
+/* While a secure room is on screen, no copy button is there: nothing leaves it */
+html.is-secure .copy-btn {
+  display: none;
+}
+
+/* The transcript: the line's Copy, at the end of its head */
+.notes__copy-line {
+  margin-inline-start: auto;
+}

@@ -1,0 +1,7 @@
+{
+  "multisig": {
+    "publicKeys": ["ze5o75tuj8qmfca6m98ry3yoz6a1ysmg4r4s5arnwqwzsweb6wzy"],
+    "namespace": "ciranda/capy",
+    "quorum": 1
+  }
+}

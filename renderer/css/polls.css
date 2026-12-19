@@ -1,0 +1,462 @@
+/* ---------- The call's polls: the Polls tab, and the results in a call's notes ----------
+   One live card per poll. Everything in it has a size of its own: the options' rows and the room
+   kept under each for faces, the deck, the strip of people, and the stats block, which is there
+   from the start and only turns visible when the votes are revealed, so a vote or a reveal that
+   arrives moves nothing. Numbers are monospace. */
+
+.polls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.polls__title {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-4);
+}
+
+.polls__earlier {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.polls__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.poll-card,
+.poll-new,
+.poll-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+}
+
+.poll-card[hidden],
+.poll-new[hidden] {
+  display: none;
+}
+
+.poll-card.is-open {
+  background: color-mix(in oklab, var(--accent-soft) 45%, var(--surface));
+  border-color: var(--accent-border);
+}
+
+.poll-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px; /* End poll's height (the standard's sm), kept once it is hidden */
+}
+
+.poll-card__eyebrow,
+.poll-result__kind {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.poll-card.is-closed .poll-card__eyebrow {
+  color: var(--text-4);
+}
+
+.poll-card__q,
+.poll-result__q {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.poll-card__by {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.poll-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 8px 1px 6px;
+  font-size: 11px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.poll-ref .icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.poll-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.poll-card__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.poll-card__foot {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.poll-card__meaning {
+  margin: 0;
+  min-height: 18px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ---- a poll's options: each a button of the standard, lit by aria-pressed for your vote,
+   with its share drawn behind its words; once the poll closes it is off (recoloured) and your vote
+   keeps its line. A kept result draws the same row as a plain box (.poll-opt__row) */
+
+.poll-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poll-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.poll-opt__button {
+  justify-content: space-between;
+  width: 100%;
+  overflow: hidden;
+  text-align: start;
+  white-space: normal; /* a long option wraps */
+}
+
+/* a kept result: the option's box, drawn without being a button */
+.poll-opt__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ctl-md);
+  padding: 0 var(--ctl-pad-md);
+  font: var(--ctl-weight) var(--ctl-font-md) / 1.2 var(--font-sans);
+  color: var(--text);
+  background: var(--btn-2-bg);
+  border: 1px solid var(--btn-2-line);
+  border-radius: var(--ctl-radius-md);
+}
+
+.poll-opt__bar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* the share: opaque, mixed into the secondary's fill */
+.poll-opt__bar i {
+  display: block;
+  height: 100%;
+  background: color-mix(in oklab, var(--accent) 22%, var(--btn-2-bg));
+  transition: width 0.3s var(--ease);
+}
+
+.poll-opt__label {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.poll-opt__count {
+  position: relative;
+  flex: none;
+  min-width: 2ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the faces of who chose it: a row of its own, kept even when empty */
+.poll-opt__who {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  overflow: hidden;
+}
+
+.poll-opts.is-anon .poll-opt__who {
+  display: none;
+}
+
+.poll-opt__more {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+/* ---- poker and fist of five: each card a button of the standard (lg), lit by aria-pressed */
+
+.poll-deck {
+  display: grid;
+  gap: 6px;
+}
+
+.poll-deck--poker {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.poll-deck--fist {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.poll-deck__card {
+  min-width: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.poll-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poll-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 44px;
+}
+
+.poll-person__value {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.poll-person.has-voted .poll-person__value {
+  color: var(--text);
+  border-color: var(--accent-border);
+}
+
+.poll-person__value .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--success);
+}
+
+.poll-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 88px;
+  visibility: hidden;
+}
+
+.poll-stats.is-shown {
+  visibility: visible;
+}
+
+.poll-result .poll-stats {
+  min-height: 0;
+}
+
+.poll-stats p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.poll-stats__numbers {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.poll-stats__read {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---- starting one */
+
+/* the kind: the standard's segmented control, across the card */
+.poll-kinds {
+  display: grid;
+}
+
+.poll-kinds__kind {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poll-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.poll-field__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+/* the question, the options and the picker are the standard's fields (.input) */
+
+.poll-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.poll-choices[hidden],
+.poll-ref-pick[hidden],
+.poll-new .poll-card__note[hidden] {
+  display: none;
+}
+
+.poll-optlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poll-optlist__item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.poll-optlist__remove {
+  flex: none; /* the standard's quiet icon button */
+}
+
+.poll-add {
+  align-self: flex-start;
+}
+
+/* Hide who voted: the standard's check in its row, the hint under the words */
+.poll-anon {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.poll-anon__hint {
+  grid-column: 2;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+/* ---- what a closed poll left */
+
+.poll-result {
+  gap: 8px;
+}
+
+.poll-result__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.poll-result__time {
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.poll-result__q {
+  font-size: 14px;
+}
+
+/* in a call's notes: the cards sit in a column the page can read */
+.notes-polls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.notes-polls__empty {
+  margin: 0;
+  color: var(--text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poll-opt__bar i {
+    transition: none;
+  }
+}
+
+.poll-ref__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poll-card__q:focus {
+  outline: none;
+}
+
+/* the tab's content may be taller than the panel: the scrollbar's room is kept, so a card never
+   gets narrower when one is needed (a poll that closes brings the composer back under it) */
+.call-ins--polls {
+  scrollbar-gutter: stable;
+}

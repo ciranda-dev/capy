@@ -1,0 +1,734 @@
+/* What every view shares: the reset, the app frame, toasts and tooltips (the controls are in
+   buttons-btn.css).
+   Each view's own styles live in its file (onboarding, chat, composer, call, settings) */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* The page is the window, never more, so the window has nothing to scroll. Its overflow (html's, which
+   goes to the window) is hidden, but code still scrolls a hidden box: what lay past the app made the page
+   16 px taller than the window (the screen reader's lines after it in the body, each a <p> 1 px high
+   under its 15 px margin), and a scroll asked inside (a reply's quote taking the messages to its
+   message) took the window down too. The body clips instead: the window's size, it holds what is placed
+   absolutely in it (relative) and is no box that scrolls (clip, not hidden), so nothing in it makes the
+   page taller than the window */
+html {
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  overflow: clip;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* App frame: one view at a time. #app[data-view] is set by app.js */
+.app {
+  height: 100%;
+}
+
+.view {
+  display: none;
+  height: 100%;
+}
+
+.app[data-view='onboarding'] .view--onboarding,
+.app[data-view='settings'] .view--settings {
+  display: block;
+}
+
+.app[data-view='main'] .view--main {
+  display: flex;
+}
+
+/* The main view is the window's size, and nothing in it scrolls the window. What would go past it is cut
+   instead of growing the page, and the view is no box that scrolls (clip, not hidden), so
+   scrollIntoView() and focus() inside it move only the boxes that scroll (a list, the call's side
+   panel), never the call's header, stage and bar out of the window */
+.view--main {
+  overflow: clip;
+}
+
+/* The main view: sidebar and a pane that shows the chat or the call */
+.view--main > .pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.pane > .pane__chat,
+.pane > .pane__call,
+.pane > .pane__notes,
+.pane > .pane__upcoming {
+  display: none;
+  height: 100%;
+}
+
+.pane[data-pane='chat'] > .pane__chat,
+.pane[data-pane='call'] > .pane__call,
+.pane[data-pane='notes'] > .pane__notes,
+.pane[data-pane='upcoming'] > .pane__upcoming {
+  display: flex;
+}
+
+/* Capy's select: the closed box is .input.input--select, the list that opens under it is the app's .menu
+   (buttons-menus.css). Here only what is the select's own: the list sits over the menus (55) and the dialogs
+   (50), since a dialog's own fields open it, and scrolls when it is long; it never moves what is below it */
+.capy-select__button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: start;
+  cursor: pointer;
+}
+
+.capy-select__button:disabled {
+  cursor: not-allowed;
+}
+
+.capy-select__list {
+  z-index: 60;
+  max-height: min(320px, calc(100vh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.capy-select__flag {
+  flex: none;
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* What is left near a field's limit, and how much is over past it (js/ui/limit.js). Its line is there
+   before it says anything, so saying it moves nothing */
+.limit-note {
+  display: block;
+  min-height: 18px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-3);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.limit-note.is-over {
+  color: var(--danger);
+}
+
+/* A field edited in place: its line floats under it, over what is below, so nothing moves */
+.limit-wrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.limit-wrap > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.limit-wrap > .limit-note {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  z-index: 2;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0 6px;
+  background: var(--surface-2, var(--surface));
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.limit-wrap > .limit-note:empty {
+  display: none;
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  font: 600 11px var(--font-mono);
+  color: var(--text-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+/* The sidebars' lockup: the capybara mark and the Beta tag, no wordmark (the mark says Capy; the row is
+   named "Capy Beta" for screen readers). The tag is the word alone in mono, as Capy's eyebrows are set,
+   centred on the mark: no box, so nothing competes with the row's buttons or the update chip that takes
+   its place */
+.lockup {
+  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.lockup__beta {
+  flex: none;
+  padding-top: 1px; /* the mark's face sits a hair below its centre */
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* The BETA tag next to the app's name (onboarding) */
+.beta {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-inline-start: 8px;
+  padding: 0 7px;
+  vertical-align: middle;
+  font: 700 10px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+}
+
+/* Avatars: a circle in one of the five looks, with the name's first letter */
+.avatar {
+  --avatar-size: 40px;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--avatar-size) * 0.42);
+  font-weight: 700;
+  color: var(--avatar-ink);
+  background: var(--avatar-bg, var(--look-0));
+  border-radius: 50%;
+}
+
+.avatar--dark {
+  color: var(--accent);
+  background: var(--surface-selected);
+}
+
+/* a profile photo covers the letter, inside a thin ring of the person's look: the avatar's own colour,
+   left showing around it */
+.avatar--photo {
+  color: transparent;
+}
+
+/* A picture opens full size where an avatar says `zoom`, a photo or a letter. On hover a veil with a
+   magnifier lies over it: it is drawn inside the avatar's own circle, so no box changes size */
+.avatar[data-zoom] {
+  cursor: zoom-in;
+}
+
+.avatar[data-zoom]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(10, 8, 20, 0.42)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E")
+    center / 42% no-repeat;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease);
+  pointer-events: none;
+}
+
+.avatar[data-zoom]:hover::after,
+.avatar[data-zoom]:focus-visible::after {
+  opacity: 1;
+}
+
+.avatar[data-zoom] .avatar__online {
+  z-index: 1; /* the status dot stays above the veil: it is the status's, not the photo's */
+}
+
+.avatar[data-zoom='button']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.avatar__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: clamp(1.5px, calc(var(--avatar-size) * 0.05), 3px);
+  object-fit: cover;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* online dot, bottom right, cut out of whatever is behind */
+.avatar__online {
+  position: absolute;
+  inset-inline-end: -1px;
+  bottom: -1px;
+  width: 30%;
+  height: 30%;
+  min-width: 10px;
+  min-height: 10px;
+  background: var(--success);
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+}
+
+/* the status on the dot: green while active, amber while away, red while busy */
+.avatar__online--away {
+  background: var(--warning);
+}
+
+.avatar__online--busy {
+  background: var(--danger);
+}
+
+/* Invisible, a hollow grey ring, only ever on your own avatar (others see no dot) */
+.avatar__online--invisible {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--text-4);
+}
+
+/* Toast: one short line at the bottom centre, like Telegram's */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 20;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: min(520px, calc(100vw - 48px));
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  pointer-events: auto;
+  animation: toast-in 0.18s var(--ease);
+}
+
+.toast--leaving {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.18s ease-in,
+    transform 0.18s ease-in;
+}
+
+/* Its action is a small quiet button: the toast keeps the height of a line with one */
+.toast:has(.toast__action) {
+  padding-block: 4px;
+  padding-inline-end: 6px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Tooltip next to a control, e.g. what is coming soon */
+.tip {
+  position: fixed;
+  z-index: 30;
+  max-width: 260px;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+}
+
+/* A label that keeps the width of its longest variant: the variants sit in the same grid
+   cell, so the box is as wide as the longest of them and nothing beside it moves when
+   the label changes (js/ui/fit.js) */
+.fit {
+  display: inline-grid;
+  align-items: center;
+  justify-items: start;
+}
+
+.fit__v {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.fit__v.is-off {
+  visibility: hidden;
+}
+
+/* The label of a variant that isn't shown is drawn by the CSS, so it takes the room
+   without being text in the page */
+.fit__v.is-off::before {
+  content: attr(data-label);
+}
+
+/* A note's line, kept empty until it is needed */
+.fit-line {
+  min-height: 1.5em;
+}
+
+/* A section the user opens (js/ui/disclosure.js): a summary row with a chevron over a body
+   that grows from no height to its own. Only the height moves, and only on a click */
+.disclosure__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.disclosure__summary {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 2px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.disclosure__summary:hover {
+  color: var(--text);
+}
+
+.disclosure__summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.disclosure__label {
+  min-width: 0;
+}
+
+.disclosure__summary > .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-4);
+  transition: transform 0.18s ease;
+}
+
+.disclosure.is-open > .disclosure__head .disclosure__summary > .icon {
+  transform: rotate(180deg);
+}
+
+.disclosure__extra {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.disclosure__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+}
+
+.disclosure.is-open > .disclosure__body {
+  grid-template-rows: 1fr;
+}
+
+/* opened from elsewhere and brought into view (the call's More → Breakout rooms): whole at once,
+   so it is measured as it will be */
+.disclosure.is-instant > .disclosure__body {
+  transition: none;
+}
+
+.disclosure__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.disclosure:not(.is-open) > .disclosure__body > .disclosure__inner {
+  visibility: hidden;
+}
+
+/* A counter or a timer: the digits don't move when they change */
+.fit-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The counters and timers of every view: the digits keep their width as they change, so
+   what sits beside them doesn't move */
+.bubble__time,
+.room-row__time,
+.rail-room__badge,
+.call__time,
+.call-dock__time,
+.call-ins__time,
+.call-ins__count,
+.speak__count,
+.call-hands__count,
+.call-msg__time,
+.notes-turn__time,
+.notes-agenda__count,
+.upcoming-row__time,
+.who__count,
+.ask__count,
+.ask-hit__time,
+.members__count,
+.pinned__count,
+.voice-rec__time,
+.voice__time {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+
+  .toast--leaving {
+    transition: none;
+  }
+
+  .avatar[data-zoom]::after,
+  .disclosure__body,
+  .disclosure__summary > .icon {
+    transition: none;
+  }
+}
+
+/* One item of a list that couldn't be drawn (ui/broken.js): a muted line in its place */
+.broken-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  color: var(--text-3);
+  font-size: 13px;
+  font-style: italic;
+  list-style: none;
+}
+
+.broken-item .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* A snap of Capy whose microphone or camera plug isn't connected (ui/snap-note.js): a calm note where the
+   device failed, with the place in Ubuntu's Settings and the terminal's commands behind a disclosure.
+   The accent's tone, not an error's: nothing is broken, a switch is off */
+.snap-slot[hidden] {
+  display: none;
+}
+
+.snap-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 14px;
+}
+
+.snap-note__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+
+.snap-note__icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.snap-note__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.snap-note__title,
+.snap-note__how {
+  margin: 0;
+}
+
+.snap-note__title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.snap-note__terminal .disclosure__summary {
+  flex: 0 1 auto;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.snap-note__command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-block-start: 6px;
+}
+
+.snap-note__code {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.snap-note__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-block-start: -4px;
+  margin-inline-end: -6px;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.snap-note__close:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.snap-note__close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.snap-note__close .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Where it goes: over the composer's field, under Settings' and the camera panel's lines */
+.composer__snap {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+.av-snap {
+  margin-block-start: 8px;
+}
+
+/* The camera panel's line says it calmly too, while the note is there */
+.recorder:has(.recorder__snap:not([hidden])) .recorder__status {
+  color: var(--text-2);
+}

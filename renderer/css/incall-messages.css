@@ -1,0 +1,485 @@
+/* In the call: the Messages tab, live captions and who asks to join */
+
+/* ---- The Messages tab: the list scrolls, the composer stays at the bottom */
+.call-ins--messages {
+  overflow: hidden;
+  padding-bottom: 18px;
+}
+
+.call-ins--messages .call-ins__content {
+  min-height: 0;
+}
+
+.call-msgs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.call-msgs__head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.call-msgs__title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.call-msgs__open {
+  flex: none; /* Open room: the standard's small secondary */
+}
+
+.call-msgs__list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 0 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.call-msgs__list > .call-ins__empty {
+  margin-top: auto;
+}
+
+.call-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 12px;
+}
+
+/* Few messages: they sit at the bottom, by the composer */
+.call-msg:first-child {
+  margin-top: auto;
+}
+
+.call-msg.is-grouped {
+  padding-top: 3px;
+}
+
+.call-msg__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.call-msg__head .avatar {
+  flex: none;
+  font-size: 9px;
+}
+
+.call-msg__who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.call-msg__time {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.call-msg__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-inline-start: 28px;
+}
+
+.call-msg__text.call-msg__text--gone {
+  font-style: italic;
+  color: var(--text-4);
+}
+
+.call-msg__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.call-msg__chip {
+  max-width: 100%;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 0;
+  padding-inline: 10px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.call-msg__chip-icon {
+  flex: none;
+}
+
+.call-msg__chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: isolate; /* a file's name doesn't pull the emoji beside it */
+}
+
+/* The composer is the standard's .input around its round buttons, with a pill's ends so they sit in round corners */
+.call-msgs__composer {
+  --_r: 24px;
+  position: relative;
+  flex: none;
+  gap: 4px;
+  padding: 3px;
+}
+
+/* Under the call's composer, what is left of a message near its limit */
+.call-msgs__limit.limit-note {
+  margin: 2px 12px 0;
+}
+
+.call-msgs__composer.is-tall {
+  align-items: flex-end;
+}
+
+.call-msgs__input {
+  min-height: 40px; /* as tall as the buttons, so one line sits on their middle */
+  max-height: 120px;
+  padding-block: 10px;
+  padding-inline: 4px;
+  line-height: 20px;
+  resize: none;
+  overflow-y: hidden; /* no scrollbar until the text is taller than its 120px */
+}
+
+.call-msgs__composer.is-tall .call-msgs__input {
+  overflow-y: auto;
+}
+
+/* The emoji button is lit while its picker is open (aria-expanded), as the room composer's is */
+.call-msgs__icon[aria-expanded='true'] {
+  --_bg: var(--btn-on-bg);
+  --_bg-hover: var(--btn-on-bg);
+  --_line: var(--btn-on-line);
+  --_ink: var(--btn-on-ink);
+  --_ink-hover: var(--btn-on-ink);
+}
+
+.call-msgs__icon,
+.call-msgs__send {
+  flex: none;
+}
+
+.call-msgs__picker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  max-height: 210px;
+  padding: 8px;
+  overflow-y: auto;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+}
+
+.call-msgs__picker[hidden] {
+  display: none;
+}
+
+.call-msgs__emoji {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 20px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.call-msgs__emoji:hover,
+.call-msgs__emoji:focus-visible {
+  background: var(--surface-2);
+}
+
+/* ---- Captions over the stage: a line per speaker, the newest at the bottom */
+.call-captions {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 4;
+  width: min(780px, calc(100% - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.call-captions__notice {
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+}
+
+.call-captions[hidden] {
+  display: none;
+}
+
+.call-captions__hint {
+  align-self: center;
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--text-3);
+  background: color-mix(in oklab, var(--bg) 80%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.call-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 16px;
+  background: color-mix(in oklab, var(--bg) 84%, transparent);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+  animation: call-caption-in 0.25s var(--ease);
+  transition: opacity 0.4s ease;
+}
+
+.call-caption.is-leaving {
+  opacity: 0;
+}
+
+@keyframes call-caption-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.call-caption .avatar {
+  flex: none;
+  margin-top: 1px;
+  font-size: 12px;
+}
+
+.call-caption__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.call-caption__text {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.call-caption__who {
+  margin-inline-end: 8px;
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+
+.call-caption.is-translated .call-caption__who::after {
+  content: ' · translated';
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-4);
+}
+
+/* What was said, under its translation: on hover */
+.call-caption__said {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.call-caption:hover .call-caption__said {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-float {
+    animation-duration: 1.4s;
+  }
+
+  .call-react,
+  .call__hand,
+  .call-caption {
+    animation: none;
+  }
+}
+
+/* Ask to join: who waits, on top of the side panel for the owner and admins; Deny then Admit in each row */
+.call-asks {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--success) 30%, var(--border));
+  border-radius: 14px;
+}
+
+.call-asks__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.call-asks__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.call-asks__title .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--success);
+}
+
+.call-asks__count {
+  min-width: 22px;
+  padding: 2px 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--success);
+  background: var(--success-soft);
+  border-radius: var(--radius-pill);
+}
+
+.call-asks__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call-asks__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.call-asks__row .avatar {
+  flex: none;
+  font-size: 11px;
+}
+
+.call-asks__who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.call-asks__older {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-3);
+}
+
+.call-asks__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.call-asks__deny {
+  margin-inline-start: auto;
+}
+
+.call-asks__more {
+  padding-inline-start: 26px;
+}
+
+.call-asks__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* The header's chip: one who asks with Deny and Admit, or how many and Show; a dot marks one not seen yet */
+.shelf-chip.call-asks-chip {
+  position: relative;
+  padding-inline: 6px;
+}
+
+.call-asks-chip__faces {
+  display: inline-flex;
+}
+
+.call-asks-chip__faces .avatar + .avatar {
+  margin-inline-start: -8px;
+  box-shadow: 0 0 0 2px var(--surface-raised);
+}
+
+.shelf-chip.call-asks-chip.is-new::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--panel);
+}

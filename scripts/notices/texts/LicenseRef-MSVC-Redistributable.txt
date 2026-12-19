@@ -1,0 +1,9 @@
+Microsoft Visual C++ runtime: vcruntime140.dll, vcruntime140_1.dll, msvcp140.dll, msvcp140_1.dll,
+msvcp140_2.dll, msvcp140_atomic_wait.dll, msvcp140_codecvt_ids.dll and concrt140.dll.
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+These files are Microsoft's. @qvac/fabric's Windows package places them beside its own libraries,
+as Microsoft's Distributable Code that the Microsoft Software License Terms of Visual Studio let a
+program redistribute with it. What they allow and forbid:
+https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
+https://visualstudio.microsoft.com/license-terms/

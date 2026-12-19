@@ -1,0 +1,325 @@
+/* Follow up: tasks in a call's notes and the meetings' insights */
+
+/* ---- In a call's notes */
+.notes-section__hint {
+  margin-inline-start: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-4);
+}
+
+.notes-action--live.is-done .notes-action__task {
+  color: var(--text-4);
+  text-decoration: line-through;
+}
+
+.notes-action__due.is-late {
+  color: var(--danger);
+}
+
+.notes-turn.is-found {
+  margin-inline-start: -14px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--accent);
+}
+
+.notes-turn__found {
+  color: var(--text);
+  background: color-mix(in oklab, var(--accent-strong) 30%, transparent);
+  border-radius: 4px;
+  box-decoration-break: clone;
+}
+
+/* ---- Meetings' insights: the room's meetings one by one, and a repeating one over time */
+.insights > * {
+  flex: none;
+}
+
+.ins {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ins__label {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.ins__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ins-series,
+.ins-meeting,
+.ins-you {
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.ins-series {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ins-series__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ins-series__title {
+  margin: 0;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ins-series__freq,
+.ins-series__facts,
+.ins-meeting__facts,
+.ins-meeting__who,
+.ins-you__note,
+.ins-you__bits {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.ins-series__facts {
+  margin: 0;
+}
+
+/* The latest six, oldest first: a bar each for how long it ran, a line where it was to end */
+.ins-bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 110px;
+}
+
+.ins-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  font: inherit;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ins-bar__track {
+  flex: none;
+  height: 88px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.ins-bar:hover .ins-bar__fill {
+  background: var(--accent-hover);
+}
+
+.ins-bar__fill {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  border-radius: 5px 5px 2px 2px;
+}
+
+.ins-bar__fill--over {
+  background: var(--warning);
+}
+
+.ins-bar__day {
+  flex: none;
+  height: 14px;
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ins-bars__planned {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed var(--text-4);
+  pointer-events: none;
+}
+
+.ins-people {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ins-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.ins-person .avatar {
+  flex: none;
+}
+
+.ins-person__name {
+  flex: 0 1 96px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ins-share {
+  flex: 1;
+  min-width: 24px;
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.ins-share__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.ins-person__pct {
+  flex: none;
+  width: 36px;
+  font-size: 12px;
+  text-align: end;
+  color: var(--text-3);
+}
+
+.ins-person__quiet {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.ins-meeting {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ins-meeting:hover {
+  background: var(--surface-2);
+}
+
+.ins-meeting__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ins-meeting__title {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ins-meeting__when {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.ins-split {
+  display: flex;
+  height: 6px;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.ins-split__part {
+  min-width: 3px;
+}
+
+.ins-you__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ins-you__row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 6px 4px;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ins-you__row:hover {
+  background: var(--surface-2);
+}
+
+.ins-you__when {
+  grid-row: span 2;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.ins-you__title {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ins-you__note {
+  margin: 0;
+}

@@ -1,0 +1,190 @@
+/* ---------- Audio & video: device pickers, the mic meter, the camera preview ---------- */
+
+/* A picker with its tile: the standard's .input--lg (48px, the room its 32px tile needs); here only placement */
+.av-select {
+  position: relative;
+  cursor: pointer;
+}
+
+/* the tile sits as far from the box's start as from its top and bottom (7px) */
+.av-select__tile {
+  width: 32px;
+  height: 32px;
+  margin-inline-start: -7px;
+  border-radius: var(--ctl-radius-sm);
+}
+
+/* The whole box opens the list: the button's corner is stretched to the box's edges */
+.av-select__control::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.av-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.av-test {
+  flex: none;
+}
+
+.av-row .av-hint,
+.av-hint {
+  margin: 0;
+}
+
+.av-missing {
+  margin-top: -6px;
+  color: var(--warning);
+}
+
+/* The mic's level: a row of segments that light up green, like a mixer's meter */
+.av-meter {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.av-level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.av-level__track {
+  --level: 0;
+  position: relative;
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: 999px;
+  mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px);
+}
+
+.av-level__fill {
+  position: absolute;
+  inset-block: 0 0;
+  inset-inline: 0 auto;
+  width: calc(var(--level) * 100%);
+  background: var(--success);
+  transition: width 0.06s linear;
+}
+
+.av-meter:not(.is-live) {
+  opacity: 0.55;
+}
+
+/* The camera, mirrored the way you see yourself in a mirror */
+.av-preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: min(100%, 560px);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      color-mix(in oklab, var(--text) 4%, transparent),
+      transparent 60%
+    ),
+    var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.av-preview__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.av-preview.is-live .av-preview__video {
+  opacity: 1;
+}
+
+.av-preview__shade {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.av-preview.is-live .av-preview__shade {
+  display: none;
+}
+
+.av-preview__shade .icon {
+  width: 30px;
+  height: 30px;
+  color: var(--text-4);
+}
+
+.av-preview.is-off .av-preview__shade .icon {
+  color: var(--danger);
+}
+
+.av-preview__title {
+  display: none;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.av-preview.is-off .av-preview__title {
+  display: block;
+}
+
+.av-preview__text {
+  max-width: 380px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.av-preview__badge {
+  position: absolute;
+  inset-inline-start: 14px;
+  bottom: 14px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.av-preview.is-live .av-preview__badge {
+  opacity: 1;
+}
+
+.av-note {
+  margin: -6px 0 0;
+  font-size: 13px;
+  color: var(--text-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-level__fill,
+  .av-preview__video,
+  .av-preview__badge {
+    transition: none;
+  }
+}

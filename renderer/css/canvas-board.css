@@ -1,0 +1,347 @@
+/* The canvas: a dark dotted board with floating panels, the tools, the problem and the pieces */
+
+.cv {
+  container: cv / inline-size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cv:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+.cv__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: default;
+}
+
+.cv[data-tool='hand'] .cv__svg {
+  cursor: grab;
+}
+
+.cv.is-panning .cv__svg {
+  cursor: grabbing;
+}
+
+.cv[data-tool='rect'] .cv__svg,
+.cv[data-tool='ellipse'] .cv__svg,
+.cv[data-tool='diamond'] .cv__svg,
+.cv[data-tool='arrow'] .cv__svg,
+.cv[data-tool='line'] .cv__svg,
+.cv[data-tool='sticky'] .cv__svg,
+.cv[data-tool='pen'] .cv__svg {
+  cursor: crosshair;
+}
+
+.cv[data-tool='text'] .cv__svg {
+  cursor: text;
+}
+
+.cv[data-tool='eraser'] .cv__svg {
+  cursor: cell;
+}
+
+.cv-el.is-editing text {
+  visibility: hidden; /* the text box shows it while you type */
+}
+
+.cv__handle {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+
+.cv__handle[data-handle='n'],
+.cv__handle[data-handle='s'] {
+  cursor: ns-resize;
+}
+
+.cv__handle[data-handle='e'],
+.cv__handle[data-handle='w'] {
+  cursor: ew-resize;
+}
+
+.cv__handle[data-handle='nw'],
+.cv__handle[data-handle='se'] {
+  cursor: nwse-resize;
+}
+
+.cv__handle[data-handle='ne'],
+.cv__handle[data-handle='sw'] {
+  cursor: nesw-resize;
+}
+
+.cv__handle[data-handle='end'] {
+  cursor: move;
+}
+
+.cv__marquee {
+  fill: color-mix(in oklab, var(--accent) 10%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.cv__cursor {
+  pointer-events: none;
+  transition: transform 0.08s linear;
+}
+
+/* Floating panels: opaque with no blur behind, as a button over a blurred translucent layer greys out on Windows */
+.cv__toolbar,
+.cv__palette,
+.cv__problem,
+.cv__timer,
+.cv__style,
+.cv__corner,
+.cv__history,
+.cv__shortcuts {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cv__top {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
+  bottom: 70px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.cv__top > * {
+  pointer-events: auto;
+}
+
+.cv__left {
+  margin-block-start: var(--retro-h, 0px);
+  flex: 0 1 300px;
+  min-width: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.cv__left > * {
+  pointer-events: auto;
+}
+
+.cv__spacer {
+  flex: 1;
+  pointer-events: none;
+}
+
+/* The tools, bottom centre; undo and redo, bottom left */
+.cv__toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 220px);
+  padding: 5px;
+  overflow-x: auto;
+  transform: translateX(-50%);
+  scrollbar-width: none;
+}
+
+.cv__toolbar > .btn {
+  flex: none;
+}
+
+.cv__history {
+  position: absolute;
+  inset-inline-start: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+}
+
+.cv__right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv__piece:focus-visible,
+.cv__swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cv__icon {
+  width: 19px;
+  height: 19px;
+}
+
+/* More tools: one width whatever tool the slot shows; lit (.is-on) while the tool is one of More's */
+.cv__btn--more-tools.btn--icon {
+  width: 44px;
+  gap: 1px;
+}
+
+.cv__slot {
+  display: grid;
+}
+
+/* the caret: smaller than the tool's icon, and it opens upwards, over the bar */
+.cv__btn--more-tools > .icon:last-child {
+  width: 11px;
+  height: 11px;
+  transform: rotate(180deg);
+}
+
+/* The interview's problem: what the candidate is asked to design */
+.cv__problem {
+  flex: none;
+  align-self: stretch;
+  padding: 10px 12px 12px;
+}
+
+.cv__problem-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cv__problem-label {
+  flex: 1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* folded, the chevron points along the line, to its end */
+.cv__btn--fold.is-folded .icon {
+  transform: rotate(-90deg);
+}
+
+:root[dir='rtl'] .cv__btn--fold.is-folded .icon {
+  transform: rotate(90deg);
+}
+
+.cv__problem-text {
+  margin: 6px 0 0;
+  max-height: 160px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  color: var(--text);
+  cursor: text;
+  user-select: text;
+}
+
+.cv--read .cv__problem-text {
+  cursor: default;
+}
+
+.cv__problem-text.is-empty {
+  color: var(--text-4);
+}
+
+/* The standard's field, placed here, and taller on demand (over textarea.input's resize: none) */
+.cv__problem .cv__problem-input {
+  margin-top: 6px;
+  resize: vertical;
+}
+
+/* The system design pieces */
+.cv__palette {
+  width: 204px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  scrollbar-width: thin;
+}
+
+.cv__palette[hidden] {
+  display: none;
+}
+
+.cv__palette-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cv__palette-group {
+  margin: 10px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.cv__palette-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.cv__piece {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: start;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  cursor: grab;
+}
+
+.cv__piece span {
+  min-width: 0;
+}
+
+.cv__piece .cv__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--piece);
+}
+
+.cv__piece:hover {
+  color: var(--text);
+  border-color: color-mix(in oklab, var(--piece) 55%, var(--border));
+  background: color-mix(in oklab, var(--piece) 8%, var(--surface));
+}

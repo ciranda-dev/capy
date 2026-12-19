@@ -1,0 +1,344 @@
+/* A call's shared notes: the call panel's Notes tab and the call's notes tab. A document of
+   lines (heading, text, bullet, checkbox), each with a rail in the colour of whoever edited it
+   last. Nothing moves when people write: the status line, the list and the add button keep
+   their room, a line's name tag and menu are drawn over it, never beside it. */
+
+.notes-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.notes-doc__bar {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.notes-doc__status {
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.notes-doc__list {
+  min-height: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-doc__add {
+  align-self: flex-start;
+}
+
+.notes-start__choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.notes-line {
+  --by: var(--look-0);
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto auto;
+  align-items: start;
+  column-gap: 8px;
+  min-height: 30px;
+  padding-block: 3px;
+  padding-inline: 10px 34px;
+  border-radius: 8px;
+}
+
+.notes-line::before {
+  content: '';
+  position: absolute;
+  inset-block: 5px 5px;
+  inset-inline: 0 auto;
+  width: 2px;
+  background: var(--by);
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+.notes-line:hover,
+.notes-line:focus-within {
+  background: var(--surface);
+}
+
+.notes-line.is-locked {
+  background: color-mix(in oklab, var(--accent-soft) 45%, transparent);
+}
+
+.notes-line.is-locked::before {
+  opacity: 1;
+}
+
+.notes-line__mark:not(.check) {
+  width: 20px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.notes-line--heading,
+.notes-line--text {
+  grid-template-columns: 0 minmax(0, 1fr) auto auto;
+}
+
+.notes-line--heading .notes-line__mark,
+.notes-line--text .notes-line__mark {
+  visibility: hidden;
+}
+
+.notes-line__mark.is-bullet::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: var(--text-3);
+  border-radius: 50%;
+}
+
+.notes-line__check {
+  margin-top: 2px;
+}
+
+.notes-line__text {
+  field-sizing: content;
+  width: 100%;
+  min-height: 22px;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 22px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.notes-line__text::placeholder {
+  color: transparent;
+}
+
+.notes-line__text:focus::placeholder {
+  color: var(--text-4);
+}
+
+.notes-line--heading .notes-line__text {
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.notes-line--heading {
+  margin-top: 6px;
+}
+
+.notes-line.is-done .notes-line__text {
+  color: var(--text-4);
+  text-decoration: line-through;
+}
+
+.notes-line__owner {
+  display: inline-flex;
+  margin-top: 2px;
+}
+
+.notes-line__task {
+  display: inline-flex;
+  margin-top: 3px;
+  color: var(--success);
+}
+
+.notes-line__task .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Who last edited a line, or is typing in it: drawn over the line's top right, on hover or
+   focus, and all the time while someone is typing */
+.notes-line__tag {
+  position: absolute;
+  top: -9px;
+  inset-inline-end: 6px;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  max-width: 70%;
+  padding-block: 1px;
+  padding-inline: 3px 7px;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.notes-line:hover .notes-line__tag,
+.notes-line:focus-within .notes-line__tag,
+.notes-line__tag.is-typing {
+  display: inline-flex;
+}
+
+.notes-line__tag.is-typing {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.notes-line__tag .avatar {
+  flex: none;
+}
+
+/* The line's options: the standard's small quiet icon button, drawn over the line's end (in
+   the room its padding keeps for it), there while the line is under the pointer or the focus */
+.notes-line__more {
+  position: absolute;
+  top: -1px;
+  inset-inline-end: 0;
+  display: none;
+}
+
+.notes-line:hover .notes-line__more,
+.notes-line:focus-within .notes-line__more,
+.notes-line__more[aria-expanded='true'] {
+  display: inline-flex;
+}
+
+.notes-line__more[hidden] {
+  display: none !important;
+}
+
+.notes-menu,
+.notes-people {
+  position: absolute;
+  top: 100%;
+  inset-inline-end: 0;
+  z-index: 5;
+  min-width: 170px;
+  margin: 2px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-line);
+  border-radius: var(--ctl-radius-lg);
+  box-shadow: var(--shadow-pop);
+}
+
+.notes-people {
+  inset-inline-end: auto;
+  inset-inline-start: 28px;
+}
+
+.notes-menu__item {
+  width: 100%;
+}
+
+.notes-start {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notes-start[hidden],
+.notes-doc__list[hidden] {
+  display: none;
+}
+
+.notes-start__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.notes-start__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.notes-start__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px;
+}
+
+.notes-start__choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  font: inherit;
+  text-align: start;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.notes-start__choice:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-2);
+}
+
+.notes-start__choice b {
+  font-size: 13px;
+}
+
+.notes-start__choice span {
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.notes-start__blank {
+  align-self: flex-start;
+}
+
+.notes-shared {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notes-shared__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notes-shared__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-line {
+    transition: none;
+  }
+}
+
+/* what is left of the line being typed near its limit, at the bar's end */
+.notes-doc__limit.limit-note {
+  min-height: 0;
+  margin: 0;
+  margin-inline-start: auto;
+}

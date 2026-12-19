@@ -1,0 +1,237 @@
+/* The line under a message that has replies, and the thread's side panel. The panel is one of the room's side panels (.members), so it takes their width; only what is inside it is its own. Nothing here changes size when a reply comes: the line has a fixed height, the head and the composer are fixed, and the middle scrolls */
+
+/* The line under a message: faces, "3 replies · 2 min", what is new */
+.thread-line {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  max-width: 100%;
+  margin: 1px 0 3px;
+  padding-block: 0;
+  padding-inline: 5px 10px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--accent);
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.thread-line:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.thread-line:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.thread-line__faces {
+  display: inline-flex;
+  align-items: center;
+}
+
+.thread-line__faces .avatar {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+  box-shadow: 0 0 0 2px var(--surface-raised);
+}
+
+.thread-line__faces .avatar + .avatar {
+  margin-inline-start: -7px;
+}
+
+.thread-line__count {
+  font-weight: 650;
+}
+
+.thread-line__dot,
+.thread-line__when {
+  color: var(--text-4);
+}
+
+.thread-line__dot {
+  margin-inline-start: -3px;
+}
+
+.thread-line__when {
+  min-width: 2.2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.thread-line__new {
+  flex: none;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.thread-line--unread .thread-line__count {
+  color: var(--accent-hover);
+}
+
+.thread-line__go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--text-4);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.thread-line:hover .thread-line__go,
+.thread-line:focus-visible .thread-line__go {
+  opacity: 1;
+}
+
+.thread-line__go .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The panel. The picker and the people list open out of its composer, over the room, so the
+   panel itself doesn't clip; its middle scrolls */
+.members.thread {
+  gap: 12px;
+  overflow: visible;
+}
+
+.thread__scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -18px;
+  padding: 0 18px;
+  overflow-y: auto;
+  overflow-anchor: none;
+}
+
+.thread__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 100%;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+}
+
+.thread .group__stack,
+.thread .group__stack-wrap {
+  max-width: calc(100% - 42px);
+}
+
+.thread .group--mine .group__stack-wrap {
+  max-width: 94%;
+}
+
+.thread .group--mine .group__stack {
+  max-width: 100%;
+}
+
+.thread__root {
+  margin: 0 0 4px;
+  padding-bottom: 12px;
+}
+
+.thread__divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 6px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.thread__divider::before,
+.thread__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.thread__divider::before {
+  flex: none;
+  width: 8px;
+}
+
+.thread__empty {
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+.thread__tools {
+  z-index: 3;
+}
+
+.thread__tools[hidden] {
+  display: none;
+}
+
+.thread__note {
+  flex: none;
+  margin: 0;
+}
+
+/* Its composer: the room's, with the room's controls in the same sizes. One row of the check, one of the field */
+.composer--thread {
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+}
+
+/* "Also send to the room": a row that is its check's label (.check-row, a native .check) */
+.thread-also {
+  flex: 1 0 100%;
+  color: var(--text-2);
+}
+
+/* The row above the reply's field also says what is left of it near its limit */
+.thread-top {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.thread-top > .thread-also {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.thread-top > .limit-note {
+  flex: none;
+  margin: 0;
+}
+
+.composer--thread .picker {
+  inset-inline-end: 0;
+  width: min(380px, calc(100vw - 40px));
+}
+
+.composer--thread .mention-list {
+  inset-inline-start: 0;
+  width: 100%;
+}

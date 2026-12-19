@@ -1,0 +1,450 @@
+/* A room's Files: the page view, files kept here, where an upload goes and drags of rows */
+
+/* ---- the page view */
+.files-page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.files-page__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+.crumbs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.crumbs .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--text-4);
+}
+.crumbs .is-here {
+  color: var(--text);
+}
+/* the find field: the standard's .input.input--search, a fixed width */
+.files-page__find {
+  flex: none;
+  width: 240px;
+}
+.files-page__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+/* Files go only between two members online at once: said under the page, always */
+.files-page__note {
+  flex: none;
+  margin: 0;
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+.folders {
+  flex: none;
+  width: 240px;
+  padding: 14px 10px;
+  border-inline-end: 1px solid var(--border);
+  overflow: auto;
+}
+.folders .frow {
+  min-height: 38px;
+  padding-block: 4px;
+}
+.folders .frow__folder {
+  width: 22px;
+  height: 24px;
+}
+.folders .frow__folder .icon {
+  width: 18px;
+  height: 18px;
+}
+.folders .frow__name {
+  font-weight: 500;
+}
+.folders .frow.is-selected .frow__name {
+  font-weight: 600;
+}
+.folders .frow__meta {
+  display: none;
+}
+.folders .frow__side {
+  display: none;
+}
+.ftable {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: auto;
+}
+.ftable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ftable th {
+  position: sticky;
+  top: 0;
+  padding: 12px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-4);
+  text-align: start;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.ftable td {
+  padding: 8px 14px;
+  font-size: 14px;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.ftable tr.is-selected td {
+  background: color-mix(in oklab, var(--surface-selected) 70%, transparent);
+}
+.ftable tr:hover td {
+  background: color-mix(in oklab, var(--surface-2) 60%, transparent);
+}
+.ftable td.c-check,
+.ftable th.c-check {
+  width: 36px;
+  padding-inline-end: 0;
+}
+.ftable .c-name {
+  min-width: 0;
+}
+.ftable .c-name .cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ftable .c-name .frow__name {
+  font-weight: 600;
+}
+.ftable .c-state {
+  color: var(--text-3);
+  font-size: 13px;
+}
+.ftable .c-state.is-down {
+  color: var(--text-2);
+}
+.ftable .c-state.is-failed {
+  color: var(--danger);
+}
+.ftable .c-state.is-here {
+  color: var(--success);
+}
+.ftable .c-size,
+.ftable .c-ver {
+  color: var(--text-3);
+  text-align: end;
+}
+.ftable .c-side {
+  width: 76px;
+}
+.ftable .c-side .frow__side {
+  justify-content: flex-end;
+}
+.ftable tr:hover .frow__more {
+  opacity: 1;
+}
+.ftable .ftable__who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.selbar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 18px;
+  margin: 0 auto;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 8px 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-pop);
+}
+.selbar__n {
+  margin-inline-end: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* the page takes the place of the messages and the side panels */
+.chat-body.is-files-page > :not(.files-page) {
+  display: none;
+}
+.files-page[hidden] {
+  display: none;
+}
+
+.crumbs button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.crumbs button:hover {
+  color: var(--text);
+}
+.ftable-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.ftable tr {
+  cursor: default;
+}
+.ftable .c-name .frow__folder {
+  width: 28px;
+  height: 32px;
+}
+.ftable .frow__more:focus-visible,
+.ftable tr.is-menu .frow__more {
+  opacity: 1;
+}
+.ftable__empty {
+  margin: 24px;
+  font-size: 14px;
+  color: var(--text-4);
+}
+.selbar[hidden] {
+  display: none;
+}
+/* columns that don't fit go: When and Version first */
+@media (max-width: 1000px) {
+  .ftable .c-when,
+  .ftable .c-ver {
+    display: none;
+  }
+}
+
+/* with Files open, a drag over the room shows the chat's target and Files' side by side, and
+   the one under the pointer lights */
+.chat-main > .drop.drop--both {
+  border: 2px dashed var(--border-muted);
+  animation: none; /* shown on every dragover: no fade to restart */
+}
+.chat-main > .drop.drop--on {
+  color: var(--accent-hover);
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent-soft) 70%, var(--bg));
+}
+
+/* Removed from Files, still on this computer: this person frees their own copy */
+.files-kept {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block-start: 12px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border);
+}
+
+.files-kept__title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.files-kept__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.files-kept__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files-kept__size {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+/* ---- where an upload goes, rows moved by a drag, the note's line and versions: no state change takes room */
+.files-dest {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-4);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.files-dest[hidden] {
+  display: none;
+}
+.files-dest__label {
+  flex: none;
+  margin-inline-end: 2px;
+}
+.files-dest .icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--text-4);
+}
+.files-dest__crumb {
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-3);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.files-dest__crumb:hover {
+  color: var(--text);
+}
+.files-dest__crumb.is-here {
+  color: var(--text);
+}
+.files-dest__crumb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* a drag of rows: what they'd go into lights, what goes fades; neither changes a size */
+.frow.is-drop,
+.files-dest__crumb.is-drop,
+.crumbs button.is-drop,
+.ftable tr.is-drop td {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.ftable tr.is-drop td {
+  box-shadow:
+    inset 0 2px 0 var(--accent),
+    inset 0 -2px 0 var(--accent);
+}
+.frow.is-dragged,
+.ftable tr.is-dragged td {
+  opacity: 0.5;
+}
+.files-dragimg {
+  position: fixed;
+  inset-block-start: -100px;
+  inset-inline-start: -1000px;
+  max-width: 240px;
+  padding: 6px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+/* the note and the line that takes its place share one cell */
+.files-panel__note,
+.files-page__note {
+  display: grid;
+}
+.files-panel__hint,
+.files-panel__said {
+  grid-area: 1 / 1;
+}
+.files-panel__said {
+  color: var(--text-2);
+}
+.files-panel__show {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.files-panel__show:hover {
+  text-decoration: underline;
+}
+
+/* "You already have a file with this name here" */
+.files-same__names {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--text);
+}
+.files-same__note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* the versions kept on this computer, under the versions */
+.files-keep {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--border);
+}
+.files-keep__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.files-keep__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+/* Capy's select, the standard's closed box; as wide as it needs, never less than this */
+.files-keep__select {
+  flex: none;
+  width: auto;
+  min-width: 160px;
+}
+.files-keep__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-4);
+}

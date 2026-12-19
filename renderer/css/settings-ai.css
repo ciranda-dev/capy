@@ -1,0 +1,460 @@
+/* Settings: Notes & AI models, translation models and the update facts */
+
+/* ---------- Notes & AI: the language picker, model cards and whether each is downloaded ---------- */
+
+.ai-hint {
+  margin: -6px 0 0;
+}
+
+.ai-hint--under {
+  margin: 0;
+}
+
+.ai-model-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-label {
+  margin: 4px 0 0;
+}
+
+.ai-models {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Every card as tall as the tallest, so one with an extra line (Parakeet) keeps the grid square */
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+
+.ai-model {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+  font: inherit;
+  text-align: start;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.ai-model:hover {
+  border-color: var(--border-muted);
+}
+
+.ai-model[aria-checked='true'] {
+  background: color-mix(in oklab, var(--accent) 7%, var(--panel));
+  border-color: var(--accent);
+}
+
+.ai-model:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ai-model__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* A radio's dot: a ring, filled with the accent once picked */
+.ai-model__dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-muted);
+  border-radius: 50%;
+}
+
+.ai-model[aria-checked='true'] .ai-model__dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--panel);
+}
+
+.ai-model__name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ai-model__size {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.ai-model__note {
+  padding-inline-start: 26px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* Which model and the memory it needs, whether it's here or too big, and the languages it knows */
+.ai-model__tongues,
+.ai-model__about,
+.ai-model__flags {
+  padding-inline-start: 26px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-4);
+}
+
+.ai-model__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.ai-model__flags.is-empty {
+  display: none;
+}
+
+/* A model that knows only some languages keeps room for its note, so the cards don't move when it shows */
+.ai-model[data-limited] .ai-model__flags,
+.ai-model[data-limited] .ai-model__flags.is-empty {
+  display: flex;
+  align-content: flex-start;
+  min-height: 4.2em;
+}
+
+/* The Download of a model that isn't on this computer yet: the card's one primary */
+.ai-model__action {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: auto;
+}
+
+.ai-model__flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.ai-model__flag .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.ai-model__flag--ok {
+  color: var(--success);
+}
+
+.ai-model__flag--warn {
+  color: var(--warning);
+}
+
+/* The text button that asks QVAC whether a model fits: its answer lands in its place, in the flags row */
+.ai-model__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text-3);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ai-model__check[hidden] {
+  display: none;
+}
+
+.ai-model__check:hover,
+.ai-model__check:focus-visible {
+  color: var(--accent);
+}
+
+.ai-model__check:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ai-model__check .icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+/* While QVAC is asked: the same words, not a link (nothing moves: the label keeps its width) */
+.ai-model__check[aria-busy='true'] {
+  color: var(--text-4);
+  text-decoration: none;
+  cursor: progress;
+}
+
+/* QVAC couldn't say, or wasn't asked: a note in the flags' own grey, neither ok nor a warning */
+.ai-model__flag--note {
+  color: var(--text-4);
+}
+
+/* Downloaded, not yet, or on its way */
+.ai-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding-block: 0;
+  padding-inline: 14px 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.ai-status__mark {
+  display: grid;
+  flex: none;
+  color: var(--text-4);
+}
+
+.ai-status__mark .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.ai-status.is-ready .ai-status__mark {
+  color: var(--success);
+}
+
+/* One line beside the mark in a row of one height, so the field doesn't change size with the state */
+.ai-status__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text-3);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-status__text b {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ai-status__bar {
+  --progress: 0;
+  flex: 0 1 34%;
+  height: 6px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.ai-status__bar[hidden] {
+  display: none;
+}
+
+.ai-status__fill {
+  display: block;
+  width: calc(var(--progress) * 100%);
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.2s linear;
+}
+
+.ai-status__actions {
+  flex: none;
+  margin-top: 0; /* the row is .actions (buttons-fields.css); here only its place */
+}
+
+.ai-status__actions:empty {
+  display: none;
+}
+
+.ai-note {
+  margin: -6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+/* Translation models, one row per way, its state and its one button */
+.ai-pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-pair {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: box-shadow 0.3s var(--ease);
+}
+
+.ai-pair.is-flash {
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.45);
+}
+
+.ai-pair__tile {
+  flex: none;
+}
+
+.ai-pair__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-pair__name {
+  font-weight: 600;
+}
+
+.ai-pair__for {
+  margin-inline-start: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.ai-pair__status {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.ai-pair__status.is-error {
+  color: var(--danger);
+}
+
+.ai-pair__action {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-pair {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .ai-models {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The text says how far it got as well, so a narrow window gives the bar's room to it */
+@media (max-width: 600px) {
+  .ai-status__bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-model,
+  .ai-status__fill {
+    transition: none;
+  }
+}
+
+/* Settings → About → Updates: one fixed line per fact, numbers and paths in mono, so nothing moves */
+.update-facts {
+  display: grid;
+  margin: 4px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border-muted);
+}
+
+.update-facts__row {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-height: 34px;
+  padding: 7px 0;
+}
+
+.update-facts__label {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.update-facts__value {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.update-facts__value--warn {
+  color: var(--warning);
+}
+
+.update-facts__path {
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: rtl; /* the end of a long path, where the app's name is, stays in sight */
+  text-align: left; /* rtl-ok: a path reads left to right in any language */
+}
+
+.update-facts__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.update-facts__say--ok {
+  color: var(--success);
+}
+
+.update-facts__row[hidden] {
+  display: none;
+}
+
+/* The conditions of the restart by itself, under its plan */
+.update-facts__hint {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-4);
+}
+
+.update-facts__say--warn {
+  color: var(--warning);
+}
+
+.update-facts__move[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .update-facts__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

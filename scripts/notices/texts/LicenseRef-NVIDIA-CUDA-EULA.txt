@@ -1,0 +1,7 @@
+NVIDIA CUDA runtime (static), in qvac-fabric's CUDA backend for Windows.
+Copyright (c) NVIDIA Corporation. All rights reserved.
+
+The CUDA runtime is NVIDIA's, distributed with an application under the NVIDIA CUDA Toolkit End
+User License Agreement, which lists it among the files an application may redistribute. It loads
+the runtime of the NVIDIA driver installed on the computer. The agreement:
+https://docs.nvidia.com/cuda/eula/

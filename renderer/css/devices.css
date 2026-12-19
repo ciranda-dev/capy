@@ -1,0 +1,466 @@
+/* The device flow's own pieces, from the design: the choice rows of "How do you
+   want to sign in?", the stage tile of a waiting screen, the Add-a-device dialog, the card that
+   asks in the room list, the quiet strip and card of Settings → Devices, the saved-file row of
+   Recovery, and the lock's way box and the reset's rows. Buttons, fields and footers are the
+   standard's (buttons-btn.css) and dialogs Settings' set-modal: nothing here styles a control.
+   Every rule is in logical properties (rtl.css turns the icons that point somewhere). */
+
+/* A quiet row with a button at its end (the saved words file) */
+.ob-aside {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 10px;
+  padding-inline: 15px 10px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.ob-aside__copy {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--text-3);
+}
+.ob-aside__copy strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+/* A choice that is a button: an icon tile, a title and a line, a chevron. Its
+   accessible name is the title, the line is read after it */
+.ob-choice-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  text-align: start;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.ob-choice-row:hover {
+  border-color: var(--border-muted);
+  background: var(--surface-2);
+}
+.ob-choice-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ob-choice-row--usual {
+  border-color: var(--accent-border);
+  background: var(--surface-selected);
+}
+.ob-choice-row .ob-row__copy strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ob-choice-row__chev {
+  width: 18px;
+  height: 18px;
+  color: var(--text-4);
+  flex: none;
+}
+.ob-choices {
+  display: grid;
+  gap: 10px;
+}
+
+/* The quiet strip (the come-over strip's shape): one line, an icon, Dismiss */
+.dev-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  color: var(--text-2);
+  background: linear-gradient(90deg, var(--accent-soft), var(--surface-raised) 70%);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+}
+:root[dir='rtl'] .dev-strip {
+  background: linear-gradient(270deg, var(--accent-soft), var(--surface-raised) 70%);
+}
+.dev-strip > .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex: none;
+}
+.dev-strip__text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The one-time card: "Your 24 words are on 2 devices. Keep them on one?" */
+.quiet-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 16px;
+}
+.quiet-card__copy {
+  flex: 1;
+  min-width: 0;
+}
+.quiet-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.quiet-card__line {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--text-3);
+}
+.quiet-card__actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+/* The stage tile: one box of one height in every state of a waiting screen. It holds the seek
+   rings while a device waits, the other device's name once it has the request, a check when it's
+   done, an x or an alert when it isn't. No digits anywhere (the maintainer's call) */
+.stage {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  height: 132px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+}
+.stage .ob-seek {
+  width: 88px;
+  height: 88px;
+  margin: 0;
+}
+.stage__who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.stage__who .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+.stage__line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-3);
+  text-align: center;
+}
+.stage__line--strong {
+  color: var(--text-2);
+  font-weight: 600;
+}
+.stage--asked {
+  border-color: var(--accent-border);
+}
+.stage--asked .ob-seek {
+  width: 56px;
+  height: 56px;
+}
+.stage > .icon {
+  width: 40px;
+  height: 40px;
+}
+.stage--off > .icon {
+  width: 36px;
+  height: 36px;
+  color: var(--text-4);
+}
+.stage--ok {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+}
+.stage--ok > .icon {
+  color: var(--success);
+}
+.stage--no {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+.stage--no > .icon {
+  color: var(--danger);
+}
+.stage--warn {
+  border-color: color-mix(in oklab, var(--warning) 35%, transparent);
+  background: var(--warning-soft);
+}
+.stage--warn > .icon {
+  color: var(--warning);
+}
+
+/* The Add-a-device dialog: one size in every state, its
+   slots of fixed heights (a 3-line sub, a 300 px stage, the link's chip, a 3-line foot) */
+.dlink {
+  width: min(480px, calc(100% - 48px));
+  text-align: center;
+}
+.dlink .set-modal__title {
+  padding: 0;
+}
+.dlink__sub {
+  min-height: 4.65em;
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+  text-align: start;
+}
+.dlink__sub p {
+  margin: 0;
+}
+.dlink__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.dlink__steps li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.dlink__steps b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font: 600 11px var(--font-mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 50%;
+}
+.dlink__steps strong {
+  font-weight: 700;
+  color: var(--text);
+}
+.dlink__stage {
+  height: 300px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+}
+.dlink .stage {
+  width: 100%;
+  height: 300px;
+}
+.dlink .trust-qr__card {
+  margin: 0;
+}
+.dlink__chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.dlink__chip.is-off {
+  visibility: hidden;
+}
+.dlink__foot {
+  /* three lines in every state (the link's foot also says that closing ends it) */
+  min-height: 4.5em;
+  line-height: 1.5;
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.dlink__foot b {
+  font-weight: 600;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.dlink__foot--no {
+  color: var(--danger);
+}
+.dlink__foot--ok {
+  color: var(--success);
+}
+.dlink__says {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: start;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.dlink__says > .icon {
+  width: 22px;
+  height: 22px;
+  color: var(--text-3);
+  flex: none;
+}
+.dlink__says-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+.dlink__says-name {
+  font-size: 16px;
+  font-weight: 700;
+  unicode-bidi: isolate;
+}
+.dlink__says-kind {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.dlink .actions {
+  margin-top: 18px;
+}
+
+/* A card that asks, at the top of the room list (the request on the words device, a PIN reset
+   to approve): the update card's shape, never over the pane or a call's stage */
+.ask-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--accent-border);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px -14px rgba(var(--accent-rgb), 0.5);
+}
+.ask-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ask-card__tile {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--surface-selected);
+  border-radius: 12px;
+}
+.ask-card__tile .icon {
+  width: 22px;
+  height: 22px;
+}
+.ask-card__tile--ok {
+  color: var(--success);
+  background: var(--success-soft);
+}
+.ask-card__tile--no {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.ask-card__tile--warn {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+.ask-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ask-card__sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.ask-card__from {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.ask-card__from .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+  flex: none;
+}
+.ask-card__from-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+.ask-card__from-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  unicode-bidi: isolate;
+}
+.ask-card__from-kind {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.ask-card__line {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+  min-height: 2.9em;
+}
+.ask-card__actions {
+  display: flex;
+  gap: 8px;
+}
+.ask-card__actions .btn {
+  flex: 1;
+}
+
+/* The two ways to reset a PIN: rows that are buttons, like the choice rows, and its 24-word grid */
+.reset-ways {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.reset-ways .ob-choice-row {
+  background: var(--panel);
+}
+.reset-words {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 8px;
+  margin-top: 8px;
+}
+
+/* A device's name a person gave it, in any script: isolated, so it never pulls the sentence */
+.dev-name {
+  unicode-bidi: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage .ob-seek__ring {
+    animation: none;
+  }
+}

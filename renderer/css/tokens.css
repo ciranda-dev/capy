@@ -1,0 +1,529 @@
+/* Capy's tokens, from the design. Figtree sets the UI; JetBrains Mono sets keys, tags, codes and
+   shortcuts; Noto Sans Arabic sets Arabic (the Arabic subset of the variable font). All three ship in renderer/fonts
+   (SIL OFL 1.1), so the app looks right offline. Dark is the default; js/look.js sets data-theme ('dark' or 'light', System
+   resolved) and data-accent (0-4) on <html> before the first paint, from Settings → Appearance */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/figtree-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/figtree-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Figtree has no Arabic letters: they come from Noto Sans Arabic, glyph by glyph (unicode-range) */
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/noto-sans-arabic.woff2') format('woff2');
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011,
+    U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: dark;
+  --font-sans:
+    'Figtree', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'Noto Sans Arabic', 'SFMono-Regular', ui-monospace, Menlo, monospace;
+
+  /* surfaces, from the back of the window to the front */
+  --bg: #0a0912;
+  --panel: #0f0d1a; /* onboarding and settings side panels */
+  /* the chat's backdrop (brand/chat-pattern-tile.svg): its doodles' colour and two glows */
+  --chat-pattern: #c4b5fd;
+  --chat-glow-a: rgba(42, 29, 92, 0.55);
+  --chat-glow-b: rgba(58, 31, 77, 0.45);
+  --sidebar: #100f1a;
+  --surface: #14121f; /* cards, bubbles, inputs */
+  --surface-raised: #17152a;
+  --surface-2: #1c1a2b; /* hover, chips, secondary buttons */
+  --surface-selected: #241c3d; /* the open room, the active settings tab */
+  --border: #221f33;
+  --border-strong: #2a2640;
+  --border-muted: #3a3550;
+
+  /* text */
+  --text: #ece9f7;
+  --text-2: #c9c3e2;
+  --text-3: #a9a3c4;
+  --text-4: #8e88a8;
+
+  /* accent */
+  --accent: #c7a6ff;
+  --accent-rgb: 199, 166, 255; /* for rgba() glows */
+  --accent-hover: #e2ccff;
+  --accent-light: #e6d6ff;
+  --accent-strong: #9b6cf0;
+  --accent-deep: #a77ef0; /* the capybara's ears */
+  --accent-ink: #2a1850; /* the capybara's eyes, text on light accent */
+  /* A link in a message is blue whatever the accent: on the surfaces (--link) and on your own
+     bubble (--link-on-accent), each at 4.5:1 or more against what it sits on */
+  --link: #8ab4ff;
+  --link-on-accent: #0a2f7a;
+  --accent-soft: #2a1850; /* tinted backgrounds */
+  --accent-border: #4a3a7a;
+  --on-accent: #1a1030;
+
+  /* states */
+  --success: #5fd4a0;
+  --success-soft: #123326;
+  --success-border: #2f7a5a;
+  --warning: #f2c47a;
+  --warning-soft: #2b1d05;
+  --danger: #ff8f8f;
+  --danger-strong: #e5484d;
+  --danger-soft: #1d1018;
+  --danger-border: #4a2430;
+  --on-success: #082417; /* text on a solid success fill */
+
+  /* avatars and accents: lilac, mint, honey, sky, rose */
+  --look-0: #c7a6ff;
+  --look-1: #7fd8b4;
+  --look-2: #f2c47a;
+  --look-3: #8cc8ff;
+  --look-4: #ff9ec4;
+  /* the looks as text (a name in a room): the looks themselves on dark */
+  --look-text-0: var(--look-0);
+  --look-text-1: var(--look-1);
+  --look-text-2: var(--look-2);
+  --look-text-3: var(--look-3);
+  --look-text-4: var(--look-4);
+  --avatar-ink: #1a1030; /* the letter on an avatar's pastel look, in both themes */
+
+  /* the call's connection, from the design: the card, its tiles and rules,
+   the muted and the ink, and the three levels as a colour with the soft fill of its pill (green and amber are the call
+   tiles' own) */
+  --conn-card: #14111c;
+  --conn-tile: #181521;
+  --conn-line: #231e30;
+  --conn-muted: #a79fb6;
+  --conn-ink: #f2eef8;
+  --conn-ink-2: #d8d2e4;
+  --conn-good: #7fd99a;
+  --conn-good-soft: #15291e;
+  --conn-fair: #f2c47a;
+  --conn-fair-soft: #2b2108;
+  --conn-poor: #ff8f8f;
+  --conn-poor-soft: #2a1519;
+  --conn-ghost-border: #3a2f55;
+  --conn-ghost-ink: #c4aef7;
+
+  /* code in messages: a surface a little darker than the bubble it sits in, in the bubble's own ink. On someone's bubble an
+   inset; on yours (the accent) a veil of its ink, since a lighter inset there fails 4.5:1 on the light theme's rose and
+   mint. Its hairline, the dim of a fence and a language, and the composer's selection over the drawn text */
+  --code-bg: rgba(6, 5, 12, 0.46);
+  --code-line: rgba(255, 255, 255, 0.07);
+  --code-dim: var(--text-4);
+  --code-mine-bg: rgba(26, 16, 48, 0.12);
+  --code-mine-line: rgba(26, 16, 48, 0.16);
+  --code-selection: rgba(var(--accent-rgb), 0.35);
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.5);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* The room's side panels (Members, Tasks, Decisions, Meetings, Search & ask) all have this width, so the messages stay in
+   the same box whichever is open */
+  --side-width: 360px;
+
+  /* The controls: every button, input, switch, check, segmented control, menu row and chip
+   in buttons-btn.css reads only these and the tokens above. Every fill is an opaque colour, so a button paints the same on
+   Windows (no translucent greys over a blurred overlay), macOS and Linux. The --btn-primary-* tokens read the accent that
+   is set. On the dark theme the primary is the accent itself, the pale lilac with dark ink (a deeper purple would be
+   --btn-primary-bg: var(--accent-strong) and --btn-primary-ink: #fff) */
+
+  /* ---- controls: the four sizes (the hit box, its radius, its type) ---- */
+  --ctl-sm: 32px;
+  --ctl-md: 40px;
+  --ctl-lg: 48px;
+  --ctl-xl: 56px;
+  --ctl-radius-sm: 8px;
+  --ctl-radius-md: 10px;
+  --ctl-radius-lg: 12px;
+  --ctl-radius-xl: 14px;
+  --ctl-font-sm: 13px;
+  --ctl-font-md: 14px;
+  --ctl-font-lg: 15px;
+  --ctl-font-xl: 17px;
+  --ctl-weight: 600; /* 600 everywhere: 700 under 16px renders grey and heavy on Windows */
+  --ctl-pad-sm: 10px;
+  --ctl-pad-md: 14px;
+  --ctl-pad-lg: 18px;
+  --ctl-pad-xl: 26px;
+
+  /* ---- the focus ring: one everywhere, drawn as an outline 2px out, so the 2px gap shows the
+     surface under the control and the ring reads on any fill, the accent fill too ---- */
+  --focus: var(--accent);
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* ---- primary: one per view. A flat fill of the accent, no gradient, no glow ---- */
+  --btn-primary-bg: var(--accent);
+  --btn-primary-bg-hover: var(--accent-hover);
+  --btn-primary-bg-active: var(--accent-strong);
+  --btn-primary-ink: var(--on-accent);
+  --btn-primary-bg-off: color-mix(in oklab, var(--accent) 22%, var(--surface));
+  --btn-primary-ink-off: var(--text-4);
+
+  /* ---- secondary (.btn with no variant): a tonal fill that reads as a button on every surface,
+     the sidebar, a card, a dialog, the chat's backdrop ---- */
+  --btn-2-bg: #252237;
+  --btn-2-bg-hover: #2d2a42;
+  --btn-2-bg-active: #1f1d2e;
+  --btn-2-line: #3a3550;
+  --btn-2-ink: var(--text);
+  --btn-2-ink-off: var(--text-4);
+  --btn-2-bg-off: #1a1827;
+  --btn-2-line-off: #2a2640;
+
+  /* ---- quiet: the ways out (Cancel, Back, Skip, Dismiss, Not now). Text in --text-2, never
+     --text-3/4, so it is read as a button; a tonal fill appears under the pointer ---- */
+  --btn-quiet-ink: var(--text-2);
+  --btn-quiet-ink-hover: var(--text);
+  --btn-quiet-bg-hover: var(--btn-2-bg);
+  --btn-quiet-bg-active: var(--btn-2-bg-active);
+  --btn-quiet-ink-off: var(--text-4);
+
+  /* ---- danger: destroys or removes something. A tonal red: a red block, not an outline, never
+     a solid red (that is --btn-hangup-*, for calls only) ---- */
+  --btn-danger-bg: #3a1a22;
+  --btn-danger-bg-hover: #4a2029;
+  --btn-danger-bg-active: #2e1419;
+  --btn-danger-line: #6b2b38;
+  --btn-danger-ink: #ffa3a3;
+  --btn-danger-bg-off: #241419;
+  --btn-danger-ink-off: #8a5c62;
+
+  /* ---- hangup and join: solid, only on a call (Leave, Decline, End call · Join, Join call) ---- */
+  --btn-hangup-bg: #e5484d;
+  --btn-hangup-bg-hover: #ec5a5f;
+  --btn-hangup-bg-active: #cf3f44;
+  --btn-hangup-ink: #ffffff;
+  --btn-join-bg: #5fd4a0;
+  --btn-join-bg-hover: #7fe0b5;
+  --btn-join-bg-active: #45bf8a;
+  --btn-join-ink: #082417;
+
+  /* ---- a toggled icon button (Share lit, the canvas's tool in use, a filter on) and one that
+     is off in the dangerous sense (mic muted, camera off) ---- */
+  --btn-on-bg: var(--accent-soft);
+  --btn-on-ink: var(--accent);
+  --btn-on-line: var(--accent-border);
+  --btn-muted-bg: var(--btn-danger-bg);
+  --btn-muted-ink: var(--btn-danger-ink);
+
+  /* ---- a round call-bar button on the stage (over video) ---- */
+  --btn-stage-bg: #252237;
+  --btn-stage-bg-hover: #332f4a;
+  --btn-stage-ink: var(--text);
+  /* lit and muted over video: the dark theme's own, so by day they stay dark on the dark stage */
+  --btn-stage-on-bg: var(--btn-on-bg);
+  --btn-stage-on-ink: var(--btn-on-ink);
+  --btn-stage-on-line: var(--btn-on-line);
+  --btn-stage-muted-bg: var(--btn-muted-bg);
+  --btn-stage-muted-bg-hover: var(--btn-danger-bg-hover);
+  --btn-stage-muted-ink: var(--btn-muted-ink);
+
+  /* ---- inputs ---- */
+  --input-bg: var(--panel);
+  --input-bg-off: var(--surface);
+  --input-line: var(--border-strong);
+  --input-line-hover: var(--border-muted);
+  --input-line-focus: var(--accent);
+  --input-ink: var(--text);
+  --input-ink-off: var(--text-4);
+  --input-placeholder: var(--text-4);
+  --input-invalid: var(--danger-strong);
+  --input-icon: var(--text-3);
+
+  /* ---- switch, check, segmented ---- */
+  --switch-off: #3a3550;
+  --switch-off-hover: #4a4562;
+  --switch-on: var(--accent-strong);
+  --switch-on-hover: var(--accent-deep);
+  --switch-knob: #ffffff;
+  --switch-knob-off: #d9d4ea;
+  --check-line: var(--border-muted);
+  --check-line-hover: var(--text-4);
+  --check-on: var(--accent);
+  --check-ink: var(--on-accent);
+  --seg-track: #15131f;
+  --seg-line: var(--border);
+  --seg-on-bg: #2b2840;
+  --seg-on-ink: var(--text);
+  --seg-ink: var(--text-2);
+
+  /* ---- menu rows and chips ---- */
+  --menu-bg: var(--surface-raised);
+  --menu-line: var(--border-strong);
+  --menu-row-hover: var(--btn-2-bg);
+  --menu-row-active: var(--btn-2-bg-active);
+  --chip-bg: var(--surface-2);
+  --chip-line: var(--border-strong);
+  --chip-ink: var(--text-2);
+}
+
+/* Accents on the dark theme: the look colour itself, light on dark. Lavender (0) is above */
+:root[data-accent='1'] {
+  --accent: #7fd8b4;
+  --accent-rgb: 127, 216, 180;
+  --accent-hover: #a6e8cd;
+  --accent-light: #c9f2e1;
+  --accent-strong: #3fb489;
+  --accent-deep: #4fbf94;
+  --accent-ink: #0d3326;
+  --on-accent: #0a2219;
+}
+
+:root[data-accent='2'] {
+  --accent: #f2c47a;
+  --accent-rgb: 242, 196, 122;
+  --accent-hover: #f7d9a4;
+  --accent-light: #fbe7c4;
+  --accent-strong: #d99a3a;
+  --accent-deep: #e0a64e;
+  --accent-ink: #3d2806;
+  --on-accent: #2b1d05;
+}
+
+:root[data-accent='3'] {
+  --accent: #8cc8ff;
+  --accent-rgb: 140, 200, 255;
+  --accent-hover: #b5dcff;
+  --accent-light: #d3eaff;
+  --accent-strong: #4a9ae6;
+  --accent-deep: #5aa5ee;
+  --accent-ink: #0b2a4a;
+  --on-accent: #0a1d33;
+}
+
+:root[data-accent='4'] {
+  --accent: #ff9ec4;
+  --accent-rgb: 255, 158, 196;
+  --accent-hover: #ffc2da;
+  --accent-light: #ffd9e8;
+  --accent-strong: #e5608f;
+  --accent-deep: #ec76a0;
+  --accent-ink: #4a1029;
+  --on-accent: #33091c;
+}
+
+:root[data-accent='1'],
+:root[data-accent='2'],
+:root[data-accent='3'],
+:root[data-accent='4'] {
+  --accent-soft: color-mix(in oklab, var(--accent) 16%, var(--bg));
+  --accent-border: color-mix(in oklab, var(--accent) 38%, var(--bg));
+  --surface-selected: color-mix(in oklab, var(--accent) 15%, var(--surface));
+}
+
+/* The light theme: the same lavender-tinted family by day. Text keeps AA (4.5:1) on every
+   surface it sits on, and the accents darken so white reads on them */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --link: #1a56db;
+  --link-on-accent: #dbeaff;
+  --bg: #f6f5fa;
+  --chat-pattern: #6d5bd0;
+  --chat-glow-a: rgba(var(--accent-rgb), 0.08);
+  --chat-glow-b: rgba(var(--accent-rgb), 0.05);
+  --panel: #efedf6;
+  --sidebar: #f1eff7;
+  --surface: #ffffff;
+  --surface-raised: #fbfaff;
+  --surface-2: #ebe8f4;
+  --surface-selected: color-mix(in oklab, var(--accent) 13%, #ffffff);
+  --border: #e2dfec;
+  --border-strong: #d4d0e2;
+  --border-muted: #bdb7d1;
+
+  --text: #1d1a2b;
+  --text-2: #3d3853;
+  --text-3: #57516e;
+  --text-4: #676180;
+
+  --accent: #6c3fd0;
+  --accent-rgb: 108, 63, 208;
+  --accent-hover: #5a2fc0;
+  --accent-light: #5a2fc0;
+  --accent-strong: #5a2fc0;
+  --accent-deep: #a77ef0;
+  --accent-ink: #2a1850;
+  --accent-soft: color-mix(in oklab, var(--accent) 11%, #ffffff);
+  --accent-border: color-mix(in oklab, var(--accent) 34%, #ffffff);
+  --on-accent: #ffffff;
+
+  --success: #1a7a50;
+  --success-soft: #e3f4ea;
+  --success-border: #a6d9bf;
+  --warning: #8a5a00;
+  --warning-soft: #fdf1dc;
+  --danger: #c4323d;
+  --danger-strong: #d93a43;
+  --danger-soft: #fde9eb;
+  --danger-border: #f1b9bf;
+  --on-success: #ffffff;
+
+  --look-text-0: #6c3fd0;
+  --look-text-1: #167a55;
+  --look-text-2: #8a5a00;
+  --look-text-3: #1f6fbf;
+  --look-text-4: #b8336a;
+
+  --conn-card: #ffffff;
+  --conn-tile: #f4f2fa;
+  --conn-line: #e2dfec;
+  --conn-muted: #57516e;
+  --conn-ink: #1d1a2b;
+  --conn-ink-2: #3d3853;
+  --conn-good: #1a7a50;
+  --conn-good-soft: #e3f4ea;
+  --conn-fair: #8a5a00;
+  --conn-fair-soft: #fdf1dc;
+  --conn-poor: #c4323d;
+  --conn-poor-soft: #fde9eb;
+  --conn-ghost-border: #cfc6ea;
+  --conn-ghost-ink: #5a2fc0;
+
+  --code-bg: #f1eff8;
+  --code-line: #e2dfec;
+  --code-mine-bg: rgba(10, 6, 24, 0.22);
+  --code-mine-line: rgba(255, 255, 255, 0.16);
+
+  --shadow-pop: 0 18px 48px rgba(40, 30, 80, 0.16);
+}
+
+/* The controls by day: the same roles. White text on the dark accents (the light theme's accents are already dark enough
+   for white at 4.5:1) */
+:root[data-theme='light'] {
+  --btn-primary-bg-active: color-mix(in oklab, var(--accent) 82%, black);
+  --btn-primary-bg-off: color-mix(in oklab, var(--accent) 16%, #ffffff);
+  --btn-primary-ink-off: var(--text-4);
+
+  --btn-2-bg: #ebe8f4;
+  --btn-2-bg-hover: #e1ddee;
+  --btn-2-bg-active: #d6d1e6;
+  --btn-2-line: #d4d0e2;
+  --btn-2-bg-off: #f3f1f8;
+  --btn-2-line-off: #e2dfec;
+
+  --btn-danger-bg: #fde9eb;
+  --btn-danger-bg-hover: #f9d7db;
+  --btn-danger-bg-active: #f1c4c9;
+  --btn-danger-line: #f1b9bf;
+  --btn-danger-ink: #b8232f;
+  --btn-danger-bg-off: #fbf0f1;
+  --btn-danger-ink-off: #d08a90;
+
+  --btn-join-bg: #1a7a50;
+  --btn-join-bg-hover: #15694a;
+  --btn-join-bg-active: #115a3d;
+  --btn-join-ink: #ffffff;
+
+  --btn-on-ink: var(--accent);
+  --btn-stage-bg: #2a2640; /* the stage stays dark by day: video is dark */
+  --btn-stage-bg-hover: #3a3550;
+  --btn-stage-ink: #ece9f7;
+  --btn-stage-on-bg: color-mix(in oklab, var(--accent) 34%, #2a2640);
+  --btn-stage-on-ink: #ffffff;
+  --btn-stage-on-line: color-mix(in oklab, var(--accent) 60%, #2a2640);
+  --btn-stage-muted-bg: #4a2029;
+  --btn-stage-muted-bg-hover: #5a2632;
+  --btn-stage-muted-ink: #ffa3a3;
+
+  --input-bg: #ffffff;
+  --input-bg-off: #f3f1f8;
+
+  --switch-off: #bdb7d1;
+  --switch-off-hover: #aba4c3;
+  --switch-on: var(--accent);
+  --switch-on-hover: var(--accent-hover);
+  --switch-knob-off: #ffffff;
+  --seg-track: #ebe8f4;
+  --seg-line: #e2dfec;
+  --seg-on-bg: #ffffff;
+}
+
+:root[data-theme='light'][data-accent='1'] {
+  --accent: #0f7a58;
+  --accent-rgb: 15, 122, 88;
+  --accent-hover: #0b6448;
+  --accent-light: #0b6448;
+  --accent-strong: #0b6448;
+  --accent-deep: #4fbf94;
+  --accent-ink: #0d3326;
+}
+
+:root[data-theme='light'][data-accent='2'] {
+  --accent: #9a5b00;
+  --accent-rgb: 154, 91, 0;
+  --accent-hover: #804b00;
+  --accent-light: #804b00;
+  --accent-strong: #804b00;
+  --accent-deep: #e0a64e;
+  --accent-ink: #3d2806;
+}
+
+:root[data-theme='light'][data-accent='3'] {
+  --accent: #1c6fc4;
+  --accent-rgb: 28, 111, 196;
+  --accent-hover: #165da6;
+  --accent-light: #165da6;
+  --accent-strong: #165da6;
+  --accent-deep: #5aa5ee;
+  --accent-ink: #0b2a4a;
+}
+
+:root[data-theme='light'][data-accent='4'] {
+  --accent: #c2336f;
+  --accent-rgb: 194, 51, 111;
+  --accent-hover: #a3285c;
+  --accent-light: #a3285c;
+  --accent-strong: #a3285c;
+  --accent-deep: #ec76a0;
+  --accent-ink: #4a1029;
+}

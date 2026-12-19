@@ -1,0 +1,367 @@
+/* Voice call: a shared screen's tile, the header's shelf, the fold and the screen picker */
+
+/* A shared screen: its own tile, the picture fitted whole on a dark ground, the presenter's name over it */
+.call__tile--screen {
+  overflow: hidden;
+  background: #05040a;
+}
+
+.call__video--screen {
+  object-fit: contain;
+}
+
+.call__tile--screen .call__name--screen {
+  position: absolute;
+  inset-inline-start: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 28px);
+  padding: 5px 12px;
+  font-size: 14px;
+  background: color-mix(in oklab, var(--bg) 62%, transparent);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(8px);
+}
+
+.call__name--screen .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.call__tile--strip.call__tile--screen .call__name--screen {
+  inset-inline-start: 8px;
+  bottom: 8px;
+  font-size: 12px;
+}
+
+/* Stop presenting, on your own share's tile: the call's hangup, at its bottom end */
+.call__stop-share {
+  position: absolute;
+  inset-inline-end: 14px;
+  bottom: 14px;
+  z-index: 2;
+}
+
+.call__tile--screen .call__pin {
+  z-index: 3;
+}
+
+/* Minimize, before Pin in the corner of a tile someone else put on your stage: always in view to give it back */
+.call__min {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 54px; /* Pin's 32px and the row's 8px gap from its 14px */
+  z-index: 3;
+}
+
+.call__tile--strip .call__min {
+  top: 10px;
+  inset-inline-end: 48px;
+}
+
+/* …and Pin shows beside it, the pair always together */
+.call__tile.has-min .call__pin {
+  opacity: 1;
+}
+
+/* the presentation's name keeps clear of the two corner buttons */
+.call__tile.has-min .deck__title {
+  max-width: calc(100% - 128px);
+}
+
+/* The header's shelf: what someone else put on your stage and you folded, a chip each */
+.shelf {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.shelf-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding-block: 0;
+  padding-inline: 6px;
+  white-space: nowrap;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.shelf-chip--kept {
+  border-style: dashed;
+}
+
+.shelf-chip--invite {
+  background: transparent;
+}
+
+.shelf-chip__face {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+.shelf-chip__kind {
+  position: absolute;
+  inset-inline-end: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.shelf-chip__kind .icon {
+  width: 10px;
+  height: 10px;
+}
+
+.shelf-chip__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.shelf-chip__who {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.shelf-chip__what {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.shelf-chip--kept .shelf-chip__what {
+  color: var(--text-4);
+}
+
+.shelf-chip__page {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* Something new while folded: the number lit and a dot that scales in once, until the chip is looked at */
+.shelf-chip.is-new .shelf-chip__page {
+  color: var(--accent-hover);
+}
+
+.shelf-chip__new {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: shelf-new 1.2s var(--ease) 1;
+}
+
+.shelf-chip__new.is-held {
+  animation: none;
+}
+
+@keyframes shelf-new {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Show is a small secondary, its menu a quiet icon button; the chip stays its own component */
+.shelf-chip__show,
+.shelf-chip__more {
+  flex: none;
+}
+
+/* A header short of room (call.js works the tier out): the words go first, then the page */
+.shelf[data-fit='1'] .shelf-chip__who,
+.shelf[data-fit='1'] .shelf-chip__note,
+.shelf[data-fit='1'] .shelf-chip:not(.has-page) .shelf-chip__text,
+.shelf[data-fit='2'] .shelf-chip__text,
+.shelf[data-fit='2'] .shelf-share__words {
+  display: none;
+}
+
+/* What someone else shares now, a chip each, lit while it is on your stage */
+.shelf {
+  align-items: center;
+}
+
+.shelf-share {
+  flex: none;
+  max-width: 220px;
+}
+
+.shelf-share__words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The fold: a frame of the tile moving into its chip and back out (call.js) */
+.call-fold {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+  border: 2px solid var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-chip__new {
+    animation: none;
+  }
+
+  .call-fold {
+    display: none;
+  }
+
+  .call__min {
+    transition: none;
+  }
+}
+
+/* The picker: screens and windows as thumbnails */
+.modal-dialog.screen-pick {
+  width: min(760px, 100%);
+}
+
+.screen-pick__tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.screen-pick__tab {
+  flex: 1;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.screen-pick__tab.is-on {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.screen-pick__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  max-height: min(52vh, 460px);
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.screen-pick__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  font: inherit;
+  text-align: start;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.screen-pick__item:hover {
+  background: var(--surface-2);
+}
+
+.screen-pick__item.is-chosen {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+}
+
+.screen-pick__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.screen-pick__thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  color: var(--text-4);
+  background: #05040a;
+  border-radius: 8px;
+}
+
+.screen-pick__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.screen-pick__thumb .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.screen-pick__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.screen-pick__name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-pick__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.screen-pick__empty,
+.screen-pick__loading {
+  grid-column: 1 / -1;
+  margin: 18px 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--text-3);
+}

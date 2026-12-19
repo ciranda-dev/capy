@@ -1,0 +1,315 @@
+/* In the call: reactions, raised hands, the owner's menu on a tile and the side panel's dots */
+
+.pane__call.call {
+  position: relative;
+}
+
+/* The stage and what sits over it */
+.call__scene {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+/* ---- Controls: the Reactions button is the bar's, lit by .is-on while your hand is up */
+
+/* The bar above the reactions button */
+.call-react {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-pop);
+  animation: call-react-in 0.16s var(--ease);
+}
+
+@keyframes call-react-in {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+
+.call-react__emoji {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 25px;
+  line-height: 1;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    transform 0.12s var(--ease),
+    background 0.12s ease;
+}
+
+.call-react__emoji:hover,
+.call-react__emoji:focus-visible {
+  background: var(--surface-2);
+  transform: scale(1.18);
+}
+
+/* Too many at once: the button shakes instead of sending */
+.call-react__emoji.is-held {
+  animation: call-react-held 0.3s ease;
+}
+
+@keyframes call-react-held {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+.call-react__rule {
+  width: 1px;
+  height: 28px;
+  margin: 0 6px;
+  background: var(--border-strong);
+}
+
+/* Raise hand: the standard's pill, lit (.is-on) while your hand is up */
+.call-react__hand {
+  flex: none;
+}
+
+/* ---- Reactions floating up from a tile */
+.call-floats {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.call-float {
+  position: absolute;
+  inset-inline-start: var(--x);
+  top: var(--y);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: call-float 2.6s var(--ease) forwards;
+}
+
+.call-float__emoji {
+  font-size: 44px;
+  line-height: 1;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.call-float__who {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  background: color-mix(in oklab, var(--bg) 78%, transparent);
+  border-radius: var(--radius-pill);
+}
+
+@keyframes call-float {
+  0% {
+    transform: translate(-50%, 0) scale(0.5);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(-50%, -24px) scale(1.12);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--drift)), -200px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---- Raised hands: a badge with the place in line on the tile */
+.call__hand {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding-block: 0;
+  padding-inline: 9px 11px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border: 1px solid color-mix(in oklab, var(--warning) 40%, transparent);
+  border-radius: var(--radius-pill);
+  animation: call-hand-up 0.35s var(--ease);
+}
+
+.call__hand .icon {
+  width: 17px;
+  height: 17px;
+}
+
+@keyframes call-hand-up {
+  from {
+    transform: translateY(8px) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+.call__tile.has-hand:not(.is-speaking) {
+  border-color: color-mix(in oklab, var(--warning) 50%, var(--border));
+}
+
+.call__tile--strip .call__hand {
+  top: 10px;
+  inset-inline-start: 10px;
+  height: 26px;
+  padding-block: 0;
+  padding-inline: 7px 8px;
+  font-size: 12px;
+}
+
+.call__tile--strip .call__hand .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The owner's menu sits beside the pin: Pin's 32px and a gap of 8 (6 in the strip) */
+.call__more {
+  inset-inline-end: 54px;
+}
+
+.call__tile--strip .call__more {
+  inset-inline-end: 48px;
+}
+
+/* ---- The side panel: raised hands on top, dots on tabs with something new */
+.call-hands {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--warning) 30%, var(--border));
+  border-radius: 14px;
+}
+
+.call-hands__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.call-hands__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.call-hands__title .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--warning);
+}
+
+.call-hands__count {
+  min-width: 22px;
+  padding: 2px 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-radius: var(--radius-pill);
+}
+
+.call-hands__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call-hands__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.call-hands__n {
+  flex: none;
+  width: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.call-hands__row .avatar {
+  flex: none;
+  font-size: 11px;
+}
+
+.call-hands__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.call-hands__lower {
+  flex: none; /* Lower: the standard's small quiet button */
+}
+
+.call-ins__tabs button {
+  position: relative;
+}
+
+.call-ins__tabs button.has-dot::after,
+.call__panel-btn.has-dot::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 8px;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* The panel button's dot sits outside the box, as the standard's badge does, so the button keeps its size */
+.call__panel-btn.has-dot::after {
+  top: -4px;
+  inset-inline-end: -4px;
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 0 2px var(--bg);
+}

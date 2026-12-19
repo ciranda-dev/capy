@@ -1,0 +1,110 @@
+{
+  "name": "capy",
+  "productName": "Capy",
+  "version": "1.1.0",
+  "upgrade": "pear://9bmbo9ogifhkx7fznthgdrsdhyer7s9ubmquunpb4miqkiihy6to",
+  "description": "Private peer-to-peer meeting rooms with insights: invite-only rooms, no servers and no accounts.",
+  "repository": "github:ciranda-dev/capy",
+  "license": "AGPL-3.0-only",
+  "author": "Ciranda",
+  "type": "commonjs",
+  "main": "electron/main.js",
+  "capy": {
+    "blindPeers": [
+      "1q6jhgre43fpfxga7krswmrhz6dmaz6fzu3ya8up4ces1u7e1soy",
+      "3xmtiq8pduy4wmc9iotoesfyzymme5987jjzqyfx5agfa8ssw54o"
+    ],
+    "pushPeers": [
+      "1q6jhgre43fpfxga7krswmrhz6dmaz6fzu3ya8up4ces1u7e1soy"
+    ],
+    "blindRelays": [
+      "ichjogqhysrcfzrhny97w5dpwdegdrtgqr3tk6hbrx31qgmtggeo"
+    ],
+    "feedbackKey": "yo3gzzrgbf7o4e964upab8oo5g5o3d3k5z1kf9cxrd7drcc89hwyxtkrd3acrmo3zeqsei9wui9tseu3iigu51usmri5zphho8n6w7y",
+    "site": "https://capy.ciranda.dev",
+    "releases": "https://github.com/ciranda-dev/capy/releases",
+    "flathub": "https://flathub.org/apps/dev.ciranda.Capy",
+    "snapStore": "https://snapcraft.io/capy"
+  },
+  "imports": {
+    "crypto": {
+      "bare": "bare-crypto",
+      "default": "crypto"
+    },
+    "fs": {
+      "bare": "bare-fs",
+      "default": "fs"
+    },
+    "path": {
+      "bare": "bare-path",
+      "default": "path"
+    }
+  },
+  "private": true,
+  "scripts": {
+    "lint": "prettier --check . && lunte",
+    "format": "prettier --write . && lunte --fix",
+    "start": "node scripts/dev-name.js && electron-forge start -- --no-updates",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "make:appimage": "electron-forge make --targets pear-electron-forge-maker-appimage",
+    "make:stores": "electron-forge make --targets pear-electron-forge-maker-flatpak,pear-electron-forge-maker-snap",
+    "install:all": "npm i --ignore-scripts=true && npm run postinstall:all",
+    "install:mac": "npm i --ignore-scripts=true && npm run postinstall:mac",
+    "postinstall:all": "npm run install:electron",
+    "postinstall:mac": "npm run postinstall:all && npm run install:macos-alias && npm run install:fs-xattr",
+    "install:electron": "node node_modules/electron/install.js",
+    "install:macos-alias": "cd node_modules/macos-alias && node-gyp rebuild",
+    "install:fs-xattr": "cd node_modules/fs-xattr && node-gyp rebuild",
+    "test": "npm run test:node && npm run test:bare",
+    "test:node": "brittle-node --coverage test/*.js",
+    "test:bare": "brittle-bare test/*.js",
+    "notices": "node scripts/notices.js --check",
+    "lgpl-sources": "node scripts/lgpl-sources.js",
+    "e2e": "sh e2e/run.sh"
+  },
+  "dependencies": {
+    "@ciranda/backdrop": "0.1.0",
+    "b4a": "^1.9.0",
+    "capy-worker": "github:ciranda-dev/capy-worker#419113d65e9006c01e1acc15cd64e3eaad73aeb4",
+    "framed-stream": "^1.0.1",
+    "graceful-goodbye": "^1.3.3",
+    "hypercore-id-encoding": "^1.3.0",
+    "hyperdht": "^6.34.1",
+    "paparam": "^1.14.0",
+    "pear-runtime": "^1.3.1",
+    "which-runtime": "^1.4.0"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^7.11.2",
+    "@electron-forge/maker-deb": "^7.11.2",
+    "@electron-forge/maker-dmg": "^7.11.2",
+    "@electron-forge/maker-msix": "^7.11.2",
+    "@electron-forge/maker-rpm": "^7.11.2",
+    "@electron-forge/maker-zip": "^7.11.2",
+    "@electron/node-gyp": "github:electron/node-gyp#06b29aafb7708acef8b3669835c8a7857ebc92d2",
+    "app-builder-lib": "^26.8.1",
+    "bare-crypto": "^1.15.4",
+    "bare-fs": "^4.8.4",
+    "bare-path": "^3.1.2",
+    "blind-pairing": "^2.3.1",
+    "blind-peer": "^3.16.0",
+    "brittle": "^4.5.0",
+    "electron": "^45.2.1",
+    "electron-forge-plugin-prune-prebuilds": "^1.0.2",
+    "electron-forge-plugin-universal-prebuilds": "^1.0.1",
+    "lunte": "^1.8.6",
+    "pear-electron-forge-maker-appimage": "^2.0.1",
+    "pear-electron-forge-maker-flatpak": "^0.0.6",
+    "pear-electron-forge-maker-snap": "^1.0.0",
+    "prettier": "^3.9.10",
+    "prettier-config-holepunch": "^2.0.0",
+    "z32": "^1.1.0"
+  },
+  "overrides": {
+    "zod": "^4.6.6"
+  },
+  "allowScripts": {
+    "electron-winstaller": false
+  }
+}

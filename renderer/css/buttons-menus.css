@@ -1,0 +1,383 @@
+/* Controls: the segmented control, menus and chips */
+
+/* ============================================================ segmented ==================== */
+/* A choice of two to four, one on (role=radiogroup); --pills is the loose row (Off · Touch ID · PIN) */
+.seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  background: var(--seg-track);
+  border: 1px solid var(--seg-line);
+  border-radius: var(--ctl-radius-md);
+}
+
+.seg__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: calc(var(--ctl-sm) - 2px);
+  padding: 0 12px;
+  font: var(--ctl-weight) var(--ctl-font-sm) / 1.2 var(--font-sans);
+  white-space: nowrap;
+  color: var(--seg-ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: calc(var(--ctl-radius-md) - 3px);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.seg__item .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.seg__item:hover:not([aria-checked='true']):not(:disabled) {
+  color: var(--text);
+  background: var(--btn-2-bg);
+}
+
+.seg__item[aria-checked='true'] {
+  color: var(--seg-on-ink);
+  background: var(--seg-on-bg);
+  border-color: var(--btn-2-line);
+}
+
+.seg__item:disabled {
+  color: var(--text-4);
+  cursor: not-allowed;
+}
+
+.seg__item:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: -2px;
+}
+
+.seg--pills {
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.seg--pills .seg__item {
+  min-height: var(--ctl-sm);
+  border-radius: var(--radius-pill);
+}
+
+.seg--pills .seg__item[aria-checked='true'] {
+  color: var(--btn-on-ink);
+  background: var(--btn-on-bg);
+  border-color: var(--btn-on-line);
+}
+
+/* ============================================================ menus ======================= */
+/* .menu: the floating list, over the dialogs (50) since a dialog's buttons open menus too */
+.menu {
+  position: fixed;
+  z-index: 55;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--menu-bg);
+  border: 1px solid var(--menu-line);
+  border-radius: var(--ctl-radius-lg);
+  box-shadow: var(--shadow-pop);
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  font: 500 var(--ctl-font-md) / 1.2 var(--font-sans);
+  text-align: start;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ctl-radius-sm);
+  cursor: pointer;
+}
+
+.menu__item .icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--text-3);
+}
+
+.menu__lead {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.menu__icon {
+  flex: none;
+  display: grid;
+  color: var(--text-3);
+}
+
+.menu__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu__hint {
+  flex: none;
+  font: 500 11px / 1 var(--font-mono);
+  color: var(--text-4);
+}
+
+.menu__item:hover,
+.menu__item:focus-visible,
+.menu__item.is-active {
+  background: var(--menu-row-hover);
+  outline: none;
+}
+
+.menu__item:active {
+  background: var(--menu-row-active);
+}
+
+.menu__item[aria-disabled='true'] {
+  color: var(--text-4);
+  cursor: not-allowed;
+}
+
+.menu__item[aria-disabled='true'] .icon {
+  color: var(--text-4);
+}
+
+.menu__item--on,
+.menu__item--on .icon,
+.menu__item--on .menu__icon,
+.menu__item[aria-selected='true'] {
+  color: var(--btn-on-ink);
+}
+
+.menu__item--danger,
+.menu__item--danger .icon {
+  color: var(--danger);
+}
+
+.menu__tick {
+  flex: none;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  visibility: hidden;
+}
+
+.menu__tick .icon {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+
+.menu__item[aria-checked='true'] .menu__tick,
+.menu__item[aria-selected='true'] .menu__tick {
+  visibility: visible;
+}
+
+/* A checkbox row with a glyph (the call's Captions): the glyph lit while on, the tick at the row's end */
+.menu__item[aria-checked='true'] .menu__icon,
+.menu__item[aria-checked='true'] .menu__icon .icon {
+  color: var(--btn-on-ink);
+}
+
+.menu__sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--border);
+}
+
+.menu__heading {
+  margin: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.menu__heading:first-child {
+  margin-top: 4px;
+}
+
+/* A long list of rows (the languages a message translates to) scrolls inside the menu */
+.menu--scroll {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+/* A quiet line under a menu's rows that says how they work (the call's header chip) */
+.menu__note {
+  max-width: 300px;
+  margin: 2px 10px 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-4);
+}
+
+/* The + menu's rich rows: an icon tile, a label and one line about it */
+.menu--rich {
+  min-width: 300px;
+}
+
+.menu__item--rich {
+  gap: 12px;
+  padding: 10px;
+}
+
+.menu__tile {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-radius: var(--ctl-radius-md);
+}
+
+.menu__item--rich:hover .menu__tile,
+.menu__item--rich:focus-visible .menu__tile {
+  color: var(--text);
+}
+
+.menu__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.menu__item--rich .menu__label {
+  font-size: var(--ctl-font-lg);
+  font-weight: 600;
+}
+
+.menu__description {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* ============================================================ chips ======================= */
+/* .chip: a small status (Beta, On a call, Copied); .chip--btn is one you can press */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  font: 600 12px / 1 var(--font-sans);
+  white-space: nowrap;
+  color: var(--chip-ink);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-line);
+  border-radius: var(--radius-pill);
+}
+
+.chip .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.chip--accent {
+  color: var(--btn-on-ink);
+  background: var(--btn-on-bg);
+  border-color: var(--btn-on-line);
+}
+
+.chip--ok {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+.chip--warn {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: color-mix(in oklab, var(--warning) 35%, var(--warning-soft));
+}
+
+.chip--danger {
+  color: var(--btn-danger-ink);
+  background: var(--btn-danger-bg);
+  border-color: var(--btn-danger-line);
+}
+
+.chip--mono {
+  font: 500 11px / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.chip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.chip--btn {
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.chip--btn:hover {
+  color: var(--text);
+  background: var(--btn-2-bg-hover);
+  border-color: var(--btn-2-line);
+}
+
+.chip--btn[aria-pressed='true'] {
+  color: var(--btn-on-ink);
+  background: var(--btn-on-bg);
+  border-color: var(--btn-on-line);
+}
+
+.chip--btn:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* ============================================================ motion ====================== */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .input,
+  .switch,
+  .switch::after,
+  .check,
+  .input__chevron,
+  .seg__item,
+  .chip--btn {
+    transition: none;
+  }
+
+  .btn.is-busy::after {
+    animation: none;
+    border-inline-end-color: var(--_ink);
+    opacity: 0.6;
+  }
+}

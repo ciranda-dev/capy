@@ -1,0 +1,247 @@
+/* Follow up: the decisions log and what the AI found */
+
+/* ---- Decisions: the log of what was decided in the room's calls, meeting by meeting */
+.decisions > * {
+  flex: none;
+}
+
+.decisions__tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The search is the standard's .input--search, the meeting picker a closed select */
+
+.decisions__list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.decisions__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.decisions__group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.decisions__group-title {
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: start;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.decisions__group-title:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.decisions__group-when {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.decisions__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decision {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 10px;
+  padding-inline: 10px 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Its moment in the call is the standard's pressable chip, in mono */
+.decision__moment {
+  flex: none;
+}
+
+.decision__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.decision__text {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.decision__text--bare {
+  font-style: italic;
+  color: var(--text-4);
+}
+
+/* The words edited in place: the standard's small field */
+.decision__edit {
+  width: 100%;
+}
+
+.decision__by {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.decision__by .avatar {
+  font-size: 8px;
+}
+
+.decision__more {
+  flex: none;
+  opacity: 0;
+}
+
+.decision:hover .decision__more,
+.decision:focus-within .decision__more {
+  opacity: 1;
+}
+
+/* What the AI found and waits on this computer, above the Tasks and Decisions lists */
+.found-waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+}
+
+.found-waiting__text {
+  flex: 1 1 140px;
+}
+
+/* Review (and the duplicates' Close): the standard's small buttons, at the line's end */
+.found-waiting__review {
+  flex: none;
+}
+
+/* Find duplicates, at the end of the filters, and the pairs it offers */
+.tasks__find {
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.tasks__find-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-dupes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-dupe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+}
+
+.task-dupe__head,
+.task-dupe__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.task-dupe__foot span {
+  flex: 1 1 140px;
+}
+
+.task-dupe__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.task-dupe__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-dupe__title {
+  display: block;
+  font-size: 13px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.task-dupe__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.task-dupe__meta .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Under the new task's field, what is left of its title near its limit */
+.tasks__limit.limit-note {
+  margin: 2px 4px 0;
+}
+
+/* Mark a decision, in the empty log while this room's call is on */
+.btn.decisions__mark {
+  align-self: flex-start;
+  margin-top: 4px;
+}

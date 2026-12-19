@@ -1,0 +1,351 @@
+/* Onboarding: the first-run tour, smaller windows and the motion */
+
+/* The tour: everything dims except a cut-out around the thing to press */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.tour__spot {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 8px rgba(var(--accent-rgb), 0.18),
+    0 0 0 9999px color-mix(in srgb, var(--bg) 78%, transparent);
+  pointer-events: none;
+  transition:
+    left 0.28s var(--ease),
+    top 0.28s var(--ease),
+    width 0.28s var(--ease),
+    height 0.28s var(--ease);
+}
+
+/* The tour's end dims and blurs on a layer behind the card, as a button in a blurred layer greys out on Windows */
+.tour--reward::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 66%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.tour__card {
+  position: fixed;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    left 0.28s var(--ease),
+    top 0.28s var(--ease),
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.tour.is-open .tour__card {
+  opacity: 1;
+  transform: none;
+}
+
+.tour.is-leaving {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.tour__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour__capy {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+.tour__capy svg,
+.tour__prize-capy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tour__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.tour__body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* Its row is the standard's wizard row at the default size, so Skip tour's text lines up with the card's */
+.tour__skip {
+  margin-inline-start: -8px;
+}
+
+/* The Explorer badge, centred, Capy peeking out from behind it */
+.tour__card--reward {
+  top: 50%;
+  left: 50%;
+  width: 380px;
+  align-items: center;
+  padding: 28px 26px 22px;
+  text-align: center;
+  transform: translate(-50%, -46%);
+}
+
+.tour.is-open .tour__card--reward {
+  transform: translate(-50%, -50%);
+}
+
+.tour__card--reward .tour__capy,
+.tour__card--reward .ob-stepper__dots {
+  display: none;
+}
+
+.tour__card--reward .ob-stepper {
+  justify-content: center;
+}
+
+.tour__card--reward .ob-stepper__count {
+  color: var(--success);
+}
+
+.tour__card--reward .tour__title {
+  font-size: 26px;
+}
+
+.tour__card--reward .actions {
+  width: 100%;
+}
+
+.tour__card--reward .actions__start {
+  display: none;
+}
+
+.tour__card--reward .tour__next {
+  flex: 1;
+}
+
+.tour__prize {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 6px;
+}
+
+.tour__badge {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--surface-selected);
+  border: 1px solid var(--accent-border);
+  border-radius: 50%;
+  animation: ob-badge 0.5s var(--ease) both;
+}
+
+.tour__prize-capy {
+  position: absolute;
+  inset-inline-end: -18px;
+  bottom: -8px;
+  width: 46px;
+  height: 46px;
+  animation: ob-hop 0.6s var(--ease) 0.35s both;
+}
+
+/* Smaller windows: the panel narrows, then becomes a strip on top */
+@media (max-width: 1180px) {
+  .ob__panel {
+    width: 320px;
+    padding: 28px 22px;
+  }
+
+  .ob-capy {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (max-width: 980px) {
+  .ob {
+    flex-direction: column;
+  }
+
+  .ob__panel {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    overflow: visible;
+    border-inline-end: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ob__brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .ob__companion {
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+  }
+
+  .ob-capy {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ob__say {
+    margin: 0;
+    padding: 9px 12px;
+    font-size: 13.5px;
+  }
+
+  .ob__log {
+    display: none;
+  }
+
+  .ob__stage {
+    flex: 1;
+    min-height: 0;
+    padding: 24px 20px;
+  }
+
+  .ob-card {
+    padding: 24px 22px 22px;
+  }
+
+  .ob-card__title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .ob-restore {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@keyframes ob-seek {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes ob-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-2%) scaleY(1.03);
+  }
+}
+
+@keyframes ob-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-14%) scale(1.04);
+  }
+  70% {
+    transform: translateY(0) scaleY(0.94);
+  }
+}
+
+@keyframes ob-tilt {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  65% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes ob-say {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@keyframes ob-card {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes ob-badge {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-capy,
+  .ob-capy--happy,
+  .ob-capy--oops,
+  .ob__say--new,
+  .ob-card,
+  .tour__badge,
+  .tour__prize-capy {
+    animation: none;
+  }
+
+  .ob-seek__ring {
+    animation: none;
+    opacity: 0.35;
+  }
+
+  .ob-seek__ring--late {
+    inset: 22px;
+  }
+  .tour__spot,
+  .tour__card {
+    transition: none;
+  }
+}

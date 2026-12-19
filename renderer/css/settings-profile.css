@@ -1,0 +1,246 @@
+/* Settings: Lock Capy, the profile card, and log out and erase */
+
+/* ---------- Privacy & security → Lock Capy (settings/lock.js) ---------- */
+
+/* Off · Touch ID · PIN: a method this computer lacks stays in place, disabled, so the pill keeps its width */
+
+/* The line under the row keeps its height and hides its tools, so the card keeps its size */
+.lock-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lock-line__text {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.lock-line__text .icon {
+  width: 15px;
+  height: 15px;
+  vertical-align: -3px;
+  margin-inline-end: 6px;
+  color: var(--text-3);
+}
+
+.lock-line--on {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+/* Change PIN and Remove PIN, the line's two small quiet buttons */
+.lock-line__tools {
+  display: inline-flex;
+  gap: 6px;
+  visibility: hidden;
+}
+
+.lock-line--pin .lock-line__tools {
+  visibility: visible;
+}
+
+/* ---------- Profile: your identity card ---------- */
+
+.profile--waiting > * {
+  visibility: hidden;
+}
+
+.profile-hero {
+  align-items: center;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 0 0, rgba(var(--accent-rgb), 0.16), transparent 60%), var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 22px;
+}
+
+.profile-hero .set-hero__eyebrow {
+  margin-bottom: 8px;
+}
+
+.profile-hero__avatar {
+  display: flex;
+}
+
+.profile-hero__avatar .avatar {
+  font-size: 44px;
+  font-weight: 800;
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--surface) 70%, transparent);
+}
+
+.profile-hero__name {
+  margin-inline-end: 6px;
+}
+
+.profile-hero__tag {
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-4);
+}
+
+.profile-hero .set-hero__lede {
+  margin-top: 8px;
+}
+
+.profile-hero__status--empty {
+  color: var(--text-4);
+}
+
+/* the five looks, big like the onboarding's */
+.profile-looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.profile-look {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: color-mix(in oklab, var(--look) 12%, black);
+  background: var(--look);
+  border: 3px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.profile-look:hover {
+  transform: translateY(-2px);
+}
+
+.profile-look[aria-checked='true'] {
+  border-color: var(--text);
+}
+
+/* With a photo, each look rings it a little wider than an avatar does, so the colours read apart */
+.profile-look__photo {
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  object-fit: cover;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* how your rooms see you, with the chat's own message and member styles */
+.profile-samples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.profile-samples__col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-samples__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.profile-sample {
+  flex: 1;
+  margin: 0;
+  padding: 14px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.profile-sample .group {
+  margin-top: 0;
+}
+
+.profile-sample--members .member {
+  padding: 4px;
+}
+
+.profile-sample--members .member .avatar__online {
+  border-color: var(--bg);
+}
+
+.profile-key {
+  display: block;
+  font-size: 14px;
+  line-height: 1.8;
+  word-spacing: 6px;
+  color: var(--accent);
+}
+
+/* unsaved changes, pinned to the bottom while you edit */
+.profile-bar {
+  position: sticky;
+  bottom: 24px;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding-block: 10px;
+  padding-inline: 20px 10px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-pop);
+}
+
+.profile-bar--open {
+  display: flex;
+  animation: set-in 0.18s var(--ease);
+}
+
+.profile-bar__text {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-bar__text--error {
+  color: var(--danger);
+}
+
+.profile-bar--saved {
+  border-color: var(--success-border);
+}
+
+.profile-bar--saved .profile-bar__text {
+  color: var(--success);
+}
+
+/* ---------- Log out and erase: the quiet section at the bottom of Privacy & security ---------- */
+
+.set-card--danger {
+  background: transparent;
+  border-color: color-mix(in oklab, var(--danger) 28%, var(--border));
+}
+
+.set-card--danger .set-card__title {
+  color: var(--text-2);
+}

@@ -1,0 +1,252 @@
+/* Presenting a PDF: a tile of its own on the call's stage, like a shared screen (call-stage.css): the page fitted whole
+   on a dark ground, the presenter's name over it and one bar below. Every box has a fixed size, so a loading page,
+   a longer name or another page number moves nothing. */
+.call__tile--deck {
+  overflow: hidden;
+  background: #05040a;
+}
+
+.deck {
+  position: absolute;
+  inset: 0;
+  color: var(--text);
+  outline: none;
+}
+
+.deck:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.deck__stage {
+  position: absolute;
+  inset: 58px 16px 76px;
+}
+
+.deck__page {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 0.12s ease;
+}
+
+.deck__page:not([src]) {
+  visibility: hidden;
+}
+
+.deck.is-loading .deck__page {
+  opacity: 0.35;
+}
+
+.deck__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.deck.is-loading .deck__loading {
+  opacity: 1;
+}
+
+.deck__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-muted);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: deck-spin 0.8s linear infinite;
+}
+
+@keyframes deck-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.deck__title {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 80px);
+  height: 32px;
+  padding: 0 12px 0 10px;
+  font-size: 14px;
+  background: color-mix(in oklab, var(--bg) 62%, transparent);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(8px);
+}
+
+.deck__title > .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.deck__title-face {
+  flex: none;
+  display: inline-flex;
+}
+
+/* the call's tiles size an avatar's letter for the big faces (call-stage.css) */
+.call__tile .deck__title-face .avatar {
+  font-size: 10px;
+  box-shadow: none;
+}
+
+.deck__title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The bar: back, the page, forward, then how this person is following (or Stop presenting). One flex row of fixed
+   boxes, the follow slot taking what is left, so its words changing moves nothing; in a narrow tile (a container
+   query on the tile itself) the slot and Stop shrink to round buttons. The bar is opaque: what holds buttons is
+   never translucent. */
+.deck {
+  container: deck / inline-size;
+}
+
+.deck__bar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(520px, calc(100% - 28px));
+  height: 48px;
+  padding: 7px;
+  transform: translateX(-50%);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.deck__nav {
+  flex: none;
+}
+
+.deck__count {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+  width: 76px;
+}
+
+.deck__count-now {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.deck__follow {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* following (or presenting), the slot only says it: off, but not a refusal, so no "not allowed" */
+.deck__follow:disabled {
+  cursor: default;
+}
+
+.deck__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+}
+
+.deck__stop {
+  flex: none;
+}
+
+.deck__stop[hidden] {
+  display: none;
+}
+
+.deck__label-short {
+  display: none;
+}
+
+/* A narrow tile: the short words, and Stop and the follow slot as round buttons */
+@container deck (max-width: 520px) {
+  .deck__label {
+    display: none;
+  }
+
+  .deck__label-short {
+    display: inline;
+  }
+}
+
+@container deck (max-width: 400px) {
+  .deck__bar {
+    width: auto;
+    gap: 4px;
+  }
+
+  .deck__label-short {
+    display: none;
+  }
+
+  /* the box of .btn--icon (round), which a container query can't add as a class */
+  .deck__follow,
+  .deck__stop {
+    flex: none;
+    width: var(--_h);
+    min-width: var(--_h);
+    padding: 0;
+    gap: 0;
+  }
+}
+
+/* Beside the pinned tile it is the picture and a name, no bar */
+.deck--strip .deck__stage {
+  inset: 34px 6px 6px;
+}
+
+.deck--strip .deck__bar,
+.deck--strip .deck__loading {
+  display: none;
+}
+
+.deck--strip .deck__title {
+  top: 6px;
+  inset-inline-start: 6px;
+  height: 24px;
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck__spinner {
+    animation: none;
+  }
+
+  .deck__page,
+  .deck__loading {
+    transition: none;
+  }
+}

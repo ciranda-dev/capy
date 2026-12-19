@@ -1,0 +1,734 @@
+/* Polls in the room (views/chat/roompoll.js), find a time (views/schedule/proposal.js and the schedule dialog's Propose
+   times) and approving the minutes (views/call/approve.js). Every rule in logical properties, so Arabic mirrors it: a
+   poll's bars fill from the inline start, the faces overlap toward it, the buttons sit at the end. Counts, times and
+   digests are mono and isolated. */
+
+/* ---------- The poll's bubble ---------- */
+
+/* A poll takes its column's width, as a code block does, so the bars read */
+.bubble--poll {
+  width: 100%;
+  white-space: normal;
+}
+
+.group__stack:has(> .bubble--poll),
+.group__stack-wrap:has(.bubble--poll) {
+  width: 100%;
+}
+
+.poll-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.poll-msg__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+.poll-msg__q {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.poll-msg__opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poll-msg__row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.btn.poll-msg__opt {
+  position: relative;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  height: auto;
+  padding: 6px 12px;
+  overflow: hidden;
+  font-weight: 500;
+  text-align: start;
+  white-space: normal;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.btn.poll-msg__opt.is-mine {
+  border-color: var(--accent);
+}
+
+.poll-msg__opt.is-top .poll-msg__label {
+  font-weight: 700;
+}
+
+.btn.poll-msg__opt[aria-disabled='true'] {
+  cursor: default;
+}
+
+.poll-msg.is-closed .poll-msg__opt {
+  opacity: 0.85;
+}
+
+.poll-msg__opt[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* the bar: the option's votes against the most any option has */
+.poll-msg__bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.poll-msg__bar i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--accent-soft);
+  transition: width 0.18s ease;
+}
+
+.poll-msg__opt.is-mine .poll-msg__bar i {
+  background: color-mix(in oklab, var(--accent) 28%, var(--surface));
+}
+
+.poll-msg__label,
+.poll-msg__count {
+  position: relative;
+  z-index: 1;
+}
+
+.poll-msg__label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.poll-msg__count {
+  margin-inline-start: auto;
+  font-size: 13px;
+}
+
+.poll-msg__who {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0;
+  min-height: 24px;
+  padding: 1px 4px;
+  margin-inline-start: 4px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.poll-msg__who .avatar {
+  margin-inline-end: -6px;
+  box-shadow: 0 0 0 2px var(--surface-raised);
+}
+
+.poll-msg__who:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+}
+
+.poll-msg__more {
+  margin-inline-start: 10px;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.poll-msg__foot,
+.poll-msg__reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.poll-msg__reach {
+  color: var(--text-4);
+}
+
+.poll-msg__reach.is-left-out {
+  color: var(--warning);
+}
+
+.poll-msg__close {
+  align-self: flex-end;
+}
+
+/* In your own bubble, the accent: the rows take the bubble's ink, as a code block does */
+.bubble--mine .btn.poll-msg__opt {
+  color: var(--on-accent);
+  background: var(--code-mine-bg);
+  border-color: var(--code-mine-line);
+}
+
+.bubble--mine .poll-msg__bar i {
+  background: color-mix(in oklab, var(--on-accent) 16%, transparent);
+}
+
+.bubble--mine .btn.poll-msg__opt.is-mine {
+  border-color: var(--on-accent);
+}
+
+.bubble--mine .poll-msg__foot,
+.bubble--mine .poll-msg__reach,
+.bubble--mine .poll-msg__more {
+  color: color-mix(in oklab, var(--on-accent) 82%, transparent);
+}
+
+.bubble--mine .poll-msg__who .avatar {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Who voted (or answered): a small card over the faces */
+.menu.voters {
+  width: 260px;
+  max-height: 320px;
+}
+
+.voters__title {
+  margin: 4px 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.voters__body {
+  overflow: auto;
+  outline: none;
+}
+
+.voters__row {
+  cursor: default;
+}
+
+.voters__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- New poll ---------- */
+
+.modal-dialog.poll-dialog {
+  width: min(520px, 100%);
+}
+
+.poll-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.poll-form .modal__head {
+  margin-bottom: 0;
+}
+
+.poll-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.poll-form__opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poll-form__opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.poll-form__opt .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.poll-form__more {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.poll-form__count {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.poll-form__same:empty {
+  display: none;
+}
+
+.poll-form__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.poll-form__row .input-label {
+  width: 120px;
+  margin: 0;
+}
+
+.poll-form__closes {
+  flex: 1;
+  min-width: 0;
+}
+
+.poll-form__hint {
+  margin: -6px 0 0;
+  padding-inline-start: 134px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.modal__note.poll-form__note,
+.modal__note.sched-propose__note {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.modal__note.poll-form__note .icon,
+.modal__note.sched-propose__note .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--text-4);
+}
+
+/* ---------- Find a time: the schedule dialog ---------- */
+
+.sched-mode {
+  align-self: flex-start;
+}
+
+.sched-propose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sched-propose[hidden] {
+  display: none;
+}
+
+.sched-slots__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.sched-slots__head .input-label {
+  margin: 0;
+}
+
+.sched-slots__count {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.sched-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sched-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.sched-slot__n {
+  width: 18px;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.sched-slot__error {
+  flex-basis: 100%;
+  margin: 0;
+  padding-inline-start: 28px;
+}
+
+.sched-slot__error:empty {
+  display: none;
+}
+
+.sched-slots__add {
+  align-self: flex-start;
+}
+
+/* ---------- Find a time: the card in the room ---------- */
+
+.proposal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px;
+}
+
+.proposal__lede {
+  margin: 8px 0 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.proposal__slots {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proposal__slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.proposal__slot.is-past,
+.proposal__slot.is-faded {
+  opacity: 0.55;
+}
+
+.proposal__slot.is-picked {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+}
+
+.proposal__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.proposal__slot.is-picked .proposal__when {
+  font-weight: 700;
+}
+
+.proposal__when .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--success);
+}
+
+.proposal__zone,
+.proposal__passed {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-4);
+}
+
+.proposal__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.proposal__tally {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.proposal__faces {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+  padding: 1px 4px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.proposal__faces .avatar {
+  margin-inline-end: -6px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.proposal__more {
+  margin-inline-start: 10px;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.proposal__draft {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--warning);
+}
+
+.proposal__foot {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.proposal__actions {
+  margin-top: 10px;
+}
+
+.proposal__pick .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.upcoming-row--proposal .upcoming-row__time {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.sched-detail__picked {
+  color: var(--text-3);
+}
+
+/* ---------- Approving the minutes ---------- */
+
+.notes-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.notes-approve {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 10px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+}
+
+.notes-approve__who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.notes-approve__who .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--success);
+}
+
+.notes-approve__sub,
+.notes-approve__earlier {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.notes-approve__more {
+  align-self: flex-start;
+}
+
+.notes-approve__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-approve__list[hidden] {
+  display: none;
+}
+
+.notes-approve__person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.notes-approve__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.notes-approve__mine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.notes-approve__mine .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.notes-approve__note {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.notes-approve__note .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+
+.modal-dialog.approve-dialog {
+  width: min(680px, 100%);
+}
+
+.approve-dialog__text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50vh;
+  overflow: auto;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.approve-dialog__text:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+}
+
+.approve-dialog__ai {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.approve-dialog__ai .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.approve-dialog__summary {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.approve-dialog__heading {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.approve-dialog__list {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.approve-dialog__digest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.approve-dialog__digest-value {
+  direction: ltr;
+}
+
+.approve-dialog__approve.is-busy {
+  cursor: progress;
+}
+
+/* The call's card: who approved its minutes, under who came */
+.recap-card__approved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.recap-card__approved .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--success);
+}
+
+/* A call's card with no recap yet: who approved its minutes, under the card */
+.call-card:has(> .recap-card__approved) {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}

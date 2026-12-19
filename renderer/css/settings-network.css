@@ -1,0 +1,505 @@
+/* Settings: About, Network, the confirm dialog and narrow windows */
+
+/* ---------- About ---------- */
+
+.about-logo {
+  width: 72px;
+  height: 72px;
+  flex: none;
+}
+
+.about-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.help-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.help-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.help-card__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.help-card__name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.help-card__sub {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.help-card__arrow {
+  color: var(--text-4);
+}
+
+.help-card__arrow .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.set-keys {
+  display: flex;
+  gap: 6px;
+}
+
+.set-key {
+  min-width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 8px;
+  font: 600 12px var(--font-mono);
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 8px;
+}
+
+/* ---------- Network: a status card with a big globe in the state's colour, then cards ---------- */
+
+.set-panel.net-panel {
+  max-width: 920px;
+  gap: 24px;
+}
+
+.net-hero {
+  --net-tone: var(--accent);
+  --net-tone-soft: var(--accent-soft);
+  --net-ring: var(--bg);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px;
+  margin: 0;
+  padding: 32px;
+  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--accent) 25%, var(--surface));
+  border-radius: 24px;
+}
+
+:root[data-theme='light'] .net-hero {
+  --net-ring: var(--surface);
+}
+
+.net-hero[data-status='ok'] {
+  --net-tone: var(--success);
+  --net-tone-soft: var(--success-soft);
+}
+
+.net-hero[data-status='warm'] {
+  --net-tone: var(--warning);
+  --net-tone-soft: var(--warning-soft);
+}
+
+.net-hero[data-status='danger'] {
+  --net-tone: var(--danger);
+  --net-tone-soft: var(--danger-soft);
+}
+
+.net-hero .set-hero__copy {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.net-hero .set-hero__eyebrow {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+}
+
+.net-hero .set-hero__title {
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.net-hero .set-hero__lede {
+  margin: 0;
+  font-size: 17px;
+  color: var(--text-3);
+}
+
+.net-hero .set-hero__meta {
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.net-status {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  color: var(--net-tone);
+  background: var(--net-tone-soft);
+  border: 6px solid var(--net-ring);
+  border-radius: 50%;
+}
+
+.net-status .icon {
+  width: 48px;
+  height: 48px;
+  stroke-width: 1.6;
+}
+
+/* (the state is a .chip in the state's tone: network.js) */
+
+.net-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px 32px;
+  border-radius: 24px;
+}
+
+.net-card .set-card__header {
+  flex-wrap: wrap;
+  padding: 0;
+}
+
+.net-card .set-card__title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.net-card .set-card__desc {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--text-3);
+}
+
+.net-card .set-card__body {
+  gap: 16px;
+  padding: 0;
+}
+
+.net-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.net-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.net-stat__label {
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.net-stat__value {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.net-test {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.net-keys {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.net-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 18px;
+}
+
+.net-key + .net-key {
+  border-top: 1px solid var(--border);
+}
+
+.net-key__info {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.net-key__label {
+  font-weight: 600;
+}
+
+.net-key__value {
+  font-size: 14px;
+  color: var(--text-3);
+  word-break: break-all;
+}
+
+.net-key__value--none {
+  font-family: var(--font-sans);
+}
+
+.net-foot {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.net-foot .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+/* ---------- The confirm dialog, shaped like Lario's modal ---------- */
+
+.set-modal {
+  width: min(500px, calc(100vw - 48px));
+  padding: 28px 28px 24px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+}
+
+.set-modal::backdrop {
+  background: rgba(5, 4, 10, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+/* Close as an X in the corner, beside Escape and the backdrop */
+.set-modal__close {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+}
+
+.set-modal__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.set-modal__sub {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.set-modal__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-2);
+  background: var(--warning-soft);
+  border: 1px solid color-mix(in oklab, var(--warning) 35%, transparent);
+  border-radius: 12px;
+}
+
+.set-modal__warning-mark {
+  font-weight: 800;
+  color: var(--warning);
+}
+
+.set-modal__check {
+  margin-top: 18px;
+}
+
+/* A dialog's small footnote (what removing a device can't undo) */
+.set-modal__foot {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+/* Devices: the Add-a-device panel's line keeps two lines in every state */
+.set-card__desc--2 {
+  min-height: 3.1em;
+}
+
+/* The recovery words' Touch ID gate: its line keeps its height in every state */
+.words-gate__line {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.dev-notices {
+  display: grid;
+  gap: 10px;
+}
+
+.dev-notices:empty {
+  display: none;
+}
+
+@keyframes set-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Narrow windows, down to the 720px minimum ---------- */
+
+@media (max-width: 1100px) {
+  .set-side {
+    width: 248px;
+  }
+
+  .set-main {
+    padding: 36px 32px 48px;
+  }
+
+  .set-hero__title {
+    font-size: 34px;
+  }
+
+  .profile-samples,
+  .help-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .words__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 880px) {
+  .set-hero {
+    flex-wrap: wrap;
+  }
+
+  .profile-hero {
+    padding: 22px;
+  }
+
+  .profile-look {
+    width: 56px;
+    height: 56px;
+    font-size: 22px;
+  }
+
+  .words__grid,
+  .words-quiz__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .theme-cards {
+    gap: 10px;
+  }
+
+  .theme-card__window {
+    height: 70px;
+  }
+
+  .net-hero {
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .net-hero .set-hero__title {
+    font-size: 40px;
+  }
+
+  .net-card {
+    padding: 24px;
+  }
+}
+
+@media (max-height: 600px) {
+  .set-nav {
+    padding: 6px 10px;
+  }
+
+  .set-side {
+    gap: 12px;
+    padding: 14px 12px;
+  }
+
+  .set-side__nav {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-panel,
+  .profile-bar--open,
+  .words__sheet.is-shown .words__cell {
+    animation: none;
+  }
+
+  .words__grid,
+  .profile-look,
+  .help-card {
+    transition: none;
+  }
+
+  .words__cover.is-holding .words__reveal-fill {
+    transition: none;
+    transform: scaleX(0.5);
+  }
+}

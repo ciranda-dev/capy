@@ -1,0 +1,480 @@
+/* Breakout rooms: the card under the round in the Agenda tab, the bar over the stage and the badge on every
+   tile. Each group has a colour of its own (the avatars' looks, then three more), always with its
+   number beside it, so groups are told apart by name too. The card never changes size: its two
+   bodies share one grid cell and the groups have a box of their own that scrolls. The bar and the
+   badges float over the stage, so a break starting or a line arriving pushes nothing. */
+
+.breakout,
+.breakout-bar__pill,
+.breakout-badge,
+.breakout-group {
+  --group: var(--accent);
+  --group-text: var(--accent);
+}
+
+[data-group='0'] {
+  --group: var(--look-0);
+  --group-text: var(--look-text-0);
+}
+[data-group='1'] {
+  --group: var(--look-1);
+  --group-text: var(--look-text-1);
+}
+[data-group='2'] {
+  --group: var(--look-2);
+  --group-text: var(--look-text-2);
+}
+[data-group='3'] {
+  --group: var(--look-3);
+  --group-text: var(--look-text-3);
+}
+[data-group='4'] {
+  --group: var(--look-4);
+  --group-text: var(--look-text-4);
+}
+[data-group='5'] {
+  --group: var(--success);
+  --group-text: var(--success);
+}
+[data-group='6'] {
+  --group: var(--warning);
+  --group-text: var(--text-2);
+}
+[data-group='7'] {
+  --group: var(--text-3);
+  --group-text: var(--text-2);
+}
+
+.breakout-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--group);
+  border-radius: 3px;
+}
+
+.breakout {
+  --breakout-tone: var(--success);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--success-border);
+  border-radius: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.breakout.is-idle {
+  --breakout-tone: var(--text-4);
+  border-color: var(--border-strong);
+}
+
+.breakout.is-warn {
+  --breakout-tone: var(--warning);
+  border-color: color-mix(in oklab, var(--warning) 45%, transparent);
+}
+
+.breakout__head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px; /* End for everyone's height (the standard's sm), kept while it is hidden */
+}
+
+.breakout__eyebrow {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--breakout-tone);
+}
+
+.breakout__end {
+  flex: none;
+}
+
+/* waiting, End for everyone takes no room, so BREAKOUT ROOMS is never cut; the head
+   keeps End's height all the same */
+.breakout.is-idle .breakout__end {
+  display: none;
+}
+
+.breakout__idle,
+.breakout__run {
+  grid-area: 2 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.breakout.is-running .breakout__idle,
+.breakout.is-idle .breakout__run {
+  visibility: hidden;
+}
+
+.breakout__lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+/* how to split and how long: the standard's segmented control, across the card */
+.breakout__radios {
+  display: grid;
+}
+
+.breakout__radio {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.breakout__stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px; /* taller only when the preview takes two lines */
+}
+
+.breakout__step {
+  flex: none; /* − and +: the standard's small icon buttons */
+}
+
+/* their glyph (a − or a + in text, there is no minus icon) at an icon's size */
+.breakout__step > span {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.breakout__n {
+  min-width: 2ch;
+  font-size: 22px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the split it would make, or why it can't ("Not enough people in the call for that"): it wraps,
+   never cut, and the card keeps its size, the running body being the taller */
+.breakout__preview {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: end;
+  color: var(--text-3);
+}
+
+.breakout__clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+}
+
+.breakout__time-left {
+  min-width: 6ch;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  font-variant-numeric: tabular-nums;
+  color: var(--breakout-tone);
+  transition: color 0.3s ease;
+}
+
+.breakout__status {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--breakout-tone);
+}
+
+.breakout__bar {
+  height: 4px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: 4px;
+}
+
+.breakout__bar i {
+  display: block;
+  height: 100%;
+  background: var(--breakout-tone);
+  border-radius: 4px;
+  transition:
+    width 0.9s linear,
+    background 0.3s ease;
+}
+
+/* The groups: a box of its own, four rows tall, that scrolls past four */
+.breakout-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 218px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.breakout-group {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding-block: 0;
+  padding-inline: 10px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.breakout-group.is-mine {
+  background: var(--surface-selected);
+  border-color: var(--accent-border);
+}
+
+.breakout-group__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.breakout-group__name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.breakout-group__people {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.breakout-group__here {
+  flex: none;
+  min-width: 84px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--group-text);
+}
+
+/* Move here: the standard's small secondary, as wide as You're here so the rows line up */
+.breakout-group__move {
+  flex: none;
+  min-width: 84px;
+}
+
+/* a line to every group: the standard's small field and its Send */
+.breakout__line {
+  display: flex;
+  gap: 6px;
+}
+
+.breakout__line-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.breakout__send {
+  flex: none;
+}
+
+/* In the call's header: your group and the time left, a chip of the standard (the
+   accent's, the ok's once everyone is back), and Groups a small button beside it */
+.breakout-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breakout-bar__time {
+  min-width: 5ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--success);
+}
+
+.breakout-bar.is-warn .breakout-bar__time {
+  color: var(--warning);
+}
+
+.breakout-bar__groups {
+  flex: none;
+}
+
+/* Over the stage, for a few seconds: the latest line to every group */
+.breakout-line {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  z-index: 31;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: fit-content;
+  max-width: min(560px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: var(--text-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-pop);
+  animation: breakout-line-in 0.25s var(--ease);
+}
+
+.breakout-bar__line-label {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.breakout-bar__line-who {
+  flex: none;
+  color: var(--text);
+}
+
+.breakout-bar__line-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The line goes by itself, or at once from its × (the standard's small quiet icon button,
+   in view on hover or with the keyboard: opacity only reveals it). Its 32px sit in the line's
+   text height (the negative block margin), so the line keeps its size */
+.breakout-line__close {
+  flex: none;
+  align-self: center;
+  margin-block: -6px;
+  margin-inline-start: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.breakout-line:hover .breakout-line__close,
+.breakout-line__close:focus-visible {
+  opacity: 1;
+}
+
+@keyframes breakout-line-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+/* The poor-connection note goes under the line while one shows */
+.call__scene.has-line .call__note {
+  top: 76px;
+}
+
+/* On every tile: its group, top and centre (the hand's badge has the left, the pin the right) */
+.breakout-badge {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding-block: 0;
+  padding-inline: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--group-text);
+  background: color-mix(in oklab, var(--group) 12%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--group) 40%, transparent);
+  border-radius: var(--radius-pill);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.breakout-badge .breakout-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.call__tile--strip .breakout-badge {
+  top: auto;
+  bottom: 10px;
+  height: 22px;
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breakout,
+  .breakout__bar i,
+  .breakout__time-left,
+  .breakout-line {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* The Agenda tab's folded cards: the round and the breakout rooms behind a summary row,
+   closed until opened or running. Open, the card shows under the row */
+.agenda-fold {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.agenda-fold > .disclosure__head {
+  padding: 4px 12px;
+}
+
+.agenda-fold > .disclosure__head .disclosure__summary {
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.agenda-fold.is-running {
+  border-color: var(--success-border);
+}
+
+.agenda-fold.is-running > .disclosure__head .disclosure__label::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 8px;
+  vertical-align: middle;
+  background: var(--success);
+  border-radius: 50%;
+}
+
+/* the fold is the card: while idle the round's and the breakout's own box shows no edge or tint
+   inside it (a running one keeps both, the state it shows); the box is the same size either way,
+   so starting one moves nothing */
+.agenda-fold .disclosure__inner > .round,
+.agenda-fold .disclosure__inner > .breakout {
+  margin: 0 8px 8px;
+}
+
+.agenda-fold .disclosure__inner > .round.is-idle,
+.agenda-fold .disclosure__inner > .breakout.is-idle {
+  background: none;
+  border-color: transparent;
+}

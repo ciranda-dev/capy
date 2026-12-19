@@ -1,0 +1,317 @@
+name: Build Release
+
+on:
+  # A push to main that changes package.json#version builds what GitHub can for that version:
+  # Linux and Windows (the Macs are built and signed on the maintainer's Mac)
+  push:
+    branches: [main]
+    paths: [package.json]
+
+  workflow_call:
+    inputs:
+      upgrade-key:
+        type: string
+        default: ''
+      platforms:
+        type: string
+        default: all
+
+  workflow_dispatch:
+    inputs:
+      upgrade-key:
+        description: Value for package.json upgrade field
+        required: false
+      platforms:
+        description: 'all, or any of: linux macos windows'
+        type: string
+        default: linux windows
+
+env:
+  CHANNEL: production
+
+jobs:
+  prebuild:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      package-name: ${{ steps.prepare_build_metadata.outputs.package_name }}
+      package-name-lower: ${{ steps.prepare_build_metadata.outputs.package_name_lower }}
+      version: ${{ steps.prepare_build_metadata.outputs.version }}
+      platforms: ${{ steps.prepare_build_metadata.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare build metadata
+        id: prepare_build_metadata
+        env:
+          PLATFORMS: ${{ inputs.platforms }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          name=$(jq -r '.name' package.json)
+          product_name=$(jq -r '.productName // empty' package.json)
+          version=$(jq -r '.version' package.json)
+
+          package_name="${product_name:-$name}"
+          package_name_lower=$(printf '%s' "$package_name" | tr '[:upper:]' '[:lower:]')
+
+          # Which build jobs run: a push only when it changed the version, and then Linux and
+          # Windows; a dispatch or a call, what it asks for
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            platforms='linux windows'
+            previous=''
+            if git fetch --depth=1 origin "$BEFORE" 2>/dev/null; then
+              previous=$(git show FETCH_HEAD:package.json | jq -r '.version')
+            fi
+            if [ "$previous" = "$version" ]; then platforms=''; fi
+          else
+            platforms="${PLATFORMS:-all}"
+          fi
+
+          {
+            echo "package_name=$package_name"
+            echo "package_name_lower=$package_name_lower"
+            echo "version=$version"
+            echo "platforms=$platforms"
+          } >> "$GITHUB_OUTPUT"
+
+  # Linux here is the AppImage, x64 and arm64, which 1.0.12 keeps (16z): the one Linux package an
+  # installed app can update itself in (pear-runtime swaps the file), and the one `pear build`
+  # takes. Snap and flatpak installs are read-only and update through their stores; they come
+  # from linux-stores.yml. So make:appimage runs that maker alone
+  build-linux-x64:
+    needs: [prebuild]
+    if: contains(needs.prebuild.outputs.platforms, 'linux') || needs.prebuild.outputs.platforms == 'all'
+    timeout-minutes: 20
+    permissions:
+      contents: write # the draft release that keeps what it built
+      packages: read
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: holepunchto/actions/node-base-extended@v1
+        with:
+          allow-git: root
+          clean-install: true
+          version: 20
+          registry-url: 'https://npm.pkg.github.com'
+          node-auth-token: ${{ github.token }}
+      - uses: holepunchto/actions/run-npm-script@v1
+        with:
+          script: postinstall:all
+      # The AppImage project's static runtime that forge's postMake puts in the AppImage (16z),
+      # downloaded and checked here, before make-pear-app's Socket Firewall proxy is in the way
+      - name: Fetch the AppImage runtime
+        run: node scripts/appimage-runtime.js --fetch x64
+      # postMake also packs the AppImage's squashfs again without the libraries app-builder puts
+      # in an x64 one's usr/lib, and --check lists it (16z, scripts/appimage-runtime.js)
+      - name: Install squashfs-tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools
+      - uses: holepunchto/actions/make-pear-app@v1
+        with:
+          script: make:appimage
+          channel: ${{ env.CHANNEL }}
+          upgrade_key: ${{ inputs['upgrade-key'] }}
+      - name: Check the packaged worker boots
+        run: sh .github/scripts/check-linux-app.sh "out/${{ needs.prebuild.outputs.package-name }}-linux-x64/resources/app"
+      # 16z: the AppImage carries the AppImage project's static runtime (forge.config.js's postMake,
+      # scripts/appimage-runtime.js), so it needs no libfuse2, and none of the libraries app-builder
+      # copies into usr/lib (--check fails on anything there), and that runtime finds its squashfs
+      # (--appimage-extract reads it in-process, no FUSE)
+      - name: Check the AppImage needs no libfuse2 and has no usr/lib
+        run: |
+          app=$(find out/make -name '*.AppImage' | head -n 1)
+          [ -n "$app" ] || { echo "::error::no AppImage in out/make"; ls -R out/make; exit 1; }
+          app=$(realpath "$app")
+          node scripts/appimage-runtime.js --check "$app" x64
+          work=$(mktemp -d)
+          (cd "$work" && "$app" --appimage-extract AppRun > /dev/null)
+          test -x "$work/squashfs-root/AppRun"
+          echo "the AppImage's runtime reads its squashfs"
+      - name: Keep the AppImage on a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .github/scripts/draft-release.sh linux-x64 $(find out/make -name '*.AppImage')
+
+  build-linux-arm:
+    needs: [prebuild]
+    if: contains(needs.prebuild.outputs.platforms, 'linux') || needs.prebuild.outputs.platforms == 'all'
+    timeout-minutes: 20
+    permissions:
+      contents: write # the draft release that keeps what it built
+      packages: read
+    runs-on: ubuntu-24.04-arm
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: holepunchto/actions/node-base-extended@v1
+        with:
+          allow-git: root
+          clean-install: true
+          version: 20
+          registry-url: 'https://npm.pkg.github.com'
+          node-auth-token: ${{ github.token }}
+      - uses: holepunchto/actions/run-npm-script@v1
+        with:
+          script: postinstall:all
+      # The AppImage project's static runtime that forge's postMake puts in the AppImage (16z),
+      # downloaded and checked here, before make-pear-app's Socket Firewall proxy is in the way
+      - name: Fetch the AppImage runtime
+        run: node scripts/appimage-runtime.js --fetch arm64
+      # postMake also packs the AppImage's squashfs again without the libraries app-builder puts
+      # in an x64 one's usr/lib, and --check lists it (16z, scripts/appimage-runtime.js)
+      - name: Install squashfs-tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools
+      - uses: holepunchto/actions/make-pear-app@v1
+        id: build
+        with:
+          script: make:appimage
+          channel: ${{ env.CHANNEL }}
+          upgrade_key: ${{ inputs['upgrade-key'] }}
+      - name: Check the packaged worker boots
+        run: sh .github/scripts/check-linux-app.sh "out/${{ needs.prebuild.outputs.package-name }}-linux-arm64/resources/app"
+      # 16z: the AppImage carries the AppImage project's static runtime (forge.config.js's postMake,
+      # scripts/appimage-runtime.js), so it needs no libfuse2, and none of the libraries app-builder
+      # copies into usr/lib (--check fails on anything there), and that runtime finds its squashfs
+      # (--appimage-extract reads it in-process, no FUSE)
+      - name: Check the AppImage needs no libfuse2 and has no usr/lib
+        run: |
+          app=$(find out/make -name '*.AppImage' | head -n 1)
+          [ -n "$app" ] || { echo "::error::no AppImage in out/make"; ls -R out/make; exit 1; }
+          app=$(realpath "$app")
+          node scripts/appimage-runtime.js --check "$app" arm64
+          work=$(mktemp -d)
+          (cd "$work" && "$app" --appimage-extract AppRun > /dev/null)
+          test -x "$work/squashfs-root/AppRun"
+          echo "the AppImage's runtime reads its squashfs"
+      - name: Keep the AppImage on a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .github/scripts/draft-release.sh linux-arm64 $(find out/make -name '*.AppImage')
+
+  build-macos:
+    needs: [prebuild]
+    if: contains(needs.prebuild.outputs.platforms, 'macos') || needs.prebuild.outputs.platforms == 'all'
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    runs-on: macos-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: holepunchto/actions/node-base-extended@v1
+        with:
+          allow-git: root
+          clean-install: true
+          version: 20
+          registry-url: 'https://npm.pkg.github.com'
+          node-auth-token: ${{ github.token }}
+      - uses: holepunchto/actions/run-npm-script@v1
+        with:
+          script: postinstall:mac
+      - uses: holepunchto/actions/make-pear-app@v1
+        id: build
+        with:
+          channel: ${{ env.CHANNEL }}
+          upgrade_key: ${{ inputs['upgrade-key'] }}
+          macos_dmg: >-
+            ${{ format('{0}-{1}-{2}.dmg',
+                needs.prebuild.outputs.package-name,
+                needs.prebuild.outputs.version,
+                'arm64') }}
+          macos_certificate_base64: ${{ secrets.CERTIFICATE_P12 }}
+          macos_p12_password: ${{ secrets.CERTIFICATE_PASSWORD }}
+          macos_codesign_identity: ${{ secrets.MAC_CODESIGN_IDENTITY }}
+          macos_notarization_method: apple_id_password
+          macos_apple_id: ${{ secrets.APPLE_ID }}
+          macos_apple_password: ${{ secrets.APPLE_PASSWORD }}
+          macos_apple_team_id: ${{ secrets.APPLE_TEAM_ID }}
+
+  build-macos-x64:
+    needs: [prebuild]
+    if: contains(needs.prebuild.outputs.platforms, 'macos') || needs.prebuild.outputs.platforms == 'all'
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    runs-on: macos-26-intel
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: holepunchto/actions/node-base-extended@v1
+        with:
+          allow-git: root
+          clean-install: true
+          version: 20
+          registry-url: 'https://npm.pkg.github.com'
+          node-auth-token: ${{ github.token }}
+      - uses: holepunchto/actions/run-npm-script@v1
+        with:
+          script: postinstall:mac
+      - uses: holepunchto/actions/make-pear-app@v1
+        id: build
+        with:
+          channel: ${{ env.CHANNEL }}
+          upgrade_key: ${{ inputs['upgrade-key'] }}
+          macos_dmg: >-
+            ${{ format('{0}-{1}-{2}.dmg',
+                needs.prebuild.outputs.package-name,
+                needs.prebuild.outputs.version,
+                'x64') }}
+          macos_certificate_base64: ${{ secrets.CERTIFICATE_P12 }}
+          macos_p12_password: ${{ secrets.CERTIFICATE_PASSWORD }}
+          macos_codesign_identity: ${{ secrets.MAC_CODESIGN_IDENTITY }}
+          macos_notarization_method: apple_id_password
+          macos_apple_id: ${{ secrets.APPLE_ID }}
+          macos_apple_password: ${{ secrets.APPLE_PASSWORD }}
+          macos_apple_team_id: ${{ secrets.APPLE_TEAM_ID }}
+
+  build-win32:
+    needs: [prebuild]
+    if: contains(needs.prebuild.outputs.platforms, 'windows') || needs.prebuild.outputs.platforms == 'all'
+    timeout-minutes: 20
+    permissions:
+      contents: write # the draft release that keeps what it built
+      packages: read
+    runs-on: windows-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: holepunchto/actions/node-base-extended@v1
+        with:
+          allow-git: root
+          clean-install: true
+          # TODO: Use LTS. Not done yet because during packaging, the process exits before
+          # the extract-zip package finishes the Electron ZIP extraction on Windows.
+          version: 20
+          registry-url: 'https://npm.pkg.github.com'
+          node-auth-token: ${{ github.token }}
+      - uses: holepunchto/actions/run-npm-script@v1
+        with:
+          script: postinstall:all
+      - uses: holepunchto/actions/make-pear-app@v1
+        id: build
+        with:
+          channel: ${{ env.CHANNEL }}
+          upgrade_key: ${{ inputs['upgrade-key'] }}
+          windows_signing_method: cert_pfx
+          windows_cert_pfx_base64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          windows_cert_password: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+      - name: Check the packaged worker boots
+        shell: bash
+        run: >-
+          node .github/scripts/smoke-worker.js
+          "out/${{ needs.prebuild.outputs.package-name }}-win32-x64/resources/app"
+          '{"type":"get-feedback"}' feedback-reports
+      - name: Keep the MSIX on a draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          sh .github/scripts/draft-release.sh win32-x64
+          $(find "out/${{ needs.prebuild.outputs.package-name }}-win32-x64" -maxdepth 1 -name '*.msix')

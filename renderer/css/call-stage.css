@@ -1,0 +1,479 @@
+/* Voice call: the header, the stage and its tiles, voice levels, pinned and shared screens */
+
+.pane__call.call {
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+}
+
+.call__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 84px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--surface-2);
+}
+
+.call__pill {
+  flex: none; /* "On a call" (and the lobby's "Before you join"): a .chip of the standard */
+}
+
+/* the green dot of the call in the sidebar's dock */
+.call__dot {
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+}
+
+.call__title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.call__room {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.call__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.call__chat {
+  flex: none; /* the header's buttons (the panel's, the lobby's Prepare me and Cancel) */
+}
+
+/* Recording, for everyone in the call while anyone records it: the names give way first */
+.call__recording {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.call__recording > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.call__panel-icon {
+  display: grid;
+}
+
+.call__time {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* The stage, and the insights beside it */
+.call__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* Balanced rows of 16:10 tiles, the largest that fit (call.js sets --call-columns and --call-rows) */
+.call__grid {
+  --call-columns: 3;
+  --call-rows: 1;
+  --call-gap: 20px;
+  --call-tile: min(
+    calc((100cqw - (var(--call-columns) - 1) * var(--call-gap)) / var(--call-columns)),
+    calc((100cqh - (var(--call-rows) - 1) * var(--call-gap)) / var(--call-rows) * 1.6)
+  );
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 32px 40px;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* as wide as its columns of tiles, so each row holds that many; a shorter last row centred */
+.call__rows {
+  width: calc(var(--call-columns) * var(--call-tile) + (var(--call-columns) - 1) * var(--call-gap));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--call-gap);
+}
+
+.call__rows > .call__tile {
+  flex: none;
+  width: var(--call-tile);
+  aspect-ratio: 16 / 10;
+  container-type: inline-size;
+}
+
+/* the face and the name follow the tile's size */
+.call__rows > .call__tile .avatar {
+  --avatar-size: clamp(56px, 28cqw, 132px) !important;
+  font-size: clamp(22px, 10cqw, 48px);
+}
+
+.call__tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+}
+
+.call__tile .avatar {
+  font-size: 48px;
+}
+
+/* The tile's name: its words (what the privacy screen hides) take the ellipsis, your crossed-out mic never */
+.call__name {
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 32px);
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.call__name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.call__meta {
+  position: absolute;
+  inset-inline-start: 18px;
+  bottom: 16px;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.call__controls {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 36px;
+}
+
+/* The bar's circles are the standard's stage buttons, one 56px slot each, devices on the corner caret */
+.call__share.has-activity::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 11px;
+  height: 11px;
+  background: var(--success);
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+}
+
+@media (max-width: 720px) {
+  .call__controls {
+    gap: 8px;
+  }
+}
+
+/* The handset glyph sits in the lower half of its box: lifted to the middle, never the button */
+.call__leave > .icon,
+.call-dock__hang > .icon,
+.ring__btn--decline > .icon {
+  translate: 0 -12.5%;
+}
+
+/* Voice levels: --level, 0 to 1 (mic.js, voice.js), grows a ring round the avatar while they talk */
+.call__tile {
+  --level: 0;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.call__tile .avatar {
+  box-shadow:
+    0 0 0 calc(var(--level) * 10px) color-mix(in oklab, var(--success) 45%, transparent),
+    0 0 0 calc(var(--level) * 22px) color-mix(in oklab, var(--success) 18%, transparent);
+}
+
+.call__tile.is-speaking {
+  border-color: var(--success);
+  box-shadow: 0 0 0 1px var(--success); /* 2px in all */
+}
+
+/* Muted or off: a crossed-out mic by your name */
+.call__name .call__muted {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 8px;
+  vertical-align: -3px;
+  color: var(--danger);
+}
+
+/* Pin: shows on hover or focus and stays while pinned; opacity only reveals it, never paints a state */
+.call__pin {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.call__tile:hover .call__pin,
+.call__pin:focus-visible,
+.call__tile.is-pinned .call__pin {
+  opacity: 1;
+}
+
+/* Alone in the call: one tile and what's happening (calling, nobody picked up, they left) */
+.call__grid--alone {
+  --call-tile: min(760px, 100cqw, calc((100cqh - 110px) * 1.6));
+}
+
+.call__alone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.call__alone p {
+  margin: 0;
+}
+
+.call__alone .call__alone-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.call__ringing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.call__ringing-faces {
+  display: flex;
+}
+
+.call__ringing-faces .avatar {
+  font-size: 11px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.call__ringing-faces .avatar + .avatar {
+  margin-inline-start: -6px;
+}
+
+/* Calling: rings ripple out of your avatar until someone joins */
+.call__tile .avatar {
+  position: relative;
+}
+
+.call__tile.is-calling .avatar::before,
+.call__tile.is-calling .avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  animation: call-ripple 2.4s var(--ease) infinite;
+  pointer-events: none;
+}
+
+.call__tile.is-calling .avatar::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes call-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* A big call's stage in pages: an opaque bar under its tiles, as the deck's page bar */
+.call__pager {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 4px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.call__strip > .call__pager {
+  position: sticky;
+  bottom: 0;
+  align-self: center;
+}
+
+.call__page {
+  min-width: 56px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.call__page-now {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Someone on an older Capy that seats the call without you: you don't hear each other */
+.call__apart {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  height: 24px;
+  padding-inline: 10px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: var(--chip-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.call__tile--strip .call__apart {
+  top: 10px;
+  inset-inline-start: 10px;
+  height: 22px;
+  font-size: 11px;
+}
+
+/* Pinned: the pinned tile fills the stage, everyone else lines up on the right */
+.call__pinned {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 20px;
+  padding: 32px 40px;
+}
+
+.call__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  container-type: size; /* cqw/cqh for a shared screen's tile */
+}
+
+.call__main > .call__tile {
+  flex: 1;
+}
+
+/* A shared screen takes its picture's shape (--share-w, --share-h from call.js), the stage's ground round it */
+.call__pinned:not(.call__pinned--beside) .call__main > .call__tile--screen.has-shape {
+  flex: none;
+  width: min(100cqw, calc(100cqh * var(--share-w) / var(--share-h)));
+  aspect-ratio: var(--share-w) / var(--share-h);
+  margin: auto;
+}
+
+.call__strip {
+  flex: none;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.call__tile--strip {
+  flex: none;
+  height: 168px;
+  gap: 10px;
+  border-radius: 18px;
+}
+
+.call__tile--strip .avatar {
+  font-size: 26px;
+}
+
+.call__tile--strip .call__name {
+  font-size: 14px;
+}
+
+.call__tile--strip .call__meta {
+  inset-inline-start: 12px;
+  bottom: 10px;
+  font-size: 11px;
+}
+
+.call__tile--strip .call__pin {
+  top: 10px;
+  inset-inline-end: 10px;
+}
+
+/* A wide screen gets the stage's width: the strip goes under the main tile as a paged row */
+.call__pinned--under {
+  flex-direction: column;
+}
+
+.call__pinned--under .call__main {
+  min-height: 0;
+}
+
+.call__pinned--under .call__strip {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.call__pinned--under .call__tile--strip {
+  width: 220px;
+}
+
+.call__pinned--under .call__strip > .call__pager {
+  bottom: auto;
+  inset-inline-end: 0;
+}
+
+.call__tile--main .avatar {
+  font-size: 60px;
+}
+
+.call__tile--main .call__name {
+  font-size: 22px;
+}

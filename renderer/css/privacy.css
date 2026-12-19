@@ -1,0 +1,251 @@
+/* The privacy screen: what is said on screen, for the people passing behind you. The words are not blurred where they
+   are: js/decoy.js takes the real ones out of the page and puts a decoy as wide as they were in their place, so the
+   bubbles, the lines and every box keep their size and the text still has its shape; the blur here is light because
+   there is nothing real under it. A picture is not shown either: a generic glow stands where it was, with a lilac ring,
+   an eye and what it is; an avatar that is a picture (a profile photo, a room's picture) gets the same glow inside the
+   ring of its look. The avatars' colours, the times, the counts and the layout stay. The pointer (or the keyboard's
+   focus) on one message, photo, room, member, tile or caption shows that one until it leaves it (the class and the words
+   js/privacy.js puts back); the eye in the sidebar turns the whole screen off. */
+.privacy-on {
+  --privacy-blur: max(0.26em, 3px);
+  /* the glow's gradients on their own, so an avatar can clip them to the inside of its ring */
+  --privacy-glow-layers:
+    radial-gradient(circle at 28% 30%, rgba(88, 118, 204, 0.62), transparent 58%),
+    radial-gradient(circle at 70% 70%, rgba(236, 148, 84, 0.5), transparent 52%),
+    radial-gradient(circle at 78% 22%, rgba(168, 128, 236, 0.4), transparent 50%);
+  --privacy-glow: var(--privacy-glow-layers), #14112a;
+}
+
+.privacy-decoy {
+  display: contents;
+}
+
+/* ---- Words: the decoys, blurred and out of the selection */
+
+.privacy-on [data-privacy-words]:not(.avatar) {
+  filter: blur(var(--privacy-blur));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* An avatar keeps its colour; its letter (a decoy too) is blurred */
+.privacy-on .avatar[data-privacy-words] {
+  color: transparent;
+  text-shadow: 0 0 calc(var(--avatar-size) * 0.14) var(--avatar-ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- An avatar that is a picture (a profile photo, a room's picture): the picture is not drawn, as a message's photo
+   isn't (hidden, never blurred: a blurred picture can be sharpened), and the same glow stands inside the ring of the
+   person's look, which stays, as the online dot does. The ring is padding, not a border, so the dot, the circle and
+   everything in it keep their place. No eye and no label in the lists (32 to 46 px); the pointer or the focus on the row,
+   the message or the tile that holds it shows it as the rest (.is-revealed on that item). A letter avatar keeps its
+   colour, its letter a blurred decoy */
+.privacy-on .avatar--photo:not(.is-revealed, .is-revealed *) {
+  --privacy-ring: clamp(1.5px, calc(var(--avatar-size) * 0.05), 3px);
+  padding: var(--privacy-ring);
+  color: transparent; /* the letter under the picture (chat-sidebar.css's .avatar[data-look] ink) */
+  text-shadow: none;
+  background:
+    var(--privacy-glow-layers), linear-gradient(#14112a, #14112a), var(--avatar-bg, var(--look-0));
+  background-clip: content-box, content-box, content-box, content-box, padding-box;
+}
+
+/* a muted room's avatar has no look: its ring is the quiet surface */
+.privacy-on .avatar--dark.avatar--photo:not(.is-revealed, .is-revealed *) {
+  background-color: var(--surface-selected);
+}
+
+.privacy-on .avatar--photo:not(.is-revealed, .is-revealed *) > .avatar__photo {
+  visibility: hidden;
+}
+
+/* A call's faces are big (64 to 168 px): the pictures' eye sits on the glow, as on a photo in
+   the messages, with no label (the tile's name is under it). A layer of the avatar's own
+   background, so the zoom's veil and the calling ripples keep their ::after */
+.privacy-on .call__tile .avatar--photo:not(.is-revealed, .is-revealed *) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2eef8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18M10.6 6A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.8 3.6M6.6 6.6C4 8.4 2.5 12 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.8-1.3'/%3E%3Cpath d='M9.9 9.9a3 3 0 0 0 4.2 4.2'/%3E%3C/svg%3E")
+      center / 34% no-repeat,
+    var(--privacy-glow-layers),
+    linear-gradient(#14112a, #14112a),
+    var(--avatar-bg, var(--look-0));
+  background-clip: content-box, content-box, content-box, content-box, content-box, padding-box;
+}
+
+/* The shared notes' lines are fields, whose words can't be swapped for a decoy: they blur hard instead, until the pointer
+   or the keyboard is on that line */
+.privacy-on .notes-line:not(:hover):not(:focus-within) .notes-line__text {
+  color: transparent;
+  text-shadow: 0 0 9px var(--text-2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Settings → Profile's Nickname and Status fields hold your name and your status, which can't be swapped for a decoy
+   either: they blur hard, until the pointer or the keyboard is on that field. Typing in it shows it: a field is yours */
+.privacy-on .profile-namecard .input:not(:hover):not(:focus-within) .input__control {
+  color: transparent;
+  text-shadow: 0 0 9px var(--text-2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* And what stands beside them: the #tag after your nickname and the line under it ("Others see
+   Ana#i1hp55"), until the pointer or the keyboard is on that field (a problem with the name, which
+   names nobody, stays readable) */
+.privacy-on
+  .profile-namecard
+  .set-field:not(:hover):not(:focus-within)
+  :is(.profile-name-tag, .input-hint:not(.is-invalid)) {
+  color: transparent;
+  text-shadow: 0 0 9px var(--text-2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Your look's five circles above them hold your photo, or your first letter: the photo is not drawn, the glow stands
+   inside each look's ring, and the letter blurs, until the pointer or the keyboard is on the picker. The circles keep
+   their size and their rings */
+.privacy-on .profile-looks:not(:hover):not(:focus-within) .profile-look {
+  color: transparent;
+  text-shadow: 0 0 9px color-mix(in oklab, var(--look) 12%, black);
+}
+
+.privacy-on
+  .profile-looks:not(:hover):not(:focus-within)
+  .profile-look:has(> .profile-look__photo) {
+  padding: 5px;
+  background: var(--privacy-glow-layers), linear-gradient(#14112a, #14112a), var(--look);
+  background-clip: content-box, content-box, content-box, content-box, padding-box;
+}
+
+.privacy-on .profile-looks:not(:hover):not(:focus-within) .profile-look__photo {
+  visibility: hidden;
+}
+
+/* A voice message's waveform is the shape of what was said */
+.privacy-on .bubble:not(.is-revealed) .voice__wave {
+  filter: blur(4px);
+}
+
+/* ---- Pictures: photos, videos, GIFs, video messages and stickers. The picture is blurred
+   inside the box (the box keeps its edges and a lilac ring), and a veil says what it is */
+
+.privacy-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.privacy-veil__eye {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  color: #f2eef8;
+  background: rgba(14, 11, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  backdrop-filter: blur(4px);
+}
+
+.privacy-veil__eye .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.privacy-veil__label {
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #f2eef8;
+  background: rgba(14, 11, 24, 0.82);
+  border-radius: var(--radius-pill);
+}
+
+/* a file's card and a small sticker: the label alone, over the middle of the box */
+.privacy-veil--compact {
+  flex-direction: row;
+}
+
+.privacy-on .files-cell,
+.privacy-on .clip,
+.privacy-on .bubble__sticker,
+.privacy-on .call-msg__sticker,
+.privacy-on .file-card {
+  position: relative;
+}
+
+.privacy-on .files-cell:not(.is-revealed) > .privacy-veil,
+.privacy-on .bubble:not(.is-revealed) .clip > .privacy-veil,
+.privacy-on .bubble:not(.is-revealed) .bubble__sticker > .privacy-veil,
+.privacy-on .call-msg:not(.is-revealed) .call-msg__sticker > .privacy-veil,
+.privacy-on .bubble:not(.is-revealed) .file-card > .privacy-veil,
+.privacy-on .call-msg:not(.is-revealed) .file-card > .privacy-veil {
+  display: flex;
+}
+
+/* the picture itself is not drawn at all (an image that is only hidden can be seen again by
+   a screenshot's tool, one that is blurred can be sharpened): a generic glow stands in its
+   place, the same for every picture */
+.privacy-on :is(.files-cell, .bubble--clip .clip):not(.is-revealed),
+.privacy-on .bubble:not(.is-revealed) :is(.clip, .bubble__sticker, .call-msg__sticker) {
+  background: var(--privacy-glow);
+}
+
+.privacy-on .files-cell:not(.is-revealed) :is(.files-cell__img, .files-cell__video),
+.privacy-on .bubble:not(.is-revealed) .clip :is(.clip__poster, .clip__video),
+.privacy-on .bubble:not(.is-revealed) .bubble__sticker .sticker__art,
+.privacy-on .call-msg:not(.is-revealed) .call-msg__sticker .sticker__art {
+  visibility: hidden;
+}
+
+/* the controls over a picture give way to the veil */
+.privacy-on .files-cell:not(.is-revealed) :is(.files-cell__play, .files-cell__badge),
+.privacy-on .bubble:not(.is-revealed) .clip :is(.clip__play, .clip__badge, .clip__note) {
+  visibility: hidden;
+}
+
+/* the lilac ring: it says the picture is hidden, from across the room too */
+.privacy-on .files-cell:not(.is-revealed)::after,
+.privacy-on .bubble:not(.is-revealed) .clip::after,
+.privacy-on .bubble:not(.is-revealed) .bubble__sticker::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  pointer-events: none;
+}
+
+.privacy-on .bubble:not(.is-revealed) .bubble__sticker {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+/* ---- The eye in the sidebar and in the rail: a quiet icon button of the standard, lit (aria-pressed) while the screen is
+   on, so it is always clear which one it is */
+
+/* ---- The line under the composer, while it is on */
+.secure-note--privacy {
+  color: var(--accent);
+}
+
+/* A link's card: its picture is not drawn either, a glow stands in its place */
+.privacy-on .bubble:not(.is-revealed) .link-card__thumb:not(.link-card__thumb--none) {
+  background: var(--privacy-glow);
+}
+
+.privacy-on .bubble:not(.is-revealed) .link-card__img {
+  visibility: hidden;
+}

@@ -1,0 +1,254 @@
+/* Settings: the recovery words */
+
+/* ---------- Recovery words: a credentials card ---------- */
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.words__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.words__eyebrow-dot {
+  opacity: 0.5;
+}
+
+.words__eyebrow-spacer {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--border-strong) 30%,
+    var(--border-strong) 70%,
+    transparent
+  );
+}
+
+.words__eyebrow-id {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.words__sheet {
+  position: relative;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+/* two corner marks, like a card you'd keep */
+.words__sheet::before,
+.words__sheet::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--border-muted);
+}
+
+.words__sheet::before {
+  top: -1px;
+  inset-inline-start: -1px;
+  border-inline-end: 0;
+  border-bottom: 0;
+}
+
+.words__sheet::after {
+  inset-inline-end: -1px;
+  bottom: -1px;
+  border-top: 0;
+  border-inline-start: 0;
+}
+
+.words__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  filter: blur(9px);
+  user-select: none;
+  transition: filter 0.2s ease;
+}
+
+.words__sheet.is-shown .words__grid {
+  filter: none;
+}
+
+.words__cell {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.words__sheet.is-shown .words__cell {
+  animation: set-in 0.3s var(--ease) both;
+  animation-delay: calc(var(--i) * 18ms);
+}
+
+.words__num {
+  min-width: 1.6em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-4);
+}
+
+/* The word never wraps: the grid keeps its size when the words show */
+.words__word {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.words__cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.words__sheet.is-shown .words__cover {
+  display: none;
+}
+
+.words__reveal {
+  position: relative;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.15s ease;
+}
+
+.words__reveal .icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
+.words__reveal > span:not(.words__reveal-fill) {
+  position: relative;
+}
+
+.words__reveal-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-hover);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.words__cover.is-holding .words__reveal {
+  transform: scale(0.97);
+}
+
+.words__cover.is-holding .words__reveal-fill {
+  transform: scaleX(1);
+  transition: transform 0.65s linear;
+}
+
+.words__note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+.words__note-rule {
+  display: block;
+  width: 28px;
+  height: 1px;
+  margin-bottom: 10px;
+  background: var(--border-muted);
+}
+
+.words__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.words__cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.words__countdown {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-4);
+}
+
+/* What "Save as a text file" makes waits unseen in its place, so the card keeps its size */
+.words__file-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.words__file-warning.is-off {
+  visibility: hidden;
+}
+
+.words__file-warning .icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--warning);
+}
+
+/* What Copy words did with them (main clears the clipboard a minute later) */
+.words__copied .icon {
+  color: var(--text-3);
+}
+
+.words-quiz__form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Each word is the standard's .input.input--lg; the footer takes the whole row */
+.words-quiz__form > .actions {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}

@@ -1,0 +1,377 @@
+/* The canvas: laser, follow me, the room's library, stamps, reactions and comments */
+
+/* Laser pointer, follow me and presenting */
+.cv[data-tool='laser'] .cv__svg,
+.cv[data-tool='card'] .cv__svg,
+.cv[data-tool='frame'] .cv__svg {
+  cursor: crosshair;
+}
+
+.cv__laser {
+  stroke: #ff5a6a;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.cv__laser-dot {
+  fill: #ff5a6a;
+  stroke: #ffd0d5;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.cv-follow {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-block: 0;
+  padding-inline: 10px 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+}
+
+.cv-follow[hidden] {
+  display: none;
+}
+
+.cv-follow__text {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.cv.is-presenting .cv__toolbar,
+.cv.is-presenting .cv__history,
+.cv.is-presenting .cv__left,
+.cv.is-presenting .cv__style,
+.cv.is-presenting .cv__corner {
+  visibility: hidden;
+}
+
+/* The room's library: saving a board, and its boards in the picker */
+.cv-save {
+  position: absolute;
+  top: 64px;
+  inset-inline-end: 12px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  width: 340px;
+  padding: 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cv-save[hidden] {
+  display: none;
+}
+
+.cv-save__title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* the name, then Cancel (quiet) and Save (the box's primary) at the end: where they sit */
+.cv-save__name {
+  grid-column: 1 / -1;
+}
+
+.cv-save__cancel {
+  grid-column: 2;
+}
+
+.cv-save__go {
+  grid-column: 3;
+}
+
+.cv-picker__section {
+  margin: 14px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.cv-picker__library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  max-height: 168px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.cv-picker__saved {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.cv-picker__open {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  font: inherit;
+  text-align: start;
+  color: var(--text-2);
+  background: none;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.cv-picker__open:hover {
+  background: var(--surface-2);
+}
+
+.cv-picker__open:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.cv-picker__open .cv-picker__name,
+.cv-picker__open .cv-picker__hint {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Stamps, reactions and comments */
+.cv-stamps {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+}
+
+.cv-stamps[hidden] {
+  display: none;
+}
+
+.cv-stamps__one {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: #1a1030;
+  background: var(--stamp, #7fd8b4);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.cv-stamps__one--no {
+  --stamp: #ff8f8f;
+}
+
+.cv-stamps__one--star {
+  --stamp: #f2c47a;
+}
+
+.cv-stamps__one--question {
+  --stamp: #8cc8ff;
+}
+
+.cv-stamps__one--important {
+  --stamp: #ff9ec4;
+}
+
+.cv-stamps__one--plus {
+  --stamp: #c7a6ff;
+  font-size: 12px;
+}
+
+.cv-stamps__one.is-on {
+  border-color: var(--text);
+}
+
+.cv-stamps__one:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cv-react,
+.cv-mark--comments {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.cv-react__pill {
+  fill: #2c2742;
+  stroke: #3a3550;
+  stroke-width: 1;
+}
+
+.cv-react.is-mine .cv-react__pill {
+  fill: #3a2a66;
+  stroke: #c7a6ff;
+}
+
+.cv__react {
+  flex: 0 0 auto;
+  min-width: 30px;
+  font-size: 15px; /* an emoji, drawn as the reaction it is: at a label's 12px it can't be told apart */
+}
+
+.cv__comment {
+  flex: 1 0 100%;
+}
+
+.cv-comments {
+  position: absolute;
+  top: 68px;
+  inset-inline-end: 196px;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  width: 280px;
+  max-height: calc(100% - 168px);
+  padding: 10px 12px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cv-comments[hidden] {
+  display: none;
+}
+
+.cv-comments__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cv-comments__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cv-comments__list {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.cv-comments__empty {
+  margin: 4px 0;
+  font-size: 12.5px;
+  color: var(--text-4);
+}
+
+.cv-comments__item {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cv-comments__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv-comments__name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.cv-comments__when {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.cv-comments__text {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  user-select: text;
+}
+
+.cv-comments__send {
+  justify-self: end;
+}
+
+/* The model at work: More tools' ink pulses in the accent. A colour, never opacity */
+.cv.is-thinking .cv__btn--more-tools {
+  --_ink: var(--accent);
+  --_ink-hover: var(--accent);
+  animation: cv-think 1.2s ease-in-out infinite;
+}
+
+@keyframes cv-think {
+  50% {
+    color: var(--text-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv.is-thinking .cv__btn--more-tools {
+    animation: none;
+  }
+}
+
+/* The limits of what is typed on a board (js/ui/limit.js) */
+.cv__editor-limit.limit-note {
+  position: absolute;
+  z-index: 6;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px;
+  background: var(--surface);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.cv__editor-limit.limit-note:empty {
+  display: none;
+}
+
+.cv__check-full {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.cv-save__limit.limit-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}

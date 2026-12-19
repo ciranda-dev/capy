@@ -1,0 +1,503 @@
+/* Settings: Appearance (themes, accents, language) */
+
+/* ---------- Appearance ---------- */
+
+.theme-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  font: inherit;
+  text-align: start;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.theme-card[aria-checked='true'] {
+  border-color: var(--accent);
+}
+
+/* a tiny Capy window in each theme, in that theme's colours whatever the app wears */
+.theme-card--dark,
+.theme-card--system {
+  --preview-bg: #0a0912;
+  --preview-side: #100f1a;
+  --preview-border: #221f33;
+  --preview-bubble: #1c1a2b;
+}
+
+.theme-card--light {
+  --preview-bg: #f6f5fa;
+  --preview-side: #ebe8f4;
+  --preview-border: #d4d0e2;
+  --preview-bubble: #ffffff;
+}
+
+.theme-card__window {
+  height: 92px;
+  display: flex;
+  overflow: hidden;
+  background: var(--preview-bg);
+  border: 1px solid var(--preview-border);
+  border-radius: 10px;
+}
+
+.theme-card__side {
+  width: 28%;
+  background: var(--preview-side);
+  border-inline-end: 1px solid var(--preview-border);
+}
+
+.theme-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px;
+}
+
+.theme-card__bubble {
+  width: 62%;
+  height: 10px;
+  background: var(--preview-bubble);
+  border-radius: 6px;
+}
+
+.theme-card__bubble--mine {
+  align-self: flex-end;
+  width: 44%;
+  background: var(--accent);
+}
+
+.theme-card--system .theme-card__window {
+  background: linear-gradient(135deg, #0a0912 0 50%, #f6f5fa 50% 100%);
+}
+
+.theme-card--system .theme-card__side {
+  background: transparent;
+}
+
+.theme-card--system .theme-card__bubble {
+  background: color-mix(in oklab, #1c1a2b 50%, #ffffff);
+}
+
+.theme-card:not([aria-checked='true']) .chip {
+  display: none;
+}
+
+.theme-card:hover:not([aria-checked='true']) {
+  border-color: var(--border-muted);
+}
+
+.theme-card__caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px; /* the same with or without the In use pill */
+}
+
+.theme-card__name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.theme-card__line {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.accent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.accent-dot {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: var(--swatch);
+  border: 3px solid transparent;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--surface);
+  cursor: pointer;
+}
+
+.accent-dot[aria-checked='true'] {
+  border-color: var(--text);
+}
+
+/* each dot shows the accent as this theme draws it (tokens.css) */
+.accent-dot--0 {
+  --swatch: #c7a6ff;
+}
+.accent-dot--1 {
+  --swatch: #7fd8b4;
+}
+.accent-dot--2 {
+  --swatch: #f2c47a;
+}
+.accent-dot--3 {
+  --swatch: #8cc8ff;
+}
+.accent-dot--4 {
+  --swatch: #ff9ec4;
+}
+:root[data-theme='light'] .accent-dot--0 {
+  --swatch: #6c3fd0;
+}
+:root[data-theme='light'] .accent-dot--1 {
+  --swatch: #0f7a58;
+}
+:root[data-theme='light'] .accent-dot--2 {
+  --swatch: #9a5b00;
+}
+:root[data-theme='light'] .accent-dot--3 {
+  --swatch: #1c6fc4;
+}
+:root[data-theme='light'] .accent-dot--4 {
+  --swatch: #c2336f;
+}
+
+.accent-row {
+  align-items: center;
+}
+
+.accent-name {
+  margin-inline-start: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* Language: a card per language, in logical properties so the panel reads right to left too */
+.lang-card {
+  --lc-panel: #14111c;
+  --lc-card: #181421;
+  --lc-picked: #1e1832;
+  --lc-border: #231e30;
+  --lc-ring: #2a2438;
+  --lc-muted: #a79fb6;
+  --lc-text: #f2eef8;
+  --lc-pill: #1a1624;
+  --lc-tag: #2f2840;
+  container-type: inline-size; /* two columns of cards when there is room, one when not */
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px;
+  color: var(--lc-text);
+  background: var(--lc-panel);
+  border: 1px solid var(--lc-border);
+  border-radius: 24px;
+}
+
+:root[data-theme='light'] .lang-card {
+  --lc-panel: var(--surface);
+  --lc-card: var(--surface-raised);
+  --lc-picked: var(--accent-soft);
+  --lc-border: var(--border);
+  --lc-ring: var(--border-strong);
+  --lc-muted: var(--text-3);
+  --lc-text: var(--text);
+  --lc-pill: var(--surface-2);
+  --lc-tag: var(--border-strong);
+}
+
+.lang-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+/* The language panel is as wide as the mockup's (its 894 px grid and 32 px padding each side) */
+.set-panel--wide {
+  max-width: 958px;
+}
+
+.lang-card__copy {
+  min-width: 0;
+}
+
+.lang-card__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.lang-card__desc {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lc-muted);
+}
+
+/* The switch pill: the standard's switch pictured inside it, as the pill is the button */
+.lang-auto {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding-inline: 14px 6px;
+  font: 600 14px var(--font-sans);
+  color: var(--lc-text);
+  background: var(--lc-pill);
+  border: 1px solid var(--lc-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.lang-auto:focus-visible,
+.lang-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lang-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@container (max-width: 759px) {
+  .lang-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 16px;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: var(--lc-card);
+  border: 1px solid var(--lc-border);
+  border-radius: 18px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.lang-option:hover:not(.is-picked) {
+  border-color: var(--border-muted);
+}
+
+/* The picked card: a 2 px ring in the accent, made of the border and an inset line so no box moves */
+.lang-option.is-picked {
+  background: var(--lc-picked);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* The flag: 46 px in a 52 px ring (3 px of padding), the ring in the accent on the picked card */
+.lang-flag {
+  flex: none;
+  display: block;
+  width: 52px;
+  height: 52px;
+  padding: 3px;
+  background: var(--lc-ring);
+  border-radius: 50%;
+}
+
+.lang-option.is-picked .lang-flag {
+  background: var(--accent);
+}
+
+.lang-flag__art {
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+
+.lang-option__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The language's own name, then its name in English letters, which gives way first when narrow */
+.lang-option__title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lang-option__latin {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--lc-muted);
+  unicode-bidi: isolate;
+}
+
+.lang-option__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--lc-text);
+}
+
+.lang-option__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* One line each, whatever the card says on its right: a card never changes its height */
+.lang-option__sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--lc-muted);
+}
+
+.lang-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding-inline: 8px;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lc-muted);
+  border: 1px solid var(--lc-tag);
+  border-radius: 6px;
+}
+
+.lang-tag--accent {
+  color: var(--accent);
+}
+
+/* Right of the card: In use (green) on the running one, Pending on a pick that waits, else a radio */
+.lang-option__state {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.lang-radio {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--lc-ring);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.lang-option.is-picked:not(.is-current):not(.is-pending) .lang-radio {
+  border-color: var(--accent);
+}
+
+.lang-option:not(.is-current) .chip--ok,
+.lang-option:not(.is-pending) .chip--accent,
+.lang-option.is-current .lang-radio,
+.lang-option.is-pending .lang-radio {
+  display: none;
+}
+
+/* Pending on the picked card and In use on the running one: both can show */
+.lang-option.is-current:not(.is-picked) .chip--ok {
+  display: inline-flex;
+}
+
+.lang-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--lc-border);
+  border-radius: 20px;
+}
+
+.lang-preview__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lang-preview__label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lc-muted);
+}
+
+.lang-preview__dir {
+  font-size: 14px;
+  color: var(--lc-muted);
+}
+
+/* The composer preview, in the picked language and direction: a picture, nothing to press */
+.lang-preview__composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+/* The one exception: the field's pill, as the composer draws its own */
+.lang-preview__field {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius-pill);
+}
+
+.lang-preview__clip {
+  flex: none;
+  display: inline-flex;
+}
+
+/* what it says is the composer's placeholder */
+.lang-preview__input {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--input-placeholder);
+}
+
+.lang-preview__send {
+  flex: none;
+}

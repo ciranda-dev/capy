@@ -1,0 +1,240 @@
+/* Chat: the sidebar, its room search and room rows */
+
+/* Avatar ink: dark letters tinted by the avatar's own colour, like the mockup's */
+.avatar[data-look='0'] {
+  color: color-mix(in oklab, var(--look-0) 12%, black);
+}
+.avatar[data-look='1'] {
+  color: color-mix(in oklab, var(--look-1) 12%, black);
+}
+.avatar[data-look='2'] {
+  color: color-mix(in oklab, var(--look-2) 12%, black);
+}
+.avatar[data-look='3'] {
+  color: color-mix(in oklab, var(--look-3) 12%, black);
+}
+.avatar[data-look='4'] {
+  color: color-mix(in oklab, var(--look-4) 12%, black);
+}
+
+/* Sidebar: 300 px, or the 80 px rail when collapsed */
+.side-host {
+  flex: none;
+  width: 300px;
+  height: 100%;
+  background: var(--sidebar);
+  border-inline-end: 1px solid var(--border);
+  transition: width 0.2s var(--ease);
+  overflow: hidden;
+}
+
+.side-host--collapsed {
+  width: 80px;
+}
+
+.side {
+  width: 300px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 16px;
+}
+
+.side-host--collapsed .side,
+.rail {
+  display: none;
+}
+
+.side-host--collapsed .rail {
+  display: flex;
+}
+
+.side__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.side__logo {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+/* The room search: the standard's .input--search, with the ⌘K hint at its end */
+.side__search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.side__kbd {
+  height: 22px;
+  min-width: 0;
+  padding: 0 6px;
+  font-weight: 500;
+  color: var(--text-4);
+  background: transparent;
+}
+
+.side__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: -6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-4);
+}
+
+.side__nav {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px;
+  overflow-y: auto;
+}
+
+.side__rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side__empty {
+  margin: 4px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+.room-row {
+  --row-bg: transparent;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  text-align: start;
+  color: var(--text);
+  background: var(--row-bg);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.room-row:hover {
+  --row-bg: color-mix(in oklab, var(--surface-2) 70%, transparent);
+}
+
+.room-row--active,
+.room-row--active:hover {
+  --row-bg: var(--surface-selected);
+}
+
+.room-row:focus-visible {
+  outline-offset: -2px;
+}
+
+/* the online dot is cut out of the row's own background */
+.room-row .avatar__online {
+  inset-inline-end: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  min-width: 0;
+  min-height: 0;
+  border-color: var(--sidebar);
+}
+
+.room-row--active .avatar__online {
+  border-color: var(--surface-selected);
+}
+
+.room-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.room-row__name,
+.room-row__preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-row__name {
+  font-weight: 600;
+}
+
+.room-row__preview {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* A secure room's clock: warning-coloured in its last hour, its digits all one width */
+.room-row__erase {
+  font-variant-numeric: tabular-nums;
+}
+
+.room-row__erase.is-soon {
+  color: var(--warning);
+}
+
+.room-row--typing .room-row__preview {
+  color: var(--accent);
+}
+
+.room-row__side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.room-row--unread .room-row__time {
+  color: var(--accent);
+}
+
+.room-row__side .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-4);
+}
+
+/* pinned to the top on this device, before the count or the muted mark */
+.room-row__pin {
+  display: inline-grid;
+  place-items: center;
+}
+
+.room-row__side .room-row__pin .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.badge {
+  min-width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 10px;
+}
+
+.badge--muted {
+  color: var(--text-2);
+  background: var(--border-muted);
+}

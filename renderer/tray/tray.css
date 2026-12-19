@@ -1,0 +1,171 @@
+/* The menu-bar popover: a 320px card in a transparent window that fits it */
+html,
+body {
+  background: transparent;
+}
+
+body {
+  padding: 8px;
+  font-size: 14px;
+  user-select: none;
+}
+
+.pop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 320px;
+  padding: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-muted);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.pop__me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 10px;
+}
+
+.pop__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.pop__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* locked, a padlock where the avatar goes, the same 34px, so the row keeps its height */
+.pop__lock {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+
+.pop__status {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.pop__status--on {
+  color: var(--success);
+}
+
+.pop__divider {
+  height: 1px;
+  margin: 2px 6px;
+  background: var(--border-strong);
+}
+
+.pop__heading {
+  padding: 6px 10px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.pop__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  font-size: 14px;
+  text-align: start;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pop__item:hover:not(:disabled),
+.pop__item:focus-visible {
+  background: var(--surface-selected);
+  outline: none;
+}
+
+.pop__item:disabled {
+  cursor: default;
+  color: var(--text-4);
+}
+
+.pop__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* your status, and the dot that says it */
+.pop__status-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.pop__dot {
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+}
+
+.pop__dot--away {
+  background: var(--warning);
+}
+
+.pop__dot--busy {
+  background: var(--danger);
+}
+
+/* Invisible, a hollow ring */
+.pop__dot--invisible {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--text-4);
+}
+
+.pop__keys {
+  font: 500 12px var(--font-mono);
+  color: var(--text-4);
+}
+
+.pop__item--done .pop__keys {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--success);
+}
+
+.pop__count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 10px;
+}
+
+.pop__room .avatar {
+  font-size: 12px;
+}

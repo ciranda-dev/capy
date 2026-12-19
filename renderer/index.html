@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Only Capy's own files, and this device's blob server (9.6): nothing from the network -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:*; media-src 'self' data: blob: http://127.0.0.1:*; connect-src 'self' http://127.0.0.1:*; font-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Capy</title>
+    <script src="js/look.js"></script>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/buttons-btn.css" />
+    <link rel="stylesheet" href="css/buttons-fields.css" />
+    <link rel="stylesheet" href="css/buttons-menus.css" />
+    <link rel="stylesheet" href="css/splash.css" />
+    <link rel="stylesheet" href="css/onboarding-card.css" />
+    <link rel="stylesheet" href="css/onboarding-tour.css" />
+    <link rel="stylesheet" href="css/onboarding-first.css" />
+    <link rel="stylesheet" href="css/chat-sidebar.css" />
+    <link rel="stylesheet" href="css/chat-updates.css" />
+    <link rel="stylesheet" href="css/chat-header.css" />
+    <link rel="stylesheet" href="css/chat-messages.css" />
+    <link rel="stylesheet" href="css/chat-members.css" />
+    <link rel="stylesheet" href="css/chat-dialogs.css" />
+    <link rel="stylesheet" href="css/chat-welcome.css" />
+    <link rel="stylesheet" href="css/chat-clips.css" />
+    <link rel="stylesheet" href="css/composer-field.css" />
+    <link rel="stylesheet" href="css/composer-picker.css" />
+    <link rel="stylesheet" href="css/composer-recorder.css" />
+    <link rel="stylesheet" href="css/voice.css" />
+    <link rel="stylesheet" href="css/files-bubble.css" />
+    <link rel="stylesheet" href="css/files-viewer.css" />
+    <link rel="stylesheet" href="css/actions-messages.css" />
+    <link rel="stylesheet" href="css/actions-composer.css" />
+    <link rel="stylesheet" href="css/code.css" />
+    <link rel="stylesheet" href="css/threads.css" />
+    <link rel="stylesheet" href="css/files-tree.css" />
+    <link rel="stylesheet" href="css/files-page.css" />
+    <link rel="stylesheet" href="css/followup-tasks.css" />
+    <link rel="stylesheet" href="css/followup-insights.css" />
+    <link rel="stylesheet" href="css/followup-decisions.css" />
+    <link rel="stylesheet" href="css/found.css" />
+    <link rel="stylesheet" href="css/call-stage.css" />
+    <link rel="stylesheet" href="css/call-insights.css" />
+    <link rel="stylesheet" href="css/call-lobby.css" />
+    <link rel="stylesheet" href="css/call-shelf.css" />
+    <link rel="stylesheet" href="css/call-marks.css" />
+    <link rel="stylesheet" href="css/incall-reactions.css" />
+    <link rel="stylesheet" href="css/incall-messages.css" />
+    <link rel="stylesheet" href="css/deck.css" />
+    <link rel="stylesheet" href="css/canvas-board.css" />
+    <link rel="stylesheet" href="css/canvas-panels.css" />
+    <link rel="stylesheet" href="css/canvas-boards.css" />
+    <link rel="stylesheet" href="css/canvas-stamps.css" />
+    <link rel="stylesheet" href="css/notes-minutes.css" />
+    <link rel="stylesheet" href="css/notes-transcript.css" />
+    <link rel="stylesheet" href="css/notes-live.css" />
+    <link rel="stylesheet" href="css/follow.css" />
+    <link rel="stylesheet" href="css/shared-notes.css" />
+    <link rel="stylesheet" href="css/schedule-dialog.css" />
+    <link rel="stylesheet" href="css/schedule-detail.css" />
+    <link rel="stylesheet" href="css/schedule-upcoming.css" />
+    <link rel="stylesheet" href="css/schedule-agenda.css" />
+    <link rel="stylesheet" href="css/schedule-checkin.css" />
+    <link rel="stylesheet" href="css/schedule-round.css" />
+    <link rel="stylesheet" href="css/prepare.css" />
+    <link rel="stylesheet" href="css/polls.css" />
+    <link rel="stylesheet" href="css/breakout.css" />
+    <link rel="stylesheet" href="css/settings-layout.css" />
+    <link rel="stylesheet" href="css/settings-profile.css" />
+    <link rel="stylesheet" href="css/settings-words.css" />
+    <link rel="stylesheet" href="css/settings-appearance.css" />
+    <link rel="stylesheet" href="css/settings-network.css" />
+    <link rel="stylesheet" href="css/settings-av.css" />
+    <link rel="stylesheet" href="css/settings-ai.css" />
+    <link rel="stylesheet" href="css/backdrop.css" />
+    <link rel="stylesheet" href="css/licenses.css" />
+    <link rel="stylesheet" href="css/lock.css" />
+    <link rel="stylesheet" href="css/devices.css" />
+    <link rel="stylesheet" href="css/trust.css" />
+    <link rel="stylesheet" href="css/feedback.css" />
+    <link rel="stylesheet" href="css/copy.css" />
+    <link rel="stylesheet" href="css/recap.css" />
+    <link rel="stylesheet" href="css/ballots.css" />
+    <link rel="stylesheet" href="css/privacy.css" />
+    <link rel="stylesheet" href="css/simple.css" />
+    <link rel="stylesheet" href="css/connection.css" />
+    <link rel="stylesheet" href="css/rtl.css" />
+  </head>
+  <body>
+    <div id="splash" class="splash" role="status" aria-label="Capy">
+      <div class="splash__scene" aria-hidden="true">
+        <div class="splash__pool"><span></span><span></span></div>
+        <div class="splash__dip">
+          <img class="splash__logo" src="../brand/capy-logo-gradient.svg" alt="" />
+        </div>
+      </div>
+      <p id="splash-status" class="splash__status"></p>
+    </div>
+
+    <!-- "Something went wrong. Send a report?" (9.7, views/feedback/strip.js) -->
+    <div id="report-strip" hidden></div>
+    <!-- "Reconnecting…", "Capy reconnected" (1.0.10, views/worker-strip.js) -->
+    <div id="worker-strip" hidden></div>
+
+    <!-- One view at a time; app.js sets data-view -->
+    <div id="app" class="app" data-view="boot">
+      <section
+        id="view-onboarding"
+        class="view view--onboarding"
+        aria-label="Set up Capy"
+      ></section>
+
+      <div id="view-main" class="view view--main">
+        <aside id="sidebar" class="sidebar"></aside>
+        <main id="pane" class="pane" data-pane="chat">
+          <section id="pane-chat" class="pane__chat"></section>
+          <section id="pane-call" class="pane__call" aria-label="Voice call"></section>
+          <section id="pane-notes" class="pane__notes" aria-label="Call notes"></section>
+          <section
+            id="pane-upcoming"
+            class="pane__upcoming"
+            aria-label="Upcoming meetings"
+          ></section>
+        </main>
+      </div>
+
+      <section id="view-settings" class="view view--settings" aria-label="Settings"></section>
+    </div>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    <!-- The privacy screen going on or off, said to a screen reader (10.15, js/privacy.js) -->
+    <p id="privacy-live" class="visually-hidden" role="status" aria-live="polite"></p>
+    <!-- The splash's word when app.js itself can't start (a module that fails to load) -->
+    <script src="js/boot-guard.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

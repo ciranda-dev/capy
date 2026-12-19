@@ -1,0 +1,6 @@
+out
+coverage
+.claude/worktrees
+e2e/.cache
+scripts/notices/native
+scripts/notices/texts

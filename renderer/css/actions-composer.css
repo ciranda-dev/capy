@@ -1,0 +1,420 @@
+/* Message actions over the composer: replying, editing, link previews and the mention list */
+
+/* ---- The composer: "Replying to" over the field, and the people to mention */
+
+.reply-bar {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 14px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 14px;
+  animation: react-pop-in 0.14s var(--ease);
+}
+
+.reply-bar[hidden] {
+  display: none;
+}
+
+.reply-bar__icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.reply-bar__icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.reply-bar__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.reply-bar__label {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.reply-bar__name {
+  color: var(--accent);
+}
+
+.reply-bar__text {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+
+/* Cancel reply: a small quiet icon button of the standard */
+.reply-bar__cancel {
+  flex: none;
+}
+
+/* ---- "Editing your message" in the reply bar's slot: the same box, the × at the row's end */
+.edit-bar {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 14px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 14px;
+  animation: react-pop-in 0.14s var(--ease);
+}
+
+.edit-bar[hidden] {
+  display: none;
+}
+
+.edit-bar__icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.edit-bar__icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.edit-bar__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.edit-bar__label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.edit-bar__sub {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.edit-bar__sub [hidden] {
+  display: none;
+}
+
+.edit-bar__error {
+  color: var(--danger);
+}
+
+/* With a code block in the draft, Enter adds its lines: the line under the composer says its keys */
+.composer--code .edit-bar__keys {
+  display: none;
+}
+
+.edit-bar__cancel {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* ---- Link previews: the bar keeps one height while its card loads and animates it, so the composer never jumps */
+
+.link-bar {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.18s var(--ease),
+    opacity 0.18s var(--ease),
+    margin 0.18s var(--ease);
+}
+
+.link-bar[data-state='closed'] {
+  grid-template-rows: 0fr;
+  margin-block-end: -10px; /* the composer's gap, which a closed bar doesn't take */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.18s var(--ease),
+    opacity 0.18s var(--ease),
+    margin 0.18s var(--ease),
+    visibility 0s 0.18s;
+}
+
+.link-bar__inner {
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Its ×: a small quiet icon button of the standard, at the card's end, in the middle */
+.link-bar__cancel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 8px;
+  margin-block: auto;
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 440px;
+  margin-block-start: 8px;
+  padding: 8px;
+  padding-inline-end: 10px;
+  white-space: normal;
+  color: inherit;
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.bubble--mine .link-card {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.link-card--bar {
+  height: 70px; /* the site, the title and a line of the description, loading or not */
+  max-width: none;
+  margin: 0;
+  padding-block: 6px;
+  padding-inline-end: 46px; /* room for the × */
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 14px;
+}
+
+.link-card__thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+
+.link-card--bar .link-card__body {
+  overflow: hidden;
+}
+
+.link-card--bar .link-card__thumb {
+  width: 44px;
+  height: 44px;
+}
+
+.bubble--mine .link-card__thumb {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.link-card__thumb .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.link-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.link-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  unicode-bidi: plaintext;
+}
+
+.link-card__site {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.72;
+}
+
+.link-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.link-card__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0.82;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.link-card__desc[hidden] {
+  display: none;
+}
+
+/* the bar's card is one line of each, to keep its height */
+.link-card--bar .link-card__title,
+.link-card--bar .link-card__desc {
+  -webkit-line-clamp: 1;
+}
+
+.link-card--loading .link-card__title {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.link-card__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.link-card__open:hover .link-card__title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-card__open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.bubble--mine .link-card__open:focus-visible {
+  outline-color: currentColor;
+}
+
+.invite-card__kind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.invite-card__kind .icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.invite-card__join {
+  flex: none;
+}
+
+/* Copy link: a small quiet icon button of the standard */
+.link-card__copy {
+  flex: none;
+  align-self: flex-start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-bar,
+  .link-bar[data-state='closed'] {
+    transition: none;
+  }
+}
+
+.mention-list {
+  position: absolute;
+  inset-inline-start: 40px;
+  bottom: calc(100% + 4px);
+  z-index: 10;
+  width: min(320px, calc(100% - 80px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-pop);
+  animation: react-pop-in 0.14s var(--ease);
+}
+
+.mention-list[hidden] {
+  display: none;
+}
+
+.mention-list__title {
+  margin: 4px 8px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+/* Its rows are the standard's .menu__item; the one the arrows are on is .is-active */
+.mention-list__name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mention-list__tag {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+/* ---- The room list: an @ by the count when someone mentioned you (and a pinned room's pin) */
+
+.room-row__badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.badge--mention {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .react-pop,
+  .reply-bar,
+  .edit-bar,
+  .mention-list {
+    animation: none;
+  }
+
+  .react-pop__emoji:hover,
+  .react-pop__emoji:focus-visible {
+    transform: none;
+  }
+}

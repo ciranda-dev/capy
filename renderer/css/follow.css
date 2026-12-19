@@ -1,0 +1,430 @@
+/* The AI that follows a call: the Catch me up card over the stage, the "so far" beside the
+   transcript, and the chapters of a call's transcript in its notes. It is the model's text, so
+   it sits under a mark that says so and never looks like a line someone said. Every box has a
+   size of its own: nothing moves when a result arrives. */
+
+/* ---- Catch me up: over the stage, at its start, as wide as it always is */
+.follow {
+  position: absolute;
+  top: 14px;
+  inset-inline-start: 14px;
+  z-index: 5;
+  width: min(400px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  display: flex;
+}
+
+.follow[hidden] {
+  display: none;
+}
+
+.follow-card {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.follow-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.follow-card__mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+
+.follow-card__mark .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.follow-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.follow-card__meta {
+  font-size: 11px;
+  color: var(--text-4);
+  white-space: nowrap;
+}
+
+.follow-card__close {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.follow-card__text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.follow-card__foot {
+  margin: 0;
+  padding-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-4);
+  border-top: 1px solid var(--border);
+}
+
+.follow-card__actions {
+  gap: 8px;
+  margin-top: 0;
+}
+
+.follow-card__bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.follow-card__fill {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  animation: follow-slide 1.6s ease-in-out infinite;
+}
+
+@keyframes follow-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .follow-card__fill {
+    width: 100%;
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+.follow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.follow-list__title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.follow-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.follow-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.follow-list__item .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.follow-list__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.follow-list__none {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-4);
+}
+
+/* The mark on whatever a model wrote */
+.follow-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.follow-ai .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* The one notice under whatever a model wrote (ui/ai-notice.js) */
+.ai-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.ai-notice .icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-block-start: 2px;
+  color: var(--accent);
+}
+
+/* ---- The transcript tab's switch: the standard's .seg across the tab's width */
+.follow-mode {
+  display: grid;
+  margin-top: 10px;
+}
+
+.follow-mode__btn {
+  min-width: 0;
+}
+
+/* ---- So far */
+.follow-sofar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.follow-sofar__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.follow-sofar__when {
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.follow-sofar__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.follow-sofar__settings {
+  align-self: flex-start;
+}
+
+.follow-topic {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.follow-topic + .follow-topic {
+  margin-top: 8px;
+}
+
+.follow-topic__title {
+  font-size: 13px;
+}
+
+.follow-topic__text {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.follow-sofar__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.follow-sofar__note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-4);
+}
+
+/* ---- Chapters, in the notes' transcript */
+.notes-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.notes-chapters__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.notes-chapters__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.notes-chapters__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-chapters__item {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: start;
+  color: var(--text);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.notes-chapters__item:hover,
+.notes-chapters__item:focus-visible {
+  background: var(--surface-2);
+}
+
+.notes-chapters__time {
+  flex: none;
+  min-width: 44px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.notes-chapters__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notes-chapters__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.notes-chapters__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.notes-chapters__note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-4);
+}
+
+/* A chapter among the lines: the model's, so apart from them, with a rule and its mark */
+.notes-chapter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 18px 0 8px;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--accent-border);
+  border-radius: 6px;
+  outline: none;
+}
+
+.notes-chapter.is-found {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.notes-chapter__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.notes-chapter__mark .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.notes-chapter__time {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.notes-chapter__title {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}

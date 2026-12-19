@@ -1,0 +1,42 @@
+/* The test release keeps the screens simple: these work but aren't shown for now. Drop a rule to bring its part back. */
+
+/* The #tag after names (a person's key, shortened) */
+.group__tag,
+.call__meta,
+.member__tag,
+.ob-handle__tag,
+.ob-nick__tag,
+.profile-hero__tag,
+.profile-key-pill,
+.profile-name-tag,
+.mention-list__tag,
+.round-speaker__sub,
+.profile-namecard .set-card__desc,
+#profile-name-hint:not(.is-invalid),
+/* The agenda's carry-over of Tasks (the minutes' action items show whole, their checkbox included: Tasks are in the Room menu and the call bar now) */
+.sched-carry__btn,
+/* Your key and its Copy in Settings → Profile (the backup row stays) */
+.profile-keycard > .set-card__header,
+.profile-keycard .profile-key,
+/* The invite's menu keeps its link and its QR code (a phone joins by scanning it), not "Copy
+   invite" again; a secure room's, which has neither, isn't there at all */
+.invite-menu__copy,
+.invite--secure .invite__more,
+/* The picker's GIFs tab */
+.picker__tab--gifs {
+  display: none !important;
+}
+
+/* Copy invite alone in its pill (a secure room's): its own corners back where the caret was */
+.invite.invite--secure > .invite__copy {
+  border-start-end-radius: var(--ctl-radius-md);
+  border-end-end-radius: var(--ctl-radius-md);
+}
+
+/* The name step's hint says what the #tag is, so it stays hidden too, but keeps its one line, so the card doesn't
+   jump when a problem with the name is said there and goes again */
+#ob-nick-hint:not(.is-invalid) {
+  visibility: hidden;
+  height: 1.5em;
+  overflow: hidden;
+}

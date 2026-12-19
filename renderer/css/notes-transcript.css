@@ -1,0 +1,343 @@
+/* A call's notes: what is prepared after the call, the transcript and the insights */
+
+/* What this computer prepares by itself after the call (js/after-call.js) */
+.notes-preparing {
+  margin-block-end: 18px;
+}
+
+.notes-preparing--error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.notes-preparing--error .notes-progress__text {
+  flex: 1 1 240px;
+}
+
+/* A row per helper, each one height whatever it says, its bar line showing progress or why it failed */
+.notes-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.notes-steps__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.notes-steps__state {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.notes-steps__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-step {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto auto;
+  grid-template-rows: 32px 16px;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.notes-step__mark {
+  display: grid;
+  place-items: center;
+  color: var(--text-4);
+}
+
+.notes-step__mark .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.notes-step__dot {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.notes-step.is-running .notes-step__mark {
+  color: var(--accent);
+}
+
+.notes-step.is-running .notes-step__dot {
+  background: currentColor;
+}
+
+.notes-step.is-done .notes-step__mark {
+  color: var(--success);
+}
+
+.notes-step.is-failed .notes-step__mark {
+  color: var(--danger);
+}
+
+.notes-step__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.notes-step.is-waiting .notes-step__name,
+.notes-step.is-off .notes-step__name,
+.notes-step.is-skipped .notes-step__name {
+  color: var(--text-3);
+}
+
+.notes-step__status {
+  white-space: nowrap;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.notes-step.is-done .notes-step__status {
+  color: var(--text-2);
+}
+
+.notes-step__retry {
+  grid-column: 4;
+}
+
+/* the second line: the bar's, under the name and what it says */
+.notes-step__bar {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  align-self: center;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.notes-step.is-running .notes-step__bar,
+.notes-chapters__after .notes-step__bar,
+.found-waiting--preparing .notes-step__bar {
+  background: var(--surface-2);
+}
+
+.notes-step__bar.is-said {
+  height: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--danger);
+  border-radius: 0;
+}
+
+.notes-step__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.3s var(--ease);
+}
+
+/* nothing counts it: it slides, the "So far" card's way, and claims no share */
+.notes-step__fill.is-busy {
+  width: 35%;
+  transition: none;
+  animation: follow-slide 1.6s ease-in-out infinite;
+}
+
+/* the same bar where the results land: the chapters' card, the Tasks and Decisions panels */
+.notes-chapters__after {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notes-chapters__after .notes-step__bar,
+.found-waiting--preparing .notes-step__bar {
+  display: block;
+  width: 100%;
+  flex-basis: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-step__fill {
+    transition: none;
+  }
+
+  .notes-step__fill.is-busy {
+    width: 100%;
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+/* Transcript: one block per turn, the speaker and when */
+.notes-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-turn__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.notes-turn__head .avatar {
+  font-size: 12px;
+}
+
+.notes-turn__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notes-turn__time {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.notes-turn__text {
+  margin-block: 6px 0;
+  margin-inline: 38px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.notes-turn__muted {
+  font-style: italic;
+  color: var(--text-4);
+}
+
+/* Insights */
+.notes-insights {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.notes-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.notes-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.notes-stat__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-4);
+}
+
+.notes-stat__value {
+  font-size: 18px;
+}
+
+.call-ins__bar.notes-share {
+  height: 14px;
+}
+
+/* Your speaking, a card under everyone's (styled as the live insights, call-insights.css) */
+.notes-insights .speak {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.notes-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.notes-person {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.notes-person__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.notes-person__head .avatar {
+  font-size: 14px;
+}
+
+.notes-person__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.notes-person__share {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.notes-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.notes-facts dt {
+  color: var(--text-4);
+}
+
+.notes-facts dd {
+  margin: 0;
+  text-align: end;
+  color: var(--text-2);
+}

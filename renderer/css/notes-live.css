@@ -1,0 +1,316 @@
+/* A call's notes: the room's timeline cards and the live transcript beside a call */
+
+/* The room's timeline: a card for each call that ended, to open its notes */
+.call-card {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0;
+}
+
+.call-card__open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, 100%);
+  padding: 12px 16px;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.call-card__open:hover {
+  background: var(--surface-raised);
+  border-color: var(--border-muted);
+}
+
+.call-card__mark {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--success);
+  background: var(--success-soft);
+  border-radius: 12px;
+}
+
+.call-card__mark .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.call-card__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.call-card__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.call-card__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.call-card__chip {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.call-card__chip.is-ready {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.call-card__chip.is-writing {
+  color: var(--accent-hover);
+  background: var(--surface-selected);
+}
+
+/* The live transcript beside a call */
+.call-ins__tabs {
+  display: grid;
+  /* The tabs never cut a name: up to four a row, then two rows; call.js sets --tab-cols */
+  grid-template-columns: repeat(var(--tab-cols, 4), minmax(0, 1fr));
+  gap: 2px;
+  padding: 4px;
+  background: var(--conn-card);
+  border-radius: 14px;
+}
+
+.call-ins__tabs button {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px; /* three to a row at least 86px wide, so no name is cut, in any language */
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--conn-muted);
+  background: none;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* With More: four tabs as wide as their names, and More's narrow slot, lit while one of its tabs shows */
+.call-ins__tabs.has-more {
+  display: flex;
+}
+
+.call-ins__tabs.has-more > button {
+  padding: 0 3px;
+}
+
+.call-ins__tabs.has-more > .call-ins__more {
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+}
+
+.call-ins__more .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.call-ins__tabs button.is-on {
+  color: var(--conn-ink);
+  background: var(--surface-selected);
+}
+
+.call-live {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call-live__line {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.call-live__who {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.call-live__text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* Follow at the head's end, and the jump-to-newest chip in a slot of no height, so nothing moves when it shows */
+.call-live__head {
+  position: relative;
+}
+
+.call-live__head > .call-ins__title,
+.call-live__head > .call-ins__since {
+  padding-inline-end: 104px;
+}
+
+.call-live__follow {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+}
+
+.call-live__jump {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  margin-top: -22px; /* the content's gap: the slot takes no room */
+  display: flex;
+  justify-content: center;
+}
+
+.call-live__jump-btn {
+  position: absolute;
+  bottom: 12px;
+  box-shadow: var(--shadow-pop);
+}
+
+@media (max-width: 900px) {
+  .notes__header {
+    flex-wrap: wrap;
+    padding: 18px 20px;
+  }
+
+  .notes__body {
+    padding: 22px 20px 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-progress__fill,
+  .call-card__open {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-progress__fill--busy {
+    width: 100%;
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+/* The side panel of a call holds its tabs, then the insights or the transcript */
+.call-ins__content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.call-ins__empty {
+  margin: 0;
+  font-size: 15px;
+  color: var(--conn-ink-2);
+}
+
+/* The lobby's transcription line */
+.lobby__transcribe {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.lobby__transcribe input {
+  margin-top: 1px;
+}
+
+.lobby__transcribe strong {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+/* A decision or task marked in the call, among the transcript's lines at its moment */
+.notes-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0;
+  padding: 10px 14px;
+  list-style: none;
+  background: var(--surface-selected);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+}
+
+.notes-mark.is-found {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.notes-mark__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.notes-mark__head .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent-hover);
+}
+
+.notes-mark__kind {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+
+.notes-mark__by {
+  margin-inline-start: auto;
+}
+
+.notes-mark__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}

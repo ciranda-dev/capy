@@ -1,0 +1,247 @@
+/* ---------- The call's round: both bodies share one grid cell, so the card's size never changes ---------- */
+
+.round {
+  --round-tone: var(--success);
+  --round-tint: color-mix(in oklab, var(--success-soft) 55%, var(--surface));
+  --round-edge: var(--success-border);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  padding: 14px;
+  background: var(--round-tint);
+  border: 1px solid var(--round-edge);
+  border-radius: 14px;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.round.is-idle {
+  --round-tone: var(--text-4);
+  --round-tint: var(--surface);
+  --round-edge: var(--border-strong);
+}
+
+.round.is-warn {
+  --round-tone: var(--warning);
+  --round-tint: color-mix(in oklab, var(--warning-soft) 70%, var(--surface));
+  --round-edge: color-mix(in oklab, var(--warning) 45%, transparent);
+}
+
+.round.is-over {
+  --round-tone: var(--danger);
+  --round-tint: color-mix(in oklab, var(--danger-soft) 80%, var(--surface));
+  --round-edge: var(--danger-border);
+}
+
+.round.is-paused {
+  --round-tone: var(--text-3);
+  --round-tint: var(--surface-2);
+  --round-edge: var(--border-muted);
+}
+
+.round__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px; /* End round's height (the standard's sm), kept while it is hidden */
+}
+
+.round__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--round-tone);
+}
+
+.round.is-idle .round__end {
+  visibility: hidden;
+}
+
+.round__idle,
+.round__run {
+  grid-area: 2 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.round__idle {
+  justify-content: center;
+}
+
+.round.is-running .round__idle,
+.round.is-idle .round__run {
+  visibility: hidden;
+}
+
+.round__lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+/* the time for each: the standard's segmented control, across the card */
+.round__times {
+  display: grid;
+}
+
+.round-speaker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.round-speaker__face {
+  flex: none;
+  display: grid;
+}
+
+.round-speaker__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.round-speaker__name {
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-speaker__sub {
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+/* Two lines are always kept for the blocker from the check-in, filled or not */
+.round-blocker {
+  margin: 0;
+  min-height: 34px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.round-blocker__label {
+  margin-inline-end: 6px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-4);
+  visibility: hidden;
+}
+
+.round-blocker.has-text .round-blocker__label {
+  visibility: visible;
+}
+
+.round__bar {
+  height: 4px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--bg) 60%, transparent);
+  border-radius: 4px;
+}
+
+.round__bar i {
+  display: block;
+  height: 100%;
+  background: var(--round-tone);
+  border-radius: 4px;
+  transition:
+    width 0.9s linear,
+    background 0.3s ease;
+}
+
+.round__clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+}
+
+.round__time-left {
+  min-width: 6ch;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  font-variant-numeric: tabular-nums;
+  color: var(--round-tone);
+  transition: color 0.3s ease;
+}
+
+.round__status {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--round-tone);
+}
+
+.round__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* pause (an icon button), Skip and Next: the standard's small buttons, Next taking the rest */
+.round__next {
+  flex: 1;
+}
+
+.round-order {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  height: 28px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+
+.round-order__item {
+  flex: none;
+  display: grid;
+  border-radius: 50%;
+  opacity: 0.85;
+}
+
+.round-order__item.is-done {
+  opacity: 0.35;
+}
+
+.round-order__item.is-now {
+  opacity: 1;
+  outline: 2px solid var(--round-tone);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round,
+  .round__bar i,
+  .round__time-left {
+    transition: none;
+  }
+}
+
+/* Under the call agenda's field, what is left of an item's title; and when it is full */
+.agenda-add__limit.limit-note {
+  margin: 2px 4px 0;
+}
+
+.agenda-add__full {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}

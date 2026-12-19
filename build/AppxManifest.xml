@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  IgnorableNamespaces="rescap desktop2 desktop6"
+>
+  <Identity Name="Capy" Version="1.1.0.0" Publisher="CN=Capy" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Capy</DisplayName>
+    <PublisherDisplayName>Capy</PublisherDisplayName>
+    <Description>Private peer-to-peer meeting rooms</Description>
+    <Logo>assets\StoreLogo.png</Logo>
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+  </Properties>
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19045.0" MaxVersionTested="10.0.19045.0" />
+  </Dependencies>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="packageManagement" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+  <!-- 1.0.16: the firewall rule Windows would otherwise ask for. Capy's worker is Bare
+       (bare-sidecar's bare.exe, which electron/main.js starts through pear-runtime) and takes the
+       DHT's UDP from the network: hole-punching, the blind relay and the DHT itself. Without a rule,
+       Windows prompts on its first run, and a cancelled prompt, or any answer from a user who isn't
+       an administrator, leaves block rules that stop it ("Windows Firewall Rules",
+       learn.microsoft.com). Registered with the package ("Create firewall exception for your app",
+       the windows.firewallRules packaging extension, full-trust apps), so nobody is asked anything. The
+       package's Extensions come before its Applications (the Package element's schema) -->
+  <Extensions>
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="app\resources\app\node_modules\bare-sidecar\prebuilds\win32-x64\bare.exe">
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="all" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+  <Applications>
+    <Application Id="App" Executable="app\Capy.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Capy" Description="Private peer-to-peer meeting rooms" Square150x150Logo="assets\Square150x150Logo.png" Square44x44Logo="assets\Square44x44Logo.png" BackgroundColor="transparent" />
+      <Extensions>
+        <!-- capy:// links (an invite, capy://join/<invite>): Windows starts Capy with the link as its
+             argument, which electron/main.js reads as its [link] -->
+        <uap3:Extension Category="windows.protocol" EntryPoint="Windows.FullTrustApplication" Executable="app\Capy.exe">
+          <uap3:Protocol Name="capy" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>Capy</uap:DisplayName>
+          </uap3:Protocol>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

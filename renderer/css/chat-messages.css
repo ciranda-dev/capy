@@ -1,0 +1,530 @@
+/* Messages */
+.messages-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.messages {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 20px 40px 16px;
+  list-style: none;
+  overflow-y: auto;
+  overflow-anchor: none; /* the chat keeps its own scroll position */
+}
+
+/* few messages sit at the bottom, like every chat */
+.messages > :first-child {
+  margin-top: auto;
+}
+
+.day {
+  align-self: center;
+  margin: 10px 0 4px;
+}
+
+.day span {
+  display: block;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.room-start {
+  align-self: center;
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--text-4);
+}
+
+.new-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.new-divider::before,
+.new-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--accent-strong);
+}
+
+.group {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.group > .avatar {
+  font-size: 13px;
+}
+
+.group__stack {
+  min-width: 0;
+  max-width: min(560px, 78%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.group__name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--look-text-0);
+}
+
+.group__name[data-look='1'] {
+  color: var(--look-text-1);
+}
+.group__name[data-look='2'] {
+  color: var(--look-text-2);
+}
+.group__name[data-look='3'] {
+  color: var(--look-text-3);
+}
+.group__name[data-look='4'] {
+  color: var(--look-text-4);
+}
+
+.group__tag {
+  margin-inline-start: 4px;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.group--mine {
+  justify-content: flex-end;
+}
+
+.group__stack-wrap {
+  min-width: 0;
+  max-width: min(520px, 78%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.group--mine .group__stack {
+  max-width: 100%;
+  align-items: flex-end;
+}
+
+.bubble {
+  max-width: 100%;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.group:not(.group--mine) .bubble:last-child {
+  border-end-start-radius: 6px;
+}
+
+.group:not(.group--mine) .bubble + .bubble {
+  border-start-start-radius: 6px;
+}
+
+.bubble--mine {
+  color: var(--on-accent);
+  background: linear-gradient(
+    135deg,
+    var(--accent-light),
+    color-mix(in oklab, var(--accent) 70%, var(--accent-strong))
+  );
+  border-color: transparent;
+}
+
+/* On your own bubble (the accent itself) the standard's controls take the bubble's ink */
+.bubble--mine .btn--primary {
+  --_bg: var(--on-accent);
+  --_bg-hover: color-mix(in oklab, var(--on-accent) 82%, var(--accent-light));
+  --_bg-active: var(--on-accent);
+  --_line: var(--on-accent);
+  --_ink: var(--accent-light);
+  --_ink-hover: var(--accent-light);
+}
+
+.bubble--mine .btn--primary:hover:not(:disabled):not(.is-busy),
+.bubble--mine .btn--primary:active:not(:disabled):not(.is-busy) {
+  border-color: var(--_bg-hover);
+}
+
+.bubble--mine .btn--quiet {
+  --_ink: var(--on-accent);
+  --_ink-hover: var(--on-accent);
+  --_bg-hover: color-mix(in oklab, var(--on-accent) 14%, var(--accent));
+  --_bg-active: color-mix(in oklab, var(--on-accent) 22%, var(--accent));
+  --_ink-off: color-mix(in oklab, var(--on-accent) 55%, var(--accent));
+}
+
+.bubble--mine .btn:focus-visible {
+  outline-color: var(--on-accent);
+}
+
+.bubble--mine:last-child {
+  border-end-end-radius: 6px;
+}
+
+.bubble--mine + .bubble--mine {
+  border-start-end-radius: 6px;
+}
+
+.bubble__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-inline-start: 8px;
+  font-size: 11px;
+  color: var(--text-4);
+  white-space: nowrap;
+  vertical-align: 1px;
+  user-select: none; /* a selection of the words doesn't take the time along */
+}
+
+/* A deleted message, or one whose key hasn't come yet: a quiet outline, same for anyone's */
+.bubble--gone,
+.bubble--mine.bubble--gone {
+  color: var(--text-4);
+  background: transparent;
+  border: 1px dashed var(--border-muted);
+}
+
+.bubble__gone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.bubble__gone .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.bubble--gone .bubble__time {
+  margin-inline-start: 10px;
+}
+
+.bubble__unverified .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--warning);
+}
+
+/* Edited: a word after the time, under the group, or at the end of a message; its title says when */
+.bubble__edited {
+  font-size: 11px;
+  color: var(--text-4);
+  cursor: default;
+}
+
+.bubble__edited--mine {
+  display: block;
+  margin-top: 2px;
+  text-align: end;
+  color: color-mix(in oklab, var(--on-accent) 82%, transparent);
+  user-select: none;
+}
+
+.group__edited {
+  cursor: default;
+}
+
+/* A message's translation, made on this computer: under its words, on a hairline */
+.bubble__translation {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--code-line);
+}
+
+.bubble--mine .bubble__translation {
+  border-color: var(--code-mine-line);
+}
+
+.bubble--files > .bubble__translation {
+  margin-inline: 10px;
+}
+
+.bubble__translated {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bubble__translation-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.bubble--mine .bubble__translation-foot {
+  color: color-mix(in oklab, var(--on-accent) 82%, transparent);
+}
+
+.bubble__translation-foot.is-error {
+  color: var(--danger);
+}
+
+.bubble__translation-mark {
+  color: var(--accent);
+}
+
+.bubble__translation-notice {
+  flex-basis: 100%;
+}
+
+.bubble--mine .bubble__translation-mark {
+  color: var(--on-accent);
+}
+
+.bubble__translation-btn.btn--quiet {
+  color: inherit;
+}
+
+.bubble__translation-spin {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: translation-spin 0.9s linear infinite;
+}
+
+@keyframes translation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble__translation-spin {
+    animation: none;
+  }
+}
+
+.group__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-4);
+  user-select: none; /* the time and Sent / Seen aren't part of what a selection copies */
+}
+
+.group__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.group__status .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.group__status--seen .icon {
+  color: var(--accent);
+}
+
+.typing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.typing__dots {
+  display: flex;
+  gap: 3px;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  border-radius: 14px;
+}
+
+.typing__dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-4);
+  animation: typing 1.2s ease-in-out infinite;
+}
+
+.typing__dots i:nth-child(2) {
+  background: var(--text-3);
+  animation-delay: 0.15s;
+}
+
+.typing__dots i:nth-child(3) {
+  background: var(--text-2);
+  animation-delay: 0.3s;
+}
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-3px);
+  }
+}
+
+.empty-room {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.empty-room strong {
+  font-size: 16px;
+  color: var(--text);
+}
+
+/* When a secure room is erased, under its welcome */
+.empty-room__rule {
+  max-width: 420px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-4);
+}
+
+.empty-room__mark {
+  width: 120px;
+  height: 92px;
+  margin-bottom: 8px;
+  background:
+    url('../../brand/capy-logo-gradient.svg') center 0 / 72px 72px no-repeat,
+    radial-gradient(closest-side, rgba(var(--accent-rgb), 0.22), transparent) center bottom / 120px
+      26px no-repeat;
+}
+
+/* Jump to latest floats over the messages, with the floating card's shadow to read over them */
+.jump {
+  position: absolute;
+  inset-inline-end: 40px;
+  bottom: 16px;
+  box-shadow: var(--shadow-pop);
+}
+
+/* The flood note above the composer (flooding.js): Remove and Dismiss in the note's line */
+.flood-note__actions {
+  margin-top: 0;
+}
+
+/* A pinned message carries a small pin; jumping to one flashes it */
+.bubble--pinned {
+  position: relative;
+}
+
+.bubble__pin {
+  display: inline-grid;
+  margin-inline-start: 8px;
+  vertical-align: -2px;
+  color: var(--accent);
+}
+
+.bubble--mine .bubble__pin {
+  color: var(--accent-ink);
+}
+
+.bubble__pin .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.bubble:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bubble--flash {
+  animation: bubble-flash 1.6s var(--ease);
+}
+
+@keyframes bubble-flash {
+  0%,
+  35% {
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble--flash {
+    animation: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Where you came into a room that already had messages */
+.joined-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-4);
+}
+
+.joined-divider::before,
+.joined-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+/* Hover toolbar on a bubble: small quiet icon buttons */
+.bubble-actions {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--ctl-radius-md);
+  box-shadow: var(--shadow-pop);
+}

@@ -1,0 +1,202 @@
+/* Chat: video messages, secure rooms and the call rules in the room dialog */
+
+/* A video message: its width is a length, since a percentage lets the bubble grow to the video's width */
+.bubble--clip {
+  padding: 4px;
+}
+
+.clip {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, var(--surface-2), #05040a);
+  border-radius: 14px;
+}
+
+.clip__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.clip.is-portrait {
+  width: 216px;
+}
+
+.clip:not(.is-playing) .clip__video {
+  visibility: hidden;
+}
+
+/* A frame from the clip until it plays */
+.clip__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.clip__poster[hidden],
+.clip.is-playing .clip__poster {
+  display: none;
+}
+
+.clip__badge {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(10, 9, 18, 0.62);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+}
+
+.clip__badge[hidden] {
+  display: none;
+}
+
+/* The recording dot's blink, as the camera panel's */
+@keyframes clip-live {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Play: the stage round centred over the video, its triangle nudged to look centred */
+.clip__play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.clip__play .icon {
+  margin-inline-start: 3px;
+}
+
+.clip.is-playing .clip__play,
+.clip.is-playing .clip__note {
+  display: none;
+}
+
+.clip__note {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* Secure rooms: a shield in their row and header, and nothing selectable but text fields */
+.secure-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--look-1) 16%, transparent);
+  color: var(--look-text-1);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.secure-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.room-row__shield {
+  display: inline-flex;
+  margin-inline-end: 4px;
+  color: var(--look-text-1);
+  vertical-align: -2px;
+}
+
+.room-row__shield svg {
+  width: 13px;
+  height: 13px;
+}
+
+html.is-secure body :not(input):not(textarea) {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.erased {
+  display: none;
+}
+
+.chat[data-state='erased'] > * {
+  display: none;
+}
+
+.chat[data-state='erased'] .erased {
+  display: flex;
+}
+
+.create__secure {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.create__secure select {
+  width: 100%;
+}
+
+/* Ask to join calls: the switch's row as Settings draws one, on a card in the dialog */
+.ask-join__row {
+  margin-top: 18px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.ask-join__row:first-child {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ask-join__row .switch {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.ask-join__error:empty {
+  margin: 0;
+}
+
+/* Who can record calls: the same card, its pick or its words at the row's end */
+.record-rule__value {
+  margin-inline-start: auto;
+}
+
+.ask-join__note {
+  display: flex;
+  gap: 8px;
+  margin: 6px 2px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.ask-join__note .icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--text-4);
+}

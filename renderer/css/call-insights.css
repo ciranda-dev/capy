@@ -1,0 +1,356 @@
+/* Voice call: small windows, live insights, your speaking and the ring for a call that comes in */
+
+/* The window's minimum width: tiles stack in two columns, controls get tighter */
+@media (max-width: 900px) {
+  .call__grid {
+    padding: 24px;
+  }
+
+  .call__controls {
+    gap: 10px;
+  }
+
+  .call__pinned {
+    padding: 24px;
+  }
+
+  .call__strip {
+    width: 160px;
+  }
+
+  .call__tile--strip {
+    height: 132px;
+  }
+
+  .call__pinned--under .call__tile--strip {
+    width: 160px;
+  }
+}
+
+/* Live insights: the talk share bar, who has the floor, and who cut in */
+.call-ins {
+  flex: none;
+  width: clamp(320px, 35vw, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px;
+  overflow-y: auto;
+  scrollbar-gutter: stable; /* a card coming in doesn't narrow the others when a bar shows */
+  border-inline-start: 1px solid var(--surface-2);
+}
+
+.call-ins__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.call-ins__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.call-ins__since {
+  font-size: 13px;
+  color: var(--conn-muted);
+}
+
+.call-ins__section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.call-ins__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--conn-muted);
+}
+
+.call-ins__empty {
+  margin: 0;
+  font-size: 15px;
+  color: var(--conn-ink-2);
+}
+
+/* One bar, a piece per person in their own colour, as wide as their share */
+.call-ins__bar {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+}
+
+.call-ins__part {
+  flex: 0 1 0;
+  min-width: 6px;
+  border-radius: var(--radius-pill);
+  transition: flex-grow 0.6s var(--ease);
+}
+
+.call-ins__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call-ins__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.call-ins__row .avatar {
+  flex: none;
+  font-size: 12px;
+}
+
+.call-ins__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* Whoever talks now: their name lights up with a still dot, since nothing here measures a level */
+.call-ins__row.is-speaking .call-ins__name {
+  color: var(--text);
+}
+
+.call-ins__row.is-speaking .call-ins__name::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  vertical-align: middle;
+}
+
+.call-ins__pct {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.call-ins__time {
+  flex: none;
+  width: 44px;
+  text-align: end;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.call-ins__counts {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+/* Each count is the standard's chip: amber with a count, plain and quiet at zero */
+.call-ins__count b {
+  font-weight: 600;
+}
+
+.call-ins__count.is-zero {
+  color: var(--text-4);
+}
+
+.call-ins__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+/* Your speaking: signals from your own transcript, beside the call and in its notes */
+.speak__lede {
+  margin: -6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.speak__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 14px;
+  margin: 0;
+}
+
+.speak__term {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.speak__name {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.speak__line {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-4);
+}
+
+.speak__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 180px;
+  margin: 0;
+}
+
+.speak__count {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.speak__count.is-zero {
+  color: var(--text-4);
+}
+
+.speak__marks {
+  flex-basis: 100%;
+  text-align: end;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-4);
+}
+
+.speak__note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+/* A call comes in: a card at the top of the window with who calls, Decline and Join */
+.ring {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 1000;
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+  animation: ring-in 0.32s var(--ease);
+}
+
+.ring[hidden] {
+  display: none;
+}
+
+@keyframes ring-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+
+.ring__face {
+  position: relative;
+  flex: none;
+  display: grid;
+}
+
+.ring__face .avatar {
+  font-size: 22px;
+}
+
+.ring__face::before,
+.ring__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--success);
+  border-radius: 50%;
+  animation: call-ripple 1.8s var(--ease) infinite;
+  pointer-events: none;
+}
+
+.ring__face::after {
+  animation-delay: 0.9s;
+}
+
+.ring__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ring__title,
+.ring__sub {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ring__title {
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.ring__title strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ring__sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* The answers: the standard's round lg buttons, each word under its circle and part of the button */
+.ring__buttons {
+  flex: none;
+  display: flex;
+  gap: 12px;
+}
+
+.ring__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ring__btn-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Your call is on another device. The ring's card, quiet: no ripple, a plain Not now */
+.ring--quiet .ring__face::before,
+.ring--quiet .ring__face::after {
+  display: none;
+}

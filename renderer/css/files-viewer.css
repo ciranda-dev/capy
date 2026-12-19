@@ -1,0 +1,412 @@
+/* Files in the chat: the photo viewer, the drop overlay and files freed up here */
+
+/* ---- The viewer: photos full size */
+
+/* A native modal <dialog>, over any card or dialog open; dark in both themes, its colours its own */
+.viewer {
+  --viewer-ink: #f4f1fb;
+  --viewer-ink-2: rgba(244, 241, 251, 0.62);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--viewer-ink);
+  background: rgba(5, 4, 10, 0.94);
+  border: 0;
+  animation: modal-fade 0.15s var(--ease);
+}
+
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer::backdrop {
+  background: transparent;
+}
+
+.viewer__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 14px 10px;
+  padding-inline: 24px 16px;
+  -webkit-app-region: no-drag;
+}
+
+.viewer__title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viewer__name {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.viewer__count {
+  font-size: 12px;
+  color: var(--viewer-ink-2);
+}
+
+/* The viewer's buttons are the standard's, with the dark theme's quiet tokens (a token scope, not a restyle) */
+.viewer {
+  --btn-quiet-ink: #c9c3e2;
+  --btn-quiet-ink-hover: var(--viewer-ink);
+  --btn-quiet-ink-off: #8e88a8;
+  --btn-quiet-bg-hover: #2d2a42;
+  --btn-quiet-bg-active: #1f1d2e;
+  --btn-stage-bg: #252237;
+  --btn-stage-bg-hover: #332f4a;
+  --btn-stage-ink: var(--viewer-ink);
+}
+
+.viewer__btn {
+  flex: none;
+}
+
+.viewer__stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 8px 76px 32px;
+}
+
+.viewer__picture {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* One cell exactly the picture's box, so the photo fits by the smaller scale and a tall one isn't cut off */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+.viewer__img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+/* Zoom: only a transform, so nothing around it moves; zoomed, the box clips it clear of the bar and arrows */
+.viewer {
+  --viewer-bleed: 76px;
+}
+
+.viewer--profile {
+  --viewer-bleed: 32px;
+}
+
+.viewer__img {
+  will-change: transform;
+  touch-action: none;
+}
+
+.viewer__img.is-easing {
+  transition: transform 0.16s var(--ease);
+}
+
+.viewer.is-zoomed .viewer__picture {
+  clip-path: inset(0 calc(-1 * var(--viewer-bleed)));
+}
+
+.viewer.is-zoomed .viewer__img {
+  cursor: grab;
+}
+
+.viewer.is-panning .viewer__img {
+  cursor: grabbing;
+}
+
+/* The zoom toolbar: each tool off where it has nowhere to go; the bar keeps its height */
+.viewer__tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 3px;
+  margin-inline-end: 8px;
+  background: #15131f;
+  border: 1px solid #2d2a42;
+  border-radius: var(--radius-pill);
+}
+
+/* the level and 1:1 keep one width whatever they say (100%, 1600%), so nothing moves */
+.viewer__zoom {
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewer__tool--actual {
+  min-width: 40px;
+}
+
+/* At fit the level is only a reading, not something to press (the standard's disabled) */
+.viewer__tool:disabled,
+.viewer__zoom:disabled {
+  cursor: default;
+}
+
+/* The first-time hint, under the toolbar (out of the flow, so nothing moves when it goes) */
+.viewer__hint {
+  position: absolute;
+  inset-block-start: 62px;
+  inset-inline: 0;
+  z-index: 1;
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 auto;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--viewer-ink);
+  background: rgba(30, 27, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  pointer-events: none;
+  animation: viewer-rise 0.32s var(--ease) 0.4s backwards;
+}
+
+.viewer__hint[hidden] {
+  display: none;
+}
+
+/* A line under the photo */
+.viewer__caption {
+  flex: none;
+  max-width: 80%;
+  margin: 14px auto 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--viewer-ink);
+}
+
+.viewer__caption[hidden] {
+  display: none;
+}
+
+/* A profile photo: square in a ring of the person's look, as large as the window allows; nothing to select or save */
+.viewer--profile {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.viewer__glow {
+  position: absolute;
+  inset: -8%;
+  z-index: -1;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(80px) saturate(1.5);
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.viewer--profile .viewer__stage {
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px 64px;
+}
+
+.viewer--profile:not(.is-ready) .viewer__stage {
+  opacity: 0;
+}
+
+.viewer--profile .viewer__picture {
+  flex: 0 1 auto;
+  grid-template: none; /* its picture has a size of its own (below), the cell takes it */
+}
+
+.viewer--profile .viewer__img {
+  /* viewport units, not a percentage: the picture is as wide as its content, which is this */
+  width: max(120px, min(720px, calc(100vh - 230px), calc(100vw - 128px)));
+  height: auto;
+  aspect-ratio: 1;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  image-rendering: auto;
+  border-radius: 28px;
+  -webkit-user-drag: none;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 0 5px color-mix(in oklab, var(--viewer-tint, #fff) 55%, transparent),
+    0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.viewer--profile .viewer__caption {
+  max-width: min(560px, 100%);
+  margin-top: 28px;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.viewer__tag {
+  margin-inline-start: 4px;
+  font-size: 0.58em;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--viewer-ink-2);
+}
+
+.viewer__tag:only-child {
+  margin-inline-start: 0;
+  font-size: 0.8em;
+}
+
+.viewer--profile.is-ready .viewer__picture {
+  animation: viewer-settle 0.3s var(--ease);
+}
+
+.viewer--profile.is-ready .viewer__caption {
+  animation: viewer-rise 0.32s var(--ease) 0.06s backwards;
+}
+
+@keyframes viewer-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes viewer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.viewer__nav {
+  position: absolute;
+  top: 50%;
+  margin-top: calc(var(--ctl-lg) / -2);
+}
+
+.viewer__nav--prev {
+  inset-inline-start: 18px;
+}
+
+.viewer__nav--next {
+  inset-inline-end: 18px;
+}
+
+/* ---- Dropping files on the room */
+
+.chat-main {
+  position: relative;
+}
+
+.drop {
+  position: absolute;
+  inset: 8px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  border: 2px dashed var(--accent);
+  border-radius: 24px;
+  pointer-events: none;
+  animation: modal-fade 0.12s var(--ease);
+}
+
+.drop[hidden] {
+  display: none;
+}
+
+.drop__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.drop__mark {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+
+.drop__mark .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.drop__title {
+  font-size: 18px;
+}
+
+.drop__text {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .files-cell__img,
+  .files-progress::after,
+  .viewer__img.is-easing {
+    transition: none;
+  }
+
+  .viewer,
+  .drop,
+  .viewer--profile.is-ready .viewer__picture,
+  .viewer--profile.is-ready .viewer__caption,
+  .viewer__hint {
+    animation: none;
+  }
+}
+
+/* Files freed up on this device: their previews stay, the rest comes back when asked for */
+.files__removed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+
+/* Download again: a small button of the standard, its label as wide as Downloading… */
+.files__again {
+  flex: none;
+}
+
+.bubble--clip > .files__removed,
+.bubble--voice > .files__removed {
+  margin-top: 0;
+  min-width: 260px;
+}
+
+/* What this device doesn't fetch by itself says what it is and how big, Download in Try again's place */
+.files-status[data-state='refused'] .files-status__text {
+  white-space: normal;
+}

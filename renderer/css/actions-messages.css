@@ -1,0 +1,531 @@
+/* Message actions: quotes, mentions, links, stickers, reactions, the React panel and who reacted */
+
+/* ---- A reply's quote, at the top of its bubble (name · text, one line) */
+
+.quote {
+  max-width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: -2px -4px 6px;
+  padding: 4px 10px 5px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: start;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: color-mix(in oklab, var(--surface-2) 70%, transparent);
+  border: 0;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.quote:hover {
+  background: var(--surface-2);
+}
+
+.quote:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.quote__name {
+  flex: none;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.quote__name::after {
+  content: ' ·';
+  font-weight: 400;
+  color: var(--text-4);
+}
+
+.quote__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quote--gone {
+  cursor: default;
+  font-style: italic;
+  color: var(--text-4);
+}
+
+.bubble--mine .quote {
+  color: var(--accent-ink);
+  background: rgba(255, 255, 255, 0.42);
+  border-inline-start-color: var(--accent-ink);
+}
+
+.bubble--mine .quote:hover {
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.bubble--mine .quote__name {
+  color: var(--accent-ink);
+}
+
+.bubble--mine .quote__name::after {
+  color: color-mix(in oklab, var(--accent-ink) 60%, transparent);
+}
+
+/* ---- Mentions: lit in the text, and a bubble that mentions you stands out */
+
+.mention {
+  padding: 0 2px;
+  font-weight: 600;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.12);
+  border-radius: 5px;
+}
+
+.mention--me {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.bubble--mine .mention {
+  color: var(--accent-ink);
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* ---- Links: open in the browser on a click or Enter; the full address is the tooltip */
+
+.msg-link {
+  color: var(--link);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.msg-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.msg-link:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+  text-decoration: underline;
+}
+
+/* on your own bubble, which is the accent: a blue that reads on it, underlined */
+.bubble--mine .msg-link {
+  color: var(--link-on-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bubble--mine .msg-link:focus-visible {
+  outline-color: currentColor;
+}
+
+.bubble--mention:not(.bubble--mine) {
+  background: color-mix(in oklab, var(--accent) 12%, var(--surface-raised));
+  border-color: var(--accent-border);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* ---- Stickers: the art alone, no bubble around it */
+
+.bubble--sticker,
+.bubble--sticker.bubble--mine {
+  padding: 2px 0;
+  background: none;
+  border-color: transparent;
+}
+
+.bubble__sticker {
+  display: block;
+}
+
+.bubble--sticker .sticker__art {
+  display: block;
+  width: 112px;
+  height: 112px;
+}
+
+.bubble--sticker .quote {
+  margin: 0 0 4px;
+}
+
+.bubble--sticker.bubble--mine .quote {
+  color: var(--text-2);
+  background: color-mix(in oklab, var(--surface-2) 70%, transparent);
+  border-inline-start-color: var(--accent);
+}
+
+.bubble--sticker.bubble--mine .quote__name {
+  color: var(--text);
+}
+
+.bubble--sticker .bubble__time {
+  display: block;
+  margin: 2px 0 0;
+}
+
+/* in the call's Messages tab */
+.call-msg__sticker .sticker__art {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+
+/* ---- Capy emoji in a message: at an emoji's size in the text, big when alone */
+
+.capy-inline {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.28em;
+}
+
+.capy-inline .sticker__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bubble__text--jumbo {
+  display: block;
+  font-size: 44px;
+  line-height: 1.15;
+}
+
+.bubble__text--jumbo .capy-inline {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+
+/* ---- Reactions under a bubble (🔥 2 · 👀 1) */
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -1px 0 3px;
+}
+
+.group--mine .reactions {
+  justify-content: flex-end;
+}
+
+.reaction {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 0;
+  padding-inline: 7px 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.reaction:hover {
+  border-color: var(--border-muted);
+}
+
+.reaction__emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* A Capy reaction: its art in the chip, in the panel and in who reacted */
+.reaction__capy .sticker__art {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.reaction--mine {
+  color: var(--accent-hover);
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: var(--accent-border);
+}
+
+.reaction--add {
+  width: 26px;
+  padding: 0;
+  justify-content: center;
+  color: var(--text-4);
+  background: transparent;
+  border-style: dashed;
+  opacity: 0;
+}
+
+.reactions:hover .reaction--add,
+.reaction--add:focus-visible {
+  opacity: 1;
+}
+
+/* under your own bubble the + goes first, so the chips line up with its edge */
+.group--mine .reaction--add {
+  order: -1;
+}
+
+.reaction--add .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.reaction:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---- The React panel */
+
+.react-pop {
+  position: fixed;
+  z-index: 40;
+  width: 344px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-pop);
+  animation: react-pop-in 0.14s var(--ease);
+}
+
+@keyframes react-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+.react-pop__quick {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.react-pop__emoji {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 21px;
+  line-height: 1;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    transform 0.12s var(--ease),
+    background 0.12s ease;
+}
+
+.react-pop__emoji:hover,
+.react-pop__emoji:focus-visible {
+  background: var(--surface-2);
+  transform: scale(1.12);
+  outline: none;
+}
+
+.react-pop__emoji[aria-pressed='true'] {
+  background: rgba(var(--accent-rgb), 0.18);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.react-pop__capy .sticker__art {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.react-pop__more .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.react-pop__more[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--surface-2);
+}
+
+.react-pop__all {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.react-pop__all[hidden] {
+  display: none;
+}
+
+.react-pop__grid {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+}
+
+.react-pop__heading {
+  margin: 6px 4px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-4);
+}
+
+.react-pop__chars {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.react-pop__chars .react-pop__emoji {
+  width: auto;
+  font-size: 20px;
+}
+
+.react-pop__none {
+  margin: 16px 4px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* ---- Who reacted: the card over a chip's row, and every emoji from More */
+
+.who {
+  position: fixed;
+  z-index: 40;
+  min-width: 200px;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-pop);
+  animation: react-pop-in 0.14s var(--ease);
+}
+
+.who--all {
+  width: 280px;
+}
+
+.who__body {
+  max-height: min(360px, calc(100vh - 120px));
+  overflow-y: auto;
+  outline: none;
+}
+
+.who__group + .who__group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.who__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 6px;
+}
+
+.who__emoji {
+  flex: none;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.who__capy .sticker__art {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.who__about {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.who__what {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.who__count {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.who__people {
+  max-height: 216px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.who__body .who__people {
+  max-height: none;
+  overflow: visible;
+}
+
+.who__person {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  font-size: 14px;
+  color: var(--text);
+  border-radius: 10px;
+}
+
+.who__name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.who__tag {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.who__person--me .who__name {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .who {
+    animation: none;
+  }
+}

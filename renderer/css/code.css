@@ -1,0 +1,345 @@
+/* Code in messages, its look: inline code and blocks in a message (views/chat/codeblock.js), and the composer's format bar,
+   "Looks like code" strip and hint (views/chat/codeinput.js); the draft drawn with its blocks is in composer-field.css. The surfaces
+   are tokens (tokens.css, --code-*): a little darker than the bubble they sit in, in its ink */
+
+/* ---- Inline code: `like this`. Mono at 0.92em so its x-height sits with Figtree's; 1px of air above and below, so the chip
+   never breaks the line's rhythm. Left to right in any window, every character as typed (no ligature turns != into ≠) */
+.code {
+  padding: 1px 5px;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  font-weight: 500;
+  font-variant-ligatures: none;
+  tab-size: 4;
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: inherit;
+  background: var(--code-bg);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--code-line);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.bubble--mine .code {
+  background: var(--code-mine-bg);
+  box-shadow: inset 0 0 0 1px var(--code-mine-line);
+}
+
+/* ---- A block. Its head row is the fence line the person typed: the language, if any, and Copy. Left to right and
+   left-aligned in any window, kept as written (no wrapping: a long line scrolls sideways inside the block) */
+.code-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% + 12px); /* 6px past the bubble's text on each side, as the quote does */
+  margin: 4px -6px 2px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start; /* the block's own start: its direction is left to right */
+  white-space: normal;
+  color: inherit;
+  background: var(--code-bg);
+  border: 1px solid var(--code-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.bubble--mine .code-block {
+  background: var(--code-mine-bg);
+  border-color: var(--code-mine-line);
+}
+
+/* A bubble that holds a block takes its column's width, as a clip does: a block wants room. Its column takes the width it
+   may have for it (min(560px, 78%), yours 520px) */
+.bubble--code {
+  width: 100%;
+}
+
+.group__stack:has(> .bubble--code),
+.group__stack-wrap:has(.bubble--code) {
+  width: 100%;
+}
+
+/* The time under a text that ends on a block */
+.bubble__text--block + .bubble__time {
+  margin-top: 4px;
+}
+
+.code-block__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding-inline: 12px 2px;
+  border-bottom: 1px solid var(--code-line);
+  user-select: none;
+}
+
+.bubble--mine .code-block__head {
+  border-bottom-color: var(--code-mine-line);
+}
+
+.code-block__lang {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--code-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the bubble's ink whole: at 62 % it is under 4.5:1 on the gradient's dark end */
+.bubble--mine .code-block__lang {
+  color: inherit;
+}
+
+/* Copy: copy.js's small quiet icon button, in the head's end corner. Always there and always the same (nothing appears,
+   moves or changes colour); the glyph alone turns into the check for 1.6 s. A secure room has none (copy.css) */
+.code-block .code-block__copy {
+  flex: none;
+}
+
+.code-block__pre {
+  margin: 0;
+  padding: 9px 14px 10px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
+  font-variant-ligatures: none;
+  tab-size: 4;
+  white-space: pre;
+  overflow-wrap: normal;
+  color: inherit;
+  scrollbar-width: thin;
+}
+
+.code-block__pre code {
+  font: inherit;
+}
+
+.code-block__pre::-webkit-scrollbar {
+  height: 8px;
+}
+
+.code-block__pre::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, currentColor 28%, transparent);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+}
+
+/* A long block (over 16 lines) shows its first 12 and a foot: "Show all · 48 lines". No fade: the cut is a plain hairline
+   under the 12th line. Open, the foot says Show less */
+.code-block--long:not(.is-open) .code-block__pre {
+  max-height: calc(12 * 1.55 * 13px + 9px);
+  padding-bottom: 0;
+  overflow-y: hidden;
+}
+
+.code-block__foot {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin-top: 5px;
+  padding-block: 0;
+  padding-inline: 4px;
+  border-top: 1px solid var(--code-line);
+}
+
+.bubble--mine .code-block__foot {
+  border-top-color: var(--code-mine-line);
+}
+
+/* Show all · 48 lines / Show less: a small quiet button of the standard */
+.code-block__lines {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* In a reply's quote, the Replying-to bar and the pinned bar, code is a chip at the line's size;
+   in the room list, a chip with no hairline */
+.quote .code,
+.reply-bar__text .code,
+.pinned__text .code {
+  padding: 0 4px;
+  font-size: 0.95em;
+}
+
+.report__quote .code,
+.report-abuse__text .code {
+  padding: 0 4px;
+  font-size: 0.95em;
+}
+
+.room-row__preview .code {
+  padding: 0 3px;
+  font-size: 0.95em;
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+/* The call's Messages tab: a block takes the column's width, never more */
+.call-msg__text {
+  max-width: 100%;
+}
+
+/* ---- The composer's format bar: over a selection, in the bubble toolbar's clothes, the name
+   and the key of each action (small quiet buttons of the standard, the key a .menu__hint).
+   Nothing while nothing is selected */
+.format-bar {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--ctl-radius-md);
+  box-shadow: var(--shadow-pop);
+  animation: react-pop-in 0.14s var(--ease);
+}
+
+.format-bar[hidden],
+.format-bar [hidden] {
+  display: none;
+}
+
+.format-bar__sep {
+  width: 1px;
+  margin: 5px 3px;
+  background: var(--border);
+}
+
+/* ---- "Looks like code", after a paste: a strip in the reply bar's slot that opens and closes by its height, as the link
+   bar does, so the composer never jumps. The paste is already in the field, as text */
+.paste-slot {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.18s var(--ease),
+    opacity 0.18s var(--ease),
+    margin 0.18s var(--ease);
+}
+
+.paste-slot[data-state='closed'] {
+  grid-template-rows: 0fr;
+  margin-block-end: -10px; /* the composer's gap, which a closed strip doesn't take */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.18s var(--ease),
+    opacity 0.18s var(--ease),
+    margin 0.18s var(--ease),
+    visibility 0s 0.18s;
+}
+
+.composer--thread .paste-slot[data-state='closed'] {
+  margin-block-end: -8px;
+}
+
+.paste-slot__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.paste-bar {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding-block: 6px;
+  padding-inline: 14px 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 14px;
+}
+
+.paste-bar__icon {
+  flex: none;
+  display: grid;
+  color: var(--accent);
+}
+
+.paste-bar__icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.paste-bar__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paste-bar__text b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Paste as code (a small button of the standard) and its × (a small quiet icon button) */
+.paste-bar__btn {
+  flex: none;
+}
+
+.paste-bar__key {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-4);
+}
+
+.paste-bar__cancel {
+  flex: none;
+}
+
+/* ---- The line under the composer while the caret is in a block: its keys, in the encrypted
+   note's place (composer-field.css's .composer-note) */
+.composer-hint {
+  color: var(--text-3);
+}
+
+.composer-hint .icon {
+  color: var(--accent);
+}
+
+.composer-hint kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.composer-hint i {
+  margin: 0 2px;
+  font-style: normal;
+  color: var(--text-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .format-bar {
+    animation: none;
+  }
+
+  .paste-slot,
+  .paste-slot[data-state='closed'] {
+    transition: none;
+  }
+}

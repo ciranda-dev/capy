@@ -1,0 +1,335 @@
+/* Voice messages: the recording bar that takes the composer field's place, and the
+   player in the bubble: play, a waveform you can click or drag, the time, the speed */
+
+/* It takes the field's place in the field's box (56, radius 28: composer-field.css), its buttons the
+   standard's: the bin a round quiet icon button, Play an md round primary */
+.voice-rec {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--ctl-xl);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 7px;
+  padding-inline: 8px 18px;
+  background: var(--surface);
+  border: 1px solid var(--danger-border);
+  border-radius: 28px;
+}
+
+.voice-rec[hidden],
+.composer--voice > .composer__field {
+  display: none;
+}
+
+.voice-rec__cancel {
+  flex: none;
+}
+
+.voice-rec__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--danger-strong);
+  border-radius: 50%;
+  animation: voice-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes voice-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.voice-rec__time {
+  flex: none;
+  min-width: 42px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* The level as it comes in, the newest bar on the right */
+.voice-rec__live {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.voice-rec__live i {
+  flex: none;
+  width: 3px;
+  height: calc(var(--bar, 0.08) * 100%);
+  min-height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: height 0.08s linear;
+}
+
+.voice-rec__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bubble--voice {
+  padding-block: 8px;
+  padding-inline: 8px 14px;
+}
+
+.voice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+  width: min(300px, 100%);
+}
+
+/* Play: an md round primary of the standard; loading, its ring (.is-busy) */
+.voice__play {
+  flex: none;
+}
+
+.voice__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.voice__wave {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 4px;
+}
+
+.voice__wave:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.voice:not(.is-ready) .voice__wave {
+  cursor: default;
+}
+
+.voice__wave i {
+  flex: 1;
+  max-width: 4px;
+  min-width: 2px;
+  height: calc(var(--bar, 0.12) * 100%);
+  min-height: 3px;
+  background: var(--text-4);
+  border-radius: 2px;
+}
+
+.voice__wave i.is-played {
+  background: var(--accent);
+}
+
+.voice.is-recording .voice__wave i {
+  animation: voice-blink 1.4s ease-in-out infinite;
+}
+
+.voice__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.voice__time {
+  min-width: 38px;
+}
+
+/* The speed and Transcribe: chips you press (.chip--btn). The speed keeps one width for
+   1×, 1.5× and 2× */
+.voice__speed {
+  justify-content: center;
+  min-width: 52px;
+}
+
+.voice:not(.is-ready) .voice__speed {
+  display: none;
+}
+
+.voice__text {
+  grid-column: 1 / -1;
+  max-width: 300px;
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.voice__text.is-quiet {
+  font-style: italic;
+  opacity: 0.75;
+}
+
+/* On your own lilac bubbles: dark on light (Play: chat-messages.css's rule for a primary on your bubble) */
+
+.bubble--mine .voice__wave i {
+  background: color-mix(in oklab, var(--on-accent) 30%, transparent);
+}
+
+.bubble--mine .voice__wave i.is-played {
+  background: var(--on-accent);
+}
+
+.bubble--mine .voice__meta {
+  color: color-mix(in oklab, var(--on-accent) 75%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-rec__dot,
+  .voice.is-recording .voice__wave i {
+    animation: none;
+  }
+
+  .voice-rec__live i {
+    transition: none;
+  }
+}
+
+/* The bar records, then holds the recording for review, in the same box.
+   The lead is the red dot or Play, the level gives way to the waveform to seek on, and the note
+   sits over the bar, out of its row, so nothing moves between the states */
+.voice-rec__lead {
+  flex: none;
+  width: var(--ctl-md);
+  height: var(--ctl-md);
+  display: grid;
+  place-items: center;
+}
+
+.voice-rec__lead > * {
+  grid-area: 1 / 1;
+}
+
+.voice-rec.is-review .voice-rec__dot,
+.voice-rec:not(.is-review) .voice-rec__play,
+.voice-rec.is-review .voice-rec__live,
+.voice-rec:not(.is-review) .voice-rec__wave {
+  display: none;
+}
+
+.voice-rec.is-review {
+  border-color: var(--border-strong, var(--border));
+}
+
+.voice-rec.is-held {
+  border-color: var(--danger-strong);
+}
+
+.voice-rec__wave {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 4px;
+}
+
+.voice-rec__wave:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+:root[dir='rtl'] .voice-rec__wave {
+  direction: ltr;
+}
+
+.voice-rec__wave i {
+  flex: 1;
+  max-width: 4px;
+  min-width: 2px;
+  height: calc(var(--bar, 0.12) * 100%);
+  min-height: 3px;
+  background: var(--text-4);
+  border-radius: 2px;
+}
+
+.voice-rec__wave i.is-played {
+  background: var(--accent);
+}
+
+.voice-rec {
+  position: relative;
+}
+
+.voice-rec__note {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-end: 14px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.voice-rec__note[hidden] {
+  display: none;
+}
+
+/* A waveform nobody measured: a plain bar that fills as it plays, not bars that look
+   measured */
+.voice__wave.is-plain i,
+.voice-rec__wave.is-plain i {
+  display: none;
+}
+
+.voice__wave.is-plain::before,
+.voice-rec__wave.is-plain::before {
+  content: '';
+  flex: 1;
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--accent) calc(var(--played, 0) * 100%),
+    var(--text-4) calc(var(--played, 0) * 100%)
+  );
+  border-radius: 2px;
+}
+
+.bubble--mine .voice__wave.is-plain::before {
+  background: linear-gradient(
+    to right,
+    var(--on-accent) calc(var(--played, 0) * 100%),
+    color-mix(in oklab, var(--on-accent) 30%, transparent) calc(var(--played, 0) * 100%)
+  );
+}
+
+/* The round button while a voice message records: a stop square, where the mic and Send are
+   (the button is the standard's solid red then, .btn--hangup, set by composer.js) */
+.composer__action-stop {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.composer__action--stop .composer__action-mic {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.composer__action--stop .composer__action-stop {
+  opacity: 1;
+  transform: none;
+}
