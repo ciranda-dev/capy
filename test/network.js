@@ -33,6 +33,7 @@ const ALLOWED = [
   { file: 'renderer/js/copy.js', name: 'fetch(' },
   { file: 'renderer/js/media/backdrop.js', name: 'fetch(' },
   { file: 'renderer/vendor/backdrop/index.js', name: 'fetch(' },
+  { file: 'renderer/js/invite.js', name: 'a web URL' },
   { file: 'capy-worker/workers/lib/blobserver.js', name: 'a web URL' },
   { file: 'electron/main.js', name: 'loadURL' },
   { file: 'electron/savepdf.js', name: 'loadURL' },

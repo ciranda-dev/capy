@@ -25,8 +25,11 @@ module.exports = {
       await h.click('Copy invite link', { within: '.menu' })
       await h.until(() => document.querySelector('#pane-chat .invite--copied'), '"Copied"')
       const link = await h.js(() => window.__copied.at(-1) || '')
-      h.check(link === 'capy://join/' + invite, 'Copy invite link gives capy://join/<invite>')
-      h.signal('link', link)
+      h.check(
+        link === 'https://capy.ciranda.dev/join#' + invite,
+        'Copy invite link gives https://capy.ciranda.dev/join#<invite>'
+      )
+      h.signal('link', 'capy://join/' + invite)
       h.signal('invite', invite)
       await h.untilFile('b-done', 300000)
     },

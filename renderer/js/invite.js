@@ -2,6 +2,9 @@ export const INVITE_LENGTH = 106
 export const SECURE_LENGTH = 112
 export const Z32 = /^[ybndrfg8ejkmcpqxot1uwisza345h769]*$/
 export const SCHEME = 'capy:'
+// the invite goes in the fragment, which never leaves the browser
+const WEB = 'https://capy.ciranda.dev/join'
+const WEB_LINK = /^https:\/\/capy\.ciranda\.dev\/join(?=[/?#]|$)/
 export const MAX_TEXT = 4096
 
 export function tidyInvite(text) {
@@ -17,7 +20,7 @@ export function isInvite(value) {
 }
 
 export function inviteLink(invite) {
-  return isInvite(invite) ? SCHEME + '//join/' + invite : ''
+  return isInvite(invite) ? WEB + '#' + invite : ''
 }
 
 export function isLink(text) {
@@ -45,7 +48,11 @@ export function parseInvite(text) {
 export function checkInvite(text) {
   const raw = typeof text === 'string' ? text : ''
   const tidy = raw.length > MAX_TEXT ? '#' : tidyInvite(raw)
-  const value = tidy.startsWith(SCHEME) ? fromLink(tidy) : tidy
+  const value = tidy.startsWith(SCHEME)
+    ? fromLink(tidy)
+    : WEB_LINK.test(tidy)
+      ? fromLink(SCHEME + '//join' + tidy.replace(WEB_LINK, ''))
+      : tidy
   const count = value.length
   const total = count > INVITE_LENGTH ? SECURE_LENGTH : INVITE_LENGTH
   const state = !tidy
