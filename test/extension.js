@@ -177,3 +177,118 @@ test('should mount the extension in its slots and route its view', { skip: isBar
   t.alike(globalThis.extensionCalls.at(-1), { type: 'ext-answer', id: 1 }, 'the answer reaches it')
   t.is(app.reported.length, 0, 'no error')
 })
+
+function loadGuard(t) {
+  const Module = require('module')
+  const at = require.resolve('electron')
+  const stub = new Module(at)
+  stub.exports = { app: { isPackaged: true, on() {} }, session: { defaultSession: {} } }
+  stub.loaded = true
+  const before = require.cache[at]
+  require.cache[at] = stub
+  const file = require.resolve('../electron/guard')
+  delete require.cache[file]
+  const guard = require(file)
+  t.teardown(() => {
+    delete require.cache[file]
+    if (before) require.cache[at] = before
+    else delete require.cache[at]
+  })
+  return guard
+}
+
+function initGuard(guard, extension) {
+  const ses = {
+    setPermissionRequestHandler() {},
+    setPermissionCheckHandler() {},
+    setSpellCheckerEnabled() {},
+    webRequest: { onBeforeRequest() {} }
+  }
+  require('electron').session.defaultSession = ses
+  guard.init({ getWindows: () => [], extension })
+}
+
+test(
+  'should let the window load the extension’s folder and nothing else',
+  { skip: isBare },
+  (t) => {
+    const { pathToFileURL } = require('url')
+    const guard = loadGuard(t)
+    const home = path.join(__dirname, '..', 'node_modules', 'capy-enterprise')
+    const entry = path.join(home, 'ui', 'index.js')
+    const url = (file) => pathToFileURL(file).href
+    t.absent(guard.isAllowed(url(entry)), 'nothing before init')
+    initGuard(guard, entry)
+    t.ok(guard.isAllowed(url(entry)), 'the entry')
+    t.ok(guard.isAllowed(url(path.join(home, 'ui', 'console.css'))), 'a file beside it')
+    t.absent(guard.isAllowed(url(path.join(home, 'index.js'))), 'the package root')
+    t.absent(
+      guard.isAllowed(url(path.join(home, 'ui-evil', 'x.js'))),
+      'a folder that starts the same'
+    )
+    t.absent(
+      guard.isAllowed(url(path.join(home, 'ui')) + '/../index.js'),
+      'a way out of the folder'
+    )
+    t.absent(guard.isAllowed(url(path.join(home, 'ui')) + '/%2e%2e/index.js'), 'an encoded way out')
+    t.absent(guard.isAllowed(url(path.join(home, '..', 'other', 'x.js'))), 'another package')
+    t.absent(guard.isOwn(url(entry)), 'never the app’s own page, so it gets no permission or IPC')
+    t.ok(guard.isAllowed(url(path.join(__dirname, '..', 'renderer', 'app.js'))), 'the app’s files')
+  }
+)
+
+test('should allow no package file without an extension', { skip: isBare }, (t) => {
+  const { pathToFileURL } = require('url')
+  const guard = loadGuard(t)
+  initGuard(guard, null)
+  const home = path.join(__dirname, '..', 'node_modules', 'capy-enterprise')
+  t.absent(guard.isAllowed(pathToFileURL(path.join(home, 'ui', 'index.js')).href))
+})
+
+async function extensionOf(t, source) {
+  const { pathToFileURL } = require('url')
+  const dir = tmp(t)
+  fs.writeFileSync(path.join(dir, 'package.json'), '{ "type": "module" }')
+  fs.writeFileSync(path.join(dir, 'index.js'), source)
+  const app = await open(t, pathToFileURL(path.join(dir, 'index.js')).href)
+  await app.settle(1300)
+  return app
+}
+
+test(
+  'should report an extension that fails to mount and keep the app',
+  { skip: isBare },
+  async (t) => {
+    const app = await extensionOf(t, "export function mount() { throw new Error('no mount') }\n")
+    t.ok(
+      app.reported.some((err) => err.message === 'no mount'),
+      'reported'
+    )
+    t.is(app.uncaught.length, 0, 'nothing uncaught')
+    t.is(document.getElementById('side-extension').childNodes.length, 0, 'its slot stays empty')
+  }
+)
+
+test(
+  'should keep the router working when the extension’s view throws',
+  { skip: isBare },
+  async (t) => {
+    const app = await extensionOf(
+      t,
+      `export function mount(host) {
+  globalThis.extensionHost = host
+  return {
+    show() { throw new Error('no show') },
+    hide() { throw new Error('no hide') }
+  }
+}
+`
+    )
+    t.teardown(() => delete globalThis.extensionHost)
+    globalThis.extensionHost.open()
+    globalThis.extensionHost.close()
+    t.is(document.getElementById('app').dataset.view, 'main', 'back to the rooms')
+    const messages = app.reported.map((err) => err.message)
+    t.ok(messages.includes('no show') && messages.includes('no hide'), 'both reported')
+  }
+)

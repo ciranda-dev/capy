@@ -132,7 +132,7 @@ ipcMain.on('pkg', (evt) => {
   evt.returnValue = guard.fromApp(evt) ? pkg : null
 })
 
-const extensionUi = extensionEntry()
+let extensionUi = null
 ipcMain.handle('app:extension', (evt) =>
   guard.fromApp(evt) && extensionUi ? pathToFileURL(extensionUi).href : null
 )
@@ -639,6 +639,11 @@ if (!lock) {
     }
     if (updates && (await guardian.offerMove().catch(report.onError))) return
     guardian.init()
+    try {
+      extensionUi = extensionEntry()
+    } catch (err) {
+      report.onError(err)
+    }
     guard.init({
       getWindows: () => BrowserWindow.getAllWindows(),
       devServerUrl: process.env.PEAR_DEV_SERVER_URL,

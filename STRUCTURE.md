@@ -49,7 +49,9 @@ export of `capy-enterprise` when it is installed in the app's own `node_modules`
 elsewhere), and the guard lets the window load files from that export's folder only, under the same CSP.
 `renderer/js/extension.js` imports it and calls its `mount(host)` with an empty place in the sidebar and in the
 collapsed sidebar, the `extension` view, the worker's pipe and the language; it returns the view's `show` and `hide`.
-The export's entry sits in a folder of its own, since that whole folder is open to the window. Without the package
+The export is a plain path (`"./ui": "./ui/index.js"`, resolved as `require` would) and its entry sits in a folder of
+its own, since that whole folder is open to the window. A package that is there but fails to resolve is logged and
+the app runs without it. Without the package
 nothing loads.
 
 ## renderer/
