@@ -243,7 +243,7 @@ test('a part of an addon for some arches is listed only in their builds', { skip
     packages: [
       {
         name: '@qvac/fabric-linux',
-        json: { license: 'Apache-2.0', version: '0.36.1', addon: true }
+        json: { license: 'Apache-2.0', version: '0.38.0', addon: true }
       }
     ]
   })
