@@ -40,7 +40,7 @@ bus.on(
   safely(({ roomId, round: sent }) => {
     const round = attempt(() => cleanRound(sent), null)
     if (round) {
-      const now = performance.now()
+      const now = Date.now()
       rounds.set(roomId, { ...round, since: now - round.elapsed })
     } else {
       rounds.delete(roomId)
@@ -93,7 +93,7 @@ export function roundOf(roomId) {
   return rounds.get(roomId) || null
 }
 
-export function timerOf(round, now = performance.now()) {
+export function timerOf(round, now = Date.now()) {
   if (!round || round.finished) return null
   const elapsed = round.paused
     ? Math.max(0, numberOf(round.elapsed, 0))

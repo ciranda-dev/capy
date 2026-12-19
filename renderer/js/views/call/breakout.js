@@ -59,7 +59,7 @@ bus.on(
   safely(({ roomId, breakout: sent }) => {
     const breakout = attempt(() => cleanBreakout(sent), null)
     const before = breaks.get(roomId) || null
-    if (breakout) breaks.set(roomId, { ...breakout, since: performance.now() - breakout.elapsed })
+    if (breakout) breaks.set(roomId, { ...breakout, since: Date.now() - breakout.elapsed })
     else breaks.delete(roomId)
     const was = !!before && !before.ended
     const now = !!breakout && !breakout.ended
@@ -119,7 +119,7 @@ export function breakoutOf(roomId) {
   return breakout && !breakout.ended ? breakout : null
 }
 
-export function timerOf(breakout, now = performance.now()) {
+export function timerOf(breakout, now = Date.now()) {
   if (!breakout || breakout.ended) return null
   const left = Math.max(
     0,
