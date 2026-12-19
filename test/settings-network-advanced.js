@@ -74,7 +74,7 @@ test(
   { skip: isBare },
   async (t) => {
     const { app } = await open(t)
-    const { cleanBootstrap, reachOf, addProblem } = await app.load(
+    const { cleanBootstrap, cleanNearby, reachOf, addProblem } = await app.load(
       'js/views/settings/network-advanced.js'
     )
     t.is(cleanBootstrap(null), null)
@@ -104,6 +104,12 @@ test(
       'nearby needs no node, and its status is read field by field'
     )
     t.is(cleanBootstrap({ nodes: [], mode: 'nearby', nearby: 'yes' }).nearby, null)
+    t.alike(cleanNearby({ host: 7, nodes: 'x' }), {
+      host: '7',
+      nodes: 0,
+      blocked: false,
+      failed: false
+    })
     t.is(cleanBootstrap({ nodes: [], nearby: { nodes: -2 } }).nearby.nodes, 0)
     t.is(cleanBootstrap({ nodes: Array.from({ length: 40 }, (_, i) => i + ':1') }).nodes.length, 16)
     t.alike(reachOf(undefined), { state: 'none', text: 'Not tested', tone: '' })
@@ -150,8 +156,8 @@ test('should say what the local network is doing', { skip: isBare }, async (t) =
     text: 'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.'
   })
   t.is(
-    nearbyOf(at(1, { blocked: true }), 'win32').text,
-    'Let Capy through your firewall on private networks, then restart Capy.'
+    nearbyOf(at(1, { blocked: true }), 'linux').text,
+    'Let Capy use the local network in your firewall, then restart Capy.'
   )
   t.alike(
     nearbyOf(at(1, { blocked: true, failed: true }), 'darwin'),
@@ -469,26 +475,37 @@ test(
 )
 
 test(
-  'should ask the worker again while the local network runs and the tab is open',
+  'should follow what the worker says of the local network as it changes',
   { skip: isBare },
   async (t) => {
-    const { app, bootstrap } = await open(t)
+    const { app, card, bootstrap } = await open(t)
+    const line = card.querySelector('.net-nearby')
     const nearby = { host: '192.168.1.20', nodes: 1, blocked: false, failed: false }
     await bootstrap([], 'nearby', false, nearby)
-    const before = sentOf(app, 'get-bootstrap').length
-    await app.settle(5200)
-    t.is(sentOf(app, 'get-bootstrap').length, before + 1, 'again every 5 s')
-    const events = await app.load('js/events.js')
-    events.emit('open-settings', { tab: 'appearance' })
-    await app.settle(5200)
-    t.is(sentOf(app, 'get-bootstrap').length, before + 1, 'not once the tab is closed')
+    const asked = sentOf(app, 'get-bootstrap').length
+    const title = line.querySelector('strong')
+    t.is(
+      line.textContent,
+      'On the local network · 192.168.1.20Looking for other devices on this network…'
+    )
 
-    events.emit('open-settings', { tab: 'network' })
+    app.frame({ type: 'nearby', ...nearby, nodes: 2 })
     await app.settle(10)
-    await bootstrap([], 'public', false, null)
-    const shown = sentOf(app, 'get-bootstrap').length
-    await app.settle(5200)
-    t.is(sentOf(app, 'get-bootstrap').length, shown, 'not in another mode')
+    t.ok(line.textContent.endsWith('1 other device found'))
+    t.is(line.querySelector('strong'), title, 'the same line, its words changed in place')
+
+    app.frame({ type: 'nearby', ...nearby, nodes: 2, blocked: true })
+    await app.settle(10)
+    t.is(line.querySelector('strong').textContent, 'Capy can’t use the local network')
+    t.absent(line.classList.contains('net-strip--info'))
+    t.is(sentOf(app, 'get-bootstrap').length, asked, 'it never asks: the worker tells')
+
+    await bootstrap([NODE], 'public', true, nearby)
+    t.ok(line.hidden, 'saved back to public: the restart line speaks, not this one')
+    app.frame({ type: 'nearby', ...nearby, nodes: 3 })
+    await app.settle(10)
+    t.ok(line.hidden)
+    t.alike(app.uncaught, [], 'nothing thrown')
   }
 )
 

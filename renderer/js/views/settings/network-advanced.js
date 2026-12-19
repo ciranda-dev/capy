@@ -9,14 +9,12 @@ import { attempt, numberOf, safely, textOf } from '../../safe.js'
 
 const MAX_NODES = 16 // the worker's limit (addProblem says it)
 const WAIT = 20000
-const NEARBY_EVERY = 5000 // the worker hears the local network's devices this often
 
 export function advancedNetwork() {
   let saved = null
   const results = new Map()
   const rows = new Map()
   let adding = false
-  let watching = null
 
   const count = el('span', 'net-count')
   const input = el('input', 'input__control')
@@ -60,7 +58,10 @@ export function advancedNetwork() {
 
   const nearby = el('div', 'net-strip net-nearby')
   nearby.setAttribute('role', 'status')
-  const nearbyText = el('p', 'net-strip__text')
+  const nearbyTitle = el('strong')
+  const nearbyLine = document.createTextNode('')
+  const nearbyText = append(el('p', 'net-strip__text'), nearbyTitle, nearbyLine)
+  let nearbyShown = null
 
   const restartLabel = fitLabel([t('Restart now'), t('Restarting…')])
   const restartNow = button('', 'btn btn--sm btn--primary')
@@ -134,6 +135,11 @@ export function advancedNetwork() {
     saved = next
     attempt(paint, null)
   })
+  bus.on('nearby', (message) => {
+    if (!saved) return
+    saved.nearby = cleanNearby(message)
+    attempt(paintNearby, null)
+  })
 
   function paint() {
     card.hidden = !saved
@@ -172,12 +178,17 @@ export function advancedNetwork() {
   }
 
   function paintNearby() {
-    const state = nearbyOf(saved.nearby, window.bridge?.platform)
+    const state = saved.mode === 'nearby' ? nearbyOf(saved.nearby, window.bridge?.platform) : null
     nearby.hidden = !state
     if (!state) return
-    nearby.classList.toggle('net-strip--info', state.tone === 'info')
-    nearbyText.replaceChildren(el('strong', '', state.title), state.text)
-    nearby.replaceChildren(icon(state.tone === 'info' ? 'wifi' : 'alert'), nearbyText)
+    // a status region is read aloud on every change, so only a real one touches it
+    if (nearbyShown?.tone !== state.tone) {
+      nearby.classList.toggle('net-strip--info', state.tone === 'info')
+      nearby.replaceChildren(icon(state.tone === 'info' ? 'wifi' : 'alert'), nearbyText)
+    }
+    if (nearbyTitle.textContent !== state.title) nearbyTitle.textContent = state.title
+    if (nearbyLine.data !== state.text) nearbyLine.data = state.text
+    nearbyShown = state
   }
 
   function rowOf(node) {
@@ -347,17 +358,8 @@ export function advancedNetwork() {
     element: card,
     show() {
       bus.send('get-bootstrap')
-      clearInterval(watching)
-      watching = setInterval(
-        safely(() => {
-          if (saved?.nearby) bus.send('get-bootstrap')
-        }),
-        NEARBY_EVERY
-      )
     },
     hide() {
-      clearInterval(watching)
-      watching = null
       if (!hint.classList.contains('is-invalid')) return
       input.value = ''
       say(null)
@@ -403,7 +405,6 @@ export function cleanBootstrap(message) {
     .map((node) => textOf(node, 300))
     .filter(Boolean)
     .slice(0, MAX_NODES)
-  const nearby = message.nearby
   return {
     nodes: [...new Set(nodes)],
     mode:
@@ -413,15 +414,17 @@ export function cleanBootstrap(message) {
           ? 'private'
           : 'public',
     restart: message.restart === true,
-    nearby:
-      nearby && typeof nearby === 'object'
-        ? {
-            host: textOf(nearby.host, 60) || null,
-            nodes: Math.max(0, Math.floor(numberOf(nearby.nodes, 0))),
-            blocked: nearby.blocked === true,
-            failed: nearby.failed === true
-          }
-        : null
+    nearby: cleanNearby(message.nearby)
+  }
+}
+
+export function cleanNearby(nearby) {
+  if (!nearby || typeof nearby !== 'object') return null
+  return {
+    host: textOf(nearby.host, 60) || null,
+    nodes: Math.max(0, Math.floor(numberOf(nearby.nodes, 0))),
+    blocked: nearby.blocked === true,
+    failed: nearby.failed === true
   }
 }
 
@@ -443,7 +446,7 @@ export function nearbyOf(nearby, platform) {
           ? t(
               'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.'
             )
-          : t('Let Capy through your firewall on private networks, then restart Capy.')
+          : t('Let Capy use the local network in your firewall, then restart Capy.')
     }
   }
   const others = Math.max(0, nearby.nodes - 1)

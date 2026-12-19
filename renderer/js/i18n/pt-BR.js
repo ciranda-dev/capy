@@ -2850,8 +2850,8 @@ export default {
   'Capy can’t use the local network': 'O Capy não consegue usar a rede local',
   'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.':
     'Ative o Capy em Ajustes do Sistema → Privacidade e Segurança → Rede Local e depois reinicie o Capy.',
-  'Let Capy through your firewall on private networks, then restart Capy.':
-    'Libere o Capy no firewall para redes privadas e depois reinicie o Capy.',
+  'Let Capy use the local network in your firewall, then restart Capy.':
+    'Libere o Capy para usar a rede local no seu firewall e depois reinicie o Capy.',
   'On the local network · {host}': 'Na rede local · {host}',
   'On the local network': 'Na rede local',
   'Looking for other devices on this network…': 'Procurando outros aparelhos nesta rede…',

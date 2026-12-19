@@ -78,18 +78,18 @@ async function heard(h) {
   const settings = require('../lib/settings')(h)
   h.win.setContentSize(1280, 900)
   await settings.open('Network')
-  const told = await h.waitMessage(
-    'bootstrap',
-    (m) => m.active?.mode === 'nearby' && m.nearby?.nodes >= 2,
-    120000,
-    'the worker hears the other device on the local network'
+  const said = await h.expect(
+    () => {
+      const line = document.querySelector('.net-nearby')
+      return line?.classList.contains('net-strip--info') &&
+        /1 other device found$/.test(line.textContent)
+        ? line.textContent
+        : null
+    },
+    'the card says the worker heard the other device on the local network',
+    { ms: 120000 }
   )
-  h.check(told.nearby.blocked === false && told.nearby.failed === false, 'nothing in the way')
-  h.log('local network at ' + told.nearby.host)
-  await h.expect(
-    () => /other device found$/.test(document.querySelector('.net-nearby')?.textContent),
-    'the card says it found the other device'
-  )
+  h.log(said)
 }
 
 async function shot(h, name, selector = '.net-modes') {
