@@ -1,22 +1,7 @@
 name: Linux Stores
 
-# Builds Capy for Flathub and the Snap Store, as the Pear docs' "Submit to app stores" does it:
-# the flatpak tarball and the snap from pear-electron-forge-maker-flatpak and
-# pear-electron-forge-maker-snap (npm run make:stores), on x64 and arm64. Then it tests what a
-# Linux desktop would: the packaged worker boots, the flatpak builds from
-# flatpak/dev.ciranda.Capy.yml with Flathub's own builder (served over HTTP as the docs
-# do), installs, and its worker boots inside the sandbox; flatpak-builder-lint checks the
-# manifest and the repo; the snap installs with strict confinement, its worker boots inside it,
-# and review-tools runs the Snap Store's automatic review.
-#
-# Nothing leaves the runner unless a dispatch asks for it: `attach` puts the tarballs and snaps
-# on the ciranda-dev/capy release of that version (secret CAPY_RELEASES_TOKEN), and
-# `snap-channel` uploads the snaps to the Snap Store (secret SNAPCRAFT_STORE_CREDENTIALS). A
-# missing secret skips its step with a message. See flatpak/flathub-submission/README.md.
-
 on:
-  # A push to this branch runs the builds and the checks only (no inputs: nothing is attached or
-  # uploaded): GitHub dispatches a workflow only once it is on the default branch
+  # a push to this branch builds and checks only: GitHub dispatches a workflow only once it is on the default branch
   push:
     branches: [release/1.1.0]
     paths:
@@ -33,8 +18,7 @@ on:
         description: Attach the flatpak tarballs and snaps to the release v<version>
         type: boolean
         default: false
-      # The stable channel is closed (since 2026-10-25): new
-      # versions go to beta, never to candidate or stable, until the maintainer reopens them
+      # the stable channel is closed: new versions go to beta until the maintainer reopens it
       snap-channel:
         description: Upload the snaps to this Snap Store channel (stable is closed)
         type: choice
@@ -61,13 +45,12 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     permissions:
-      contents: write # the draft release that keeps what it built
+      contents: write
       packages: read
     outputs:
       version: ${{ steps.meta.outputs.version }}
     steps:
-      # The x64 runner ran out of disk (the packaged app, the snap's LXD build, the flatpak's
-      # runtimes and build): the toolchains this job never uses go first
+      # the x64 runner runs out of disk otherwise: the toolchains this job never uses go first
       - name: Free disk space
         run: |
           df -h /
@@ -90,16 +73,11 @@ jobs:
       - uses: holepunchto/actions/run-npm-script@v1
         with:
           script: postinstall:all
-      # The snap maker runs snapcraft in LXD (requiredExternalBinaries: snapcraft, lxd), as
-      # make-pear-app does when given linux_snap; set up here so make-pear-app uploads nothing
       - uses: holepunchto/actions/setup-snapcraft@v1
       - uses: holepunchto/actions/make-pear-app@v1
         with:
           script: make:stores
-          # The action's Socket Firewall puts a proxy on 127.0.0.1 in the build's environment, and
-          # snapcraft hands that proxy to the LXD instance it builds in, where 127.0.0.1 is the
-          # instance itself: apt can't reach the archive and the snap fails. The action's own
-          # input turns it off for this build
+          # snapcraft hands Socket Firewall's 127.0.0.1 proxy to its LXD instance, where that address is the instance itself
           sfw: false
           channel: ${{ env.CHANNEL }}
           upgrade_key: ${{ inputs['upgrade-key'] }}
@@ -126,14 +104,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Make room for the flatpak build
         run: |
-          # The packaged app was checked above, and the snap's LXD instances are done with
           rm -rf out
           for name in $(sudo lxc --project snapcraft list --format csv -c n 2>/dev/null); do
             sudo lxc --project snapcraft delete --force "$name" || true
           done
           df -h /
 
-      # ---- Flatpak: the docs' "Test the Flatpak locally", on the runner
       - name: Install Flatpak and Flathub's builder
         run: |
           sudo apt-get update
@@ -154,7 +130,6 @@ jobs:
           sleep 2
           mkdir -p flatpak-ci
           cp "flatpak/$APP_ID.yml" "flatpak/$APP_ID.metainfo.xml" flatpak-ci/
-          # This run's tarball in place of the release's: the localhost URL and its sha512
           for arch in x64 arm64; do
             file="Capy-linux-$arch-flatpak.tar.gz"
             [ -f "dist/$file.sha512" ] || continue # only-arches: the other one isn't fetched
@@ -184,7 +159,6 @@ jobs:
             echo "::warning::flatpak-builder-lint found problems (above); Flathub's review fails on errors"
           fi
 
-      # ---- Snap: the docs' "Build and test the Snap", strict instead of --devmode
       - name: Install the snap and check its worker boots inside it
         run: |
           sudo snap install gnome-46-2404 gtk-common-themes
@@ -204,15 +178,12 @@ jobs:
             echo "::warning::review-tools didn't install on this runner"
           fi
 
-      # Every run keeps what it built and tested, as build-release.yml does: a draft release
-      # ci-<run id>-linux-stores-<arch> of this repository (not an artifact: the account's
-      # artifact storage is far smaller than these packages), with each one's .sha512
+      # a draft release, not an artifact: the account's artifact storage is far smaller than these packages
       - name: Keep the packages on a draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh .github/scripts/draft-release.sh "linux-stores-${{ matrix.arch }}" dist/*
 
-      # ---- Only when the dispatch asks
       - name: Attach to the release
         if: inputs.attach
         env:
@@ -224,10 +195,7 @@ jobs:
             exit 0
           fi
           gh release upload "v$VERSION" dist/* --clobber -R "$RELEASES_REPO"
-      # A dispatch uploads to the channel it names; a push to this branch to edge, the channel
-      # nobody gets without asking for it (`snap install capy --edge`), so a build can be tried on
-      # a real desktop and, once the snap e2e passed, released to beta (`snapcraft release capy
-      # <revision> beta`). Stable and candidate are closed: this step never releases there
+      # stable and candidate are closed: this step never releases there
       - name: Upload the snap to the Snap Store
         if: github.event_name == 'push' || (inputs.snap-channel != 'none' && inputs.snap-channel != '')
         env:
@@ -247,11 +215,6 @@ jobs:
           fi
           snapcraft upload "dist/Capy-linux-${{ matrix.arch }}.snap" --release "$SNAP_CHANNEL"
 
-  # The snap as a person gets it, on a Linux desktop with no person: this run's snap installed
-  # strictly confined, its manual plugs connected by hand (as a user does until the Snap Store
-  # grants their auto-connection), and two people's everyday flows on it under Xvfb (the e2e's
-  # `everyday`, CAPY_E2E_SNAP_BIN: e2e/README.md, "On the installed snap"). The screenshots and
-  # the logs stay on a draft release ci-<run id>-snap-e2e-<arch>
   snap-e2e:
     needs: [build]
     strategy:
@@ -265,7 +228,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     permissions:
-      contents: write # the build's draft release, and the one that keeps the screenshots
+      contents: write
       packages: read
     steps:
       - uses: actions/checkout@v4
@@ -317,7 +280,7 @@ jobs:
           mkdir -p "$TMPDIR"
           sh e2e/snap/prepare.sh "$HOME/capy-e2e/bin"
           export CAPY_E2E_SNAP_BIN="$HOME/capy-e2e/bin/Capy"
-          export CAPY_TEST_HIDDEN=0 # a virtual display: the snap shows its windows as a person sees them
+          export CAPY_TEST_HIDDEN=0
           npm run e2e -- everyday 2>&1 | tee "$RUNNER_TEMP/e2e.log"
       - name: Keep the screenshots and the logs
         if: always()
@@ -347,9 +310,6 @@ jobs:
             sh .github/scripts/draft-release.sh "snap-e2e-${{ matrix.arch }}" "$out"/*
           fi
 
-  # The manifest Flathub gets, in the run's summary: both tarballs' release URLs and the
-  # sha512 this run's build jobs kept on their draft releases (the same files a dispatch with
-  # `attach` puts on the release, or that the maintainer copies there)
   manifest:
     needs: [build]
     runs-on: ubuntu-latest

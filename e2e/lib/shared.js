@@ -1,9 +1,7 @@
-// The roles of a run meet through files in the shared dir: one role signals, the other waits
 const fs = require('fs')
 const path = require('path')
 
 function createShared(dir, out) {
-  // Writes <shared>/<name> (with `content`, a string or JSON), atomically
   function signal(name, content = '') {
     const file = path.join(dir, name)
     const text = typeof content === 'string' ? content : JSON.stringify(content)
@@ -12,7 +10,6 @@ function createShared(dir, out) {
     out.file('signal ' + name)
   }
 
-  // Resolves with <shared>/<name>'s text once it exists
   async function untilFile(name, ms = 120000) {
     const file = path.join(dir, name)
     const started = Date.now()

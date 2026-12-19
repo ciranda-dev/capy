@@ -1,21 +1,17 @@
-// A page for renderer/js/decoy.js: elements with a text, a box that depends on the text (an emoji
-// is wider on the page than the canvas says it is), and a count of the writes into them
 const fs = require('fs')
 const path = require('path')
 
-// js/decoy.js: the decoy of a text
 const DECOY = fs
   .readFileSync(path.join(__dirname, '..', '..', 'renderer', 'js', 'decoy.js'), 'utf8')
   .replace(/^export /gm, '')
 const { scramble, WORDS } = new Function(DECOY + '\nreturn { scramble, WORDS }')()
 
-// A width for each character: the letters by turns narrow and wide, as in a real font
 const widthOf = (char) => (/[ilt1]/.test(char) ? 4 : /[mwMW]/.test(char) ? 13 : 8)
 
 const EMOJI = /\p{Extended_Pictographic}/u
-const LINE = 100 // px: a line breaks at this width
-const pageWidth = (char) => (EMOJI.test(char) ? 14 : 8) // what the layout gives a character
-const canvasWidth = () => 8 // what the canvas measures: no emoji font
+const LINE = 100
+const pageWidth = (char) => (EMOJI.test(char) ? 14 : 8)
+const canvasWidth = () => 8
 
 class Part {
   constructor(type) {
@@ -116,8 +112,6 @@ class Box extends Part {
     return this.childNodes.map((node) => node.textContent).join('')
   }
 
-  // The selectors js/decoy.js asks: a list of classes, each maybe inside another one (' ' or
-  // ' > ') or with a :not(.class), and where the decoy is
   matches(selector) {
     return selector.split(',').some((one) => fits(this, one.trim().split(/\s+/)))
   }
@@ -143,7 +137,6 @@ class Box extends Part {
     return out
   }
 
-  // The room the words take: one line as wide as they are, or lines of LINE px
   get width() {
     const walk = (node, decoy) => {
       if (node.nodeType === 3) {
@@ -165,7 +158,6 @@ class Box extends Part {
   }
 
   getClientRects() {
-    // a box a line, and an empty one the page leaves at a break
     return Array.from({ length: this.lines }, (_, at) => ({
       top: 20 * at,
       bottom: 20 * at + 18,
@@ -174,8 +166,6 @@ class Box extends Part {
   }
 }
 
-// One selector of a list, read from its end: `.a .b`, `.a > .b`, `.a:not(.c)`, `[mark]`; a tag
-// is nothing these boxes have
 function fits(node, parts) {
   const own = (box, part) => {
     const mark = /^\[([\w-]+)\]$/.exec(part)
@@ -223,7 +213,6 @@ function decoys() {
     'window',
     DECOY + '\nreturn { hide, show, rewrite, hidden, seeded }'
   )(document, window)
-  // a bubble of the page, with its words, in a list
   const list = new Box()
   list.parent = new Box()
   api.bubble = (words) => {
@@ -236,7 +225,6 @@ function decoys() {
   return api
 }
 
-// A box of the page with a class and words
 function box(className, words, tag = 'span') {
   const element = new Box(tag)
   element.className = className

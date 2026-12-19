@@ -1,6 +1,3 @@
-// With the model on this computer: the board's sticky notes grouped by theme, and a mind map of
-// the call's transcript, each next to what is on the board as one step of undo. What the model
-// answers is read as data
 import { newId } from './model.js'
 import { instantiate, mindmapParts, themeLayout } from './templates.js'
 import { listOf, textOf } from '../../../safe.js'
@@ -8,7 +5,6 @@ import { t } from '../../../i18n.js'
 import { aiNoticeText } from '../../../ui/ai-notice.js'
 import { besideAll } from './view.js'
 
-// ai: { has(), themes(notes), mindmap() }; showAll() fits everything in view
 export function createModelHelp({
   ai,
   root,
@@ -22,7 +18,6 @@ export function createModelHelp({
 }) {
   let thinking = false
 
-  // A row of More tools that asks the model: with none on this computer, it says where to get one
   function withModel(run) {
     if (!ai.has()) {
       flash(t('Download a model in Settings → Notes & AI'))
@@ -31,8 +26,6 @@ export function createModelHelp({
     run()
   }
 
-  // The board's stickies (the selected ones when two or more are), grouped by the model, in a
-  // frame per theme next to what is on the board; one step of undo
   async function groupByTheme() {
     if (thinking) return
     const all = ordered().filter(
@@ -48,7 +41,6 @@ export function createModelHelp({
     root.classList.add('is-thinking')
     flash(t('Grouping the notes by theme…'))
     try {
-      // what the model answers is read as data: themes as text, notes only the ones it was given
       const known = new Set(notes.map((item) => item.id))
       const groups = listOf((await ai.themes(notes))?.groups)
         .filter((group) => group && typeof group === 'object')
@@ -78,7 +70,6 @@ export function createModelHelp({
     }
   }
 
-  // The call's transcript so far as a mind map, next to what is on the board
   async function mindmapOfCall() {
     if (thinking) return
     thinking = true

@@ -1,8 +1,3 @@
-// The e2e runner: node e2e/lib/run.js <scenario...|all> [appDir] (e2e/run.sh takes the machine-wide
-// lock first). For each scenario it builds the fixtures if they're missing, makes a fresh work
-// dir, runs the module's `before` hook, then each step of its `plan` (the roles of a step in
-// parallel, one Electron app each), then `after`; it prints the roles' `[role]` lines and a
-// summary. A scenario passes when every role ended with `RESULT: PASS`.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -12,13 +7,9 @@ const { EventEmitter } = require('events')
 const E2E = path.join(__dirname, '..')
 const SCENARIOS = path.join(E2E, 'scenarios')
 const HARNESS = path.join(__dirname, 'harness.js')
-const GRACE = 60000 // past the scenario's own timeout, a role still running is killed
-// The installed snap in place of this tree's app (CI, .github/workflows/linux-stores.yml): the
-// copy of the snap's binary that e2e/snap/prepare.sh set up, and the snap's name
+const GRACE = 60000
 const SNAP_BIN = process.env.CAPY_E2E_SNAP_BIN || ''
 const SNAP_NAME = process.env.CAPY_E2E_SNAP || 'capy'
-// The installed Flatpak in place of this tree's app (CI, .github/workflows/flatpak-video.yml): the
-// app's files that e2e/flatpak/prepare.sh set up, and the app's id
 const FLATPAK_APP = process.env.CAPY_E2E_FLATPAK_APP || ''
 const FLATPAK_ID = process.env.CAPY_E2E_FLATPAK || 'dev.ciranda.Capy'
 
@@ -41,7 +32,6 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 }
 
 async function main() {
-  // Scenario names, or `all`; an argument holding electron/main.js is the app dir
   const args = process.argv.slice(2)
   const appArg = args.find((arg) => fs.existsSync(path.join(arg, 'electron', 'main.js')))
   const which = args.filter((arg) => arg !== appArg)
@@ -64,7 +54,6 @@ async function main() {
   return results.every((r) => r.ok)
 }
 
-// The scenarios in e2e/scenarios, by their `order` and then their name
 function names() {
   return fs
     .readdirSync(SCENARIOS)
@@ -90,9 +79,6 @@ async function runScenario(name, appDir) {
   const shared = path.join(work, 'shared')
   fs.mkdirSync(shared)
   const tag = Math.random().toString(36).slice(2, 6)
-  // A step's entry is a role, or a list of roles one after the other (the same person
-  // restarting while the step's other roles go on), where `{ until: 'name' }` waits for
-  // <shared>/<name> before the next one starts (a person who comes online later)
   const plan = (scenario.plan || []).map((step) => [].concat(step))
   const people = [...new Set(rolesOf(plan).map(personOf))]
   console.log(`\n== ${name} (work dir ${work}, tag ${tag})`)
@@ -104,11 +90,9 @@ async function runScenario(name, appDir) {
     shared,
     app: appDir,
     tag,
-    flags: [], // more flags for the app's electron/main.js (each must be declared to paparam)
-    env: {}, // more environment for every role
+    flags: [], // more flags for electron/main.js; each must be declared to paparam
+    env: {},
     log: (...parts) => console.log(`[${name}] ` + parts.join(' ')),
-    // Starts a process for the run (a blind peer, the feedback inbox, an attacker), logged to
-    // <work>/<label>.log and stopped when the scenario ends
     spawn(label, command, args = [], opts = {}) {
       const child = start(
         label,
@@ -120,7 +104,6 @@ async function runScenario(name, appDir) {
       extras.push(child)
       return child
     },
-    // Resolves with the first match of `regex` in a spawned process's output
     line(child, regex, ms = 30000) {
       return waitLine(child, regex, ms)
     }
@@ -154,7 +137,7 @@ async function runScenario(name, appDir) {
       results.push(...done)
       if (done.some((r) => !r.ok)) {
         ok = false
-        break // the next step builds on this one
+        break
       }
     }
   } catch (err) {
@@ -185,8 +168,6 @@ async function runScenario(name, appDir) {
   return { name, ok, seconds, summary }
 }
 
-// Roles one after the other (a person restarting); stops at the first that fails. A wait in
-// the list resolves null
 async function runChain(roles, run) {
   const results = []
   for (const role of roles) {
@@ -198,13 +179,10 @@ async function runChain(roles, run) {
   return results
 }
 
-// The plan's roles, without the waits between them
 function rolesOf(plan) {
   return plan.flat(2).filter((entry) => typeof entry === 'string')
 }
 
-// A chain's { until: name }: resolves null once <shared>/<name> exists (or after `ms`, and the
-// role after it goes on, to fail on its own)
 function untilShared(shared, name, ms) {
   const file = path.join(shared, name)
   const started = Date.now()
@@ -258,11 +236,6 @@ function runRole(role, { appDir, work, shared, env, timeout }) {
   })
 }
 
-// A role on the installed snap: `snap run --shell <snap>` runs a shell in the snap's strict
-// confinement (its AppArmor profile, seccomp filter, mount namespace and environment), which
-// starts the snap's binary through the snap's desktop command chain, as `snap run <snap>` would,
-// with --no-sandbox as the snap's command gives it. The app is the snap's own resources/app
-// (e2e/snap/entry.js)
 function snapLaunch(role, storage, shared) {
   const script = [
     'chain="$SNAP/snap/command-chain/desktop-launch"',
@@ -276,11 +249,6 @@ function snapLaunch(role, storage, shared) {
   ]
 }
 
-// A role on the installed Flatpak: `flatpak run` with the app's own sandbox, permissions and
-// command (/app/bin/Capy: zypak-wrapper.sh and the packaged Electron), as a person's launch runs
-// it, with the files e2e/flatpak/prepare.sh set up on /app. The only permissions added are the
-// e2e's: this checkout read-only (the harness and the fixtures) and the scenario's work dir, and
-// the e2e's environment (CAPY_*)
 function flatpakLaunch(role, storage, shared, work, env) {
   const app = `/app/lib/${FLATPAK_ID}/resources/app`
   const vars = Object.entries({ ...env, CAPY_E2E_APP: app })
@@ -304,8 +272,6 @@ function flatpakLaunch(role, storage, shared, work, env) {
   ]
 }
 
-// A child process whose stdout and stderr go line by line to <work>/<label>.log and to
-// `child.lines` ('line' events)
 function start(label, command, args, opts, work) {
   const child = spawn(command, args, { ...opts, stdio: ['ignore', 'pipe', 'pipe'] })
   const log = fs.createWriteStream(path.join(work, label + '.log'))
@@ -370,7 +336,6 @@ function table(results) {
   console.log(`${passed}/${results.length} passed`)
 }
 
-// The roles a, a2 and a-again are the same person, on the same storage
 function personOf(role) {
   return role.replace(/(-.*|\d+)$/, '')
 }

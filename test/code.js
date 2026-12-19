@@ -3,9 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const { codeRanges } = require('capy-worker/lib/code')
 
-// Code in messages: the window reads a message's code (renderer/js/code.js, evaluated here as
-// test/code-renderer.js does) as the worker does (capy-worker's workers/lib/code.js, whose own
-// tests, and the link previews' of code, are capy-worker's test/code.js)
 const SOURCE = fs
   .readFileSync(path.join(__dirname, '..', 'renderer', 'js', 'code.js'), 'utf8')
   .replace(/^export /gm, '')
@@ -35,7 +32,6 @@ test('the worker and the window read the same code', (t) => {
     '```js\n  \n',
     '```\na\n```\nb\n```\nc'
   ]
-  // and texts of backticks, letters, spaces and line breaks, from a seeded draw
   let seed = 15
   const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648
   const pieces = ['`', '``', '```', '````', 'a', 'js', ' ', '\n', '\t', 'x y']

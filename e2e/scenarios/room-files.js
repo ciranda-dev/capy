@@ -1,9 +1,3 @@
-// A room's Files: ana adds a folder with a subfolder and two files (an upload the worker reads off
-// disk, as the system's dialog would hand it the paths); bruno opens the Files panel from the
-// header's More, sees the tree, downloads one file with its ring (the bytes he saves are ana's),
-// then the whole folder, removes a file from his device (it stays in Files and comes again) and
-// downloads it once more. Ana renames one file and removes the other from Files; bruno's panel
-// follows. Both report how fast the bytes went and the workers' peak memory (RSS) while they did.
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -12,7 +6,7 @@ const pair = require('../lib/pair')
 const { ask } = require('../lib/flows')
 
 const ROOM = (h) => `Files ${h.tag}`
-const BIG = 160 * 1024 * 1024 // bytes of the subfolder's file: long enough to measure a rate
+const BIG = 160 * 1024 * 1024
 const PANEL = '#pane-chat .files-panel'
 
 module.exports = {
@@ -74,7 +68,7 @@ module.exports = {
       await h.untilFile('a-added', 240000)
       const roomId = await roomIdOf(h)
       h.win.setContentSize(1440, 900)
-      await h.focus() // a window in front paints, so the screenshots show what is on it now
+      await h.focus()
       await openPanel(h)
       await h.expect(
         () => {
@@ -96,7 +90,6 @@ module.exports = {
       )
       await h.shot('b-panel-available')
 
-      // One file, with its ring
       const memory = watchMemory()
       await watchTexts(h, '.files-panel .frow--file[data-state="downloading"] .frow__meta-text')
       const started = Date.now()
@@ -136,7 +129,6 @@ module.exports = {
       const original = fs.readFileSync(path.join(h.work, 'fixture', 'Design', 'Q4', 'flow.bin'))
       h.check(fs.readFileSync(saved.path).equals(original), 'the saved file is byte for byte ana’s')
 
-      // The whole folder, then saved with its subfolder
       await ask(
         h,
         'download-room-file',
@@ -157,7 +149,6 @@ module.exports = {
         'the folder saved with its subfolder, the bytes the same'
       )
 
-      // Removed from this device: it stays in Files, and comes again
       await ask(h, 'remove-room-file-here', { roomId, id: flow.id }, 'room-file-removed')
       await ask(h, 'get-room-files', { roomId }, 'room-files')
       await h.expect(
@@ -179,14 +170,12 @@ module.exports = {
       )
       h.check(true, 'and it came again')
 
-      // 860 px: the panel keeps its width, the messages give way
       h.win.setContentSize(860, 900)
       await h.sleep(400)
       await h.shot('b-panel-860')
       h.win.setContentSize(1440, 900)
       await h.sleep(300)
 
-      // The keyboard: one row in the Tab order, the arrows move it, left folds, right unfolds
       const designRow = `.files-panel .frow[data-id="${design.id}"]`
       await h.js((sel) => document.querySelector(sel).focus(), designRow)
       await h.key(designRow, 'ArrowLeft')
@@ -213,7 +202,6 @@ module.exports = {
         'Down goes to the next row, the one row in the Tab order'
       )
 
-      // Two targets when Files is open: the chat's and Files', the one under the pointer lit
       const drag = (sel, type) =>
         h.js(
           (selector, kind) => {
@@ -272,7 +260,6 @@ module.exports = {
         'the targets go when the drag ends'
       )
 
-      // The page: folders and a table, rows ticked, the selection bar
       await h.clickSelector('.files-panel__head button[aria-label="Open as a page"]')
       await h.expect(() => {
         const page = document.querySelector('#pane-chat .files-page')
@@ -316,8 +303,6 @@ module.exports = {
       )
       await h.shot('b-panel-after')
 
-      // The panel in the other languages' words: Portuguese in the light theme, Arabic right
-      // to left (the settings the language switch writes, then the window loads again)
       for (const [language, theme, label] of [
         ['pt-BR', 'light', 'Arquivos'],
         ['ar', 'dark', 'الملفات']
@@ -341,7 +326,7 @@ module.exports = {
           'the room'
         )
         await h.sleep(800)
-        await h.header(label) // the header's Room menu
+        await h.header(label)
         await h.expect(
           () => !document.querySelector('#pane-chat .files-panel').hidden,
           `the Files panel in ${language}`
@@ -354,8 +339,6 @@ module.exports = {
   }
 }
 
-// In the page: window.seen collects every text the matching elements say (a transfer's line as it
-// changes), for a check of the progress a person could read
 function watchTexts(h, selector) {
   return h.js((sel) => {
     window.seen = []
@@ -374,7 +357,6 @@ function watchTexts(h, selector) {
   }, selector)
 }
 
-// The lines of a transfer: bytes of the total, then only what was measured
 function checkLines(h, lines, lead, what) {
   const shape = new RegExp(
     `^${lead}[\\d.]+ (B|KB|MB|GB) of [\\d.]+ (B|KB|MB|GB)( · [\\d.]+ (B|KB|MB)/s)?( · about [\\d hmins]+ left)?( · from \\d+ (device|devices))?$`
@@ -390,7 +372,6 @@ function checkLines(h, lines, lead, what) {
   return fast.length
 }
 
-// The open room's id, from what the worker said of the rooms
 async function roomIdOf(h) {
   const name = ROOM(h)
   const rooms = await h.poll(
@@ -403,7 +384,6 @@ async function roomIdOf(h) {
   return rooms.rooms.find((r) => r.name === name).id
 }
 
-// Files, from the header's Room menu
 async function openPanel(h) {
   await h.header('Files')
   await h.expect(
@@ -416,7 +396,6 @@ async function openPanel(h) {
   )
 }
 
-// The peak RSS of Capy's Bare workers while it runs, sampled with ps
 function watchMemory() {
   let peak = 0
   const sample = () => {

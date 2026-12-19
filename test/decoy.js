@@ -2,9 +2,6 @@ const test = require('brittle')
 const { page, element, row } = require('./helpers/privacy-page.js')
 const { scramble, WORDS, widthOf, Words, Box, box, decoys } = require('./helpers/decoy-page.js')
 
-// renderer/js/decoy.js: the decoy of a text, and where the privacy screen puts it (people's
-// faces and names, a person's card, your profile's header, a tile's name)
-
 const SAID = 'meet me by the river at noon'
 const LONG =
   'we can talk about the budget after lunch, and then the roadmap, the hiring plan, and the long list of things nobody wanted to write down'
@@ -65,7 +62,6 @@ test('decoy: the same words get the same decoy, every time the page draws them',
   d.hide(first)
   const drawn = first.textContent
   t.ok(drawn !== SAID && drawn.length === SAID.length, 'a decoy of the same length')
-  // the page draws the room's messages again (a new message, a reaction, a seen mark)
   const again = d.bubble(SAID)
   d.hide(again)
   t.is(again.textContent, drawn, 'the same words, the same letters')
@@ -115,7 +111,7 @@ test('decoy: a text that breaks elsewhere is drawn again a few times, and then i
   t.ok(bubble.writes >= 2 && bubble.writes <= 4, `a few tries, then it stands (${bubble.writes})`)
   const kept = bubble.textContent
   const writes = bubble.writes
-  d.hide(bubble) // marked: nothing to do
+  d.hide(bubble)
   t.is(bubble.writes, writes, 'a hidden bubble is left as it is')
   t.is(bubble.textContent, kept)
   const again = d.bubble(BROKEN)
@@ -128,13 +124,12 @@ test('decoy: what the page writes into a hidden bubble is hidden, and nothing is
   const bubble = d.bubble(SAID)
   d.hide(bubble)
   const first = bubble.firstElementChild
-  // the page writes new words in (its own replaceChildren took the decoy out)
   bubble.replaceChildren(new Words('see you at noon tomorrow'))
   d.rewrite(bubble)
   t.ok(bubble.firstElementChild !== first, 'a decoy of the new words')
   t.is(bubble.textContent.length, 'see you at noon tomorrow'.length)
   const drawn = bubble.textContent
-  d.rewrite(bubble) // a second record of the same write: only the decoy is there
+  d.rewrite(bubble)
   t.is(bubble.textContent, drawn, 'nothing new, nothing redrawn')
   d.show(bubble)
   t.is(
@@ -144,8 +139,6 @@ test('decoy: what the page writes into a hidden bubble is hidden, and nothing is
   )
 })
 
-// People's faces and names: the letter of a picture avatar is a decoy too, a person's name is
-// hidden wherever their face is, and the pointer on the row, the tile or the message shows them
 test('decoy: a person’s name is hidden wherever their face is', (t) => {
   const listed = WORDS.split(', ')
   for (const name of [
@@ -160,7 +153,6 @@ test('decoy: a person’s name is hidden wherever their face is', (t) => {
     '.reply-bar__name',
     '.who__name',
     '.decision__name',
-    // a person's card, the #tag beside a name, your profile's hero, the popover
     '.trust-person__who',
     '.trust-person__status',
     '.trust-person__also',
@@ -177,7 +169,6 @@ test('decoy: a person’s name is hidden wherever their face is', (t) => {
   ]) {
     t.ok(listed.includes(name), `${name} is a decoy while the screen is on`)
   }
-  // a tile's words, and not the whole name with the mic-off icon in it
   t.ok(listed.includes('.call__name-text'), 'a call tile’s words are a decoy')
   t.absent(listed.includes('.call__name'), 'and not the name with its icon')
 })
@@ -293,14 +284,12 @@ test('decoy: your profile’s hero hides your name, #tag, key and status, not Ca
   t.is(backup.textContent, 'Backup tested 2 days ago', 'the backup pill stays')
   t.is(eyebrow.textContent, 'Settings · Profile', 'and the eyebrow')
 
-  // no status: "No status yet" is Capy's
   const empty = box('set-hero__lede profile-hero__status--empty', 'No status yet', 'p')
   hero.append(empty)
   d.hide(hero)
   t.absent(d.hidden(empty), '“No status yet” stays')
   t.is(empty.textContent, 'No status yet')
 
-  // you clear your status while it is hidden: what the page writes is Capy's words, shown
   lede.className = 'set-hero__lede profile-hero__status--empty'
   lede.replaceChildren(new Words('No status yet'))
   d.rewrite(lede)
@@ -327,8 +316,6 @@ test('decoy: your tile’s mic-off icon stays beside your hidden name', (t) => {
   t.is(name.childNodes[1], off, 'the icon is the same node, where it was')
   t.is(off.getAttribute('aria-label'), 'Muted', 'still saying Muted')
 
-  // Anywhere else an icon of Capy's is in words that hide, it stays itself in the decoy; other
-  // art with no words is an empty box of its size
   const line = box('call-card__meta')
   const icon = box('icon icon--clock', undefined, 'svg')
   const art = box('capy-inline')

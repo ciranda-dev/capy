@@ -1,6 +1,3 @@
-// A small modal, after Lario's (apps/desktop/src/renderer/components/modal.ts): dims the
-// window, keeps focus inside, Esc or a click outside closes it, and focus goes back to
-// where it was. One at a time.
 import { h } from './dom.js'
 import { t } from '../../i18n.js'
 import { attempt, report, safely, textOf } from '../../safe.js'
@@ -8,8 +5,6 @@ import { brokenItem } from '../../ui/broken.js'
 
 let current = null
 
-// What goes in a dialog: an element or text stays as it is, nothing is nothing, and a function is
-// a body built when the dialog opens (one that throws is reported and gives the broken line)
 function bodyOf(children) {
   const out = []
   for (const child of children.flat()) {
@@ -24,7 +19,6 @@ function bodyOf(children) {
 }
 
 export class Modal {
-  // content: an element; label: the dialog's name; onClose(): after it closes
   constructor({ label, onClose = () => {} } = {}) {
     this.onClose = typeof onClose === 'function' ? onClose : () => {}
     this.previous = attempt(() => document.activeElement, null)
@@ -41,7 +35,6 @@ export class Modal {
         if (event.target === this.overlay) this.close()
       })
     )
-    // Esc closes it even after something in it threw
     this.onKey = (event) => {
       try {
         if (event.key === 'Escape') {
@@ -58,8 +51,6 @@ export class Modal {
     }
   }
 
-  // Puts the children in the dialog. If they can't be (a part that is not a node, a body that
-  // throws), the dialog says so and has a Close button, so it never stays up with nothing to do
   fill(children) {
     try {
       this.dialog.replaceChildren(...bodyOf(children))
@@ -137,9 +128,6 @@ export class Modal {
   }
 }
 
-// The parts every dialog has: a left-aligned title and lede, then the body, then the
-// actions bottom right (16.7's .actions: the way out first, a quiet Cancel, then the one that
-// commits; on a destructive dialog Cancel has the focus and the danger button never does)
 export function modalHead(title, lede) {
   const words = (value) => (value instanceof Node ? value : textOf(value))
   try {

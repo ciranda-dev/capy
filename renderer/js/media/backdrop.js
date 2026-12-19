@@ -1,15 +1,4 @@
-// Background effects in calls: blur, or a picture behind you, drawn on this computer before your
-// picture goes out, by @ciranda/backdrop (renderer/vendor/backdrop, Ciranda's Apache-2.0
-// module: a person mask from MediaPipe's Selfie Segmentation model run in WebGL2 in a worker of
-// this window, no WebAssembly, nothing fetched, nothing sent). What is picked is this device's
-// (settings.js `background`), never the account's.
-//
-// openCamera() (camera.js) passes the camera through withBackground(): with Off the stream comes
-// back untouched; with an effect, a new stream whose only video track is the effect's own, which
-// the self view and startVideo read, so what you see is what goes out. Fail closed: with an effect
-// picked nothing of the camera goes out until the first frame is drawn with it, and when the
-// effect breaks or can't keep up its track ends (and every clone of it, startVideo's too), never
-// falling back to the camera as it is.
+// fail closed: with an effect picked, the raw camera never goes out, even when the effect breaks
 import * as settings from '../settings.js'
 import * as bus from '../bus.js'
 import { t, liveWords } from '../i18n.js'
@@ -19,10 +8,9 @@ import { createBackdrop, unsupportedReason } from '../../vendor/backdrop/index.j
 
 export const KEY = 'background'
 const DEFAULT = { mode: 'off', strength: 'light', image: 'mist' }
-export const OWN_MAX = 3 // pictures of your own kept on this device
-const SLOW_SHOWS = 4000 // ms the "too slow" chip stays
+export const OWN_MAX = 3
+const SLOW_SHOWS = 4000
 
-// The four bundled pictures (vendor/backdrop/backgrounds), named for the screen reader only
 export const PICTURES = ['mist', 'linen', 'lamp', 'dusk']
 const PICTURE_NAMES = liveWords(() => ({
   mist: t('Mist'),
@@ -39,7 +27,6 @@ export function pictureUrl(id) {
   return new URL('../../vendor/backdrop/backgrounds/' + id + '.webp', import.meta.url).href
 }
 
-// The setting, whatever an older or a broken value says
 export function current() {
   const value = settings.get(KEY)
   const out = { ...DEFAULT, ...(value && typeof value === 'object' ? value : {}) }
@@ -54,13 +41,11 @@ export function current() {
   return out
 }
 
-// The module's mode for a setting: 'off' | 'light' | 'strong' | 'image'
 export function modeOf(background = current()) {
   if (background.mode === 'blur') return background.strength
   return background.mode
 }
 
-// 'blur' or 'image': the 2-second check's verdict stands per kind
 function kindOf(mode) {
   return mode === 'image' ? 'image' : 'blur'
 }
@@ -73,7 +58,6 @@ export function onChange(fn) {
   return settings.onChange(KEY, () => fn(current()))
 }
 
-// The words of a mode, for the lobby button's label and the caret menu
 export function modeWords(background = current()) {
   if (background.mode === 'blur') {
     return background.strength === 'strong' ? t('Strong blur') : t('Light blur')
@@ -82,8 +66,6 @@ export function modeWords(background = current()) {
   return t('Off')
 }
 
-// Why the effect can't run in this window, or null: the module's reason (no WebGL2, no float
-// render targets, no insertable streams)
 export function unavailable() {
   try {
     return unsupportedReason()
@@ -103,8 +85,6 @@ function backdrop() {
   return engine
 }
 
-// The check's verdicts since Capy started: kind → { ok, p95 }. A refused effect picked again
-// measures again
 const verdicts = new Map()
 export function verdictOf(kind) {
   return verdicts.get(kind) || null
@@ -113,7 +93,6 @@ export function forgetVerdict(kind) {
   verdicts.delete(kind)
 }
 
-// The effect of each processed stream: stream → entry
 const effects = new Map()
 const statusListeners = new Set()
 
@@ -133,9 +112,6 @@ function notify(stream) {
   }
 }
 
-// What the chip on your preview or tile says: { status, ms, reason }. status: 'loading' (getting
-// the effect ready), 'checking' (the 2 s check), 'on', 'lower' (drawn rougher: levels 2-3),
-// 'slow' (the check failed; ms its p95), 'failed' (fail closed), or null for a stream with none
 export function statusOf(stream) {
   const entry = stream && effects.get(stream)
   if (!entry) return null
@@ -146,13 +122,10 @@ export function effectOf(stream) {
   return (stream && effects.get(stream)?.effect) || null
 }
 
-// The stats of the effect on a stream (measured: p50, p95, level, dropped), for the call log
 export function statsOf(stream) {
   return effectOf(stream)?.stats() || null
 }
 
-// Whether Windows already blurs this camera (Chromium's read-only `backgroundBlur`, which
-// Windows Studio Effects sets): Capy then adds nothing, and nothing in the OS is turned on or off
 export function systemBlur(stream) {
   if (!/^Win/.test(globalThis.navigator?.platform || '')) return false
   const track = effects.get(stream)?.effect.source || stream?.getVideoTracks()[0]
@@ -171,9 +144,6 @@ export class BackgroundUnavailable extends Error {
   }
 }
 
-// The camera's stream with the effect picked on this device. Off: the same stream, untouched.
-// Throws BackgroundUnavailable when an effect is picked but can't run here: the camera then
-// doesn't open, rather than go out as it is (the caller lets the raw stream go)
 export async function withBackground(stream, background = current()) {
   const mode = modeOf(background)
   const [track] = stream.getVideoTracks()
@@ -184,10 +154,9 @@ export async function withBackground(stream, background = current()) {
   } catch (err) {
     throw new BackgroundUnavailable(err)
   }
-  if (track.readyState === 'ended') return stream // unplugged meanwhile: the caller says so
+  if (track.readyState === 'ended') return stream
   let image = null
   if (mode === 'image') image = await pictureBitmap(background.image).catch(() => null)
-  // a picture that can't be read is drawn as a strong blur by the module meanwhile: never the room
   const effect = engine.attach(track, { mode, image, stopSource: true })
   image?.close?.()
   const out = new window.MediaStream([effect.track])
@@ -225,7 +194,6 @@ export async function withBackground(stream, background = current()) {
   return out
 }
 
-// The first 2 s of an effect on a real camera say whether this computer keeps up
 function startCheck(stream, entry) {
   const verdict = verdicts.get(entry.kind)
   if (verdict?.ok) {
@@ -245,12 +213,10 @@ function startCheck(stream, entry) {
       }
       notify(stream)
     },
-    () => {} // the effect ended or failed meanwhile: its state says so
+    () => {}
   )
 }
 
-// A new pick, applied to a stream that has an effect: true when it took it live; false when the
-// stream must open again (it has none and an effect is now picked, or the other way round)
 export async function retune(stream, background = current()) {
   const entry = effects.get(stream)
   const mode = modeOf(background)
@@ -275,7 +241,6 @@ export async function retune(stream, background = current()) {
   return true
 }
 
-// The slow chip shows for a while, then the row's sub line carries it
 export function slowShown(stream, fn) {
   const entry = effects.get(stream)
   if (!entry) return
@@ -290,12 +255,8 @@ async function pictureBitmap(id) {
   return await window.createImageBitmap(await response.blob())
 }
 
-// Your own pictures: the worker keeps them, per identity, under
-// app-storage/backgrounds/<identity>/ (re-encoded, every metadata chunk gone); the window gets a
-// small thumbnail of each over the pipe, and the picture itself when the effect needs it, never a
-// path to read
 let requestId = 0
-const ASK_WAIT = 8000 // ms: a worker that doesn't know the ask (an older one) never answers it
+const ASK_WAIT = 8000 // an older worker that doesn't know the ask never answers it
 function ask(type, payload, reply) {
   const ref = 'bg' + ++requestId
   const answer = bus.once(reply, (message) => message.ref === ref)
@@ -314,7 +275,6 @@ function bytesOf(base64) {
   return out
 }
 
-// → [{ id, thumb: 'data:image/webp;base64,…' }], oldest first
 export async function listOwn() {
   const message = await ask('backgrounds', {}, 'backgrounds')
   return (message.list || []).map((item) => ({
@@ -323,8 +283,6 @@ export async function listOwn() {
   }))
 }
 
-// The system's open dialog through main; the worker reads and re-encodes the file it picked.
-// → { id } or { error: 'unreadable' | 'full' } or null (nothing picked)
 export async function addOwn() {
   const path = await window.bridge.openImage?.()
   if (!path) return null

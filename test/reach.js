@@ -1,7 +1,3 @@
-// The truth when a link is missing. A device that reached nobody of its rooms for a few minutes
-// says why, once, from what the worker's network.js measured, and nothing when nothing on its side
-// is in the way; a call with someone in it who has no link to you counts them and never says "peer
-// to peer". The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -12,7 +8,7 @@ const ROOM = '1'.repeat(64)
 const SECURE = '2'.repeat(64)
 
 async function start(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -36,7 +32,6 @@ async function start(t) {
   return app
 }
 
-// How many times the window asked the worker for its network status
 function asked(app) {
   return app.ipc.sent.filter(({ data }) => {
     try {
@@ -163,7 +158,6 @@ test(
     await app.settle(20)
     t.ok(quiet.card.hidden, 'nobody else online, nothing on this side in the way: nothing to say')
 
-    // A link that comes while the worker is asked: nothing is said
     const raced = mountReach({ after: 20 })
     app.frame({ type: 'members', roomId: ROOM, members: [] })
     await app.settle(10)
@@ -226,7 +220,6 @@ test(
     t.is(unlinkedIn(ROOM), 2, 'never more than the call takes')
     t.is(unlinkedIn('another room'), 0)
 
-    // The call's header: everyone in it, who has no link to you, and never "peer to peer" then
     const inIt = [
       { key: ME, me: true },
       { key: BO, quality: { relayed: false } }

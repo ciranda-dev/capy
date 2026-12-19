@@ -1,17 +1,7 @@
-// The chat window's page, kept alive. Its renderer process can die under it (out of memory, a
-// GPU fault, the system killing it) and Electron then leaves the window blank for good; or its
-// page can hang, and the window stops answering. Neither may leave a dead screen: a page that
-// died loads again (the worker never stopped, so the window attaches to it as after View →
-// Reload), at most LIMIT times in WITHIN ms so a page that dies as it loads doesn't loop; and a
-// page that hangs for HANG_MS asks, in the system's own dialog, whether to wait or reload it.
-// Both go to the error log (report.js). The Electron APIs: webContents 'render-process-gone',
-// 'unresponsive' and 'responsive', forcefullyCrashRenderer() and reload()
 const LIMIT = 3
 const WITHIN = 2 * 60 * 1000
 const HANG_MS = 10 * 1000
 
-// win: the chat window. opts: { onError(err), closing() (a quit is under way: let it go),
-// ask(win) → Promise<boolean> (true: reload), now(), setTimer, clearTimer }
 function watch(win, opts) {
   const {
     onError,
@@ -61,9 +51,8 @@ function watch(win, opts) {
         onError(err)
       }
       asking = false
-      // a page that answered meanwhile is left alone
       if (!reload || !alive() || closing() || !win.capyUnresponsive) return
-      win.webContents.forcefullyCrashRenderer() // 'render-process-gone' then loads it again
+      win.webContents.forcefullyCrashRenderer()
     }, HANG_MS)
     win.capyUnresponsive = true
   })

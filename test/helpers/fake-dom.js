@@ -1,7 +1,4 @@
-// A small DOM for running the renderer's real modules in Node (test/renderer-fuzz.js): enough of
-// Node, Element, document and window for the views to build their trees, look things up by
-// selector and listen, and nothing that draws. It is permissive on purpose (a canvas context, an
-// observer or an animation does nothing) so what fails under it is the view's own code.
+// permissive on purpose (canvas, observers, animations do nothing) so what fails is the view's code
 const { FakeNode, FakeText, FakeFragment, FakeElement, styleObject } = require('./fake-nodes.js')
 const { datasetKey } = require('./fake-selectors.js')
 
@@ -45,8 +42,6 @@ class Observer {
   }
 }
 
-// A ResizeObserver that keeps what it watches, so a test can say an element's size changed
-// (resize(element, width, height)): nothing measures here, so nothing is said by itself
 const resizeObservers = new Set()
 class FakeResizeObserver extends Observer {
   constructor(fn) {
@@ -82,7 +77,6 @@ function resize(target, width, height = 0) {
   }
 }
 
-// Installs the DOM on globalThis; returns what the test reads back
 function install({ lang = 'en' } = {}) {
   const html = new FakeElement('html')
   const head = new FakeElement('head')
@@ -141,7 +135,6 @@ function install({ lang = 'en' } = {}) {
       onWorkerStdout: () => () => {},
       onWorkerStderr: () => () => {},
       onWorkerExit: () => () => {},
-      // main's commands (the menu, notifications, the PIN reset): the test plays them
       onAppCommand: (fn) => {
         ipc.command = fn
         return () => {}
@@ -203,7 +196,6 @@ function install({ lang = 'en' } = {}) {
         super('audio')
       }
     },
-    // Sound that goes nowhere: every node connects, every parameter takes values
     AudioContext: class {
       constructor() {
         this.state = 'running'
@@ -230,7 +222,7 @@ function install({ lang = 'en' } = {}) {
     scrollTo() {},
     addEventListener: (type, fn) => listeners.addEventListener(type, fn),
     removeEventListener: (type, fn) => listeners.removeEventListener(type, fn),
-    dispatchEvent: (event) => listeners.dispatchEvent(event), // the system's: languagechange…
+    dispatchEvent: (event) => listeners.dispatchEvent(event),
     focus() {},
     open: () => null,
     print() {},
@@ -245,7 +237,6 @@ function install({ lang = 'en' } = {}) {
       }
     }
   }
-  // What was there before, put back by uninstall(): brittle runs every test file in one process
   const names = [...Object.keys(globals), 'window', 'navigator', 'setTimeout', 'setInterval']
   const before = new Map(
     names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)])
@@ -272,8 +263,6 @@ function install({ lang = 'en' } = {}) {
     },
     configurable: true
   })
-  // Timers the views start at load (a clock each minute…) must not hold the test's process open
-  // and all of them stop when the DOM goes, before any can run on a window that isn't there
   const { setTimeout: st, setInterval: si } = globalThis
   const started = new Set()
   globalThis.setTimeout = (fn, ms, ...args) => {
@@ -305,8 +294,6 @@ function install({ lang = 'en' } = {}) {
 
 module.exports = { install, realTimers, resize, FakeElement, FakeNode, FakeText, parseInto }
 
-// The app's own static markup (index.html's body) into `parent`: tags, quoted attributes, text
-// and comments, with the void elements closed by themselves. Not a general HTML parser.
 const VOID = new Set(['meta', 'link', 'img', 'br', 'hr', 'input', 'source', 'col', 'wbr'])
 function parseInto(parent, html) {
   const re =

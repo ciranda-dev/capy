@@ -1,4 +1,3 @@
-// Writing your check-in: the dialog
 import * as bus from '../../bus.js'
 import { getMe } from '../../me.js'
 import { icon } from '../../ui/icons.js'
@@ -22,7 +21,6 @@ import {
 } from './checkin-state.js'
 import { reader } from './checkin-reader.js'
 
-// as the worker tidies it (rules.checkinOf): blank lines go
 function linesOf(text) {
   return String(text)
     .split('\n')
@@ -39,14 +37,13 @@ function sameLine(line) {
 export function drawCheckin(ctx, made) {
   const { roomId, meetingId, occurrence } = ctx
   const me = getMe()
-  let stop = null // takes the check-ins listener off
+  let stop = null
   const modal = new Modal({ label: t('Daily check-in'), onClose: () => leave() })
   made.modal = modal
   modal.dialog.classList.add('checkin')
   const mine = mineOf(roomId, meetingId, occurrence)
   const fields = {}
   let dirty = false
-  // a draft was put in the form and Save wasn't pressed: closing the dialog doesn't write it
   let draftUnsaved = false
   let saving = false
   const status = h('span', { class: 'checkin-form__status', role: 'status' })
@@ -62,7 +59,6 @@ export function drawCheckin(ctx, made) {
       placeholder: placeholderOf(field)
     })
     area.value = textOf(mine?.[field], MAX_TEXT)
-    // Nothing typed is cut: the corner and the line beside Save say by how much it is over
     const count = () => {
       const { left, over, near } = limitState(area.value, TEXT.checkin)
       counter.textContent = over > 0 ? '−' + over : near ? String(left) : ''
@@ -120,9 +116,9 @@ export function drawCheckin(ctx, made) {
           }
           if (lines.join('\n') === area.value) continue
           area.value = lines.join('\n')
-          area.dispatchEvent(new window.Event('input')) // the counter, and "Not saved yet"
+          area.dispatchEvent(new window.Event('input'))
         }
-        draftUnsaved = true // only the Save button writes what a draft put here
+        draftUnsaved = true
         fields.yesterday.focus()
       }
     }
@@ -136,7 +132,7 @@ export function drawCheckin(ctx, made) {
     for (const [field, label] of FIELDS) {
       const value = fields[field].value
       if (limitState(value, TEXT.checkin).over > 0) {
-        return phrase(() => label() + ': ' + limitLine(value, TEXT.checkin)) // follows a switch
+        return phrase(() => label() + ': ' + limitLine(value, TEXT.checkin))
       }
       if (linesOf(value) > MAX_LINES) {
         return phrase(() => label() + ': ' + t('Up to {count} lines', { count: MAX_LINES }))
@@ -192,7 +188,7 @@ export function drawCheckin(ctx, made) {
       toast(t(textOf(message.message, 300)))
     } else {
       dirty = JSON.stringify(values()) !== JSON.stringify(sent)
-      draftUnsaved = false // saved by the click
+      draftUnsaved = false
     }
     if (modal.isOpen) paintStatus()
   }
@@ -217,7 +213,6 @@ export function drawCheckin(ctx, made) {
     }
   })
 
-  // Your own words come in from another of your devices, unless you are in the middle of some
   stop = onCheckins(
     safely(() => {
       const now = mineOf(roomId, meetingId, occurrence)

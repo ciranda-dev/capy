@@ -1,7 +1,3 @@
-// Quest 4: a nickname and a look (the avatar colour). Names don't have to be unique, as in
-// Keet: the #tag after the name comes from the identity key and tells two "ana"s apart.
-// The worker checks only the length ({ type: 'check-name' }), with the same table as this field
-// (limits.js, said before it's reached by ui/limit.js).
 import * as bus from '../../bus.js'
 import {
   h,
@@ -35,10 +31,6 @@ const PROBLEMS = liveWords(() => ({
   long: t('{count} characters at most.', { count: MAX })
 }))
 
-// head: the card's stepper. tag: the identity's 4 characters, or null before the key exists
-// (shown as #····). onSubmit({ name, look }) resolves with { error } when the worker refuses;
-// onSkip, when given, adds a Skip that keeps the default name. submitLabel and busyLabel are
-// functions that say their words (said again in the language now, after a switch)
 export function nameStep(
   ctx,
   { head, tag, subtitle, submitLabel, busyLabel, onBack, onSubmit, onSkip }
@@ -60,13 +52,10 @@ export function nameStep(
     },
     '#' + (tag || '····')
   )
-  // The standard's large field, the #tag at its end
   const field = h('div', { class: 'input input--lg' }, input, suffix)
   const hint = hintLine({ id: 'ob-nick-hint', 'aria-live': 'polite' })
   const error = hintLine({ class: 'is-invalid', role: 'alert' })
   input.setAttribute('aria-describedby', 'ob-nick-hint')
-  // What is left near the limit and how much is over past it, on a line of its own that is
-  // there before it says anything; the field takes a little past the limit, so nothing is cut
   const line = h('span')
   const held = limitField(input, TEXT.nickname, line)
 
@@ -82,11 +71,10 @@ export function nameStep(
       }
     })
   )
-  // The button keeps the width of its longest label, so the row beside it doesn't move
   const submitText = fitLabel([submitLabel(), busyLabel()])
   const submit = primaryButton(submitText.element, () => send())
 
-  let verdict = null // the worker's answer for the name in the field
+  let verdict = null
   let busy = false
   let timer = null
 
@@ -107,12 +95,10 @@ export function nameStep(
       look.setAttribute('aria-pressed', String(state.look === i))
     })
     const issue = problem()
-    // (too long is said by the limit's line, under the field)
     const shown = issue && issue !== 'empty' && issue !== 'long' ? PROBLEMS[issue] : null
     const shownName = state.name.trim() || 'capy'
     field.classList.toggle('is-invalid', Boolean(shown) || !held.ok())
     hintTone(hint, shown ? 'error' : '')
-    // (two sentences in one line: phrase() says them again after a switch)
     hint.textContent =
       shown ||
       phrase(

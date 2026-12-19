@@ -1,14 +1,3 @@
-// Updates that never need a reinstall, the window's part: the sidebar's card for an update the
-// worker holds because of where the app is (a Mac app on its disk image: "Move to Applications",
-// never during a call), for a Restart that didn't go in (the reason in plain words and when Capy
-// tries again by itself, then the update offered again once the worker says it can go), and
-// Settings → About's Updates box (this version, where the app is and whether it can update itself
-// there, the last check, the update's peers, the progress, the last error). The worker's messages
-// are sent to the window from main as the worker writes them; the apply and the move are answered
-// here, so nothing is swapped or moved. Nothing moves in the sidebar while the card changes, and
-// the facts keep their boxes as values arrive. And a download that stopped: the card and About say
-// in plain words what the worker does about it, asking nothing, and the error log gets one entry of
-// numbers.
 const { ipcMain } = require('electron')
 const { sleep } = require('../lib/page')
 
@@ -24,7 +13,6 @@ module.exports = {
       const settings = require('../lib/settings')(h)
       await h.signUp(`Heal ${h.tag}`)
       await h.createRoom(`Heal ${h.tag}`)
-      // The worker's own status first (a dev build: no app path), so it can't land on ours later
       const own = await h.waitMessage('update-status', (m) => m.place, 30000)
       h.check(own.place.kind === 'dev', 'the worker says this is a development build')
 
@@ -94,7 +82,6 @@ module.exports = {
         held: null
       }
 
-      // ---- 1 · Held where it is: the app runs from its disk image, so the card says to move it
       worker({ type: 'update-status', ...base, held: { reason: 'disk-image', version: '99.0.8' } })
       await h.expect(() => document.querySelector('.side__update--problem'), 'the held card')
       h.check((await text('.side__update-title')) === 'Update waiting', 'Update waiting')
@@ -118,7 +105,6 @@ module.exports = {
       )
       await shoot('1-held')
 
-      // Never during a call
       await callState({ roomId: 'room', name: `Heal ${h.tag}` })
       await h.expect(
         () => document.querySelector('.side__update-now')?.disabled === true,
@@ -145,7 +131,6 @@ module.exports = {
         'Later puts it away'
       )
 
-      // ---- 2 · A Restart that didn't go in: the reason, and the next try is Capy's
       worker({ type: 'update-status', ...base, place: { ...mac, writable: true, reason: null } })
       worker('updating')
       worker({ type: 'update-version', version: '99.0.8' })
@@ -170,14 +155,12 @@ module.exports = {
       await fixedNow('failed')
       await shoot('2-failed')
 
-      // The worker tried again and the update can go in: Restart is offered again
       worker({ type: 'update-status', ...base, state: 'ready', next: '99.0.8' })
       await h.expect(() => document.querySelector('.side__update--ready'), 'ready again')
       h.check((await text('.side__update-now')) === 'Restart now', 'Restart now again')
 
-      // ---- 3 · Settings → About: the Updates box
       await settings.open('About')
-      await sleep(1500) // the worker answers the tab's own question first
+      await sleep(1500)
       const facts = (name) =>
         h.js(
           (n) =>
@@ -217,7 +200,6 @@ module.exports = {
       const before = await rows()
       await shoot('3-about')
 
-      // Then it can't: the disk image, the move, the error, peers gone
       worker({
         type: 'update-status',
         ...base,
@@ -252,7 +234,6 @@ module.exports = {
         'the last error'
       )
       const after = await rows()
-      // eight rows, with "Restarts by itself" under the place
       h.check(
         before.length === 8 && before.slice(0, 2).every((r, i) => r[0] === after[i][0]),
         'the rows above the place keep their place'
@@ -262,7 +243,6 @@ module.exports = {
       await shoot('5-about-light')
       await h.js(() => (document.documentElement.dataset.theme = 'dark'))
 
-      // ---- 4 · A download that stopped: what the worker does, in words, asking nothing
       const stalled = (stall) => ({
         type: 'update-status',
         ...base,
@@ -328,7 +308,6 @@ module.exports = {
         'About shows the last stall and what got it going'
       )
 
-      // The card, in the sidebar: the same bar, its note says what's going on
       await settings.close()
       worker('updating')
       worker({ type: 'update-progress', percent: 91, bytes: 900, total: 1000, speed: 0, peers: 2 })
@@ -365,7 +344,6 @@ module.exports = {
           'You can keep chatting while it finishes.',
         'back to the usual note once bytes come'
       )
-      // One entry in the error log, numbers only
       worker({
         type: 'update-stall',
         at: Date.now(),

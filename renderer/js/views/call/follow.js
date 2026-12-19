@@ -1,16 +1,3 @@
-// The AI that follows a call, on this computer with QVAC (js/ai.js):
-//
-// - "Catch me up": a card over the stage for whoever joins a call that has been going a while,
-//   with a few sentences on what they missed, the decisions and what is still open. It writes
-//   itself when the model is on this computer and not too big for its memory, waits for a click
-//   when it is, and says so plainly, with a way to Settings, when there is no model.
-// - "So far": a view next to the transcript, with the topics, the decisions and the open
-//   questions up to now, written again every few minutes while it is on screen.
-//
-// Both are the model's words, drawn as text under a mark that says so; they are never a line of
-// the transcript and never someone's. Nothing here runs in a secure room, and nothing runs
-// unless the person is looking at it or has the card: the LLM does one job at a time off the
-// call's path (workers/qvac.js), behind the minutes and Ask.
 import * as ai from '../../ai.js'
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
@@ -22,11 +9,11 @@ import { report, attempt, safely, each, listOf, numberOf, textOf } from '../../s
 import { brokenItem } from '../../ui/broken.js'
 import { catchUpPlan, livePlan, transcriptOf, totalWords, CATCHUP_MIN_MS } from './follow-plan.js'
 
-const SETTLE = 2500 // ms the transcript gets to arrive whole before the card starts
-const WINDOW = 25000 // ms after joining the missed transcript has to show up in
-const WINDOW_LATE = 40000 // …and longer more, when nothing of it has come yet
-const WATCH_EVERY = 5000 // ms between looks at whether the "so far" is due
-const LIVE_RETRY = 3 * 60 * 1000 // ms before a "so far" that failed is tried again
+const SETTLE = 2500
+const WINDOW = 25000
+const WINDOW_LATE = 40000
+const WATCH_EVERY = 5000
+const LIVE_RETRY = 3 * 60 * 1000
 
 function el(tag, className, text) {
   const element = document.createElement(tag)
@@ -35,8 +22,6 @@ function el(tag, className, text) {
   return element
 }
 
-// The Catch me up card's line before it writes: why it asks first, by what QVAC measured
-// right now ('beside' the transcription, or the 'free' memory) or by the rule of thumb ('half')
 export function offerText(weight) {
   if (weight === 'beside') {
     return t(
@@ -56,7 +41,6 @@ export function offerText(weight) {
   return t('A short summary of what you missed, written on this computer.')
 }
 
-// The note under "So far" when the model in use may be too heavy for the call, as offerText
 export function updatesText(weight) {
   if (weight === 'beside') {
     return t(
@@ -73,16 +57,13 @@ export function updatesText(weight) {
   )
 }
 
-// who(key) → { name, tag }; names() → the people in the call; segments() → the call's transcript
-// so far; secure() → whether this is a secure room; onChange() → the panel's content changed;
-// callId() → the call's id (a catch-up starts from what was read of it ahead, read-ahead.js)
 export function createFollow({ who, names, segments, secure, onChange, callId = () => null }) {
   const element = el('div', 'follow')
   element.hidden = true
-  let card = null // the catch-up: { phase, joinedMs, fromMs, minutes, job, result, model, error }
-  let view = 'transcript' // the transcript tab's view: 'transcript', 'sofar' or 'found'
+  let card = null
+  let view = 'transcript'
   const sofar = {
-    phase: 'idle', // idle, writing, done, error, no-model
+    phase: 'idle',
     result: null,
     model: '',
     at: null,
@@ -94,7 +75,7 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     visible: false,
     timer: null,
     startedAt: 0,
-    counts: null // { done, total } of a long call's parts, while it writes
+    counts: null
   }
 
   const nameOf = (key) => {
@@ -102,8 +83,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     return textOf(person.name, 80) || '#' + textOf(person.tag, 16)
   }
 
-  // What a model wrote, as plain text lists: the model reads peers' words, so what it wrote is
-  // treated as data too (a list that isn't one is empty, a line that isn't text is left out)
   const linesOf = (value) =>
     listOf(value)
       .map((line) => textOf(line, 500))
@@ -121,8 +100,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     openQuestions: linesOf(result?.openQuestions)
   })
 
-  // Joined `joinedMs` into a call (ms on its own clock); `fromMs`, when this person was in it
-  // before and left. Nothing in a secure room, nor with the switch off, nor a call this young
   function begin({ joinedMs, fromMs = 0 }) {
     reset()
     if (secure() || settings.get('catchUp') === false) return false
@@ -133,7 +110,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
       mine.timer = setTimeout(
         safely(() => {
           if (card !== mine || mine.phase !== 'waiting') return
-          // Nothing of the transcript has come: it is slow to replicate, so it gets longer
           if (!last && listOf(segments()).length === 0) return give(WINDOW_LATE - WINDOW, true)
           check(true)
         }),
@@ -144,7 +120,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     return true
   }
 
-  // The transcript changed: a card waiting for what was missed looks again
   function transcriptChanged() {
     if (card?.phase === 'waiting') attempt(() => check(false))
   }
@@ -172,7 +147,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     try {
       here = await ai.ready('llm')
     } catch (err) {
-      // The AI worker didn't answer: the card says so, with Try again
       report(err)
       if (card !== mine) return
       mine.phase = 'error'
@@ -186,8 +160,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     draw()
   }
 
-  // Whether the model in use may be too heavy for this call (ai.inCallWeight): 'beside' or 'free'
-  // by QVAC's own fitter, 'half' by the rule of thumb where QVAC can't say; null: it runs
   function weight() {
     return attempt(() => {
       ai.keepFitsFresh()
@@ -219,8 +191,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
           mine.phase = 'done'
           mine.result = catchUpOf(answer?.catchUp)
           mine.model = textOf(answer?.model, 80)
-          // the worker's measure of the time to its first token, for the call's
-          // diagnostics (workers/lib/calllog.js catchup=)
           const ttftMs = answer?.ttftMs
           if (Number.isInteger(ttftMs) && ttftMs >= 0) {
             bus.send('call-ai', { catchUp: { ttftMs, primed: answer.primed === true } })
@@ -230,8 +200,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
       )
       .catch((err) => {
         if (card !== mine || mine.job !== job) return
-        // Cancelled: the minutes or Ask took the model first. A click writes it again. A job
-        // the AI left hanging rejects too ('The AI stopped answering.'): Try again
         if (!err?.noModel && !err?.cancelled) report(err)
         mine.phase = err?.noModel ? 'no-model' : err?.cancelled ? 'offer' : 'error'
         mine.error = textOf(err?.message, 300)
@@ -259,7 +227,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
       element.hidden = false
       element.replaceChildren(view)
     } catch (err) {
-      // The card is only a help: when it can't be drawn it goes, its job with it
       report(err)
       attempt(() => card?.job?.cancel())
       clearTimeout(card?.settle)
@@ -282,7 +249,7 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     const close = el('button', 'btn btn--sm btn--icon btn--quiet follow-card__close')
     close.type = 'button'
     close.setAttribute('aria-label', t('Dismiss'))
-    close.title = t('Dismiss') + ' · Esc' // the topmost thing on the stage goes first
+    close.title = t('Dismiss') + ' · Esc'
     close.append(icon('x'))
     close.addEventListener('click', safely(dismiss))
     head.append(
@@ -297,7 +264,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     )
     box.append(head)
 
-    // the card's foot (.actions): the way out first, the one primary last
     const actions = el('div', 'actions follow-card__actions')
     const button = (label, className, run) => {
       const b = el('button', 'btn ' + className, label)
@@ -355,8 +321,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     return box
   }
 
-  // What a model wrote for a catch-up: its summary, decisions and open questions, as text (never
-  // markup)
   function resultView(result) {
     const out = []
     if (result?.summary) out.push(el('p', 'follow-card__text', textOf(result.summary, 2000)))
@@ -389,10 +353,7 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     return box
   }
 
-  // The switch at the top of the transcript tab: the transcript, the "so far", or what the AI
-  // found; `lit` puts a dot on Found while a suggestion waits there
   function modeSwitch(onPick, { lit = false } = {}) {
-    // a choice of three with one on (.seg)
     const group = el('div', 'seg follow-mode')
     group.setAttribute('role', 'radiogroup')
     group.setAttribute('aria-label', t('Transcript view'))
@@ -423,7 +384,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     return group
   }
 
-  // Whether the "so far" is on screen: only then is it written, and again every few minutes
   function setVisible(on) {
     if (on === sofar.visible) return
     sofar.visible = on
@@ -436,7 +396,7 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
       )
       safely(tick)()
     } else if (sofar.job) {
-      attempt(() => sofar.job.cancel()) // nobody is looking: it is stale
+      attempt(() => sofar.job.cancel())
       sofar.job = null
       sofar.phase = sofar.result ? 'done' : 'idle'
     }
@@ -444,9 +404,8 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
 
   async function tick(manual = false) {
     if (!sofar.visible || sofar.job || secure()) return
-    if (sofar.phase === 'no-model' && ai.noModel('llm')) return // until one is downloaded
+    if (sofar.phase === 'no-model' && ai.noModel('llm')) return
     if (sofar.phase === 'error' && Date.now() - sofar.errorAt < LIVE_RETRY && !manual) return
-    // the refresh nobody asked for waits while the call struggles; the next tick tries
     if (!manual && ai.strained()) return
     const words = attempt(() => totalWords(segments()), 0)
     const plan = livePlan({
@@ -458,14 +417,13 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
       manual
     })
     if (!plan.due) return
-    sofar.phase = 'writing' // holds the place while the model is looked for
+    sofar.phase = 'writing'
     sofar.job = { cancel() {} }
     attempt(onChange)
     let here = false
     try {
       here = await ai.ready('llm')
     } catch (err) {
-      // The AI worker didn't answer: an error to try again from, not a "writing" for ever
       report(err)
       sofar.job = null
       sofar.phase = 'error'
@@ -492,7 +450,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     let job = null
     try {
       sofar.counts = null
-      // a long call's parts done, as the worker counts them, and nothing claimed otherwise
       job = ai.liveSummary(transcriptOf(segments(), nameOf), names(), {
         onProgress: safely((percentage, counts) => {
           if (sofar.job !== job || !counts || counts.total < 2) return
@@ -529,7 +486,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
         if (err?.noModel) sofar.phase = 'no-model'
         else if (err?.cancelled) sofar.phase = sofar.result ? 'done' : 'idle'
         else {
-          // (a job the AI left hanging rejects with 'The AI stopped answering.')
           report(err)
           sofar.phase = 'error'
           sofar.error = textOf(err?.message, 300)
@@ -543,7 +499,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     tick(true)
   }
 
-  // The "so far" into the transcript tab's content, under `head`
   function renderSoFar(content, head) {
     try {
       drawSoFar(content, head)
@@ -662,7 +617,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     content.replaceChildren(head, body)
   }
 
-  // A call ended, or this one was left: nothing runs or stays
   function reset() {
     if (card) {
       attempt(() => card.job?.cancel())
@@ -690,7 +644,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     view = 'transcript'
   }
 
-  // Redraws the card when the model or the switch changed under it
   settings.onChange(
     'catchUp',
     safely(() => {
@@ -703,7 +656,6 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
     begin: (joined) => attempt(() => begin(joined), false),
     transcriptChanged,
     reset: () => attempt(reset),
-    // The card is over the stage: Esc dismisses it before anything else there
     shown: () => !element.hidden,
     dismiss: () => attempt(dismiss),
     mode: () => view,

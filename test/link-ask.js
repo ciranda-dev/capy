@@ -1,7 +1,3 @@
-// "Open this link?": a click on a message's link opens nothing until the person says so; the dialog
-// shows the host over the whole address with Cancel focused, "Don't ask again" turns asking off on
-// this device (Settings → Privacy & security turns it back on), and a lookalike's address asks
-// every time, with no such box. The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -12,7 +8,7 @@ const LINK = 'https://www.youtube.com/watch?v=capy'
 const LOOKALIKE = 'https://аpple.com/'
 
 test('should ask before a link opens, until told not to', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -109,7 +105,7 @@ test('should ask before a link opens, until told not to', { skip: isBare }, asyn
   await app.settle(20)
   t.is(opened.length, 3)
 
-  settings.set('askBeforeLinks', true) // Settings → Privacy & security
+  settings.set('askBeforeLinks', true)
   click(links[0])
   await app.settle(20)
   t.ok(dialog(), 'asked again once the setting is back on')

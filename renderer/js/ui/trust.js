@@ -1,4 +1,3 @@
-// A person's card, opened from a room's member list; peer names go in as textContent only
 import * as bus from '../bus.js'
 import { t } from '../i18n.js'
 import { icon } from './icons.js'
@@ -24,11 +23,10 @@ import { showInviteQr, inviteChip, qrMark, qrSvg } from './invite-qr.js'
 
 export { showInviteQr, inviteChip, qrMark, qrSvg }
 
-let contacts = [] // the worker's last list: [{ key, tag, name, look, photo, blocked, rooms }]
+let contacts = []
 
 const listeners = new Set()
 
-// every field read as the type it should be, whatever a peer's profile said
 export function cleanContact(raw) {
   if (!raw || typeof raw !== 'object') throw new TypeError('a contact is not an object')
   return {
@@ -60,7 +58,6 @@ export function onContacts(fn) {
   return () => listeners.delete(fn)
 }
 
-// What you may do is the worker's members list's (`grants`, `runs`): the card draws what it says
 export function showPerson(
   raw,
   { roomId = null, roomName = null, banned = false, secure = false } = {}
@@ -77,7 +74,7 @@ export function showPerson(
   personCard(member, roomId, roomName, { banned: !!banned, secure: !!secure }).open()
 }
 
-let cards = 0 // ids for each card's heading and line
+let cards = 0
 
 const ROOM_REQUESTS = new Set(['set-role', 'set-muted', 'set-banned'])
 
@@ -94,12 +91,12 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
   said.setAttribute('role', 'status')
   dialog.append(head, rows, foot, said)
 
-  let member = first // as the room's member list says
-  let contact = contacts.find((other) => other.key === first.key) || null // as the contacts say
-  let waitRoom = false // a change asked of the room, until its member list says again
-  let focused = null // the control the focus was on (its data-focus), found again after a redraw
-  let titles = new Map() // each row's title as last drawn
-  let menu = null // the Change role menu, while it is open
+  let member = first
+  let contact = contacts.find((other) => other.key === first.key) || null
+  let waitRoom = false
+  let focused = null
+  let titles = new Map()
+  let menu = null
   const drawn = { head: null, rows: null, foot: null }
 
   const person = () => {
@@ -125,7 +122,6 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
         .filter(Boolean)
     }
   }
-  // a presence that comes and goes leaves the rows and an open menu alone
   const PARTS = [
     ['head', head, 'name tag look online presence status role blocked banned muted rooms'],
     ['rows', rows, 'name role grants runs muted banned'],
@@ -149,7 +145,6 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
     refocus()
   }
 
-  // one that is gone gives the focus to the name
   dialog.addEventListener('focusin', (event) => {
     focused = event.target?.dataset?.focus || null
   })
@@ -160,7 +155,6 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
     if (target && !target.disabled) target.focus()
     else start()?.focus()
   }
-  // while the privacy screen is on, Close: their name is a decoy there
   const start = () =>
     privacy.on()
       ? dialog.querySelector('[data-focus="close"]')
@@ -188,7 +182,7 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
       look: p.look,
       size: 56,
       online: p.online,
-      status: p.presence, // the dot's colour, and its word
+      status: p.presence,
       zoom: true
     })
     face.dataset.look = String(
@@ -261,7 +255,6 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
       actions: roleActions(listOf(p.grants))
     })
 
-  // never three buttons
   const roleActions = (grants) => {
     if (grants.length === 1) {
       const [role] = grants
@@ -292,7 +285,7 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
           openRoles(change, grants, event.key === 'ArrowUp' ? -1 : 0)
         } else if (event.key === 'Escape' && menu) {
           event.preventDefault()
-          event.stopPropagation() // the menu alone closes, not the card
+          event.stopPropagation()
           closeRoles()
         }
       })
@@ -300,7 +293,6 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
     return [change]
   }
 
-  // a modal dialog: nothing outside it takes a click, so the menu opens inside the card
   const openRoles = (anchor, grants, at = 0) => {
     if (menu) return
     const list = el('div', 'menu trust-person__menu')
@@ -312,7 +304,7 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
       item.setAttribute('role', 'menuitem')
       item.tabIndex = -1
       item.dataset.role = role
-      item.dataset.focus = 'role' // drawn again, the focus goes back to Change role
+      item.dataset.focus = 'role'
       item.addEventListener(
         'click',
         safely(() => {
@@ -356,10 +348,10 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
     }
     if (event.key === 'Escape') {
       event.preventDefault()
-      event.stopPropagation() // the menu alone closes, not the card
+      event.stopPropagation()
       closeRoles({ focus: true })
     } else if (event.key === 'Tab') {
-      closeRoles({ focus: true }) // and the Tab goes on from its button
+      closeRoles({ focus: true })
     } else if (event.key === 'ArrowDown') go(at + 1)
     else if (event.key === 'ArrowUp') go(at - 1)
     else if (event.key === 'Home') go(0)
@@ -369,13 +361,11 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
   const postRow = (p) => {
     const actions = []
     if (p.runs) {
-      // as wide as its longest label, so muting doesn't move it
       const label = fitLabel([t('Mute|chat'), t('Unmute|chat')])
       const mute = button('', 'btn trust-person__mute')
       mute.append(label.element)
       label.show(p.muted ? t('Unmute|chat') : t('Mute|chat'))
       mute.dataset.focus = 'mute'
-      // muting deletes all they wrote in the room, so it's asked first
       mute.addEventListener(
         'click',
         safely(() =>
@@ -480,7 +470,6 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
   }
 }
 
-// it's for good, unless whoever runs the room lets them back in
 export function confirmRemove(person, roomId, roomName, onRemove = () => {}) {
   const name = textOf(person.name, 100) || '#' + textOf(person.tag, 20)
   const dialog = modal(
@@ -509,9 +498,8 @@ export function confirmRemove(person, roomId, roomName, onRemove = () => {}) {
   dialog.open()
 }
 
-// the worker's purge goes with the mute, and nothing brings the messages back
 export function confirmMute(person, onMute) {
-  const name = textOf(person.name, 100) || t('Unnamed') // never a #tag (the test release hides them)
+  const name = textOf(person.name, 100) || t('Unnamed')
   const dialog = modal(
     t('Mute {name} and delete all their messages in this room for everyone?', { name }),
     [t('This can’t be undone.'), t('People who already saved a copy outside Capy keep it.')],

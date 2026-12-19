@@ -1,23 +1,3 @@
-// Recovery words, as a credentials card (after Lario's passphrase display): an eyebrow line, the 24
-// words numbered 01–24 in mono, a short note and the actions. The words stay blurred until Touch ID
-// (or a long press where there is no Touch ID) reveals them; with a PIN set the cover first asks
-// for it (main checks it and counts the tries, one count with the lock screen), or Touch ID where
-// there is one, and then the long press reveals them, and hide again after 60 s with a countdown.
-// They're only asked from the worker after that, and leave the page when they hide. While they
-// show, "Save as a text file" keeps them in a file saved where you pick (ui/words-file.js). "Check
-// 3 words" asks for 3 of them, unseen.
-// Touch ID first, wherever this computer has it: the gate asks for the finger at once when the tab
-// opens, and the PIN's cells show only after "Use PIN instead" (or with no Touch ID here). A device
-// linked from another one has no words: the tab says where they are and shows, copies and saves
-// nothing; a device that keeps them can forget them here and go on as a linked one.
-// This is the one place that shows, copies or saves the words (the first run doesn't show them):
-// the hero's pill says where the person is (Not saved yet, Shown, Checked), the window is kept out
-// of screenshots and recordings while the words show and while three are asked, and the sidebar's
-// reminder opens it at the reveal or at the check (chat/nudges.js; js/reminders.js keeps when the
-// words last showed here). Copy words goes through main, which clears the clipboard a minute later
-// if they are still on it (electron/wordsclip.js), and the card says so; and the tab says how the
-// words are kept here: sealed by this computer's keychain, or in a plain file where there is none
-// (me.wordsSealed).
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { getMe, onMe } from '../../me.js'
@@ -56,22 +36,20 @@ export const blurb = () => t('Your 24 words')
 export const navIcon = 'key'
 export const tone = 2
 
-const SHOWN_FOR = 60 // seconds
-const HOLD_FOR = 650 // ms, to reveal without Touch ID (the fill animation's length)
-// Widths of the blurred placeholders, so the hidden grid looks like words (no real word
-// is in the page until they are revealed)
+const SHOWN_FOR = 60
+const HOLD_FOR = 650
 const PLACEHOLDER = [5, 5, 6, 6, 6, 6, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 4, 6, 6, 6]
 
 export function render(root) {
   const bridge = window.bridge
-  let words = null // the 24 words while they are shown
+  let words = null
   let left = 0
   let timer = null
-  let gateOpen = false // the PIN (or Touch ID) passed while this page is open
+  let gateOpen = false
   let gatePin = null
   let stopGate = () => {}
-  let pinChosen = false // "Use PIN instead" was picked while this page is open
-  let devices = getDevices() // where the words are, for a linked device and the forget row
+  let pinChosen = false
+  let devices = getDevices()
 
   const top = hero({
     eyebrow: t('Recovery words'),
@@ -81,7 +59,6 @@ export function render(root) {
     )
   })
 
-  // The credentials card
   const eyebrow = el('div', 'words__eyebrow')
   const who = el('span', 'words__eyebrow-id mono')
   append(
@@ -103,12 +80,8 @@ export function render(root) {
   const note = el('p', 'words__note')
   note.append(el('span', 'words__note-rule'), el('span', 'words__note-text'))
 
-  // (Copy and Save are secondaries, real ways to keep the words; Hide is the quiet way out)
   const hide = button(t('Hide words'), 'btn btn--quiet')
   hide.addEventListener('click', () => conceal())
-  // The words as one line, for a note only you can open. The button keeps the width of its longest
-  // label, so the row doesn't move while it says so. Main puts them on the clipboard and clears it
-  // a minute later if they are still there, which the line under the buttons says
   const copyLabel = fitLabel([t('Copy words'), t('Copied ✓'), t("Couldn't copy")])
   const copy = button('', 'btn')
   copy.append(copyLabel.element)
@@ -122,7 +95,6 @@ export function render(root) {
       copyLabel.show(t('Copy words'))
     }, 1600)
   })
-  // The words as a text file, through the system's save dialog; the warning says what it is
   const saveLabel = fitLabel([t('Save as a text file'), t('Saved ✓'), t("Couldn't save")])
   const save = button('', 'btn')
   save.append(saveLabel.element)
@@ -141,7 +113,6 @@ export function render(root) {
   const warning = el('p', 'words__file-warning is-off')
   warning.id = 'words-file-warning'
   warning.append(icon('alert'), el('span', '', wordsFileWarning()))
-  // What Copy words did with them: said once they are copied, its line kept until then
   const copiedLine = el('p', 'words__file-warning words__copied is-off')
   copiedLine.id = 'words-copied'
   copiedLine.setAttribute('aria-live', 'polite')
@@ -166,22 +137,17 @@ export function render(root) {
   const quiz = el('section', 'set-card words-quiz')
   quiz.hidden = true
 
-  // how the words are kept on this computer, sealed by its keychain or not (the worker's
-  // me.wordsSealed; main says whether this computer has a keychain Capy can use)
   const keptTitle = el('span')
   const keptLine = el('div', 'set-item__sub')
   const keptRow = row({ icon: 'lock', tone: 1, title: '' })
   keptRow.querySelector('.set-item__name')?.replaceChildren(keptTitle)
-  // A snap of Capy keeps the words in the plain file until its keychain plug is connected (the
-  // Snap Store keeps that one manual): the line says so, with the command to run
   const keptSnap = el('div', 'set-item__sub kept-snap')
   keptSnap.hidden = true
   keptRow.querySelector('.set-item__info')?.append(keptLine, keptSnap)
   const keptPanel = panel({ title: t('Kept on this computer') }, rows(keptRow))
-  let keychain = null // whether main has a keychain to seal with, once it says
-  let snapTurn = 0 // the newest snap keychain question, so an older answer is dropped
+  let keychain = null
+  let snapTurn = 0
 
-  // on a words device, the row that forgets the words here
   const forgetDesc = el('p', 'set-card__desc')
   const forgetLine = el('div', 'set-item__sub')
   const forget = button(t('Forget the words here'), 'btn')
@@ -198,7 +164,6 @@ export function render(root) {
   const forgetPanel = panel({ title: t('Keep the words on one device') }, rows(forgetRow))
   forgetPanel.querySelector('.set-card__copy')?.append(forgetDesc)
 
-  // ...and on a linked device, where the words are instead
   const whereTitle = el('span')
   const whereLine = el('div', 'set-item__sub')
   const whereRow = row({ icon: 'key', tone: 3, title: '' })
@@ -230,7 +195,6 @@ export function render(root) {
   paintWhere()
   paintKept()
 
-  // A linked device has no words here: the card that shows them isn't drawn at all
   function linkedHere() {
     return getMe()?.words === false
   }
@@ -271,8 +235,6 @@ export function render(root) {
       : t('Adding devices and Recovery then need your paper.')
   }
 
-  // Sealed by the keychain, or in a plain file: where there's no keychain Capy can use (Linux's
-  // basic_text), or for now, until the next start seals them
   function paintKept() {
     const me = getMe()
     keptPanel.hidden = !me || me.words === false
@@ -295,7 +257,7 @@ export function render(root) {
           )
     paintSnap()
     if (keychain === null && bridge.pinStatus) {
-      keychain = undefined // asked once
+      keychain = undefined
       Promise.resolve(bridge.pinStatus())
         .then((status) => {
           keychain = status ? status.keychain !== false : true
@@ -305,8 +267,6 @@ export function render(root) {
     }
   }
 
-  // In a snap whose keychain plug isn't connected, and only where main says there is no keychain
-  // Capy can use: how to connect it (a note, asked each time the tab paints)
   function paintSnap() {
     const mine = ++snapTurn
     keptSnap.hidden = true
@@ -351,11 +311,8 @@ export function render(root) {
     return status?.set === true ? status : null
   }
 
-  // Touch ID first where this computer has it: its gate asks for the finger when Reveal with Touch
-  // ID is pressed, and the words show once it answers. A PIN set and no Touch ID (or "Use PIN
-  // instead"): the PIN's gate, then press and hold the button. Neither: press and hold
   async function prepareReveal() {
-    if (linkedHere()) return // a linked device has no words to show
+    if (linkedHere()) return
     reveal.replaceChildren()
     reveal.onpointerdown = reveal.onpointerup = reveal.onpointerleave = reveal.onclick = null
     reveal.onkeydown = reveal.onkeyup = null
@@ -399,9 +356,6 @@ export function render(root) {
     reveal.onkeyup = stop
   }
 
-  // "Touch ID to see the words": the system's sheet asks only when Reveal with Touch ID is pressed
-  // (never by itself when the page opens), and Use PIN instead (a PIN set) gives the PIN's cells.
-  // Nothing here takes the focus while the system's sheet is up
   function showTouchGate(status) {
     stopGate()
     gatePin = null
@@ -448,8 +402,6 @@ export function render(root) {
     again.addEventListener('click', () => ask())
   }
 
-  // "Enter your PIN to see the words": the small cells. Touch ID, where this computer has it, came
-  // first (showTouchGate): no "Use Touch ID" beside the cells
   function showGate(status) {
     stopGate()
     const gate = el('div', 'words-gate')
@@ -488,7 +440,7 @@ export function render(root) {
   }
 
   async function show() {
-    shield('words', true) // before the words are in the page
+    shield('words', true)
     words = await fetchWords()
     const me = getMe()
     if (me) reminders.markShown(me.key)
@@ -561,7 +513,6 @@ export function render(root) {
       (checked ? t('You checked these {time}.', { time: ago(checked) }) : t('Not checked yet.')) +
       ' ' +
       t('They hide again after 60 seconds. Capy cannot reset them for you.')
-    // Where the person is on the path: not shown here yet, shown, checked
     top.metaRow.replaceChildren(
       checked
         ? pill(t('Checked {time}', { time: ago(checked) }), 'ok')
@@ -572,24 +523,21 @@ export function render(root) {
     )
   }
 
-  // Check 3 words: 3 positions, typed from the paper, checked against the words (fetched for the
-  // check only, never shown). Optional, and the only check there is
   async function startTest() {
     if (!words && !gateOpen) {
       const status = await pinSet()
       if ((await canTouch()) && !pinChosen) {
-        // Touch ID first, as the gate asks it
         if (!(await bridge.promptTouchID(t('test your recovery words')).catch(() => false))) return
         gateOpen = true
       } else if (status) {
-        if (gatePin) gatePin.focus() // the PIN first, from the gate
+        if (gatePin) gatePin.focus()
         return
       }
     }
-    shield('words', true) // three are asked: out of screenshots too
+    shield('words', true)
     quiz.hidden = false
     const all = words || (await fetchWords())
-    if (words) conceal() // the check is from the paper, so the words go away
+    if (words) conceal()
     const positions = pick(all.length, 3)
     quiz.replaceChildren()
     const head = append(
@@ -607,7 +555,6 @@ export function render(root) {
       )
     )
     const form = el('form', 'words-quiz__form')
-    // Each word in the standard's large field, its number at the start
     const inputs = positions.map((position) => {
       const field = el('label', 'input input--lg')
       field.append(el('span', 'words__num mono', String(position + 1).padStart(2, '0')))
@@ -615,16 +562,14 @@ export function render(root) {
       input.autocomplete = 'off'
       input.spellcheck = false
       input.autocapitalize = 'off'
-      input.setAttribute('autocorrect', 'off') // nothing for the system to complete or learn
+      input.setAttribute('autocorrect', 'off')
       input.setAttribute('aria-label', t('Word {number}', { number: position + 1 }))
       field.append(input)
       form.append(field)
       return { input, field, position }
     })
-    // The result's line is kept empty until there is one, so the card doesn't move
     const result = el('p', 'input-hint')
     result.setAttribute('aria-live', 'polite')
-    // The primary says what's missing until it can check (the box keeps its longest label)
     const checkLabel = fitLabel([t('Type 3 words'), t('Type 2 more'), t('Type 1 more'), t('Check')])
     const check = button('', 'btn btn--primary')
     check.append(checkLabel.element)
@@ -652,7 +597,7 @@ export function render(root) {
       let right = 0
       for (const { input, field, position } of inputs) {
         const ok = input.value.trim().toLowerCase() === all[position]
-        field.classList.toggle('is-invalid', !ok) // (the line under them says how many are right)
+        field.classList.toggle('is-invalid', !ok)
         if (ok) right++
       }
       if (right === inputs.length) {
@@ -680,11 +625,8 @@ export function render(root) {
   }
 
   return {
-    // intent (from the sidebar's reminder): 'reveal' focuses the reveal (or the gate before it),
-    // 'check' opens Check 3 words, after the gate as its button does
     show(intent) {
       askDevices()
-      // the tab opened: the gate shows, and asks nothing until Reveal with Touch ID is pressed
       const ready = !words && !gateOpen ? prepareReveal().catch(() => {}) : Promise.resolve()
       if (linkedHere()) return
       if (intent === 'check') {
@@ -703,7 +645,7 @@ export function render(root) {
       }
     },
     hide() {
-      gateOpen = false // leaving the page: the PIN is asked again next time
+      gateOpen = false
       pinChosen = false
       conceal()
       closeQuiz()
@@ -711,9 +653,6 @@ export function render(root) {
   }
 }
 
-// Forget the words on this device: this device makes a key of its own from the words, then forgets
-// them, and stays signed in as a linked device. other: another device that keeps the words, or
-// null: then the tick says the words are on paper, since nobody else has them
 export async function confirmForgetWords(other = null) {
   const ok = await confirmDialog({
     title: t('Forget the words on this device?'),
@@ -739,7 +678,6 @@ export async function confirmForgetWords(other = null) {
   return ok
 }
 
-// n different positions out of total, in order
 function pick(total, n) {
   const chosen = new Set()
   while (chosen.size < Math.min(n, total)) chosen.add(Math.floor(Math.random() * total))

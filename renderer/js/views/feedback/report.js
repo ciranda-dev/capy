@@ -1,7 +1,3 @@
-// Writing to the Capy team: one dialog for feedback, a bug report and an error report, shaped like Settings'
-// confirm dialog (Lario's modal). It shows the report exactly as it will be sent: the window asks the worker for
-// it ('feedback-preview', redacted there) and shows its JSON, so the person sees every field and can take the
-// screenshot or the diagnostics out. Nothing goes until they press Send.
 import * as bus from '../../bus.js'
 import * as router from '../../router.js'
 import * as settings from '../../settings.js'
@@ -33,7 +29,6 @@ const KINDS = {
 
 let ref = 0
 
-// Settings flags a report may carry: how the app is set up, never what's in it
 const FLAGS = [
   'theme',
   'accent',
@@ -42,7 +37,7 @@ const FLAGS = [
   'readReceipts',
   'typing',
   'online',
-  'downloads', // Download automatically
+  'downloads',
   'notifications',
   'transcribe',
   'captions',
@@ -51,8 +46,6 @@ const FLAGS = [
   'autoErrorReports'
 ]
 
-// Versions, the system and the error log; the worker adds Bare's and pear-runtime's, and
-// the network's summary (workers/lib/network.js summary())
 export function diagnostics() {
   const versions = bridge.versions || {}
   const flags = {}
@@ -70,7 +63,6 @@ export function diagnostics() {
   }
 }
 
-// Opens the dialog; resolves with the sent report's { id }, or null when it was closed
 export function openReport(kind = 'feedback', { message = '' } = {}) {
   const spec = KINDS[kind]
   return new Promise((resolve) => {
@@ -81,11 +73,8 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
     heading.id = 'report-title'
     dialog.append(heading, el('p', 'set-modal__sub', spec.sub()))
 
-    // What the person writes
     const fields = el('div', 'report__fields')
     const boxes = {}
-    // Each field is 4000 at most, as the worker seals it: said near it and past it, and a
-    // report with one past it isn't sent
     const limits = []
     const fits = () => limits.every((held) => held.ok())
     const field = (name, label, placeholder, rows = 4) => {
@@ -120,7 +109,6 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
     }
     dialog.append(fields)
 
-    // The screenshot: only when asked for, never while a secure room is open
     let shot = null
     const shotRow = el('div', 'report__shot')
     const shotButton = button(t('Add a screenshot of Capy'), 'btn')
@@ -140,7 +128,6 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
       dialog.append(shotRow)
     }
 
-    // Diagnostics, on by default for bugs and errors
     const check = el('label', 'check-row report__check')
     const box = el('input', 'check')
     box.type = 'checkbox'
@@ -156,7 +143,6 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
     )
     dialog.append(check, checkNote)
 
-    // Exactly what goes
     const preview = el('details', 'report__preview')
     const summary = el('summary', 'report__preview-head', t('What will be sent'))
     const code = el('pre', 'report__json mono')
@@ -171,7 +157,6 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
     )
     dialog.append(preview, sealed)
 
-    // The status's line is kept empty until there is one, so the dialog doesn't move
     const status = el('p', 'set-hint report__status fit-line')
     status.setAttribute('role', 'status')
     const cancel = button(t('Cancel'), 'btn btn--quiet')
@@ -185,12 +170,10 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
     let ready = true
     let stepping = false
     let result = null
-    let current = null // the input the preview shows, which is what Send sends
+    let current = null
     let timer = null
     const offPreview = bus.on('feedback-preview', (message) => {
       if (message.ref !== current?.ref) return
-      // The worker adds the network as it is now; Send carries that one back, so what's
-      // sealed is what this shows
       const network = message.report.diagnostics?.network
       if (network && current.report.diagnostics) current.report.diagnostics.network = network
       code.textContent = JSON.stringify(shown(message.report), null, 2)
@@ -215,7 +198,6 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
       send.textContent = t('Sending…')
       status.classList.remove('is-invalid')
       const id = ++ref
-      // The worker answers with the report it queued, or an error (shown by offError)
       const answer = new Promise((resolve) => {
         const offSent = bus.on('feedback-sent', (message) => {
           if (message.ref === id) done(message)
@@ -234,7 +216,7 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
       if (result) dialog.close()
     })
     dialog.addEventListener('close', () => {
-      if (stepping) return // aside for a screenshot, and back in a moment
+      if (stepping) return
       clearTimeout(timer)
       offPreview()
       offError()
@@ -262,7 +244,6 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
       send.disabled = !ready || !fits()
     }
 
-    // The report as the window would send it; the worker answers with what it will seal
     function input() {
       const report = { kind }
       for (const [name, element] of Object.entries(boxes)) report[name] = element.value
@@ -281,7 +262,6 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
       }, 250)
     }
 
-    // The window, as it looks behind this dialog: Settings steps aside for the rooms first
     async function takeShot() {
       if (errors.secureOpen()) return paintShot()
       const view = router.currentView()
@@ -317,9 +297,6 @@ export function openReport(kind = 'feedback', { message = '' } = {}) {
   })
 }
 
-// The strip's Send, or Settings' "Send error reports automatically": an error report with the
-// diagnostics and nothing typed. Resolves with the queued report, or null when the worker
-// said no (no inbox, or enough reports for now)
 export function sendErrorReport({ auto = false } = {}) {
   const id = ++ref
   const answer = new Promise((resolve) => {
@@ -343,10 +320,9 @@ export function sendErrorReport({ auto = false } = {}) {
   return answer
 }
 
-// The JSON a person reads: a screenshot is shown above, so here it's its size
 function shown(report) {
   if (!report.screenshot) return report
-  const kb = Math.round((report.screenshot.data.length * 0.75) / 1000) // KB of 10^3 bytes, as every size is
+  const kb = Math.round((report.screenshot.data.length * 0.75) / 1000)
   return { ...report, screenshot: `<${report.screenshot.type}, ${kb} KB>` }
 }
 

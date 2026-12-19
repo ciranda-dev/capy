@@ -1,8 +1,6 @@
 name: Build Release
 
 on:
-  # A push to main that changes package.json#version builds what GitHub can for that version:
-  # Linux and Windows (the Macs are built and signed on the maintainer's Mac)
   push:
     branches: [main]
     paths: [package.json]
@@ -54,8 +52,6 @@ jobs:
           package_name="${product_name:-$name}"
           package_name_lower=$(printf '%s' "$package_name" | tr '[:upper:]' '[:lower:]')
 
-          # Which build jobs run: a push only when it changed the version, and then Linux and
-          # Windows; a dispatch or a call, what it asks for
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             platforms='linux windows'
             previous=''
@@ -74,16 +70,13 @@ jobs:
             echo "platforms=$platforms"
           } >> "$GITHUB_OUTPUT"
 
-  # Linux here is the AppImage, x64 and arm64, which 1.0.12 keeps (16z): the one Linux package an
-  # installed app can update itself in (pear-runtime swaps the file), and the one `pear build`
-  # takes. Snap and flatpak installs are read-only and update through their stores; they come
-  # from linux-stores.yml. So make:appimage runs that maker alone
+  # snap and flatpak installs are read-only and update through their stores, so only the AppImage here
   build-linux-x64:
     needs: [prebuild]
     if: contains(needs.prebuild.outputs.platforms, 'linux') || needs.prebuild.outputs.platforms == 'all'
     timeout-minutes: 20
     permissions:
-      contents: write # the draft release that keeps what it built
+      contents: write
       packages: read
     runs-on: ubuntu-latest
     environment: release
@@ -99,12 +92,9 @@ jobs:
       - uses: holepunchto/actions/run-npm-script@v1
         with:
           script: postinstall:all
-      # The AppImage project's static runtime that forge's postMake puts in the AppImage (16z),
-      # downloaded and checked here, before make-pear-app's Socket Firewall proxy is in the way
+      # fetched here, before make-pear-app's Socket Firewall proxy is in the way
       - name: Fetch the AppImage runtime
         run: node scripts/appimage-runtime.js --fetch x64
-      # postMake also packs the AppImage's squashfs again without the libraries app-builder puts
-      # in an x64 one's usr/lib, and --check lists it (16z, scripts/appimage-runtime.js)
       - name: Install squashfs-tools
         run: |
           sudo apt-get update
@@ -116,10 +106,6 @@ jobs:
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
         run: sh .github/scripts/check-linux-app.sh "out/${{ needs.prebuild.outputs.package-name }}-linux-x64/resources/app"
-      # 16z: the AppImage carries the AppImage project's static runtime (forge.config.js's postMake,
-      # scripts/appimage-runtime.js), so it needs no libfuse2, and none of the libraries app-builder
-      # copies into usr/lib (--check fails on anything there), and that runtime finds its squashfs
-      # (--appimage-extract reads it in-process, no FUSE)
       - name: Check the AppImage needs no libfuse2 and has no usr/lib
         run: |
           app=$(find out/make -name '*.AppImage' | head -n 1)
@@ -140,7 +126,7 @@ jobs:
     if: contains(needs.prebuild.outputs.platforms, 'linux') || needs.prebuild.outputs.platforms == 'all'
     timeout-minutes: 20
     permissions:
-      contents: write # the draft release that keeps what it built
+      contents: write
       packages: read
     runs-on: ubuntu-24.04-arm
     environment: release
@@ -156,12 +142,9 @@ jobs:
       - uses: holepunchto/actions/run-npm-script@v1
         with:
           script: postinstall:all
-      # The AppImage project's static runtime that forge's postMake puts in the AppImage (16z),
-      # downloaded and checked here, before make-pear-app's Socket Firewall proxy is in the way
+      # fetched here, before make-pear-app's Socket Firewall proxy is in the way
       - name: Fetch the AppImage runtime
         run: node scripts/appimage-runtime.js --fetch arm64
-      # postMake also packs the AppImage's squashfs again without the libraries app-builder puts
-      # in an x64 one's usr/lib, and --check lists it (16z, scripts/appimage-runtime.js)
       - name: Install squashfs-tools
         run: |
           sudo apt-get update
@@ -174,10 +157,6 @@ jobs:
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
         run: sh .github/scripts/check-linux-app.sh "out/${{ needs.prebuild.outputs.package-name }}-linux-arm64/resources/app"
-      # 16z: the AppImage carries the AppImage project's static runtime (forge.config.js's postMake,
-      # scripts/appimage-runtime.js), so it needs no libfuse2, and none of the libraries app-builder
-      # copies into usr/lib (--check fails on anything there), and that runtime finds its squashfs
-      # (--appimage-extract reads it in-process, no FUSE)
       - name: Check the AppImage needs no libfuse2 and has no usr/lib
         run: |
           app=$(find out/make -name '*.AppImage' | head -n 1)
@@ -276,7 +255,7 @@ jobs:
     if: contains(needs.prebuild.outputs.platforms, 'windows') || needs.prebuild.outputs.platforms == 'all'
     timeout-minutes: 20
     permissions:
-      contents: write # the draft release that keeps what it built
+      contents: write
       packages: read
     runs-on: windows-latest
     environment: release
@@ -286,8 +265,7 @@ jobs:
         with:
           allow-git: root
           clean-install: true
-          # TODO: Use LTS. Not done yet because during packaging, the process exits before
-          # the extract-zip package finishes the Electron ZIP extraction on Windows.
+          # not LTS: packaging exits before extract-zip finishes the Electron ZIP on Windows
           version: 20
           registry-url: 'https://npm.pkg.github.com'
           node-auth-token: ${{ github.token }}

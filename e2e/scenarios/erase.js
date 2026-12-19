@@ -1,14 +1,3 @@
-// Log out, or log out and erase this computer's copy. Ana signs up on her desk, makes a room and
-// sends a message, and her laptop restores her words and gets the room. On the desk, the Log out
-// row at the bottom of Settings' menu opens a plain confirm that says nothing of erasing: "Log out"
-// keeps everything, so the same words open the room at once. Then "Log out and erase", the quiet
-// last section of Privacy & security: its confirm says what really happens, and once it's done the
-// identity's message keys, freed-up list and words (sealed by the keychain where there is one) are
-// gone from the desk, as is the plan the erase kept. The same words then start with nothing on the
-// desk ("Looking for your other devices"), the laptop lets it in, and the room and the message come
-// back from there. Each confirm's button turns busy at the click, and the splash covers the window
-// (what is happening and what stays) until the worker says nobody is signed in, then lifts over the
-// first screen; the words never shown here, Log out says so and offers "Save my words first"
 const fs = require('fs')
 const path = require('path')
 const flows = require('../lib/flows')
@@ -22,7 +11,6 @@ module.exports = {
   timeout: 600000,
   speech: false,
   roles: {
-    // ana's desk
     async a(h) {
       const words = await h.signUp(`Ana ${h.tag}`)
       const me = await h.waitMessage('identity', (m) => m.me?.name)
@@ -33,18 +21,15 @@ module.exports = {
       h.signal('desk-ready')
       await h.untilFile('laptop-in', 300000)
 
-      // Log out keeps everything: the same words open the room at once
       await logOut(h)
       const where = await flows.restore(h, words)
       h.check(where === 'main', 'after a log out the same words open the account at once')
       await h.openRoom(ROOM(h))
       await h.expectMessage(TEXT, 30000)
 
-      // Log out and erase
       const appStorage = path.join(h.storage, 'app-storage')
       const keys = path.join(appStorage, 'message-keys', key)
       h.check(fs.existsSync(keys), 'the identity’s message keys are on the desk')
-      // the words are sealed by the keychain where this computer has one, never plain
       const sealedWords = path.join(appStorage, 'identity-mnemonic.sealed')
       const plainWords = path.join(appStorage, 'identity-mnemonic.txt')
       h.check(
@@ -85,7 +70,6 @@ module.exports = {
       h.check(said.includes('Not reached'), 'and what it can’t reach')
       await h.shot('confirm')
       await confirm(h, 'Log out and erase')
-      // the cover holds the window while the worker erases
       const cover = await h.until(
         () => {
           const splash = document.getElementById('splash')
@@ -134,7 +118,6 @@ module.exports = {
         'which doesn’t name the identity'
       )
 
-      // The same words: nothing here now, so the desk looks for her other devices
       const back = await flows.restore(h, words)
       h.check(back === 'pairing', 'the desk starts empty and looks for her other devices')
       h.signal('desk-asks')
@@ -153,7 +136,6 @@ module.exports = {
       h.signal('desk-done')
     },
 
-    // ana's laptop: her words, let in by the desk; later it lets the erased desk in again
     async laptop(h) {
       await h.booted()
       const words = (await h.untilFile('a-words')).split(' ')
@@ -169,8 +151,6 @@ module.exports = {
   }
 }
 
-// The Log out row at the bottom of Settings' menu and its confirm (with the check on the 24
-// words), which says what happens and nothing of erasing
 async function logOut(h) {
   await flows.openSettings(h, 'Profile')
   await h.clickSelector('.set-side__out .set-nav')
@@ -181,7 +161,6 @@ async function logOut(h) {
   h.check(said.startsWith('Log out?'), 'it asks "Log out?"')
   h.check(said.includes('Your rooms stay here'), 'and says the rooms stay')
   h.check(!said.toLowerCase().includes('erase'), 'and says nothing of erasing')
-  // the words were never shown here (the first run doesn't), and the dialog says so
   h.check(
     said.includes('You haven’t saved your 24 words on this computer.'),
     'and that the words were never saved here'
@@ -204,7 +183,6 @@ async function logOut(h) {
   await lifted(h)
 }
 
-// the cover lifted over the first screen once the worker said nobody is signed in
 async function lifted(h) {
   await h.until(
     () =>
@@ -216,8 +194,6 @@ async function lifted(h) {
   h.check(true, 'the cover lifted over the first screen')
 }
 
-// Ticks the box and presses the confirm: its button turns busy at once, and Cancel and the tick go
-// off, while the worker runs it
 async function confirm(h, label) {
   await h.until(() => {
     const box = document.querySelector('dialog.set-modal .set-modal__check input')

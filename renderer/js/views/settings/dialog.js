@@ -1,17 +1,8 @@
-// A confirmation dialog shaped like Lario's modal: title, a line, a warm warning box, an optional box to tick, an
-// optional small footnote (what removing a device can't undo), and the actions split left/right. It's a native
-// <dialog>, so focus stays inside, Escape closes it and focus goes back where it was.
-// `hold` keeps it up once confirmed, busy and uncancellable (the confirm turns .is-busy at once; Cancel, the tick and
-// any other button go off; Escape and the backdrop do nothing): it answers { close } instead of true, for a caller that
-// takes it down itself (a log out, while the worker runs it). `extra`: { label, onClick }, a secondary button between
-// Cancel and the confirm, which closes it ("no") and then runs onClick
 import { t } from '../../i18n.js'
 import { el, button as uiButton } from './ui.js'
 import { attempt, report, safely, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 
-// Never leaves the screen behind a veil: a dialog that can't be built or shown goes away and
-// answers "no", and a close always answers
 export function confirmDialog(options) {
   return new Promise((resolve) => {
     const made = { dialog: null }
@@ -59,7 +50,6 @@ function buildDialog(
       dialog.append(box)
     }
 
-    // a quiet Cancel, which has the focus (below); the danger button never does
     const cancel = el('button', 'btn btn--quiet', t('Cancel'))
     cancel.type = 'button'
     const confirm = el(
@@ -97,7 +87,7 @@ function buildDialog(
     document.body.append(dialog)
 
     let result = false
-    let busy = false // held, once confirmed: nothing in it answers any more
+    let busy = false
     let refocus = true
     cancel.addEventListener(
       'click',
@@ -127,14 +117,13 @@ function buildDialog(
         for (const control of [cancel, other, box]) if (control) control.disabled = true
         resolve({
           close() {
-            refocus = false // the cover, or the first screen, has the focus now
+            refocus = false
             if (dialog.open) dialog.close()
             dialog.remove()
           }
         })
       })
     )
-    // Escape: closes it, unless it is held (the key itself kept, so no close request is made)
     dialog.addEventListener('keydown', (event) => {
       if (busy && event.key === 'Escape') event.preventDefault()
     })
@@ -150,7 +139,6 @@ function buildDialog(
       }
       resolve(result)
     })
-    // a click on the backdrop cancels (never once it is held)
     dialog.addEventListener(
       'click',
       safely((event) => {
@@ -161,7 +149,6 @@ function buildDialog(
     try {
       dialog.showModal()
     } catch (err) {
-      // it can't be shown: no dialog stays in the page, and the answer is no
       report(err)
       dialog.remove()
       resolve(false)
@@ -172,10 +159,6 @@ function buildDialog(
   }
 }
 
-// A settings tab's render(root, context) that never throws to the settings screen: a tab that
-// can't be built says so, with a Try again that builds it again, and its show and hide hooks
-// are guarded. settings.js builds each tab once and keeps what render returns, so this gives it
-// hooks that follow whatever is built now.
 export function guardPane(build) {
   return (root, context) => {
     let hooks = {}

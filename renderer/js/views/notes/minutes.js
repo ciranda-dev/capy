@@ -1,4 +1,3 @@
-// The Minutes tab: the minutes shown (yours or the room's), the agenda, the call's tasks
 import * as bus from '../../bus.js'
 import * as ai from '../../ai.js'
 import { getMe } from '../../me.js'
@@ -33,7 +32,6 @@ export function minutesView(roomId, callId, notes, { open, root, render, writing
                 percent: Math.round(state.percentage)
               })
             : t('Writing the minutes on this computer…')
-    // A measured share when the worker says one; until then the bar slides and claims none
     const bar = el('span', 'notes-progress__bar')
     const measured = state.phase !== 'reading' && state.percentage > 0
     const fill = el('i', 'notes-progress__fill' + (measured ? '' : ' notes-progress__fill--busy'))
@@ -52,7 +50,6 @@ export function minutesView(roomId, callId, notes, { open, root, render, writing
     if (agenda) view.append(agenda)
     const empty = el('div', 'notes-blank')
     const spoken = notes.segments.some((segment) => segment.text)
-    // nobody else's minutes came to the room, and with no model they can't be written here
     const noModel = ai.noModel('llm')
     empty.append(
       el(
@@ -143,7 +140,6 @@ export function minutesView(roomId, callId, notes, { open, root, render, writing
   again.append(icon('sparkle'), document.createTextNode(t('Write them again')))
   again.addEventListener('click', onWrite)
   view.append(foot)
-  // the Approve block, only under the room's text
   if (source.roomShown) {
     const block = attempt(
       () =>
@@ -214,7 +210,6 @@ function agendaView(notes, minutes) {
     ul.append(li)
   }
   box.append(ul)
-  // what was left out can go on the next meeting of a repeating one, by its organizer
   const left = rows.filter((row) => !row.covered)
   const meeting = notes.meeting
   const series = meeting ? scheduled(notes.roomId, meeting.id) : null
@@ -246,7 +241,6 @@ function agendaView(notes, minutes) {
   return box
 }
 
-// how it went in the call, else the plan of the meeting the call was
 export function agendaOf(notes) {
   const items = notes.agenda?.items || notes.meeting?.agenda || []
   return items.map(({ title, minutes, spent = 0, done = false }) => ({
@@ -276,7 +270,6 @@ function listItem(name, text) {
   return item
 }
 
-// Asked once for the text on screen: null until the worker answers
 let asking = 0
 
 function momentsOf(open, roomId, callId, minutes, notes) {
@@ -373,7 +366,6 @@ function liveTask(roomId, task) {
   return item
 }
 
-// the AI's words, so no box to tick (it is no task)
 function actionItem(action) {
   const item = el('li', 'notes-action notes-action--ai')
   item.append(

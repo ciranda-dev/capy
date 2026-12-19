@@ -1,13 +1,4 @@
-// Who reacted. A reaction chip that the pointer rests on for a moment, or that has
-// the keyboard's focus, shows a small card over its row: the emoji, big, and everyone who
-// reacted with it (you first), each with their avatar and name; a long list scrolls. The card
-// sits above the whole row (below it when there's no room), so it never covers a chip and a
-// click still toggles yours; it stays while the pointer moves onto it. The message's More
-// menu opens the same card with every emoji at once, until Esc or a click elsewhere.
-// The list draws its chips again whenever the room changes, so the card keeps a message and
-// an emoji, not an element: after each redraw (syncWho) it finds its chip again and
-// refreshes, or closes when that reaction or message is gone. Touch and pen don't hover: a
-// tap is a click.
+// the card keeps a message and an emoji, not an element, since every room change redraws the chips
 import { t, capital } from '../../i18n.js'
 import { getMe, tagOf } from '../../me.js'
 import { lookOf } from '../../ui/avatar.js'
@@ -17,17 +8,14 @@ import { reactionsOf, peopleOf, isMe } from './reactions.js'
 import { attempt, each, report, safely } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 
-const DELAY = 300 // ms the pointer rests on a chip before the card shows
-const LINGER = 150 // ms to move from the chip onto the card before it goes
+const DELAY = 300
+const LINGER = 150
 
-let list = null // the message list, whose chips these are
-let roomOf = () => null // the room on screen
-// The card on screen: { element, body (the More menu's: every emoji), room, id, emoji (null:
-// every emoji), via ('hover', 'focus' or 'menu'), anchor (its chip, or the row), onClick }
+let list = null
+let roomOf = () => null
 let card = null
-let timer = null // the card showing after DELAY, or going after LINGER
+let timer = null
 
-// element: the message list (ol.messages); room(): the room it shows
 export function mountWho(element, room) {
   list = element
   roomOf = room
@@ -51,7 +39,6 @@ export function mountWho(element, room) {
     safely((event) => {
       const chip = chipAt(event.target)
       if (!chip || card?.via !== 'focus') return
-      // a redraw takes the chip away too, and syncWho() focuses the new one
       setTimeout(
         safely(() => {
           if (card?.via === 'focus' && card.anchor === chip && chip.isConnected) closeWho()
@@ -78,7 +65,7 @@ function openCard(room, id) {
   const row = rowOf(id)
   if (!row || reactionsOf(room, id).length === 0) return
   closeWho()
-  const body = h('div', { class: 'who__body', tabindex: '0' }) // the keyboard scrolls it
+  const body = h('div', { class: 'who__body', tabindex: '0' })
   const element = h(
     'div',
     { class: 'who who--all', role: 'dialog', 'aria-label': t('Reactions') },
@@ -109,7 +96,6 @@ export function closeWho() {
   card = null
 }
 
-// After the list was drawn again: the card follows its chip, shows what changed, or goes
 export function syncWho() {
   try {
     sync()
@@ -136,13 +122,13 @@ function sync() {
 function onOver(event) {
   if (event.pointerType !== 'mouse') return
   if (card?.element.contains(event.target)) {
-    clearTimeout(timer) // on its way onto the card
+    clearTimeout(timer)
     return
   }
-  if (card?.via === 'menu') return // it stays until Esc or a click elsewhere
+  if (card?.via === 'menu') return
   const chip = chipAt(event.target)
   if (chip) return hover(chip)
-  clearTimeout(timer) // a card about to show doesn't
+  clearTimeout(timer)
   if (card?.via === 'hover') timer = setTimeout(safely(closeWho), LINGER)
 }
 
@@ -152,7 +138,6 @@ function hover(chip) {
     card.anchor = chip
     return
   }
-  // from one chip to the next, the card moves at once
   if (card) {
     show(chip, 'hover')
     return
@@ -187,7 +172,6 @@ function same(chip) {
   )
 }
 
-// Esc closes the card; the More menu's gives the focus back to its message
 function onKey(event) {
   if (event.key !== 'Escape' || !card) return
   const { via, id } = card
@@ -208,7 +192,7 @@ function fill() {
     () => brokenItem('div', 'who__group')
   )
   if (body) {
-    body.replaceChildren(...groups) // its scroll and focus stay
+    body.replaceChildren(...groups)
     return
   }
   const scrolled = element.querySelector('.who__people')?.scrollTop || 0
@@ -269,8 +253,6 @@ function person(room, key) {
   )
 }
 
-// Above the row (below it when there’s no room), centred on the chip, inside the list; it
-// goes once its row scrolls out of the list
 function place() {
   if (!card || !card.anchor.isConnected) return
   const { element, anchor } = card
@@ -280,7 +262,6 @@ function place() {
   const at = anchor.getBoundingClientRect()
   const width = element.offsetWidth
   const height = element.offsetHeight
-  // over the messages, not the sidebar, when the list is wide enough
   const min = Math.max(8, view.left + 8)
   const max = Math.min(window.innerWidth, view.right) - width - 8
   const left = Math.max(8, Math.min(Math.max(min, at.left + at.width / 2 - width / 2), max))

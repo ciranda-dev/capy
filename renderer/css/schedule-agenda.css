@@ -1,7 +1,3 @@
-/* Scheduled meetings: the card in the room, the reminder, the call's Agenda tab and the notes' agenda */
-
-/* ---------- A meeting in the room's messages ---------- */
-
 .meeting-card {
   display: flex;
   justify-content: center;
@@ -103,12 +99,10 @@
   color: var(--text-4);
 }
 
-/* Cancelled and Changed are the standard's chips */
 .meeting-card__pill {
   flex: none;
 }
 
-/* The card's foot is the standard's .actions, under the text past the mark */
 .meeting-card__actions {
   gap: 8px;
   margin-block: 10px 0;
@@ -125,9 +119,6 @@
   color: var(--text-4);
 }
 
-/* ---------- The reminder banner ---------- */
-
-/* A strip floating over the top of the pane, so what is under it doesn't move down when it comes */
 .reminder {
   position: absolute;
   top: 0;
@@ -186,13 +177,10 @@
   text-overflow: ellipsis;
 }
 
-/* Join and Dismiss are the standard's small buttons */
 .reminder__join,
 .reminder__close {
   flex: none;
 }
-
-/* ---------- The call's Agenda tab ---------- */
 
 .call__meeting {
   color: var(--text-3);
@@ -337,7 +325,6 @@
   background: var(--surface-2);
 }
 
-/* An item's Done is the standard's .check (aria-checked) */
 .agenda-list__title {
   flex: 1;
   min-width: 0;
@@ -374,13 +361,10 @@
   gap: 6px;
 }
 
-/* The field and its + are the standard's .input and .btn.btn--icon, one height */
 .agenda-add__input {
   flex: 1;
   min-width: 0;
 }
-
-/* ---------- The notes: how the agenda went ---------- */
 
 .notes-agenda__count {
   margin-inline-start: 10px;
@@ -472,8 +456,6 @@
   background: var(--warning-soft);
   border-radius: var(--radius-pill);
 }
-
-/* ---------- Settings ---------- */
 
 .set-select {
   min-width: 200px;

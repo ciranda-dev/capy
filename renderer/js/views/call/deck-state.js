@@ -1,8 +1,5 @@
-// What one person sees of a presentation, as plain data. The presenter's page is `shared` (from the worker's
-// view); a person looks at `page`, the shared one while they follow it ("follow me") and anything else once they
-// look ahead or back. The presenter always sees the page they present.
-export const LOOK_AHEAD = 2 // pages asked for in advance, beyond the one on screen
-export const KEEP = 40 // pages a device keeps as pictures
+export const LOOK_AHEAD = 2
+export const KEEP = 40
 
 export function begin(view) {
   return {
@@ -15,7 +12,6 @@ export function begin(view) {
   }
 }
 
-// The worker's view changed: the same presentation moved, or a new one
 export function sync(state, view) {
   if (!state || state.deck !== view.deck) return begin(view)
   const next = { ...state, pages: view.pages, shared: view.page, mine: view.mine }
@@ -25,8 +21,6 @@ export function sync(state, view) {
   return next
 }
 
-// A step back or forward (-1, +1) or a jump to a page. For the presenter this is the shared page
-// and `go` says so; for anyone else it only moves what they look at
 export function turn(state, page) {
   const to = clamp(page, state.pages)
   if (state.mine) {
@@ -35,12 +29,10 @@ export function turn(state, page) {
   return { state: { ...state, page: to, following: to === state.shared }, go: null }
 }
 
-// Back to the presenter's page
 export function back(state) {
   return { ...state, page: state.shared, following: true }
 }
 
-// The pages to have, the one on screen first: what a person asks the presenter for
 export function wanted(state, has) {
   const order = [state.page, state.shared]
   for (let i = 1; i <= LOOK_AHEAD; i++) order.push(state.page + i)
@@ -57,7 +49,6 @@ function clamp(page, pages) {
   return Math.min(Math.max(1, Math.round(page)), pages)
 }
 
-// Pictures by page, the least recently used dropped past `limit`; `drop(value)` frees one
 export function createCache(limit = KEEP, drop = () => {}) {
   const map = new Map()
   return {
@@ -65,7 +56,7 @@ export function createCache(limit = KEEP, drop = () => {}) {
       const value = map.get(page)
       if (value === undefined) return undefined
       map.delete(page)
-      map.set(page, value) // the newest
+      map.set(page, value)
       return value
     },
     has: (page) => map.has(page),

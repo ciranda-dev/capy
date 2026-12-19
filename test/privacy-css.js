@@ -2,7 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/css/privacy.css: the rules for an avatar that is a picture
 const CSS = fs
   .readFileSync(path.join(__dirname, '..', 'renderer', 'css', 'privacy.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -52,7 +51,6 @@ test('privacy.css: Settings → Profile’s fields blur until the pointer or the
   t.ok(/color\s*:\s*transparent/.test(field.body), 'the words are not drawn')
   t.ok(/text-shadow\s*:/.test(field.body), 'their shape is')
   t.ok(/user-select\s*:\s*none/.test(field.body), 'and nothing of them is selected')
-  // (the rule's list read whole: its :is() holds a comma of its own)
   const beside = RULES.find((rule) =>
     rule.selectors
       .join(', ')
@@ -82,7 +80,6 @@ test('privacy.css: Settings → Profile’s fields blur until the pointer or the
   )
 })
 
-// renderer/css/call-stage.css: the tile's name is its words and its icon side by side
 const CALL_CSS = fs
   .readFileSync(path.join(__dirname, '..', 'renderer', 'css', 'call-stage.css'), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')

@@ -1,8 +1,3 @@
-// The whole renderer (renderer/app.js and every view it mounts) booted in Node on the fake DOM,
-// with the worker's pipe in the test's hands: `frame(message)` goes the real way in (bridge →
-// bus.js → each view's listener), as JSON bytes, exactly as the worker's frames do. The renderer
-// is plain ES modules in a CommonJS package, so its files are copied once into a temporary
-// directory marked as modules and imported from there.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -38,7 +33,7 @@ async function boot() {
   copyScripts(RENDERER, dir)
   fs.writeFileSync(path.join(dir, 'package.json'), '{ "type": "module" }')
   const url = (file) => pathToFileURL(path.join(dir, file)).href
-  const alive = dom.realTimers.setInterval(() => {}, 1000) // the views' timers are unref'd
+  const alive = dom.realTimers.setInterval(() => {}, 1000)
   await import(url('app.js'))
 
   const encoder = new TextEncoder()

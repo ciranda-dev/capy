@@ -1,11 +1,3 @@
-// In the call: ana (the room's owner) and bruno in a call with the speech files as their
-// microphones. The side panel's Messages both ways, with the unread dot, and the same messages in
-// the room's own view; a reaction each way; bruno's hand first in line (he sees it in his call's
-// header and on the Reactions button), lowered by ana; ana mutes bruno (he's told, and unmutes
-// himself) and takes him out of the call (he's told he can join the next one, ana once he's out;
-// joining that call again is refused, and once ana has left it and started a new one he's back in
-// that); captions of both speakers on both apps, and on bruno's, with "Translate captions to"
-// Português, ana's English in Portuguese (QVAC's Bergamot model, on this computer)
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -15,7 +7,6 @@ const ROOM = (h) => `In call ${h.tag}`
 const FROM_BRUNO = 'Bruno here, from the call panel'
 const FROM_ANA = 'Ana answering from the call panel'
 const FILE_NAME = 'dataset.bin'
-// The room header's Call pill while a call is on in the room: green, Join call
 const JOIN = '#pane-chat .chat-header button.join-call:not([hidden])'
 
 module.exports = {
@@ -35,7 +26,6 @@ module.exports = {
         'bruno is in the room'
       )
 
-      // A file in the room, to see how the call's Messages shows one
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-incall-'))
       fs.writeFileSync(path.join(dir, FILE_NAME), crypto.randomBytes(64 * 1024))
       await pair.drop(h, '#pane-chat .chat-main', [path.join(dir, FILE_NAME)])
@@ -62,7 +52,6 @@ module.exports = {
       await call.untilTiles(2, 'bruno in the call', 120000)
       h.check(true, 'bruno joined the call')
 
-      // Messages: bruno's comes while the panel shows Insights, so a dot says so
       await h.untilFile('b-sent')
       await h.expect(
         () =>
@@ -82,7 +71,6 @@ module.exports = {
       await h.shot('call-messages-fresh')
       await sendInPanel(h, FROM_ANA)
       await h.shot('call-messages')
-      // The same, in the light theme, right to left, and with a draft of three lines
       await h.js(() => (document.documentElement.dataset.theme = 'light'))
       await h.sleep(400)
       await h.shot('call-messages-light')
@@ -106,7 +94,6 @@ module.exports = {
       h.signal('a-sent')
       await inRoomView(h, call)
 
-      // Reactions: bruno's 🎉 floats up here, then ana's 👏 goes to him
       await h.untilFile('b-msgs-done')
       h.signal('a-watching')
       await h.untilFile('b-reacted')
@@ -119,7 +106,6 @@ module.exports = {
       await react(h, '👏')
       h.signal('a-reacted')
 
-      // Raised hands: bruno's is first in line, rings here, and ana lowers it as the owner
       await h.listenTones()
       const handSince = Date.now()
       await h.untilFile('b-hand')
@@ -151,7 +137,6 @@ module.exports = {
       )
       h.signal('a-lowered')
 
-      // Mute: bruno is muted (and told); nothing of his voice comes until he unmutes
       await h.untilFile('b-hand-done')
       await call.ownerAction('Bruno', 'Mute')
       await h.untilFile('b-muted')
@@ -168,8 +153,6 @@ module.exports = {
       )
       h.check(true, "bruno's voice comes again once he unmuted")
 
-      // Remove from call: bruno is out of this call, here once his tile goes, and a join of
-      // it is refused; the next call is a new one, which he joins
       await call.ownerAction('Bruno', 'Remove from call')
       await call.untilTiles(1, 'bruno out of the call', 30000)
       h.check(true, 'bruno is out of the call')
@@ -181,7 +164,6 @@ module.exports = {
       await h.untilFile('b-refused', 180000)
       await h.sleep(2000)
       h.check((await call.tiles()) === 1, 'his join of this call let nothing in: still alone')
-      // This call ends with ana's leaving it (nobody else is in it); she starts the next one
       await h.leaveCall()
       await h.untilFile('b-saw-end', 120000)
       await call.start()
@@ -190,7 +172,6 @@ module.exports = {
       await call.untilTiles(2, 'bruno back in the new call', 60000)
       h.check(true, 'bruno is back, in the next call')
 
-      // Captions: both speakers, here
       await expectCaption(h, /Ana .*\(you\)/, 'my own sentences are captioned', 300000)
       await expectCaption(h, /^Bruno/, "bruno's sentences are captioned here", 300000)
       h.signal('a-done')
@@ -203,7 +184,6 @@ module.exports = {
       await h.signUp(`Bruno ${h.tag}`, { look: 2 })
       await h.joinRoom(await h.untilFile('invite'), ROOM(h))
 
-      // Captions on this app come in Portuguese
       await settings.open('Notes & AI')
       await settings.select('Translate captions to', 'pt')
       h.check((await settings.stored()).captionLanguage === 'pt', 'translate captions to Português')
@@ -230,7 +210,6 @@ module.exports = {
         "no owner's menu here: the room is ana's"
       )
 
-      // Messages: send from the panel, then back to Insights to see the dot for ana's answer
       await call.tab('messages')
       await sendInPanel(h, FROM_BRUNO)
       await call.tab('insights')
@@ -249,7 +228,6 @@ module.exports = {
       await inRoomView(h, call)
       h.signal('b-msgs-done')
 
-      // Reactions
       await h.untilFile('a-watching')
       await react(h, '🎉')
       h.signal('b-reacted')
@@ -261,7 +239,6 @@ module.exports = {
         30000
       )
 
-      // Raise my hand (I hear it too); ana lowers it
       await h.listenTones()
       const handSince = Date.now()
       await h.clickSelector('#pane .call__react')
@@ -270,7 +247,6 @@ module.exports = {
         () => document.querySelector('#pane .call__react')?.classList.contains('is-on'),
         'my hand is up'
       )
-      // 13: where I see my own hand: the header's chip with my place and Lower, and the button
       const mine = await h.expect(() => {
         const chip = document.querySelector('#pane .call__header .call-myhand')
         if (!chip) return null
@@ -296,7 +272,6 @@ module.exports = {
       )
       h.signal('b-hand-done')
 
-      // Muted by ana: told, then I unmute
       await call.expectToast('muted you', 'told that ana muted me', 60000)
       await h.expect(
         () => document.querySelector('#pane .call__mic')?.getAttribute('aria-label') === 'Unmute',
@@ -311,8 +286,6 @@ module.exports = {
       )
       h.signal('b-unmuted')
 
-      // Taken out of the call: told that the next one is mine to join, and back to the room
-      // with its Join
       await call.expectToast(
         'Ana.* took you out of this call\\. You can join the next one',
         'told that ana took me out, and that I can join the next call',
@@ -325,7 +298,6 @@ module.exports = {
         "out of the call, the room's Join shows",
         { args: [JOIN] }
       )
-      // Joining that same call again is refused, with the reason, and leaves me in the room
       await h.untilFile('b-out-seen')
       await h.clickSelector(JOIN)
       await call.lobbyReady()
@@ -344,7 +316,6 @@ module.exports = {
         { args: [JOIN] }
       )
       h.signal('b-refused')
-      // Ana leaves it, so it is over; the next call she starts is a new one, which I join
       await h.expect(
         (join) => !document.querySelector(join),
         'the call is over: no Join in the room’s header',
@@ -360,7 +331,6 @@ module.exports = {
       h.check(true, 'joined the next call after being taken out of the last one')
       h.signal('b-back')
 
-      // Captions: both speakers here, and ana's English in Portuguese
       await expectCaption(h, /Bruno .*\(you\)/, 'my own sentences are captioned', 300000)
       await expectCaption(h, /^Ana/, "ana's sentences are captioned here", 300000)
       const line = await h.expect(
@@ -384,7 +354,6 @@ module.exports = {
   }
 }
 
-// Sends from the call panel's Messages composer
 async function sendInPanel(h, text) {
   await h.type('#pane .call-msgs__input', text)
   await h.js(() => document.querySelector('#pane .call-msgs__composer').requestSubmit())
@@ -402,7 +371,6 @@ function expectPanelMessage(h, text, what) {
   )
 }
 
-// The room's own view has both messages; then back to the call from the sidebar's dock
 async function inRoomView(h, call) {
   await h.clickSelector('#pane .call-msgs__open')
   await h.until(() => document.getElementById('pane')?.dataset.pane === 'chat', 'the room view')
@@ -415,7 +383,6 @@ async function inRoomView(h, call) {
   await call.inCall()
 }
 
-// A reaction from the bar above the reactions button; the bar closes after
 async function react(h, emoji) {
   await h.clickSelector('#pane .call__react')
   await h.until(
@@ -433,7 +400,6 @@ async function react(h, emoji) {
   h.check(true, `sent ${emoji}`)
 }
 
-// A caption line by whose it is (the name over it), recorded since call.record()
 function expectCaption(h, who, what, ms) {
   return h.expect(
     (src) => (window.__e2e.captions || []).some((c) => new RegExp(src).test(c.who) && c.text),
@@ -442,7 +408,6 @@ function expectCaption(h, who, what, ms) {
   )
 }
 
-// The hand-up bells (media/tones.js: C6 then E6) played since `since`
 async function bells(h, since, what) {
   await h.poll(
     async () => {

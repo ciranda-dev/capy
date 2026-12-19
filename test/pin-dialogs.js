@@ -1,10 +1,3 @@
-// The PIN lock's screens, the whole renderer booted on the fake DOM (helpers/boot-app.js) with
-// main's side played by electron/pin.js itself (a fast stand-in hash): the lock screen covers the
-// window before the rooms show, a wrong PIN says the tries left and a wait dims the cells, the
-// right one opens Capy; Settings' Set a PIN asks twice and a mismatch starts again; Remove PIN asks
-// for the current one; and a computer without Touch ID keeps that segment in place, dimmed. Touch
-// ID first, the PIN after "Use PIN instead"; "Forgot your PIN?" needs proof, and the lock goes only
-// on main's word
 const test = require('brittle')
 const crypto = require('crypto')
 const path = require('path')
@@ -21,7 +14,6 @@ function fakeKdf() {
     )
 }
 
-// Main's handlers, as electron/shell.js wires them, on a real record in a temporary folder
 async function fakeMain(t, { touch = false } = {}) {
   const pin = require('../electron/pin')
   const dir = await t.tmp()
@@ -63,7 +55,7 @@ async function fakeMain(t, { touch = false } = {}) {
 }
 
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -73,7 +65,6 @@ async function booted(t) {
     console.log = quiet
     app.close()
   })
-  // The fake <dialog> closes without its event: the real one fires 'close'
   const proto = Object.getPrototypeOf(document.createElement('dialog'))
   const close = proto.close
   proto.close = function () {
@@ -85,7 +76,6 @@ async function booted(t) {
   return app
 }
 
-// Typing into the one real input, as a keyboard or a paste does
 async function type(app, input, text) {
   input.value = text
   input.dispatchEvent(new Event('input'))
@@ -113,7 +103,6 @@ test(
     t.ok(main.locked, 'main was told the window is locked first')
     t.not(document.getElementById('app').dataset.view, 'main', 'the rooms are not shown')
     t.is(lock.querySelector('.lock__title').textContent, 'Capy is locked')
-    // Touch ID first: the system's sheet was asked at once, and no PIN cells meanwhile
     t.is(main.touched, 1, 'the system asked for the finger by itself')
     t.is(lock.querySelector('.lock__sub').textContent, 'Touch ID to open')
     t.is(lock.querySelectorAll('.pin__cell').length, 0, 'no PIN cells beside Touch ID')
@@ -164,7 +153,6 @@ test(
     t.is(lineOf(lock), 'Try again in 30 seconds')
     t.is(lock.querySelector('.pin__line b').textContent, '30 seconds', 'the time in bold')
 
-    // The wait over (main says so), the right PIN opens Capy
     await main.store.forget()
     await main.store.set(RIGHT)
     input.disabled = false
@@ -250,7 +238,6 @@ test(
       inputs.every((input) => input.value === ''),
       'and leave the page at once'
     )
-    // Wrong words: one sentence
     app.frame({
       type: 'error',
       request: 'pin-reset-words',
@@ -262,7 +249,6 @@ test(
       'Those words don’t open this account. Check the order and the spelling.'
     )
     t.ok(document.querySelector('.lock'), 'still locked: the window alone can’t open it')
-    // Main forgot the PIN on the worker's word, and says so: the lock goes, Choose a new PIN
     app.ipc.command({ type: 'pin-reset', why: 'proof' })
     await app.settle(60)
     t.absent(document.querySelector('.lock'), 'the lock is gone')
@@ -329,7 +315,7 @@ test(
     await main.store.set(RIGHT)
     const settings = await app.load('js/settings.js')
     const ROOM = '7'.repeat(32)
-    settings.set('lastRoom', ROOM) // the room the window had open before it loaded again
+    settings.set('lastRoom', ROOM)
     const reads = () =>
       app.ipc.sent
         .filter(({ data }) => typeof data === 'string' && data.startsWith('{'))
@@ -343,7 +329,6 @@ test(
     await app.settle(60)
     const lock = document.querySelector('.lock')
     const input = lock.querySelector('.pin__input')
-    // The worker tells the window about the rooms while it is locked (a reload, or a start)
     app.frame({
       type: 'rooms',
       rooms: [{ id: ROOM, name: 'Locked room', invite: 'i'.repeat(106), info: { at: 1 } }]
@@ -473,7 +458,6 @@ test(
     t.is(main.removed, 1)
     t.absent((await main.store.status()).set, 'gone from main')
 
-    // Cancel answers no and sets nothing
     const cancelled = pinDialog('set')
     await app.settle(10)
     dialog = document.querySelector('dialog.pin-dialog')
@@ -549,7 +533,6 @@ test(
     t.is(picked(), 'touchid')
     const dialog = () => document.querySelector('dialog.pin-dialog')
 
-    // Touch ID → Off: the finger first; cancelled, the lock stays
     main.touched = 0
     main.finger = false
     options[0].click()
@@ -563,7 +546,6 @@ test(
     t.is(main.touched, 2)
     t.is(picked(), 'off', 'the finger: off')
 
-    // Touch ID → PIN: the finger before the PIN is asked at all
     settings.setLock('touchid')
     await rows.refresh()
     main.finger = false
@@ -577,7 +559,6 @@ test(
     await app.settle(30)
     t.is(main.touched, 4)
     t.ok(dialog(), 'then Set a PIN')
-    // ...whose Cancel leaves Touch ID in place
     ;[...dialog().querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click()
     await app.settle(30)
     t.is(picked(), 'touchid', 'cancelled: still Touch ID')
@@ -592,7 +573,6 @@ test(
     t.is(picked(), 'pin', 'the PIN, once set')
     t.alike(main.set, [RIGHT])
 
-    // PIN → Off and PIN → Touch ID: the PIN first, in main; a cancel changes nothing
     const touched = main.touched
     options[0].click()
     await app.settle(30)
@@ -635,7 +615,6 @@ test(
       keeperText('linux', true),
       'Your system may ask to unlock the password keyring so Capy can keep the PIN. That is normal.'
     )
-    // Linux with no keyring (basic_text): main says so, and the line says what Settings says
     globalThis.bridge.platform = 'linux'
     globalThis.bridge.pinStatus = () =>
       Promise.resolve({ set: false, broken: false, waitMs: 0, left: 5, keychain: false })

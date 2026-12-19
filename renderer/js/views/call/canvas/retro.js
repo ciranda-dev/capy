@@ -1,6 +1,3 @@
-// The retro's round, over the top of the board while the board has one: notes stay on each device
-// until everyone is ready, or a countdown anyone starts runs out; then every device shows them all
-// at once. Nobody runs it
 import { LOOK_COLORS, colorOf } from './model.js'
 import {
   DOTS,
@@ -18,11 +15,9 @@ import { t } from '../../../i18n.js'
 import { el } from './ui.js'
 import { clockOf } from './chrome.js'
 
-const REVEAL_WAIT = 4000 // ms a revealed retro waits for everyone's notes before tidying them
-const COUNTDOWNS = [1, 2, 3, 5] // minutes a retro's countdown can run
+const REVEAL_WAIT = 4000
+const COUNTDOWNS = [1, 2, 3, 5]
 
-// people() → the keys of everyone in the call, who all have to be ready; publish() sends your
-// notes once they show; repaint() draws every element again
 export function createRetro({
   me,
   who,
@@ -40,12 +35,10 @@ export function createRetro({
   publish,
   repaint
 }) {
-  let revealedAt = 0 // when this device saw the retro's notes shown, for the tidy-up
+  let revealedAt = 0
   let laidOut = false
   const retroBar = el('div', 'cv-retro')
   retroBar.hidden = true
-  // It sits top left, where the problem and the pieces are: while it shows, they
-  // move down by its height, so neither covers the other
   if (typeof window.ResizeObserver === 'function') {
     new window.ResizeObserver(
       safely(() => {
@@ -87,12 +80,9 @@ export function createRetro({
     settle([RETRO])
   }
 
-  // Every 250 ms: say how many notes you wrote, show them all when it's time, then put yours
-  // in their place
   function retroTick() {
     const state = retroState()
     if (!state || readOnly) return
-    // On a board someone else locked, your notes wait here until it's unlocked
     if (lockedOut()) return paintRetro()
     const { data } = state
     if (!data.revealed) {
@@ -107,7 +97,6 @@ export function createRetro({
       paintRetro()
       return
     }
-    // Shown: your notes go out, and once everyone's are here, each device tidies its own
     if (publish()) repaint()
     if (!revealedAt) revealedAt = Date.now()
     if (!laidOut) {
@@ -124,8 +113,6 @@ export function createRetro({
     paintRetro()
   }
 
-  // The retro's notes in a grid in each column, in one order on every device; each device
-  // moves only the notes it wrote, so nothing is said twice
   function tidy(all = false) {
     const list = ordered().map(({ id, data }) => ({ id, data, by: elements.get(id).by }))
     const columns = list.filter((item) => item.data.type === 'frame' && item.data.column)
@@ -177,7 +164,6 @@ export function createRetro({
     }
     head.append(status)
     const peopleRow = el('div', 'cv-retro__people')
-    // one person's chip that can't be drawn is a note in its place, the others still show
     const chips = each(
       inCall,
       (k) => {
@@ -210,7 +196,6 @@ export function createRetro({
     const actions = el('div', 'actions actions--tight cv-retro__actions')
     if (!data.revealed && !readOnly) {
       const mine = ready.get(me.key)?.ready
-      // lit (aria-pressed) while you are ready: a toggle, pressed again to write on
       const readyButton = el(
         'button',
         'btn btn--sm btn--primary cv-retro__ready',

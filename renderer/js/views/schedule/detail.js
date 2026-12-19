@@ -1,8 +1,3 @@
-// One occurrence of a meeting, in full: when (yours, and the organizer's zone when it differs), how
-// it repeats, the description, the agenda with its minutes and owners, who's going, and what you
-// can do: answer, join, add it to your calendar, copy it, and, for the organizer or the room's
-// owner, change or cancel it. Opened from Upcoming, a card in the room or the chip in the room's
-// header.
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
 import { toast } from '../../ui/toast.js'
@@ -46,12 +41,8 @@ const ANSWERS = liveWords(() => [
   ['no', t("Can't")]
 ])
 
-// ---- What a peer's meeting may look like. The worker's occurrences and meetings come from signed
-// records of other people's apps: every field is read as the type it should be, and one that
-// isn't a meeting at all throws, so whoever draws it can put a line saying so in its place.
-
-const FIRST_TIME = 0 // 1970 …
-const LAST_TIME = 253402300799000 // … to the end of 9999: the times a date can say
+const FIRST_TIME = 0
+const LAST_TIME = 253402300799000
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 function validTime(value) {
@@ -74,7 +65,6 @@ function agendaEntries(raw) {
   })
 }
 
-// An occurrence (as `upcoming` lists them) as this app can trust it, or a throw
 export function saneItem(raw) {
   if (!raw || typeof raw !== 'object') throw new TypeError('a meeting is not an object')
   const start = validTime(raw.start)
@@ -82,7 +72,6 @@ export function saneItem(raw) {
   const rsvps = {}
   if (raw.rsvps && typeof raw.rsvps === 'object' && !Array.isArray(raw.rsvps)) {
     for (const [key, value] of Object.entries(raw.rsvps).slice(0, 1000)) {
-      // an answer this app doesn't know is no answer
       if (value === 'yes' || value === 'maybe' || value === 'no') {
         Object.defineProperty(rsvps, key.slice(0, 300), {
           value,
@@ -115,7 +104,6 @@ export function saneItem(raw) {
   }
 }
 
-// A meeting (the series) as this app can trust it, or a throw
 export function saneMeeting(raw) {
   if (!raw || typeof raw !== 'object') throw new TypeError('a meeting is not an object')
   const repeat = raw.repeat && typeof raw.repeat === 'object' ? raw.repeat : {}
@@ -137,18 +125,15 @@ export function saneMeeting(raw) {
   }
 }
 
-// Every occurrence that is one: a record that isn't is left out (and reported)
 export function saneItems() {
   return each(upcomingItems(), saneItem)
 }
 
-// A room's meeting by id, as this app can trust it, or null
 export function meetingFor(roomId, meetingId) {
   const found = listOf(roomMeetings(roomId)).find((meeting) => meeting?.id === meetingId)
   return found ? attempt(() => saneMeeting(found), null) : null
 }
 
-// One person's face for a list (a name and a look a peer chose, read as text and a number)
 export function faceOf(roomId, key, size) {
   return attempt(() => {
     const who = person(roomId, textOf(key, 300))
@@ -161,7 +146,6 @@ export function faceOf(roomId, key, size) {
   }, null)
 }
 
-// A name for a list: "You", the person's name or #tag
 function whoName(roomId, key) {
   const who = person(roomId, textOf(key, 300))
   return who.me ? t('You') : textOf(who.name, 100) || '#' + textOf(who.tag, 20)
@@ -172,7 +156,6 @@ export function openDetail(raw) {
   try {
     item = saneItem(raw)
   } catch (err) {
-    // not a meeting this app can show: say so, with a way out
     report(err)
     const gone = new Modal({ label: t("This part couldn't be shown.") })
     const close = h('button', { type: 'button', class: 'btn btn--quiet' }, t('Close'))
@@ -195,7 +178,6 @@ export function openDetail(raw) {
   })
   modal.open(...render())
 
-  // The dialog always shows something: its parts, or a line saying one couldn't be shown
   function render() {
     try {
       return draw()
@@ -248,7 +230,6 @@ export function openDetail(raw) {
         )
       )
     }
-    // a meeting made from proposed times says so, the times in its tooltip
     const fromProposal = attempt(() => pickedFrom(current.roomId, current.meetingId), null)
     if (fromProposal) {
       head.append(
@@ -294,12 +275,8 @@ export function openDetail(raw) {
     if (current.agenda.length) body.append(attempt(() => agendaList(current), null) || broken())
     body.append(attempt(() => peopleOf(current), null) || broken())
 
-    // the dialog's foot (.actions): your answer at the start, the rest at the end with Join, the
-    // one that starts the call, last
     const actions = h('div', { class: 'actions sched-detail__actions' })
     if (!current.cancelled) actions.append(h('div', { class: 'actions__start' }, rsvp(current)))
-    // one More for the rest: the details on the clipboard, the calendar file and, for the
-    // organizer, Edit and Cancel. Join is the one primary, Prepare me beside it
     const more = h(
       'button',
       {
@@ -332,7 +309,6 @@ export function openDetail(raw) {
     actions.append(more)
     const checkin = attempt(() => (offers(current) ? checkinButton(current) : null), null)
     if (checkin) actions.append(checkin)
-    // the last time, what is open and what came since, before the meeting
     if (attempt(() => canPrepare(current), false)) {
       const prepare = h(
         'button',
@@ -350,7 +326,6 @@ export function openDetail(raw) {
       )
       actions.append(prepare)
     }
-    // Ask to join while the room's switch holds you; none in the minute after a denial
     const word = joinable(current, now) ? joinLabel(current.roomId, t('Join')) : null
     if (word !== null) {
       const go = h(
@@ -373,8 +348,6 @@ export function openDetail(raw) {
   }
 }
 
-// Going / Maybe / Can't, yours, on this occurrence. In a room this device can't write in yet,
-// they're off and say why, instead of failing when clicked
 export function rsvp(raw, { compact = false } = {}) {
   let item
   try {
@@ -384,8 +357,6 @@ export function rsvp(raw, { compact = false } = {}) {
     return brokenItem('div', 'sched-rsvp')
   }
   const locked = lockedOut(item.roomId)
-  // a choice of three with one on (.seg): the one picked says it by its fill, with no mark of its
-  // own, so the three keep their widths whichever is picked
   const group = h('div', {
     class: 'seg sched-rsvp' + (compact ? ' sched-rsvp--compact' : ''),
     role: 'radiogroup',
@@ -427,7 +398,6 @@ export function calendarMenu(anchor, raw, meeting) {
   })
 }
 
-// The calendar file (every one or only this one of a repeating meeting) and the details copied
 function calendarEntries(item, meeting) {
   const save = (occurrence) => () => {
     saveIcs(item.roomId, item.meetingId, occurrence, item.title).catch((err) => {
@@ -560,8 +530,6 @@ function peopleOf(item) {
   return section
 }
 
-// The organizer's actions from elsewhere (a row's menu): details, edit, cancel, and the calendar's
-// (a row has one More)
 export function manageMenu(anchor, raw) {
   attempt(() => {
     const item = saneItem(raw)
@@ -580,7 +548,6 @@ export function manageMenu(anchor, raw) {
   })
 }
 
-// Edit and Cancel, for the meeting's organizer only, after a line
 function manageEntries(item, meeting, { edit }) {
   const entries = []
   if (meeting?.canEdit) {

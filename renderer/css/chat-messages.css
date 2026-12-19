@@ -1,4 +1,3 @@
-/* Messages */
 .messages-wrap {
   position: relative;
   flex: 1;
@@ -14,10 +13,9 @@
   padding: 20px 40px 16px;
   list-style: none;
   overflow-y: auto;
-  overflow-anchor: none; /* the chat keeps its own scroll position */
+  overflow-anchor: none;
 }
 
-/* few messages sit at the bottom, like every chat */
 .messages > :first-child {
   margin-top: auto;
 }
@@ -157,7 +155,6 @@
   border-color: transparent;
 }
 
-/* On your own bubble (the accent itself) the standard's controls take the bubble's ink */
 .bubble--mine .btn--primary {
   --_bg: var(--on-accent);
   --_bg-hover: color-mix(in oklab, var(--on-accent) 82%, var(--accent-light));
@@ -201,10 +198,9 @@
   color: var(--text-4);
   white-space: nowrap;
   vertical-align: 1px;
-  user-select: none; /* a selection of the words doesn't take the time along */
+  user-select: none;
 }
 
-/* A deleted message, or one whose key hasn't come yet: a quiet outline, same for anyone's */
 .bubble--gone,
 .bubble--mine.bubble--gone {
   color: var(--text-4);
@@ -235,7 +231,6 @@
   color: var(--warning);
 }
 
-/* Edited: a word after the time, under the group, or at the end of a message; its title says when */
 .bubble__edited {
   font-size: 11px;
   color: var(--text-4);
@@ -254,7 +249,6 @@
   cursor: default;
 }
 
-/* A message's translation, made on this computer: under its words, on a hairline */
 .bubble__translation {
   display: grid;
   gap: 6px;
@@ -338,7 +332,7 @@
   gap: 6px;
   font-size: 11px;
   color: var(--text-4);
-  user-select: none; /* the time and Sent / Seen aren't part of what a selection copies */
+  user-select: none;
 }
 
 .group__status {
@@ -418,7 +412,6 @@
   color: var(--text);
 }
 
-/* When a secure room is erased, under its welcome */
 .empty-room__rule {
   max-width: 420px;
   margin-top: 4px;
@@ -436,7 +429,6 @@
       26px no-repeat;
 }
 
-/* Jump to latest floats over the messages, with the floating card's shadow to read over them */
 .jump {
   position: absolute;
   inset-inline-end: 40px;
@@ -444,12 +436,10 @@
   box-shadow: var(--shadow-pop);
 }
 
-/* The flood note above the composer (flooding.js): Remove and Dismiss in the note's line */
 .flood-note__actions {
   margin-top: 0;
 }
 
-/* A pinned message carries a small pin; jumping to one flashes it */
 .bubble--pinned {
   position: relative;
 }
@@ -497,7 +487,6 @@
   }
 }
 
-/* Where you came into a room that already had messages */
 .joined-divider {
   display: flex;
   align-items: center;
@@ -516,7 +505,6 @@
   background: var(--border-strong);
 }
 
-/* Hover toolbar on a bubble: small quiet icon buttons */
 .bubble-actions {
   position: absolute;
   z-index: 2;

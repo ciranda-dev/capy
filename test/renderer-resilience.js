@@ -2,11 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// "Nothing in the app may crash, freeze or leave a dead screen": the renderer's media code under
-// the failures that could end it for good (a throwing meter listener stopping the animation-frame
-// loop, a codec that closed after an error and was never rebuilt, a peer's bad frame). The renderer
-// is plain ES modules, so each file is read and evaluated here with its imports handed in, as
-// test/deck-state.js does, and the browser's classes are small fakes.
 const ROOT = path.join(__dirname, '..', 'renderer', 'js')
 
 function load(file, scope, names) {
@@ -24,14 +19,12 @@ function load(file, scope, names) {
 
 const tick = (ms = 5) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// What media/camera.js and media/voice.js import, the real modules (both pure)
 const GUARD = ['decodable', 'MAX_SIDE', 'MAX_VIDEO_QUEUE', 'MAX_AUDIO_QUEUE']
 const ADAPT = ['createPace', 'createRate', 'keyDue']
 function mediaImports() {
   return { ...load('media/guard.js', {}, GUARD), ...load('media/adapt.js', {}, ADAPT) }
 }
 
-// A clock the module reads as Date.now(): the rebuilds are at most one a second
 function fakeClock() {
   const clock = { now: 1e6 }
   clock.Date = class extends Date {
@@ -42,8 +35,6 @@ function fakeClock() {
   return clock
 }
 
-// A VP8 keyframe's first bytes, 640 × 360 (RFC 6386, 9.1), and an interframe's: what the guard
-// lets through to the decoder
 function vp8Key() {
   return new Uint8Array([0x10, 0, 0, 0x9d, 0x01, 0x2a, 0x80, 0x02, 0x68, 0x01])
 }
@@ -59,8 +50,6 @@ function spy() {
   fn.calls = []
   return fn
 }
-
-// ---- safe.js
 
 test('report says an error once per kind, and the helpers carry on', async (t) => {
   const seen = []
@@ -98,8 +87,6 @@ test('report says an error once per kind, and the helpers carry on', async (t) =
     globalThis.reportError = before
   }
 })
-
-// ---- media/mic.js
 
 test('the mic meter keeps going when its listener throws, and stops when asked', async (t) => {
   const frames = []
@@ -150,8 +137,6 @@ test('the mic meter keeps going when its listener throws, and stops when asked',
   t.is(frames.length, 0, 'a mic stopped from inside its own frame asks for no more')
 })
 
-// ---- media/camera.js: the players
-
 class FakeDecoder {
   constructor(init) {
     this.init = init
@@ -175,7 +160,7 @@ class FakeDecoder {
   }
 
   fail(err = new Error('decode failed')) {
-    this.state = 'closed' // what the browser does before it calls error
+    this.state = 'closed'
     this.init.error(err)
   }
 }
@@ -233,8 +218,6 @@ test('a camera decoder that errors is rebuilt on the same canvas, from the next 
   player.push('ana', 3, true, key)
   t.is(FakeDecoder.all[1].decoded.length, 1, 'the keyframe starts the new decoder')
 
-  // closed without an error callback (a close racing a frame): the next keyframe still recovers,
-  // but a decoder is made again at most once a second, however many broken frames come
   FakeDecoder.all[1].state = 'closed'
   t.execution(
     () => player.push('ana', 4, false, delta),
@@ -247,14 +230,12 @@ test('a camera decoder that errors is rebuilt on the same canvas, from the next 
   t.is(FakeDecoder.all.length, 3)
   t.is(FakeDecoder.all[2].decoded.length, 1, 'and the keyframe is decoded by the new one')
 
-  // a keyframe whose header says a size no app sends never reaches the decoder
   const huge = vp8Key()
   huge[6] = 0xff
-  huge[7] = 0x3f // 16383 wide
+  huge[7] = 0x3f
   player.push('ana', 7, true, huge)
   t.is(FakeDecoder.all[2].decoded.length, 1, 'an oversized keyframe is dropped')
 
-  // a frame the decoder refuses is reported, never thrown at the caller
   FakeDecoder.all[2].throws = true
   t.execution(() => player.push('ana', 8, true, key), 'a refused frame does not throw')
   t.is(reported.calls.length, 1, 'it is reported')
@@ -302,8 +283,6 @@ test('a camera encoder that errors is rebuilt, a bad frame costs only itself, an
         : new Promise((resolve) => waiting.push(resolve)),
     cancel: () => Promise.resolve()
   }
-  // Frames as a camera at 24 a second takes them (VideoFrame.timestamp, µs): the encoder takes at
-  // most the track's frame rate, by when each was taken (adapt.js createPace)
   let taken = 0
   const feed = async () => {
     taken += 41667
@@ -331,7 +310,6 @@ test('a camera encoder that errors is rebuilt, a bad frame costs only itself, an
   })
   const { startVideo } = load('media/camera.js', scope, ['startVideo'])
   const broken = spy()
-  // the camera reads a clone of the track it owns; ending it ends the stream
   const clone = {
     ended: false,
     stop() {
@@ -368,7 +346,6 @@ test('a camera encoder that errors is rebuilt, a bad frame costs only itself, an
   await feed()
   t.ok(encoders[last].encoded.length > 0, 'the loop went on to the next frame')
 
-  // errors again and again: given up on, and the caller is told
   for (let i = 0; i < 3; i++) {
     encoders[encoders.length - 1].fail()
     await feed()
@@ -377,8 +354,6 @@ test('a camera encoder that errors is rebuilt, a bad frame costs only itself, an
   t.ok(clone.ended, 'and its clone of the track ends, so no frame piles up unread')
   video.stop()
 })
-
-// ---- media/voice.js
 
 class FakeAudioDecoder extends FakeDecoder {}
 
@@ -458,7 +433,6 @@ test('a voice decoder that errors is rebuilt, and a bad packet costs only itself
   t.is(FakeAudioDecoder.all.length, 2, 'the next packet builds a new decoder')
   t.is(FakeAudioDecoder.all[1].decoded.length, 1, 'and is decoded by it')
 
-  // a flood of bad packets doesn't rebuild at every one: at most one new decoder a second
   FakeAudioDecoder.all[1].fail()
   player.push('ana', 3, 0, bytes)
   t.is(FakeAudioDecoder.all.length, 2, 'not rebuilt again within the second')
@@ -467,7 +441,6 @@ test('a voice decoder that errors is rebuilt, and a bad packet costs only itself
   t.is(FakeAudioDecoder.all.length, 3, 'a second later, a new one')
   t.is(FakeAudioDecoder.all[2].decoded.length, 1, 'which decodes')
 
-  // the output of a decode: an error in the consumer is reported and the audio data is closed
   const audio = {
     numberOfFrames: 960,
     closed: false,

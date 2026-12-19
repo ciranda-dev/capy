@@ -1,4 +1,3 @@
-// Words for files: what a message says in the room list, and each file's kind and badge.
 import { t } from '../../i18n.js'
 import { capyAsText } from '../../data/capy.js'
 import { plainText } from '../../code.js'
@@ -9,11 +8,9 @@ export const VIDEO = /^video\//
 export const AUDIO = /^audio\//
 export const GIF = 'image/gif'
 
-// What a message says in the room list and notifications: its caption, or for files
-// "📷 Photo", "🎬 Video", "📎 report.pdf", "📷 3 photos", "📎 4 files", "🎞️ GIF"
 export function textOf(message) {
   if (message.deleted) return t('Message deleted')
-  if (message.left) return t('left the room') // after the name of who left
+  if (message.left) return t('left the room')
   if (message.renamed !== undefined) {
     return t('renamed the room to {room}', { room: message.renamed })
   }
@@ -22,12 +19,12 @@ export function textOf(message) {
   if (message.asking === 'on') return t('turned on Ask to join for calls')
   if (message.asking !== undefined) return t('turned off Ask to join for calls')
   if (message.recordingRule !== undefined) return t('changed who can record calls')
-  if (message.locked) return t('New message') // its key hasn't come yet
+  if (message.locked) return t('New message')
   if (message.sticker) return 'Sticker · ' + message.text
   if (typeof message.poll?.question === 'string') {
     return t('Poll · {question}', { question: message.poll.question })
   }
-  const text = plainText(message.text || '', capyAsText) // code as what it says
+  const text = plainText(message.text || '', capyAsText)
   const files = message.files
   if (!files?.length) return text
   const gifs = files.filter((file) => file.type === GIF).length
@@ -74,7 +71,6 @@ const KINDS = [
   [/^(pptx?|key|odp)$/, 'slides']
 ]
 
-// A file's badge: what kind it is, in a few letters
 export function fileIcon(name, type) {
   const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : ''
   const kind = AUDIO.test(type)

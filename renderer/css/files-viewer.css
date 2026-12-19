@@ -1,8 +1,3 @@
-/* Files in the chat: the photo viewer, the drop overlay and files freed up here */
-
-/* ---- The viewer: photos full size */
-
-/* A native modal <dialog>, over any card or dialog open; dark in both themes, its colours its own */
 .viewer {
   --viewer-ink: #f4f1fb;
   --viewer-ink-2: rgba(244, 241, 251, 0.62);
@@ -61,7 +56,6 @@
   color: var(--viewer-ink-2);
 }
 
-/* The viewer's buttons are the standard's, with the dark theme's quiet tokens (a token scope, not a restyle) */
 .viewer {
   --btn-quiet-ink: #c9c3e2;
   --btn-quiet-ink-hover: var(--viewer-ink);
@@ -90,7 +84,6 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  /* One cell exactly the picture's box, so the photo fits by the smaller scale and a tall one isn't cut off */
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
 }
@@ -103,7 +96,6 @@
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
 }
 
-/* Zoom: only a transform, so nothing around it moves; zoomed, the box clips it clear of the bar and arrows */
 .viewer {
   --viewer-bleed: 76px;
 }
@@ -133,7 +125,6 @@
   cursor: grabbing;
 }
 
-/* The zoom toolbar: each tool off where it has nowhere to go; the bar keeps its height */
 .viewer__tools {
   flex: none;
   display: flex;
@@ -147,7 +138,6 @@
   border-radius: var(--radius-pill);
 }
 
-/* the level and 1:1 keep one width whatever they say (100%, 1600%), so nothing moves */
 .viewer__zoom {
   min-width: 64px;
   font-variant-numeric: tabular-nums;
@@ -157,13 +147,11 @@
   min-width: 40px;
 }
 
-/* At fit the level is only a reading, not something to press (the standard's disabled) */
 .viewer__tool:disabled,
 .viewer__zoom:disabled {
   cursor: default;
 }
 
-/* The first-time hint, under the toolbar (out of the flow, so nothing moves when it goes) */
 .viewer__hint {
   position: absolute;
   inset-block-start: 62px;
@@ -186,7 +174,6 @@
   display: none;
 }
 
-/* A line under the photo */
 .viewer__caption {
   flex: none;
   max-width: 80%;
@@ -202,7 +189,6 @@
   display: none;
 }
 
-/* A profile photo: square in a ring of the person's look, as large as the window allows; nothing to select or save */
 .viewer--profile {
   -webkit-user-select: none;
   user-select: none;
@@ -232,11 +218,10 @@
 
 .viewer--profile .viewer__picture {
   flex: 0 1 auto;
-  grid-template: none; /* its picture has a size of its own (below), the cell takes it */
+  grid-template: none;
 }
 
 .viewer--profile .viewer__img {
-  /* viewport units, not a percentage: the picture is as wide as its content, which is this */
   width: max(120px, min(720px, calc(100vh - 230px), calc(100vw - 128px)));
   height: auto;
   aspect-ratio: 1;
@@ -310,8 +295,6 @@
   inset-inline-end: 18px;
 }
 
-/* ---- Dropping files on the room */
-
 .chat-main {
   position: relative;
 }
@@ -381,7 +364,6 @@
   }
 }
 
-/* Files freed up on this device: their previews stay, the rest comes back when asked for */
 .files__removed {
   display: flex;
   align-items: center;
@@ -395,7 +377,6 @@
   border-radius: 10px;
 }
 
-/* Download again: a small button of the standard, its label as wide as Downloading… */
 .files__again {
   flex: none;
 }
@@ -406,7 +387,6 @@
   min-width: 260px;
 }
 
-/* What this device doesn't fetch by itself says what it is and how big, Download in Try again's place */
 .files-status[data-state='refused'] .files-status__text {
   white-space: normal;
 }

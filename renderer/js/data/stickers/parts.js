@@ -1,6 +1,3 @@
-// The pieces sticker art shares: the ink and colours of Capy's look (brand/ and
-// renderer/css/tokens.css) and the small drawings that sit around a face. The face itself is
-// data/capy-art.js's `capy`; a pack puts the two together.
 export const INK = 'stroke="#2a1850" stroke-width="1.6" fill="none" stroke-linecap="round"'
 export const SOFT_INK = 'stroke="#2a1850" stroke-width="1.1" fill="none" stroke-linecap="round"'
 export const PINK = '#ff6b9d'
@@ -11,7 +8,6 @@ export const SKY = '#6cc4ff'
 export const PURPLE = '#9b7cf0'
 export const WATER = '#c9e8ff'
 export const RED = '#e5484d'
-// A device's body: dark enough to be a device on the light face, and still seen on a dark theme
 const DEEP = '#5a3fa8'
 
 export const FROWN = `<path d="M13.6 25q2.4-2 4.8 0" ${INK} />`
@@ -21,7 +17,6 @@ export const OPEN = `<path d="M12.8 22.8h6.4a3.2 3.2 0 0 1-6.4 0z" fill="#2a1850
 export const PUCKER = `<ellipse cx="16" cy="23.6" rx="1.6" ry="1.3" fill="${PINK}" />`
 export const WAVY = `<path d="M13.2 24.4q1.4 1.2 2.8 0t2.8 0" stroke="#2a1850" stroke-width="1.3" fill="none" stroke-linecap="round" />`
 
-// A tear, from (x, y) down 2.4·r
 export const tear = (x, y, r = 1) =>
   `<path d="M${x} ${y}q${1.4 * r} ${2 * r} 0 ${2.4 * r}q-${1.4 * r}-${0.4 * r} 0-${2.4 * r}z" fill="${SKY}" opacity=".9" />`
 
@@ -46,7 +41,6 @@ export const PIZZA =
   `<rect x="20.4" y="18.4" width="10.8" height="2.6" rx="1.3" fill="#e0a458" stroke="#2a1850" stroke-width="1.1" />` +
   `<circle cx="24.6" cy="23.4" r="1.3" fill="${RED}" /><circle cx="27.6" cy="24.2" r="1.1" fill="${RED}" /><circle cx="25.9" cy="27.2" r=".9" fill="${RED}" />`
 
-// A star, centred at (x, y), r from its middle to a point
 export const star = (x, y, r, fill = HONEY) => {
   const n = (value) => Math.round(value * 100) / 100
   return `<path d="M${n(x)} ${n(y - r)}l${n(r * 0.28)} ${n(r * 0.62)} ${n(r * 0.67)} ${n(r * 0.1)}-${n(r * 0.49)} ${n(r * 0.46)} ${n(r * 0.16)} ${n(r * 0.67)}-${n(r * 0.62)}-${n(r * 0.35)}-${n(r * 0.62)} ${n(r * 0.35)} ${n(r * 0.16)}-${n(r * 0.67)}-${n(r * 0.49)}-${n(r * 0.46)} ${n(r * 0.67)}-${n(r * 0.1)}z" fill="${fill}" />`
@@ -97,14 +91,10 @@ export const LENS =
   `<circle cx="6.4" cy="6.4" r="4.4" fill="${WATER}" stroke="#2a1850" stroke-width="1.2" />` +
   `<path d="M9.8 9.8l4.4 4.4" stroke="#2a1850" stroke-width="1.6" stroke-linecap="round" />`
 
-// Hands. Capy's paw is a pale mitten with one ink outline all round it (the shapes are drawn
-// twice: fat in ink, then in the paw's colour on top), so fingers read as one shape, however small
 export const HAND = '#f1e8ff'
 export const mitten = (shapes) =>
   `<g fill="#2a1850" stroke="#2a1850" stroke-width="2.4" stroke-linejoin="round">${shapes}</g><g fill="${HAND}">${shapes}</g>`
 
-// An open hand, palm to you, its palm's centre at (x, y), turned and sized as told; flip -1
-// for the other hand (the thumb on the right)
 export const hand = (x, y, turn = 0, size = 1, flip = 1) =>
   `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size * flip} ${size})">` +
   mitten(
@@ -114,7 +104,6 @@ export const hand = (x, y, turn = 0, size = 1, flip = 1) =>
   ) +
   '</g>'
 
-// A fist with its thumb up; `down` turns it over and takes it up the cheek
 export const thumb = (down = false) =>
   `<g${down ? ' transform="translate(0 42) scale(1 -1)"' : ''}><g transform="translate(30 29) scale(.9) translate(-30 -29)">` +
   mitten(

@@ -1,17 +1,13 @@
-// Presenting a PDF in a call: the system's open dialog, in main. Nothing is read here: the PDF
-// worker (workers/pdf.js) checks the file and says why it can't present one.
 const path = require('path')
 const { dialog, ipcMain } = require('electron')
 
 let mainWindow = () => null
-let protecting = () => false // a secure room is on screen: nothing is presented
-let lastFolder = null // where the last PDF came from, this run: Electron's dialog forgets it
+let protecting = () => false
+let lastFolder = null
 
 function init({ getWindow, isProtecting = () => false }) {
   mainWindow = getWindow
   protecting = isProtecting
-  // { title, filter }: the dialog's words, in the window's language. Answers { ok, path, name } or
-  // { ok: false, reason: 'cancelled' | 'secure' | 'unreadable' }
   ipcMain.handle('pdf:pick', (evt, words) => {
     if (!fromMain(evt)) return { ok: false, reason: 'unreadable' }
     if (protecting()) return { ok: false, reason: 'secure' }
@@ -37,7 +33,6 @@ async function pick(words = {}) {
   const file = picked.filePaths[0]
   if (!path.isAbsolute(file)) return { ok: false, reason: 'unreadable' }
   lastFolder = path.dirname(file)
-  // a secure room may have come on screen while the dialog was open
   if (protecting()) return { ok: false, reason: 'secure' }
   return { ok: true, path: file, name: path.basename(file).replace(/\.pdf$/i, '') || 'PDF' }
 }

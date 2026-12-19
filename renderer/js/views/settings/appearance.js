@@ -1,6 +1,3 @@
-// Appearance: theme, accent and language, settings of this device (js/settings.js). The theme
-// and the accent apply at once (js/look.js), and so does a new language, in place
-// (js/language-switch.js), a call or a secure room going on through it.
 import * as settings from '../../settings.js'
 import { t, say, lang, wanted, arrowStep, LANGUAGES, liveWords, onLanguage } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
@@ -87,19 +84,14 @@ export function render(root) {
     accentName.textContent = ACCENTS[chosen] || ACCENTS[0]
   }
 
-  // Language: a card per language with its flag, the picked one ringed, "Match my computer" in
-  // the corner and a preview of a composer in the language and direction picked. A pick is In use
-  // at once: the page speaks it in place
   const auto = el('button', 'lang-auto')
   auto.type = 'button'
   auto.setAttribute('role', 'switch')
-  // the standard's switch in the pill, drawn: the pill is the button, the switch its picture
   const autoSwitch = el('span', 'switch')
   autoSwitch.setAttribute('aria-hidden', 'true')
   auto.append(el('span', 'lang-auto__label', t('Match my computer')), autoSwitch)
   auto.addEventListener('click', () => {
     if (settings.get('languageAuto')) {
-      // Off: stay with the language the computer gave
       settings.set('language', wanted())
       settings.set('languageAuto', false)
     } else {
@@ -118,8 +110,6 @@ export function render(root) {
     line.append(el('span', 'lang-option__sub', t(language.english + ' · ' + language.region)))
     if (language.code === 'en') line.append(el('span', 'lang-tag', t('Default')))
     if (language.rtl) line.append(el('span', 'lang-tag lang-tag--accent', t('RTL')))
-    // The language in itself, then its name in English letters (not through t(): it stays
-    // English in every language, so a card is findable whatever the app speaks)
     const name = el('span', 'lang-option__name', language.card || language.name)
     name.setAttribute('lang', language.code)
     name.setAttribute('dir', language.rtl ? 'rtl' : 'ltr')
@@ -143,8 +133,6 @@ export function render(root) {
   grid.setAttribute('role', 'radiogroup')
   grid.setAttribute('aria-label', t('Language'))
   grid.append(...options)
-  // A radio group by keyboard: the arrows move to the next card and pick it (the left arrow goes
-  // forward right to left); only the picked card is a tab stop
   grid.addEventListener('keydown', (event) => {
     const step = arrowStep(event.key) || { ArrowDown: 1, ArrowUp: -1 }[event.key]
     const at = options.indexOf(document.activeElement)
@@ -155,10 +143,8 @@ export function render(root) {
     next.click()
   })
 
-  // The preview: a composer as the picked language writes it
   const previewLabel = el('span', 'lang-preview__label mono', t('Preview'))
   const previewDirection = el('span', 'lang-preview__dir')
-  // A picture of the composer on the standard's controls: the field and its Send
   const previewInput = el('span', 'lang-preview__input')
   const previewSend = el('span', 'btn btn--primary btn--lg btn--pill lang-preview__send')
   const clip = el('span', 'lang-preview__clip')
@@ -200,17 +186,15 @@ export function render(root) {
     const picked = wanted()
     const automatic = Boolean(settings.get('languageAuto'))
     auto.setAttribute('aria-checked', String(automatic))
-    autoSwitch.setAttribute('aria-checked', String(automatic)) // its picture, as the pill is
+    autoSwitch.setAttribute('aria-checked', String(automatic))
     const pickedLanguage = LANGUAGES.find((item) => item.code === picked) || LANGUAGES[0]
     for (const option of options) {
       const code = option.dataset.code
       option.setAttribute('aria-checked', String(code === picked))
       option.tabIndex = code === picked ? 0 : -1
       option.classList.toggle('is-picked', code === picked)
-      // (a pick is In use as soon as the page speaks it: no Pending in between)
       option.classList.toggle('is-current', code === lang)
     }
-    // The preview speaks the picked language, in its direction
     composer.setAttribute('dir', pickedLanguage.rtl ? 'rtl' : 'ltr')
     composer.setAttribute('lang', picked)
     previewInput.textContent = say(picked, 'Message this room')
@@ -225,7 +209,7 @@ export function render(root) {
   settings.onChange('accent', showAccent)
   settings.onChange('language', showLanguage)
   settings.onChange('languageAuto', showLanguage)
-  onLanguage(showLanguage) // the pick, In use once the page speaks it
+  onLanguage(showLanguage)
 
   root.classList.add('set-panel--wide')
   root.append(

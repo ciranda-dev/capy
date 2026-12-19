@@ -16,24 +16,23 @@ export function transcriptView(roomId, notes, { callId, found, key, mark }, chap
   }
   let last = null
   let body = null
-  let next = 0 // the first mark not drawn yet
+  let next = 0
   const titled = chapters.listOf(callId)
   let nextChapter = 0
   const drawChaptersUntil = (ms) => {
     while (nextChapter < titled.length && titled[nextChapter].startMs <= ms) {
       list.append(chapters.heading(titled[nextChapter]))
       nextChapter++
-      last = null // the line after a chapter starts a turn of its own
+      last = null
     }
   }
   const drawMarksUntil = (ms) => {
     while (next < marks.length && marks[next].momentMs <= ms) {
       list.append(markView(roomId, marks[next], marks[next] === wanted))
       next++
-      last = null // the line after a mark starts a turn of its own
+      last = null
     }
   }
-  // that person's line closest to the moment, when the result says whose, else the last line by then
   const away = (segment) => Math.abs(segment.startMs - found)
   const target =
     found === null || wanted

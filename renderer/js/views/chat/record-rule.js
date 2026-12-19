@@ -1,6 +1,3 @@
-// Who can record calls (CAPY 3), from the room's menu beside Ask to join: the owner and the admins
-// pick it (a signed record the worker writes), everyone else reads it. Only once the worker said
-// the room's rule, so never with a worker that doesn't know it, and never in a secure room
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { select } from '../../ui/select.js'

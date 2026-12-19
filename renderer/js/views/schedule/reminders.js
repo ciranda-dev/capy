@@ -1,4 +1,3 @@
-// Reminders: before each meeting you haven't said you can't go to, a notification (when notifications are on and Do not disturb is off; clicking it opens the meeting, Join joins) and a banner over the app ("Standup starts in 5 min · Join"). How early comes from Settings → Notifications: off, at the start, or 5, 10 (the default) or 15 minutes before. The window keeps running when it's hidden, so reminders come with Capy in the background.
 import * as events from '../../events.js'
 import * as settings from '../../settings.js'
 import * as privacy from '../../privacy.js'
@@ -9,7 +8,7 @@ import { openDetail } from './detail.js'
 import { t, liveWords } from '../../i18n.js'
 import { chirp } from '../../media/tones.js'
 import { attempt } from '../../safe.js'
-import { joinLabel } from '../call/asks.js' // Ask to join
+import { joinLabel } from '../call/asks.js'
 
 export const LEADS = liveWords(() => [
   ['off', t('Off')],
@@ -18,26 +17,22 @@ export const LEADS = liveWords(() => [
   ['10', t('10 minutes before')],
   ['15', t('15 minutes before')]
 ])
-// A reminder comes from its moment until just after the start: a meeting scheduled for in two
-// minutes, or a computer that slept through the moment, still gets one
 const LATE = 60 * 1000
 
 const bridge = window.bridge
-const fired = new Set() // meetingId@occurrence@lead, reminded already
+const fired = new Set()
 let banner = null
-let shown = null // the occurrence the banner is about
+let shown = null
 
 export function mountReminders() {
   banner = h('div', { class: 'reminder', role: 'status', 'aria-live': 'polite', hidden: true })
   document.getElementById('pane')?.append(banner)
-  // Joining the meeting (from anywhere) is what the reminder was for
   events.on('open-call', ({ meeting }) => {
     if (shown && meeting?.meetingId === shown.meetingId) hideBanner()
   })
   onChange(() => check())
   settings.onChange('meetingReminder', () => check())
   setInterval(() => attempt(() => check()), 15 * 1000)
-  // From a notification: open it, or join it
   events.on('open-meeting', (command) => withItem(command, (item) => openDetail(item)))
   events.on('join-meeting', (command) => withItem(command, (item) => join(item)))
 }
@@ -64,7 +59,6 @@ function check(now = Date.now()) {
     const key = item.meetingId + '@' + item.occurrence + '@' + lead + '@' + item.start
     if (fired.has(key) || now < at || now > item.start + LATE || now >= item.end) continue
     fired.add(key)
-    // One meeting whose reminder can't be made is reported; the next one still gets its own
     attempt(() => remind(item, lead, now))
   }
 }
@@ -77,15 +71,13 @@ function remind(item, lead, now) {
       : t('{title} starts in {count} min', { title: item.title, count: minutes })
   const body = roomName(item.roomId) + ' · ' + timeRange(item)
   if (bridge.notify && !settings.get('dnd') && settings.get('notifications') !== false) {
-    // with the privacy screen on, a notification names no meeting and no room
     const hidden = privacy.on()
     bridge.notify({
       roomId: item.roomId,
       title: hidden ? t('Meeting reminder') : title,
       body: hidden ? '' : body,
-      silent: true, // Capy's own chirp, as a message's
+      silent: true,
       meeting: { meetingId: item.meetingId, occurrence: item.occurrence },
-      // its Join says Ask to join while the room's switch holds you, and is none in the minute after a denial (main writes the button)
       join: joinLabel(item.roomId, t('Join'))
     })
     if (settings.get('sound') !== false) chirp()
@@ -134,7 +126,6 @@ function refreshBanner(now) {
   )
   open.addEventListener('click', () => openDetail(item))
   banner.replaceChildren(open)
-  // Ask to join while the room's switch holds you; none in the minute after a denial
   const word = joinable(item, now) ? joinLabel(item.roomId, t('Join')) : null
   if (word !== null) {
     const go = h(

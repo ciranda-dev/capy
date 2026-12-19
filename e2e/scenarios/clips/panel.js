@@ -1,7 +1,6 @@
 const { PANEL } = require('./consts')
 const { lumaOf } = require('./page')
 
-// How many clips this app's worker opened (each answers a clip-start): none until Send
 function started(h) {
   return h.worker.counts['clip-started'] || 0
 }
@@ -36,8 +35,6 @@ function recordingNow(h, what) {
   )
 }
 
-// The recording shown to check: it plays from pieces in a MediaSource that then knows its
-// length, with Discard, Record again and Send and no record button
 function reviewing(h, what, by = h) {
   return by.expect(
     (sel) => {
@@ -64,7 +61,6 @@ function reviewing(h, what, by = h) {
   )
 }
 
-// The panel is closed
 function closed(h, what, ms) {
   return h.expect((sel) => document.querySelector(sel).hidden, what, { ms, args: [PANEL] })
 }
@@ -73,7 +69,6 @@ function fmt(light) {
   return `mean ${light.mean.toFixed(1)}, max ${Math.round(light.max)}`
 }
 
-// Puts lumaOf in the page, as window.lumaOf
 function install(h) {
   return h.js(`window.lumaOf = ${lumaOf}; true`)
 }

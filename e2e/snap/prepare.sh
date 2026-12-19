@@ -1,13 +1,6 @@
 #!/bin/sh
-# e2e/snap/prepare.sh <dir> [snap]: sets up the installed snap's Electron for the e2e harness
-# (CAPY_E2E_SNAP_BIN=<dir>/Capy, see e2e/README.md). <dir> must be in the real home, outside
-# ~/snap and its hidden folders: the snap's home interface reads, writes and runs files there.
-#
-# A packaged Electron loads the resources/app next to its binary (what /proc/self/exe names), so
-# <dir> gets a byte-for-byte copy of the snap's binary, a link to every other file of the snap
-# (its libraries, paks, locales, crash handler), and a resources/app of its own: the snap's
-# package.json with e2e/snap/entry.js as its main. Every file the app runs is the snap's own,
-# read from /snap/<snap>/current inside the snap's confinement; only the entry is the harness's
+# <dir> is in the real home outside ~/snap: the snap's home interface reads, writes and runs files only there
+# a packaged Electron loads the resources/app next to its binary, so <dir> gets a copy of the snap's binary
 set -e
 dir="$1"
 name="${2:-capy}"

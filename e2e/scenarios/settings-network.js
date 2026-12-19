@@ -1,12 +1,3 @@
-// Settings → Network: ana and bruno share a room, so ana's device has a peer. Ana opens Settings →
-// Network and sees a status from her DHT node (not "Checking" once it joined the public DHT), at
-// least one peer connected and the UDP port in use, and no DHT version on screen (it goes in Copy
-// all only). The address and keys are on the tab, with no Details disclosure. Her IP address is
-// masked, shown (an IPv4 address, the one the worker said), then masked again; Copy all (a button
-// with its word) puts every row on the clipboard unmasked, the DHT version too, and says Copied;
-// Test again answers in plain words; and leaving the tab masks what was shown. The worker pushes
-// `network` while the tab is open. What the connections did goes in bug reports only: the worker
-// counts it, the tab shows no card for it and Copy all leaves it out
 const { clipboard } = require('electron')
 const pair = require('../lib/pair')
 
@@ -24,7 +15,6 @@ module.exports = {
       await pair.host(h, ROOM(h))
       await settings.open('Network')
 
-      // The status, once the DHT node joined, and the version of the DHT that runs
       const state = await h.expect(
         () => {
           const hero = document.querySelector('.net-hero')
@@ -57,7 +47,6 @@ module.exports = {
       )
       h.check(/^\d+\.\d+\.\d+$/.test(net.version), `hyperdht ${net.version}`)
 
-      // At least bruno, and the port the DHT listens on
       await h.expect(
         () => Number(document.querySelectorAll('.net-stat__value')[0]?.textContent) >= 1,
         'at least one peer connected',
@@ -69,7 +58,6 @@ module.exports = {
         { args: [net.port] }
       )
 
-      // The connections: counted by the worker, for reports, and not shown here
       const counted = await h.waitMessage(
         'network',
         (m) => m.connections?.direct >= 1,
@@ -87,8 +75,6 @@ module.exports = {
         'no Connections card in the tab'
       )
 
-      // The IP address: masked, shown, masked again. The mask is as long as the address it hides,
-      // so the box around it keeps its size
       const ipValue = '.net-key[data-key="ip"] .net-key__value'
       const ipToggle = '.net-key[data-key="ip"] .net-key__toggle'
       h.check(
@@ -136,7 +122,6 @@ module.exports = {
       )
       h.check(keysMasked, 'every key masked')
 
-      // Copy all: the clipboard gets every row, unmasked
       await clipboard.writeText('')
       await h.focus()
       await h.click('Copy all', { within: '.net-panel' })
@@ -161,7 +146,6 @@ module.exports = {
         'and no connections in the details'
       )
 
-      // Test again: some DHT nodes answer
       await h.click('Test again', { within: '.net-panel' })
       const result = await h.expect(
         () => {
@@ -177,7 +161,6 @@ module.exports = {
       h.check(/The network answered/.test(result), 'the network answered the test')
       h.check(!/DHT|ms\b/.test(result), 'in plain words')
 
-      // Leaving the tab masks what was shown
       await h.clickSelector(ipToggle)
       await settings.close()
       await settings.open('Network')
@@ -189,13 +172,13 @@ module.exports = {
         'masked again after leaving the tab',
         { args: [ipValue] }
       )
-      await h.sleep(600) // the tab fades in
+      await h.sleep(600)
       await h.shot('network')
       h.signal('a-done')
     },
     async b(h) {
       await pair.guest(h, ROOM(h))
-      await h.untilFile('a-done', 300000) // stays connected while ana looks
+      await h.untilFile('a-done', 300000)
     }
   }
 }

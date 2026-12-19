@@ -1,4 +1,3 @@
-// What can be done with a message: its More menu, the right-click menu, deleting and freeing up
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import { t } from '../../i18n.js'
@@ -24,8 +23,6 @@ export function togglePin(id) {
 }
 
 export function mountContextMenu() {
-  // The right-click menu (js/contextmenu.js) asks what the pointer is on. With text selected its
-  // own Copy is the only one: two copies side by side read as the same thing
   events.on('context-menu', ({ element, items }) => {
     const bubble = element.closest?.('.bubble')
     if (!bubble) return
@@ -51,7 +48,6 @@ export function mountContextMenu() {
     const ids = rows.length === 1 ? ['translate'] : ['untranslate', 'translate-to']
     rows.forEach((row, i) => items.push({ id: ids[i], label: row.label, value: message.id }))
   })
-  // …and what was picked in it, which main sends back
   events.on(
     'context-command',
     safely(({ id, value } = {}) => {
@@ -77,7 +73,6 @@ export function mountContextMenu() {
 
 export function menuItems(message, { inThread = false, anchor = () => ui.more } = {}) {
   const items = []
-  // A message edited as many times as it can be keeps the row, off, saying why
   const edit = mayEdit(room, message)
   if (edit) {
     items.push({
@@ -102,7 +97,6 @@ export function menuItems(message, { inThread = false, anchor = () => ui.more } 
     })
   }
   if (translatable(room, message)) items.push(...translationRows(room, message, anchor))
-  // A secure room has no copy: nothing leaves it
   if (canCopy() && !message.deleted && !message.locked) {
     if (isPoll(message)) {
       items.push({ label: t('Copy text'), run: () => copyText(pollText(room, message)) })
@@ -127,7 +121,6 @@ export function menuItems(message, { inThread = false, anchor = () => ui.more } 
   if (hasFilesHere(message)) {
     items.push({ label: t('Free up space on this device'), run: () => confirmFreeUp(message) })
   }
-  // Whoever may delete the message removes its link card for everyone; anyone else hides it here
   if (message.preview && !message.deleted && !message.locked) {
     const ids = { roomId: room.id, messageId: message.id }
     if (message.mine || myRole() !== null) {
@@ -147,7 +140,7 @@ export function menuItems(message, { inThread = false, anchor = () => ui.more } 
       openReportAbuse({
         room,
         key: message.from,
-        name: room.members.get(message.from)?.name || t('Unnamed'), // never a #tag
+        name: room.members.get(message.from)?.name || t('Unnamed'),
         message,
         returnFocus: bubbleOf(message.id)
       })
@@ -160,7 +153,6 @@ export function menuItems(message, { inThread = false, anchor = () => ui.more } 
   return items
 }
 
-// The room's owner, an admin or a moderator deletes anyone's message
 function myRole() {
   const me = [...room.members.values()].find((member) => member.me)
   return me?.role || null
@@ -175,7 +167,6 @@ function bubbleOf(id) {
   return document.querySelector('.bubble[data-id="' + window.CSS.escape(id) + '"]')
 }
 
-// The full picture once it has come, its preview before that
 function photoOf(message) {
   const image = bubbleOf(message.id)?.querySelector('img.files-cell__img')
   if (image?.src) return image.src
@@ -228,7 +219,6 @@ function confirmFreeUp(message) {
 function confirmDelete(message) {
   const roomId = room.id
   const modal = new Modal({ label: t('Delete this message') })
-  // A destructive dialog: Cancel has the focus, never the danger button
   const cancel = h(
     'button',
     { type: 'button', class: 'btn btn--quiet', autofocus: true },
@@ -262,7 +252,6 @@ function confirmDelete(message) {
       )
     )
   }
-  // An unsealed message has no key of its own to throw away
   if (!message.sealed) {
     notes.push(
       h(

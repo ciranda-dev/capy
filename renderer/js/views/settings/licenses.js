@@ -1,11 +1,3 @@
-// Settings → About → Open-source licenses (16aa). Capy is under the AGPL-3.0-only, and what it
-// includes comes under licenses of its own: this lists them as this app was packaged with them
-// (scripts/notices.js wrote licenses.json into it; electron/notices.js reads it), grouped as
-// THIRD-PARTY-NOTICES.txt is, searchable, each component with its copyright, where it is in
-// Capy, where its source is when the license asks for that, and its license texts. The texts
-// are the app's own: nothing is fetched. A component's page and the LGPL libraries' source are
-// links that open in the browser only on a click; the notices as a text file and Chromium's
-// licenses open in the system's own viewer.
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { el, append, button } from './ui.js'
@@ -13,7 +5,6 @@ import { attempt, listOf, report, safely, settle, textOf } from '../../safe.js'
 
 const bridge = window.bridge
 
-// The notices' sections, by their ids in licenses.json
 const SECTION_TITLES = {
   capy: () => t('Capy'),
   lgpl: () => t('LGPL libraries and their source'),
@@ -28,10 +19,8 @@ const SECTION_TITLES = {
   models: () => t('AI models (downloaded when you ask, not part of Capy)')
 }
 
-let open = null // the dialog on screen, so a second ask focuses it instead of opening another
+let open = null
 
-// focus: a component's id in licenses.json ('model:LLAMA_3_2_1B_INST_Q4_0'), or a model's
-// registry name, opened and scrolled to
 export function openLicenses({ focus = '' } = {}) {
   try {
     if (open) {
@@ -121,7 +110,6 @@ function build(focus) {
   function fill(notices) {
     const app = notices.app && typeof notices.app === 'object' ? notices.app : {}
     const texts = notices.texts && typeof notices.texts === 'object' ? notices.texts : {}
-    // The LGPL sentence FFmpeg asks for, and where the source of this version is
     const tarball = textOf(app.tarball, 200)
     append(
       lgpl,
@@ -227,7 +215,6 @@ function countOf(count) {
   return count === 1 ? t('1 component') : t('{count} components', { count })
 }
 
-// One component: its name, version and license, and under it the rest
 function itemView(item, texts) {
   const name = textOf(item?.name, 200)
   const version = textOf(item?.version, 80)
@@ -268,7 +255,6 @@ function itemView(item, texts) {
     )
     body.append(home)
   }
-  // Each text under its own fold, drawn the first time it opens (some are tens of KB)
   for (const id of listOf(item?.texts)) {
     const entry = texts[id]
     if (!entry || typeof entry !== 'object') continue
@@ -287,8 +273,6 @@ function itemView(item, texts) {
   return { element, words }
 }
 
-// Opens a component, by its id or one of its models' names, and brings it into view; a section's
-// id ('models') brings that section
 function reveal(list, focus) {
   const id = textOf(focus, 300)
   if (!id) return

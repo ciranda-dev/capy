@@ -1,10 +1,3 @@
-// Search and ask, opened from the header's search button: every word typed is looked
-// for at once in the room's transcripts, minutes and messages (the worker searches), results
-// grouped by call with who said it and when; Ask (or Enter) puts the question to the LLM on
-// this computer, which answers from the pieces of the meetings nearest it and cites them [1].
-// A result or a citation opens that call's notes at that moment. The room's meetings are
-// indexed on this computer (ai.js, workers/qvac.js) when the panel opens, and after this
-// computer writes a call's minutes; the index stays here, for this identity only.
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import * as ai from '../../ai.js'
@@ -25,7 +18,6 @@ import { clock } from '../call/insights.js'
 import { h, iconButton } from './dom.js'
 import { nameOf } from './state.js'
 import { jumpTo } from './messages.js'
-// still loaded here, so every module loads in the order it did
 import './tasks.js'
 import { attempt, each, listOf, numberOf, report, safely, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
@@ -33,9 +25,8 @@ import { TEXT } from '../../limits.js'
 import { limitField } from '../../ui/limit.js'
 import { shortDay } from './task-meta.js'
 
-const SEARCH_DELAY = 150 // ms after the last key before the worker searches
-const INDEX_DELAY = 3000 // ms after the room's calls change before they're indexed again
-// What a peer sent as a list of records: the objects in it
+const SEARCH_DELAY = 150
+const INDEX_DELAY = 3000
 const records = (items) => listOf(items).filter((item) => item && typeof item === 'object')
 const FIELDS = liveWords(() => ({
   title: t('Title'),
@@ -49,13 +40,13 @@ const FIELDS = liveWords(() => ({
 
 let ui = null
 let room = null
-let shownFor = null // the room the panel is open for
+let shownFor = null
 let searchTimer = null
-let results = null // the last search-results for the query on screen
-let answer = null // { question, text, citations, state: 'thinking' | 'writing' | 'done' | 'failed', error }
-let asking = null // { cancel } while an answer is coming
-const afterMinutes = new Set() // rooms this computer just wrote minutes for
-let download = null // the search model's first download: its percentage
+let results = null
+let answer = null
+let asking = null
+const afterMinutes = new Set()
+let download = null
 
 export function mountAsk(element, { close }) {
   const title = h('h2', { class: 'members__title' }, t('Search & ask'))
@@ -72,7 +63,6 @@ export function mountAsk(element, { close }) {
     icon('sparkle'),
     t('Ask')
   )
-  // the standard's search field, a wrapper with the magnifier; Ask, the panel's primary
   const glass = icon('search')
   glass.classList.add('input__icon')
   const form = h(
@@ -81,7 +71,6 @@ export function mountAsk(element, { close }) {
     h('label', { class: 'input input--search ask__field' }, glass, input),
     askButton
   )
-  // a question (and what is searched) is 1000 at most, said near it and past it
   const limit = h('span', { class: 'ask__limit' })
   const held = limitField(input, TEXT.ask, limit)
   const status = h('p', { class: 'ask__status', 'aria-live': 'polite' })
@@ -125,7 +114,6 @@ export function mountAsk(element, { close }) {
     'search-results',
     safely((message) => {
       if (!message || message.roomId !== room?.id || message.query !== input.value.trim()) return
-      // each call with its hits, and the messages, as lists of records whatever came
       results = {
         ...message,
         calls: records(message.calls).map((call) => ({ ...call, hits: records(call.hits) })),
@@ -140,8 +128,6 @@ export function mountAsk(element, { close }) {
       if (room?.id === roomId) draw()
     })
   )
-  // A call got minutes or more of its transcript: indexed again while the panel shows the
-  // room, or once its minutes land when this computer wrote them
   bus.on(
     'calls',
     safely((message) => {
@@ -219,7 +205,6 @@ async function askQuestion(question) {
   if (!room) return
   asking?.cancel()
   const roomId = room.id
-  // the model the answer reads the room with comes with Google's terms, accepted first
   if (!accepted('gemma')) {
     if (!(await askTerms('gemma'))) {
       answer = { question, text: '', citations: [], state: 'failed', error: termsError().message }
@@ -232,7 +217,7 @@ async function askQuestion(question) {
   draw()
   const current = answer
   try {
-    await whenIndexed(roomId) // the answer reads it
+    await whenIndexed(roomId)
     const run = ai.askMeetings(spaceOf(roomId), question, {
       onDelta(text) {
         if (answer !== current) return
@@ -257,8 +242,6 @@ async function askQuestion(question) {
   draw()
 }
 
-// Each part (status, answer, results) is drawn alone: one that throws is reported and the rest
-// stay
 function draw() {
   if (!ui) return
   const index = room ? attempt(() => indexOf(room.id), null) : null
@@ -268,7 +251,6 @@ function draw() {
     parts.push(attempt(() => answerCard(answer), brokenItem('section', 'ask-answer')))
   }
   const found = results && results.query === ui.input.value.trim()
-  // Under an answer, a search that found nothing for the question says nothing
   const nothing = found && results.calls.length === 0 && results.messages.length === 0
   if (found && !(answer && nothing)) {
     parts.push(...attempt(() => resultsView(results), [brokenItem('div', 'ask-group')]))
@@ -284,7 +266,6 @@ function statusLine(index) {
     ]
   }
   if (!index) return []
-  // nothing is read until the search model's terms are accepted on this computer
   if (index.state === 'terms') {
     const accept = h('button', { type: 'button', class: 'ask__terms' }, t('Read and accept'))
     accept.addEventListener(
@@ -385,7 +366,6 @@ function answerCard(current) {
       h(
         'p',
         { class: 'ask-answer__text ask-answer__text--muted' },
-        // no piece of what this computer indexed came close: a search's fact, not the calls'
         t(
           'Capy found nothing close to that in the calls this computer has. Try other words, or search for them above.'
         )
@@ -405,7 +385,6 @@ function answerCard(current) {
   return card
 }
 
-// The answer's text, its [n] as buttons to the moment it read; numbers it made up stay text
 function withCitations(current) {
   const citations = records(current.citations)
   const byN = new Map(citations.map((citation) => [citation.n, citation]))
@@ -450,7 +429,6 @@ function sourceRow(citation) {
       : citation.kind === 'decisions'
         ? t('Decisions at {time}', { time })
         : t('Transcript at {time}', { time })
-  // The piece's own lines, past its "Call on …" header, without the minutes' bullets
   const quote = textOf(citation.text, 5000)
     .split('\n')
     .slice(1)
@@ -485,8 +463,6 @@ function openAt(callId, kind, startMs, key, mark) {
     callId,
     tab: kind === 'minutes' ? 'minutes' : 'transcript',
     at: kind === 'minutes' ? undefined : startMs,
-    // a decision opens on its own mark among the lines; a cited piece of them, on the
-    // moment of the first
     key: kind === 'minutes' || kind === 'decision' ? undefined : key,
     mark: kind === 'decision' ? mark : undefined
   })
@@ -609,7 +585,7 @@ function hitRow(call, hit) {
   return row
 }
 
-// A snippet with the words found in it marked: text nodes and <mark>, never HTML
+// text nodes and <mark> only, never HTML, since the snippet is a peer's text
 function marked(value, ranges) {
   const text = textOf(value, 5000)
   const merged = []

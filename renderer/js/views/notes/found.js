@@ -6,7 +6,6 @@ import { findingCard, questionCard } from '../call/found-cards.js'
 import { aiNotice } from '../../ui/ai-notice.js'
 import { tasks, nameOf, el } from './state.js'
 
-// Nothing is added until a click
 export function foundView(roomId, callId, notes) {
   if (!notes.segments.some((segment) => segment.text)) return null
   const state = found.stateOf(callId)

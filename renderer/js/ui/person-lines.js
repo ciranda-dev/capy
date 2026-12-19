@@ -1,9 +1,7 @@
-// The lines of a person's card: who they are, where, and their role
 import { t } from '../i18n.js'
 import { icon } from './icons.js'
 import { el } from './trust-modal.js'
 
-// `tone` 'danger' tints the tile (removed)
 export function personLine({ row, icon: name, tone = '', title, sub, actions = [] }) {
   const element = el('div', 'trust-person__row trust-person__row--' + row)
   element.dataset.row = row
@@ -37,7 +35,6 @@ export function chipsOf(p) {
   return chips
 }
 
-// "Offline" is nothing this device can know: they may have their online status off
 export function presenceOf(p) {
   if (p.me) return p.online ? t('Shown as online') : t('Hidden')
   if (!p.online) return t('Not connected to you')
@@ -46,7 +43,6 @@ export function presenceOf(p) {
   return t('Online')
 }
 
-// "2 more" is a text of its own, so a language with plural forms says it right
 export function alsoIn(names) {
   if (names.length === 0) return ''
   if (names.length === 1) return t('Also with you in {room}', { room: names[0] })
@@ -79,7 +75,6 @@ export function roleName(role) {
   return t('Member')
 }
 
-// as capy-worker's roles.js has it (`may`)
 export function roleLine(role) {
   if (role === 'owner') return t('Made this room and runs it. Names admins and moderators.')
   if (role === 'admin') {

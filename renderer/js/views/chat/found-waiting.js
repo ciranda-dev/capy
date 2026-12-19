@@ -1,8 +1,3 @@
-// What the AI found in this room's calls and waits on this computer for a click (16j), said above
-// the Decisions and Tasks panels' lists, so an empty panel never hides it: "2 decisions the AI
-// found are waiting · Review", Review opening the call's notes where they are (the recap card's
-// Review). The suggestions are this device's (js/found.js): nobody else sees them, and nothing is
-// in the room until someone adds one.
 import * as events from '../../events.js'
 import * as found from '../../found.js'
 import * as afterCall from '../../after-call.js'
@@ -12,8 +7,6 @@ import { icon } from '../../ui/icons.js'
 import { h } from './dom.js'
 import { safely } from '../../safe.js'
 
-// The line for one kind ('decision' or 'task') in a room, or null when nothing of it waits.
-// known(callId) → what the room has of that call already ({ marks, tasks }), not counted
 export function waitingLine(room, kind, known) {
   if (!room || room.secure) return null
   const calls = found
@@ -32,7 +25,6 @@ export function waitingLine(room, kind, known) {
       : count === 1
         ? t('1 task the AI found is waiting')
         : t('{count} tasks the AI found are waiting', { count })
-  // the newest call first: once its own are dealt with, the next one's show
   const review = h(
     'button',
     { type: 'button', class: 'btn btn--sm found-waiting__review' },
@@ -58,10 +50,6 @@ export function waitingLine(room, kind, known) {
   )
 }
 
-// 16g: while this computer still looks for decisions and tasks in one of the room's calls (by
-// itself, after it), the same line above both panels says so, where the results will land: once
-// you are out of calls, or the parts of the call it has read of all it has (a bar that fills with
-// that count, and claims no share when there is nothing to count), so nobody wonders if it ran
 export function preparingLine(room) {
   if (!room || room.secure) return null
   const runs = afterCall.preparingIn(room.id, 'findings')
@@ -96,7 +84,6 @@ export function preparingLine(room) {
   )
 }
 
-// fn() whenever what this computer prepares changed: the panels draw their line again
 export function onPreparing(fn) {
   return afterCall.onChange(safely(() => fn()))
 }

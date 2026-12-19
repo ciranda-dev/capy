@@ -1,8 +1,4 @@
-// A capy:// invite link with Capy closed: the system starts Capy with the link as its argument
-// (Windows' and Linux's [link]; a Mac's open-url comes the same way to main). The app opens signed
-// out, nothing shows until ana has signed up, then the Join dialog has the link's invite with Join
-// on, and nothing is joined until she presses it
-const INVITE = 'y'.repeat(53) + 'b'.repeat(53) // 106 characters of z32: an invite by its form
+const INVITE = 'y'.repeat(53) + 'b'.repeat(53)
 
 module.exports = {
   order: 14,

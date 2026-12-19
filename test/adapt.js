@@ -2,10 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/media/adapt.js: how a call's media gives way when the link or the computer struggles.
-// It is an ES module with no imports, so it is read and evaluated here, as test/follow-plan.js
-// does. And the playback worklet's jitter buffer, run here on a fake audio thread
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'media', 'adapt.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const names = [...SOURCE.matchAll(/^(?:async function|function|const) (\w+)/gm)].map((m) => m[1])
@@ -97,8 +93,6 @@ test('shareFor: what a track sends each one shrinks as more take it (1.0.15)', (
   t.ok(shareFor(8, SCREEN, { screen: true }).max * 8 <= SCREEN_SEND)
 })
 
-// Frames of a camera at `fps` over `seconds`, each late by up to `jitter` ms (a fixed sequence),
-// and which of them a pace at `wanted` lets through
 function paced(fps, wanted, { seconds = 60, jitter = 0 } = {}) {
   const { createPace } = adapt
   let seed = 7
@@ -123,7 +117,7 @@ test('createPace: a camera at 30 sends 24 a second, evenly (1.0.18b)', (t) => {
   const taken = paced(30, 24)
   t.ok(Math.abs(taken.length / 60 - 24) < 0.1, taken.length / 60 + ' a second')
   t.ok(gaps(taken) <= 67, 'never two in a row left out: ' + Math.round(gaps(taken)) + ' ms')
-  // older workers take 60 frames of a camera in a fixed 2 s window: never past 50
+  // older workers take 60 camera frames per fixed 2 s window, so never send more than 50
   let most = 0
   for (const start of taken) {
     most = Math.max(most, taken.filter((at) => at >= start && at < start + 2000).length)
@@ -181,7 +175,6 @@ test('createStrain: a poor link or a late worker, for a while after', (t) => {
   t.absent(strain.strained(300), 'reset')
 })
 
-// The playback worklet, on a fake audio thread: 128 samples a quantum at 48 kHz
 function worklet() {
   const file = path.join(__dirname, '..', 'renderer', 'js', 'media', 'worklets', 'playback.js')
   let Processor = null
@@ -201,7 +194,7 @@ function worklet() {
 }
 
 const QUANTUM = 128
-const FRAME = 960 // 20 ms
+const FRAME = 960
 
 function play(node, quanta) {
   let silent = 0
@@ -222,26 +215,23 @@ test('playback: a buffer that grows when the voice comes late, and eases back', 
   const least = node.prebuffer
   t.is(least, 2880, '60 ms to start with')
   frames(node, 3)
-  play(node, 30) // plays 60 ms, then runs dry
+  play(node, 30)
   t.is(node.playing, false, 'ran dry')
-  frames(node, 3) // the voice again, soon: it was late
+  frames(node, 3)
   play(node, 1)
   t.is(node.prebuffer, least + 960, '20 ms more')
 
-  // A long silence (a mute) changes nothing
   play(node, 400)
   frames(node, 4)
   play(node, 1)
   t.is(node.prebuffer, least + 960, 'a mute is not lateness')
 
-  // Ten seconds of steady voice: back down by 10 ms
   for (let i = 0; i < 3800; i++) {
     node.port.onmessage({ data: new Float32Array(QUANTUM).fill(0.5) })
     play(node, 1)
   }
   t.ok(node.prebuffer < least + 960, 'eased back')
 
-  // A burst far past the buffer is trimmed
   frames(node, 40)
   t.ok(node.queued <= node.prebuffer + 140 * 48, 'trimmed')
 })
@@ -250,7 +240,7 @@ test('playback: never more than 200 ms', (t) => {
   const node = worklet()
   for (let i = 0; i < 20; i++) {
     frames(node, 11)
-    play(node, 200) // drains, runs dry
+    play(node, 200)
     frames(node, 11)
     play(node, 1)
   }

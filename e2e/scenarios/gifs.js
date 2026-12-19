@@ -1,11 +1,3 @@
-// GIFs: ana sends three GIFs, one chosen in the composer's GIF tab, one dropped on the room and one
-// sent again from Recent. Bruno gets each byte for byte, animated (WebCodecs' ImageDecoder counts
-// its frames, and two captures 300 ms apart differ), with a GIF badge, and the room list says "🎞️
-// GIF". With Settings → Privacy → Link previews off, a link in a message gets no preview and no <a>
-// (its http(s) address is a link the browser opens, and "www.example.org" with no scheme stays
-// text). Neither app makes a web request: every request a window makes is logged from the main
-// process (session.webRequest), and the app's processes are sampled with lsof, where the only TCP
-// is to 127.0.0.1 (the blob server).
 const fs = require('fs')
 const crypto = require('crypto')
 const { execFile } = require('child_process')
@@ -27,7 +19,6 @@ module.exports = {
       await pair.host(h, ROOM(h))
       await h.focus()
 
-      // 1: chosen in the GIF tab
       await openGifTab(h)
       await h.expect(
         () =>
@@ -41,7 +32,6 @@ module.exports = {
         'the tab closes once it goes'
       )
 
-      // 2: dropped on the room
       await pair.drop(h, '#pane-chat .chat-main', [h.fixtures.file('gif2')])
       await h.until(
         () => document.querySelectorAll('.attach-tray__item').length === 1,
@@ -50,7 +40,6 @@ module.exports = {
       await h.js(() => document.querySelector('#pane-chat form.composer').requestSubmit())
       await gifsHere(h, 2, 'the dropped GIF is in the room')
 
-      // 3: again, from Recent (both are there, the newest first)
       await openGifTab(h)
       const recent = await h.expect(() => {
         const tiles = [...document.querySelectorAll('#pane-chat .picker .gif-tile')]
@@ -69,7 +58,6 @@ module.exports = {
       h.signal('gifs')
 
       await h.untilFile('gifs-ok', 180000)
-      // with the switch off, nothing is fetched for the link (the lsof check below)
       const settings = require('../lib/settings')(h)
       await settings.open('Privacy & security')
       await h.until(() => {
@@ -181,7 +169,6 @@ async function openGifTab(h) {
     () => {
       const picker = document.querySelector('#pane-chat .picker')
       if (!picker.hidden && picker.dataset.tab === 'GIFs') return true
-      // the picker's GIFs tab: the emoji button opens the picker, then the tab
       if (picker.hidden) document.querySelector('#pane-chat form.composer .composer__emoji').click()
       else document.querySelector('#pane-chat .picker .picker__tab--gifs')?.click()
       return false
@@ -191,7 +178,6 @@ async function openGifTab(h) {
   )
 }
 
-// `count` GIF messages of mine in the room, each with its GIF loaded
 async function gifsHere(h, count, what) {
   await h.expect(
     (sel, n) => {
@@ -203,7 +189,6 @@ async function gifsHere(h, count, what) {
   )
 }
 
-// Two captures of the GIF's cell, 300 ms apart, differ
 async function moves(h, index) {
   const rect = await h.js(
     (sel, n) => {
@@ -233,10 +218,6 @@ function sha256(data) {
   return crypto.createHash('sha256').update(data).digest('hex')
 }
 
-// Every request this app's windows make (session.webRequest, from the main process), and the
-// TCP sockets of its processes (lsof, every 1.5 s): check() passes when the only requests are
-// the app's own files, what it makes in memory and the blob server, and the only TCP is to
-// 127.0.0.1
 function watchNetwork(h) {
   const requests = []
   const sockets = new Set()
@@ -274,7 +255,6 @@ function watchNetwork(h) {
   }
 }
 
-// lsof's TCP names of this process and every process under it ("127.0.0.1:1->127.0.0.1:2")
 function sample(done) {
   execFile('ps', ['-A', '-o', 'pid=,ppid='], (err, out) => {
     if (err) return
@@ -287,7 +267,6 @@ function sample(done) {
     const tree = [process.pid]
     for (let i = 0; i < tree.length; i++) tree.push(...(children.get(tree[i]) || []))
     execFile('lsof', ['-nP', '-a', '-p', tree.join(','), '-iTCP', '-Fn'], (e, text) => {
-      // exit 1 when nothing matched: no TCP at that moment
       const names = String(text || '')
         .split('\n')
         .filter((line) => line.startsWith('n'))
@@ -297,7 +276,6 @@ function sample(done) {
   })
 }
 
-// Every end of the socket is 127.0.0.1
 function isLocal(name) {
   return name.split('->').every((end) => /^127\.0\.0\.1:\d+$/.test(end))
 }

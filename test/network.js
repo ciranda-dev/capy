@@ -2,12 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// Capy talks to nothing but peers, but for one thing: a typed link's preview, which the sender's
-// worker fetches (workers/web.js, through lib/linkpreview.js's guards). The view only loads its own
-// files and this device's blob server (electron/guard.js cuts anything else at runtime), and no
-// code in electron/, renderer/ or workers/ may call the web. A new call to any of these has to be
-// added below, with the reason, or this test fails. The worker's code is the capy-worker package's:
-// its workers/ is read where the app installed it
 const ROOT = path.join(__dirname, '..')
 const WORKER = path.dirname(require.resolve('capy-worker/package.json'))
 const DIRS = ['electron', 'renderer', 'workers']
@@ -32,36 +26,21 @@ const FORBIDDEN = [
   { name: 'QVAC over HTTP', re: /fallbackSrc|modelSrc:\s*['"]https?:/ },
   { name: 'a web URL', re: /https?:\/\/(?!(www\.w3\.org\/2000\/svg|127\.0\.0\.1[:'"*]))/ }
 ]
-// Where one is allowed, and why
 const ALLOWED = [
-  // the view reads a file or a recording from this device's blob server (127.0.0.1)
   { file: 'renderer/js/views/chat/filesview.js', name: 'fetch(' },
   { file: 'renderer/js/views/chat/clips.js', name: 'fetch(' },
   { file: 'renderer/js/views/chat/voice.js', name: 'fetch(' },
-  // a photo to copy: its own blob-server link, to draw it as a PNG
   { file: 'renderer/js/copy.js', name: 'fetch(' },
-  // the background effect's own files, read from the app itself (file://, next to the module,
-  // renderer/vendor/backdrop): its bundled pictures and its model, never an address
   { file: 'renderer/js/media/backdrop.js', name: 'fetch(' },
   { file: 'renderer/vendor/backdrop/index.js', name: 'fetch(' },
-  // the blob server's own origin, http://127.0.0.1:<port>
   { file: 'capy-worker/workers/lib/blobserver.js', name: 'a web URL' },
-  // the dev server of the Electron template, never in a packaged app
   { file: 'electron/main.js', name: 'loadURL' },
-  // a call's notes as a PDF, a data: URL of the document the window built, in a hidden window whose
-  // session cancels every request but data: ones (its fonts)
   { file: 'electron/savepdf.js', name: 'loadURL' },
-  // macOS's own Screen Recording settings, for screen sharing
   { file: 'electron/screen.js', name: 'openExternal' },
-  // the website's Terms of Use and Privacy Policy, and a message's http/https link the person
-  // clicked (electron/links.js checks it), in the person's browser, never in a window
   { file: 'electron/shell.js', name: 'openExternal' },
-  // link previews: the sender's worker fetches a typed link's page, with bare-fetch over agents
-  // whose lookup refuses non-public addresses, and the guards call the fetch they're given
   { file: 'capy-worker/workers/web.js', name: 'bare-fetch / bare-http' },
   { file: 'capy-worker/workers/lib/linkpreview.js', name: 'fetch(' }
 ]
-// The HTTP clients the app may depend on, for the link previews alone
 const LINK_PREVIEW_CLIENTS = ['bare-fetch', 'bare-http1', 'bare-https']
 
 function filesIn(dir) {
@@ -74,7 +53,6 @@ function filesIn(dir) {
   return files
 }
 
-// The code of a line, without what a comment says (a docs link is fine)
 function codeOf(line) {
   const trimmed = line.trim()
   if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return ''
@@ -82,7 +60,6 @@ function codeOf(line) {
   return line.replace(/(^|\s)\/\/.*$/, '').replace(/\/\*.*?\*\//g, '')
 }
 
-// The app's own folders, then the worker package's workers/, as capy-worker/workers/…
 function sources() {
   const files = []
   for (const dir of DIRS) {
@@ -116,7 +93,6 @@ test('should make no web request from the app, the view or the workers', (t) => 
 })
 
 test('should depend on no HTTP client but the link previews’', (t) => {
-  // the app's and its worker package's: the app itself depends on none
   const deps = [ROOT, WORKER].flatMap((dir) => {
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
     return Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies })

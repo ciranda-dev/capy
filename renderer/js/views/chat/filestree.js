@@ -1,5 +1,3 @@
-// The rows of a room's Files panel: its folders, its files with their rings, and the files of an
-// upload going in.
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { ring } from '../../ui/ring.js'
@@ -23,14 +21,12 @@ import {
   toggle
 } from './filespanel.js'
 
-// Whether a node, or something inside it, matches the search
 function matches(node) {
   if (!query) return true
   if (textOf(node?.shownAs).toLowerCase().includes(query)) return true
   return node?.kind === 'folder' && [...listOf(node.folders), ...listOf(node.files)].some(matches)
 }
 
-// A node that can't be drawn costs only itself (and what is in it), never the tree
 const brokenRow = () => brokenItem('li', 'frow')
 
 export function rowsOf(folder, folderId, depth, data) {
@@ -59,7 +55,6 @@ export function rowsOf(folder, folderId, depth, data) {
       brokenRow
     )
   )
-  // the files of the upload going in now that land in this folder, each with its own arc
   rows.push(
     ...each(
       fileRows.uploadingIn(room.id, folderId),
@@ -83,7 +78,7 @@ function folderRow(folder, depth, open, data) {
         .filter(Boolean)
         .join(' '),
       tabindex: '-1',
-      draggable: renaming === folder.id ? 'false' : 'true', // moved by a drag
+      draggable: renaming === folder.id ? 'false' : 'true',
       dataset: { id: folder.id, kind: 'folder' }
     },
     h('span', { class: 'frow__chev' }, icon('chevronRight')),
@@ -192,9 +187,7 @@ function metaOf(file, state, transfer, holder) {
   return meta
 }
 
-// One file of an upload going in: its name, what was read of it and its arc
 function uploadRow(item, depth, upload) {
-  // what a peer's progress message says is read as text and numbers, whatever it holds
   const name = textOf(item.name, 500)
   const size = Math.max(0, numberOf(item.size, 0))
   const bytes = Math.max(0, numberOf(item.bytes, 0))
@@ -214,8 +207,6 @@ function uploadRow(item, depth, upload) {
         h(
           'span',
           { class: 'frow__meta-text' },
-          // the speed and the time left are the whole upload's; first, a file of a size the room
-          // has is read to compare its bytes
           [
             item.checking
               ? t('Checking · {got} of {size}', {

@@ -1,13 +1,10 @@
-// The list of this account's devices as the worker last sent it: for Settings → Devices, Recovery words and Log
-// out. Each device is read as the types it should be: a modified Capy of yours writes the list too, and one that
-// isn't a device is a broken row
 import * as bus from '../../bus.js'
 import { attempt, listOf, numberOf, textOf } from '../../safe.js'
 import { deviceLabel, isCode, labelPartsOf } from '../../device-label.js'
 
-const MAX_DEVICES = 500 // a list longer than any account has is a peer's, not a person's
+const MAX_DEVICES = 500
 
-let devices = null // null until the worker says
+let devices = null
 const listeners = new Set()
 
 bus.on('devices', (message) => {
@@ -21,7 +18,6 @@ export function getDevices() {
   return devices
 }
 
-// fn(devices) at every new list; returns what stops it
 export function onDevices(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
@@ -31,9 +27,6 @@ export function askDevices() {
   bus.send('get-devices')
 }
 
-// `name` is its label as this window says it (device-label.js: its type or the name you
-// gave it, and its code), `code` and `nickname` what it's made of; `by`, the label of the device
-// that added it
 export function cleanDevice(raw) {
   if (!raw || typeof raw !== 'object') throw new TypeError('a device is not an object')
   const platform = textOf(raw.platform, 20)
@@ -50,9 +43,6 @@ export function cleanDevice(raw) {
     seen: numberOf(raw.seen, null),
     opened: raw.opened === true,
     me: raw.me === true,
-    // whether it keeps the 24 words (an older device does, by construction),
-    // whether the words device linked it, who added it, whether it is a current device, and when
-    // it said what it is
     words: raw.words !== false,
     linked: raw.linked === true,
     by: from ? deviceLabel(from) : raw.by ? textOf(raw.by, 100) : null,

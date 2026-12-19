@@ -1,4 +1,3 @@
-// A task's details as words or a link: the day it's due, who it's for and the call it came from.
 import * as events from '../../events.js'
 import { getMe } from '../../me.js'
 import { t, lang } from '../../i18n.js'
@@ -18,7 +17,6 @@ export function shortDay(ms) {
   })
 }
 
-// The call it came from, to open that call's notes; a standup's check-in made it before the call
 export function fromLink(room, task) {
   const callId = typeof task.callId === 'string' ? task.callId : ''
   const meetingId = typeof task.meetingId === 'string' ? task.meetingId : ''
@@ -36,7 +34,6 @@ export function fromLink(room, task) {
     month: 'short',
     day: 'numeric'
   })
-  // Marked in the call with the Task button: it opens the notes at that moment
   const marked = Number.isFinite(task.momentMs) && task.momentMs >= 0
   const link = h(
     'button',
@@ -69,7 +66,6 @@ export function fromLink(room, task) {
   return link
 }
 
-// Who it's for and when it's due, as words (the list's own chips are the ones to change them)
 export function plainMeta(room, task) {
   const out = []
   const owner = typeof task.owner === 'string' ? task.owner : ''
@@ -85,7 +81,6 @@ export function plainMeta(room, task) {
   return out
 }
 
-// Who it's for by name (yours too: a file has no "You"), or the name as said in the call
 export function ownerWords(room, task) {
   const owner = typeof task.owner === 'string' ? task.owner : ''
   if (!owner) return ''
@@ -94,8 +89,6 @@ export function ownerWords(room, task) {
   return room.members.get(owner) ? nameOf(room, owner) : textOf(owner, 200)
 }
 
-// Where it came from: typed in the room, a call (a scheduled meeting's, by its title), or a
-// standup's check-in before its call
 export function fromOf(room, task) {
   const callId = typeof task.callId === 'string' ? task.callId : ''
   const meetingId = typeof task.meetingId === 'string' ? task.meetingId : ''

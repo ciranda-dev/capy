@@ -1,6 +1,3 @@
-// A room invite in a message: under its text, a card of the room with the name and photo the
-// sender's device put in the message (workers/lib/invitecard.js), or a plain one. Join is the
-// Join dialog's join; a room you're in opens instead.
 import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
 import { t } from '../../i18n.js'
@@ -12,7 +9,6 @@ import { joinFromCard, roomJoinedWith } from './newroom.js'
 const INLINE_IMAGE = /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/
 const MAX_IMAGE = 64 * 1024
 
-// invite: { invite, secure, name?, photo?, room? } from the worker's view of the message
 export function inviteCard(invite) {
   const photo =
     typeof invite.photo === 'string' &&
@@ -54,7 +50,6 @@ export function inviteCard(invite) {
   )
 }
 
-// A join started or ended: every card on screen says so
 export function syncInviteCards() {
   for (const button of document.querySelectorAll('.invite-card__join')) paint(button)
 }
@@ -65,7 +60,6 @@ function paint(button) {
   button.textContent = joining ? t('Joining…') : roomOf(button) ? t('Open room') : t('Join room')
 }
 
-// The room the invite is of, when it is on your list
 function roomOf(button) {
   const room = rooms.get(button.dataset.room || roomJoinedWith(button.dataset.invite))
   return room && room.name !== null ? room : null

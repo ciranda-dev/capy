@@ -1,5 +1,3 @@
-// Feelings stickers: a face for the moods a room needs to read at a glance. Each word is what
-// the message carries, so an older app reads it.
 import { capy, SMILE, sparkle, heart } from '../capy-art.js'
 import { ANGER, FLAT, FROWN, MEDAL, OPEN, SIGH, WAVY, ZZZ, star, tear } from './parts.js'
 

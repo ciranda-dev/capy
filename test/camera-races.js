@@ -1,12 +1,3 @@
-// Camera races: a stream set and cleared from two places, a camera opened twice, or a track not
-// stopped before a new one opens must not crash the phone's call camera, and the desktop's paths
-// hold to the same: a lobby toggled off and on (or another device picked) while macOS still asks
-// leaves no older camera or microphone open beside the newer; in a call, the camera button pressed
-// while a switch opens its camera starts no second camera and encoder, and a switch that fails
-// tells the others the camera went off; a camera unplugged in the lobby doesn't end the call; and a
-// video message stops recording once its camera goes away. Every getUserMedia here waits for the
-// test to answer it, in the order the test picks. The whole renderer, booted on the fake DOM
-// (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -14,8 +5,6 @@ const ME = 'a'.repeat(64)
 const ROOM = 'e'.repeat(64)
 const GONE = 'The camera went away. Plug it back in, or pick another one.'
 
-// A device's track: stop() ends it quietly, as Chromium's does; end() is the device going away.
-// Its own listeners, for Bare has no EventTarget (these tests skip there, but the file loads)
 class Track {
   constructor(kind, deviceId) {
     this.listeners = new Map()
@@ -25,7 +14,7 @@ class Track {
     this.readyState = 'live'
     this.muted = false
     this.enabled = true
-    this.closeReader = null // the processor reading a clone (camera.js startVideo)
+    this.closeReader = null
   }
 
   addEventListener(type, fn) {
@@ -73,7 +62,6 @@ function streamOf(tracks) {
 const live = (stream) => stream.getTracks().every((track) => track.readyState === 'live')
 const ended = (stream) => stream.getTracks().every((track) => track.readyState === 'ended')
 
-// The system's media in the test's hands: each getUserMedia waits until answer() or fail()
 function fakeMedia() {
   const asked = []
   navigator.mediaDevices.enumerateDevices = () =>
@@ -112,8 +100,7 @@ function fakeMedia() {
 }
 
 async function bootRoom(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
-  // the app's own console lines stay out of the test's output
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   const quietError = console.error
   console.log = (...args) => {
@@ -121,7 +108,6 @@ async function bootRoom(t) {
   }
   console.error = () => {}
   const app = await boot()
-  // What a test opened (a microphone's meter reads it every frame) goes before the DOM does
   const opened = []
   app.opened = (fn) => opened.push(fn)
   t.teardown(() => {
@@ -186,7 +172,6 @@ test(
     const [micToggle, camToggle] = root.querySelectorAll('.lobby__toggle')
     const preview = root.querySelector('.lobby__video')
 
-    // Off and on again while the system still asks about the first: the newer comes back first
     camToggle.click()
     camToggle.click()
     await app.settle(5)
@@ -199,7 +184,6 @@ test(
     t.ok(live(newer), 'the newer one stays open')
     t.is(preview.srcObject, newer, 'and is the one shown')
 
-    // Another camera picked twice: the older back first
     const select = root.querySelectorAll('.lobby__select')[1]
     select.value = 'cam-2'
     select.dispatchEvent(new Event('change'))
@@ -215,7 +199,6 @@ test(
     t.ok(live(fourth))
     t.is(preview.srcObject, fourth)
 
-    // The microphone the same, the older one back first this time
     micToggle.click()
     micToggle.click()
     await app.settle(5)
@@ -227,7 +210,6 @@ test(
     t.ok(ended(firstMic), 'the older microphone is let go')
     t.ok(live(secondMic), 'the newer one stays open')
 
-    // A failure of an open a newer one replaced says nothing over the newer
     camToggle.click()
     camToggle.click()
     select.dispatchEvent(new Event('change'))
@@ -243,7 +225,6 @@ test(
     t.ok(root.querySelector('.lobby__preview').classList.contains('is-live'), 'still live')
     t.is(offText(), 'Opening your camera…', 'with no error set over it')
 
-    // Unplugged in the lobby: let go, said, and Join hands the call no camera that ended
     fifth.getVideoTracks()[0].end()
     await app.settle(5)
     t.ok(ended(fifth))
@@ -315,7 +296,6 @@ test(
     const recorder = await app.load('js/views/chat/recorder.js')
     const panel = document.querySelector('.recorder')
     const status = () => document.querySelector('.recorder__status').textContent
-    // The panel open on Video, its camera's first picture, and a moment for the light
     async function ready() {
       recorder.openRecorder({ id: ROOM, name: 'Room' }, { mode: 'video' })
       await app.settle(5)
@@ -330,7 +310,6 @@ test(
       return stream
     }
 
-    // The camera unplugged mid-recording: it stops there, to check before it's sent
     const first = await ready()
     t.is(
       recorders.at(-1).stream === first,
@@ -348,7 +327,6 @@ test(
     t.ok(panel.hidden)
     t.ok(ended(first), 'and the microphone goes with the panel')
 
-    // The microphone the same
     const second = await ready()
     second.getAudioTracks()[0].end()
     await app.settle(20)
@@ -357,7 +335,6 @@ test(
     recorder.cancel()
     await app.settle(5)
 
-    // The window hidden while the mirror draws: nothing would be drawn from there on
     const third = await ready()
     document.hidden = true
     document.visibilityState = 'hidden'
@@ -371,9 +348,8 @@ test(
     await app.settle(5)
     t.ok(ended(third))
 
-    // A Stop on its way isn't turned into anything else by a track that ends after it
     const fourth = await ready()
-    document.querySelector('.recorder__record').click() // Stop
+    document.querySelector('.recorder__record').click()
     fourth.getVideoTracks()[0].end()
     await app.settle(20)
     t.is(panel.dataset.state, 'review')
@@ -384,7 +360,6 @@ test(
     recorder.cancel()
     await app.settle(5)
 
-    // A recording that ended its own way leaves no listener behind: a track ending later is nothing
     const before = recorders.length
     fourth.getAudioTracks()[0].dispatchEvent(new Event('ended'))
     document.documentElement.dispatchEvent(new Event('doc:visibilitychange'))
@@ -402,7 +377,6 @@ test('should tell which device a video message was refused', { skip: isBare }, a
   const panel = document.querySelector('.recorder')
   const status = () => document.querySelector('.recorder__status').textContent
 
-  // The system said no to the camera and the microphone asked together; the camera alone opens
   recorder.openRecorder({ id: ROOM, name: 'Room' }, { mode: 'video' })
   await app.settle(5)
   media.cameras().at(-1).fail('NotAllowedError')
@@ -421,7 +395,6 @@ test('should tell which device a video message was refused', { skip: isBare }, a
   recorder.cancel()
   await app.settle(5)
 
-  // Both refused: the camera is the one to allow first
   recorder.openRecorder({ id: ROOM, name: 'Room' }, { mode: 'video' })
   await app.settle(5)
   media.cameras().at(-1).fail('NotAllowedError')
@@ -435,7 +408,6 @@ test('should tell which device a video message was refused', { skip: isBare }, a
   recorder.cancel()
   await app.settle(5)
 
-  // A photo asks for the camera alone already: nothing to tell apart
   const asked = media.asked.length
   recorder.openRecorder({ id: ROOM, name: 'Room' }, { mode: 'photo' })
   await app.settle(5)
@@ -456,7 +428,6 @@ test(
   async (t) => {
     const app = await bootRoom(t)
     const media = fakeMedia()
-    // What reads your camera's frames: none come here, and its stream closes with the clone
     window.MediaStreamTrackProcessor = class {
       constructor({ track }) {
         this.readable = new ReadableStream({
@@ -472,7 +443,7 @@ test(
 
     events.emit('open-call', { roomId: ROOM })
     await app.settle(10)
-    media.mics().at(-1).fail('NotFoundError') // joined with the microphone off
+    media.mics().at(-1).fail('NotFoundError')
     await app.settle(5)
     document.querySelector('.lobby__join').click()
     await app.settle(20)
@@ -485,7 +456,6 @@ test(
     await app.settle(5)
     t.alike(cameraSays(), [true], 'the camera is on for the others')
 
-    // Another camera picked, and the camera button pressed while it opens: it turns it off
     const pick = async (at) => {
       document.querySelector('.call__caret--camera').click()
       await app.settle(5)
@@ -507,8 +477,6 @@ test(
     t.ok(ended(switched), 'and the switch, back after that, lets its camera go')
     t.ok(button().classList.contains('is-muted'))
 
-    // On again, then a switch that can't open: the others hear the camera went off, rather than
-    // keep its last picture
     button().click()
     await app.settle(5)
     const on = media.cameras().at(-1).answer()
@@ -521,7 +489,6 @@ test(
     t.alike(cameraSays(), [true, false, true, false], 'off for the others')
     t.ok(button().classList.contains('is-muted'), 'and off here')
 
-    // On again, then unplugged: off for the others, and said
     button().click()
     await app.settle(5)
     const second = media.cameras().at(-1).answer()
@@ -532,7 +499,6 @@ test(
     t.alike(cameraSays(), [true, false, true, false, true, false])
     t.ok(document.body.textContent.includes(GONE), 'the call says the camera went away')
 
-    // The camera button pressed, then the call left while the system still asks
     button().click()
     await app.settle(5)
     const late = media.cameras().at(-1)

@@ -1,8 +1,6 @@
-// The board's geometry: where the view is (screen = world * zoom + (x, y)), what fits where, and
-// how shapes move and resize. No state of its own
 import { LINES, boundsOf, lineEnds } from './model.js'
 
-export const GRID = 24 // world units between the grid's dots, what snapping rounds to
+export const GRID = 24
 export const MIN_ZOOM = 0.15
 export const MAX_ZOOM = 4
 
@@ -21,7 +19,6 @@ export function outline(data, all) {
     : boundsOf(data)
 }
 
-// The view zoomed to `zoom` around a point of the screen, which stays where it is
 export function zoomAround(view, zoom, [sx, sy]) {
   const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
   const wx = (sx - view.x) / view.zoom
@@ -29,7 +26,6 @@ export function zoomAround(view, zoom, [sx, sy]) {
   Object.assign(view, { zoom: next, x: sx - wx * next, y: sy - wy * next })
 }
 
-// Everything in view, not bigger than 100%, in the free area that shows it biggest
 export function fitAll(view, list, all, box, areasOf) {
   if (list.length === 0 || box.width === 0) {
     Object.assign(view, { zoom: 1, x: box.width / 2, y: box.height / 2 })
@@ -42,7 +38,6 @@ export function fitAll(view, list, all, box, areasOf) {
       : boundsOf(data)
     area = area ? union(area, own) : own
   }
-  // at the same size, the roomiest one
   let best = null
   for (const free of areasOf()) {
     const zoom = Math.min(1, free.w / Math.max(area.w, 1), free.h / Math.max(area.h, 1))
@@ -57,7 +52,6 @@ export function fitAll(view, list, all, box, areasOf) {
   })
 }
 
-// Shows a part of the board, as big as it fits; false when the board has no size yet
 export function showArea(view, box, area, margin = 0) {
   if (!area || box.width === 0) return false
   const zoom = Math.min(
@@ -75,7 +69,6 @@ export function showArea(view, box, area, margin = 0) {
   return true
 }
 
-// The part of the board you see, in its units
 export function inView(view, box) {
   const zoom = view.zoom
   return {
@@ -86,7 +79,6 @@ export function inView(view, box) {
   }
 }
 
-// How far right everything on the board reaches, and its top
 export function reachOf(list) {
   let right = -Infinity
   let top = Infinity
@@ -98,14 +90,11 @@ export function reachOf(list) {
   return { right, top }
 }
 
-// Where something new goes: to the right of everything on the board, at its top
 export function besideAll(list) {
   const { right, top } = reachOf(list)
   return Number.isFinite(right) ? [Math.round(right + 160), Math.round(top)] : [0, 0]
 }
 
-// Where the board shows between the panels, in board pixels: beside the problem and the pieces,
-// beside the pieces under the problem, or under both
 export function openAreas(box, { problem, palette, right, toolbar, retroBar, corner, readOnly }) {
   const at = (node) => {
     if (node.hidden || !node.isConnected) return null
@@ -117,7 +106,7 @@ export function openAreas(box, { problem, palette, right, toolbar, retroBar, cor
   const pieces = at(palette)
   const head = at(right)
   const bar = readOnly ? null : at(toolbar)
-  const round = retroBar.hidden ? null : at(retroBar) // the retro's round, over the middle
+  const round = retroBar.hidden ? null : at(retroBar)
   const top = Math.max(head ? head.bottom : 0, round ? round.bottom : 0) + gap
   const bottom = bar ? bar.bottom - (toolbar.offsetHeight || 0) - gap : box.height - gap
   const end = box.width - (corner.offsetWidth || 0) - gap * 2
@@ -139,7 +128,6 @@ export function snapTo(value) {
   return Math.round(value / GRID) * GRID
 }
 
-// Moving shapes takes their arrows along; moving an arrow by itself frees its ends
 export function moved(before, dx, dy, all, movingSet) {
   if (before.type === 'pen') {
     return { ...before, points: before.points.map(([x, y]) => [round1(x + dx), round1(y + dy)]) }

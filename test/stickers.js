@@ -3,10 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const { isSticker } = require('capy-worker/lib/actions')
 
-// The sticker packs: read and evaluated here, as test/capy.js does, since the renderer's modules
-// are ES modules. Every sticker needs a name the worker takes, a word in both languages and art;
-// the three packs must offer the roadmap's stickers, and the views must load the art lazily from
-// data/stickers/ rather than carry it at boot.
 const DIR = path.join(__dirname, '..', 'renderer', 'js', 'data', 'stickers')
 const ART = path.join(__dirname, '..', 'renderer', 'js', 'data', 'capy-art.js')
 const PACKS = ['everyday', 'work', 'feelings', 'others']
@@ -18,7 +14,6 @@ const strip = (source) =>
     .replace(/^import .*$/gm, '')
     .replace(/^export /gm, '')
 
-// A module without its imports, evaluated with the names it imports as parameters
 function evaluate(file, params = {}) {
   const source = fs.readFileSync(file, 'utf8')
   const names = [...source.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1])
@@ -28,8 +23,6 @@ function evaluate(file, params = {}) {
   )
 }
 
-// The names a module imports, so each one is evaluated with exactly those: a name it uses but
-// doesn't import is then a ReferenceError here, as it is in the window (FLAT in everyday.js)
 function imported(file) {
   const source = fs.readFileSync(file, 'utf8')
   const names = []
@@ -96,8 +89,6 @@ test('should give every sticker a name, a word and valid art', (t) => {
   }
 })
 
-// The art is the app's own and goes into the page as markup, and many drawings share one page:
-// nothing in it may point outside itself, run, or take an id another drawing could collide with
 const UNSAFE = /\sid=|url\(|href|<script|<style|<image|<foreignObject|\son[a-z]+=|javascript:/i
 
 test('should load every sticker shelf with only the names it imports', (t) => {

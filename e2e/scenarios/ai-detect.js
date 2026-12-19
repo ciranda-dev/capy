@@ -1,15 +1,3 @@
-// What the AI finds in a call (decisions and tasks, the agenda, questions nobody answered), with a
-// FAKE QVAC worker (e2e/lib/fake-qvac.js, `fakeQvac`): the app's own prompts, parsers and checks
-// run on a "model" that is a few rules, which also says things the talk doesn't hold. No real model
-// is used here. ana and bruno are in the call of a scheduled meeting with a three-item agenda;
-// their talk is given to the room as the transcript would be. In the Found tab each sees a decision
-// and a task, each next to the words it comes from, and none of what the model made up; nothing is
-// in the room's Decisions or Tasks until a click. The Agenda tab suggests item 2 (the talk has
-// moved on to the budget) without moving it, in a box that keeps its size, and moves only when ana
-// clicks Go to item 2, for both. Ana adds the decision and the task; bruno's card for the same
-// decision says it is in the log already. After the call the notes list the one question nobody
-// answered; ana makes it a task and keeps another for the next meeting, and bruno, whose computer
-// looked through the call by itself when he left, sees both as done.
 const ROOM = (h) => `Found ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -56,7 +44,6 @@ module.exports = {
         "bruno's tile is in the call",
         { args: [BRUNO(h)], ms: 60000 }
       )
-      // the meeting's agenda, started: item 1 is on
       await tab(h, 'agenda')
       await h.expect(
         () => document.querySelectorAll('#pane-call .agenda-list__item').length === 3,
@@ -76,7 +63,6 @@ module.exports = {
       await h.untilFile('b-talked')
       await lines(h, 7)
 
-      // Found: a decision and a task, with the words they come from, and not what was made up
       await tab(h, 'found')
       const empty = await ask(h, 'get-decisions')
       h.check(empty.groups.length === 0, 'nothing is in the room’s Decisions yet')
@@ -117,7 +103,6 @@ module.exports = {
         'and no task yet: nothing is written without a click'
       )
 
-      // The Agenda: item 2 suggested, nothing moved, the box and the list where they were
       await tab(h, 'agenda')
       await h.expect(
         () => /item 2 · Budget/.test(document.querySelector('.agenda-smart.has-hint')?.textContent),
@@ -138,7 +123,6 @@ module.exports = {
       await onItem(h, 2)
       h.signal('moved')
 
-      // Add the decision and the task with a click
       await tab(h, 'found')
       await h.click('Add to decisions', { within: '#pane-call .found-card--decision' })
       await h.expect(
@@ -166,7 +150,6 @@ module.exports = {
       h.signal('a-added')
       await h.untilFile('b-done-in-call')
 
-      // bruno leaves, then ana: the last one out writes the minutes and looks through the talk
       await h.untilFile('b-left')
       await h.leaveCall()
       await h.expect(
@@ -217,7 +200,6 @@ module.exports = {
         ),
         'a task of the call, in the room'
       )
-      // the call was a scheduled meeting, so a question can be kept for its next one
       await h.click('Task for next meeting', {
         within: '#pane-notes .found-card--question:nth-child(2)'
       })
@@ -264,7 +246,6 @@ module.exports = {
         cards.some((c) => c.title === DECISION) && cards.some((c) => c.title === TASK),
         'bruno’s own computer finds the same decision and task'
       )
-      // he sends the task suggestion away: it is his own, on his computer alone
       await h.click('Dismiss', { within: '#pane-call .found-card--task' })
       await h.expect(
         () => !document.querySelector('.found-card--task'),
@@ -282,7 +263,6 @@ module.exports = {
       await onItem(h, 2)
       h.check(true, 'ana’s move reached bruno’s agenda')
 
-      // the decision is in the log once ana added it; bruno adding it too makes no second one
       await h.untilFile('a-added')
       await h.poll(
         async () => (await ask(h, 'get-decisions')).groups[0]?.decisions.length === 1,
@@ -308,8 +288,6 @@ module.exports = {
       await h.leaveCall()
       h.signal('b-left')
 
-      // bruno's computer looked through the call by itself when he left (each device does it for
-      // itself, with no click); after ana made the question a task, his notes say so
       await h.untilFile('a-made')
       await h.poll(
         async () => (await ask(h, 'get-tasks')).tasks.some((one) => one.title === LATER),
@@ -337,7 +315,6 @@ module.exports = {
   }
 }
 
-// The meeting that is on now, daily, with a three-item agenda
 async function schedule(h) {
   const rooms = h.worker.messages.filter((m) => m.type === 'rooms').at(-1).rooms
   const roomId = rooms.find((room) => room.name === ROOM(h)).id
@@ -376,7 +353,6 @@ function ask(h, type) {
   return flows.ask(h, type, { roomId }, answer, (m) => m.roomId === roomId && m.open !== true)
 }
 
-// A person's lines of the talk, given to the room as their transcript would be
 async function talk(h, who) {
   const call = h.worker.messages.filter((m) => m.type === 'call' && m.callId).at(-1)
   await h.js(
@@ -399,7 +375,6 @@ async function talk(h, who) {
   )
 }
 
-// The call's panel tab; Found is a view of the Transcript tab, next to the transcript and its "so far"
 async function tab(h, id) {
   const view = ['found', 'transcript'].includes(id) ? id : null
   await h.panelTab(view ? 'transcript' : id)
@@ -415,7 +390,6 @@ async function tab(h, id) {
   }
 }
 
-// The call's transcript has this many lines
 async function lines(h, count) {
   await tab(h, 'transcript')
   await h.expect(
@@ -454,7 +428,6 @@ function onItem(h, n) {
   )
 }
 
-// The smart agenda's box: whether it is there, with a suggestion, how tall, and where the list is
 function strip(h) {
   return h.js(() => {
     const box = document.querySelector('#pane-call .agenda-smart')

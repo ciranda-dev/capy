@@ -1,15 +1,10 @@
-// A room's Files, the panel at the side like Members, Tasks and Decisions: the tree of folders and
-// files, each with its ring, moved through with the keyboard (a roving tabindex).
 import { t, rtl } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
-// still loaded here, so every module loads in the order it did
 import '../../ui/ring.js'
 import { h, iconButton } from './dom.js'
 import { showMenu } from './popups.js'
-// still loaded here, so every module loads in the order it did
 import './format.js'
 import * as files from './filesstate.js'
-// still loaded here, so every module loads in the order it did
 import './incoming.js'
 import { attempt, report, safely, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
@@ -24,12 +19,11 @@ import { dropTargets, heldByDrag, moves } from './filesdrag.js'
 export let ui = null
 export let room = null
 export let query = ''
-export let focused = '' // the row in focus (and in the Tab order): an upload goes into it if a folder
-export let renaming = null // the id whose name is being changed in place
-let late = false // the worker has not answered with this room's Files in time
+export let focused = ''
+export let renaming = null
+let late = false
 let lateTimer = null
 
-// callbacks: { close(), openPage(folderId) }
 export function mountFilesPanel(element, { close, openPage }) {
   files.mountFilesState()
   const title = h('h2', { class: 'files-panel__title' }, t('Files'))
@@ -40,25 +34,21 @@ export function mountFilesPanel(element, { close, openPage }) {
   const input = h('input', {
     class: 'input__control',
     type: 'search',
-    maxlength: String(TEXT.filter.max), // a filter, never sent: a plain cap
+    maxlength: String(TEXT.filter.max),
     placeholder: t('Find in Files'),
     'aria-label': t('Find in Files')
   })
   const glass = icon('search')
   glass.classList.add('input__icon')
   const find = h('label', { class: 'input input--search files-panel__find' }, glass, input)
-  // where the next upload goes, never a guess; the top is always a crumb to click
   const dest = h('nav', { class: 'files-dest', 'aria-label': t('Where an upload goes') })
   const tree = h('ul', { class: 'ftree', role: 'tree', 'aria-label': t('Files') })
   const empty = h('div', { class: 'files-empty', hidden: true })
-  // files someone removed from Files that are still on this computer, to free here
   const kept = h('section', {
     class: 'files-kept',
     hidden: true,
     'aria-label': t('Removed from Files')
   })
-  // the note, and in its place for a while what a removal freed or a file already here: both
-  // in one cell, so the line never moves anything
   const hint = h(
     'span',
     { class: 'files-panel__hint' },
@@ -109,7 +99,6 @@ export function mountFilesPanel(element, { close, openPage }) {
   element.addEventListener(
     'keydown',
     safely((event) => {
-      // Escape lets go of the selection first (uploads then go to the top), then closes
       if (event.key === 'Escape' && !renaming && !document.querySelector('.menu')) {
         if (focused && event.target !== input) unselect()
         else close()
@@ -121,7 +110,6 @@ export function mountFilesPanel(element, { close, openPage }) {
     })
   )
   tree.addEventListener('keydown', safely(onTreeKey))
-  // a click where there is no row lets go of the selection: what is added then goes to the top
   element.addEventListener(
     'click',
     safely((event) => {
@@ -136,7 +124,6 @@ export function mountFilesPanel(element, { close, openPage }) {
   })
 }
 
-// Asks the worker for the room's Files, and says so if nothing comes
 function load() {
   clearTimeout(lateTimer)
   late = false
@@ -147,7 +134,6 @@ function load() {
   })
 }
 
-// The panel is on screen for a room: ask the worker for its Files
 export function showFilesPanel(next) {
   try {
     room = next
@@ -159,7 +145,6 @@ export function showFilesPanel(next) {
   }
 }
 
-// Another room opened, or its people changed (a name, a photo)
 export function renderFilesPanel(next) {
   try {
     if (next !== room) {
@@ -189,10 +174,6 @@ export function resetFilesPanel() {
   renaming = null
 }
 
-// ---- drawing
-
-// Whatever a peer's records hold, the panel shows something: its rows, or a line saying a part
-// couldn't be shown
 export function draw() {
   if (heldByDrag()) return
   try {
@@ -227,7 +208,6 @@ function drawNow() {
   drawNote()
   if (tree && !empty) drawDest(tree)
   if (!tree) {
-    // what came can't be read, or nothing came in time: say so, with a way to ask again
     const failed = !!data?.broken || (late && !data)
     ui.empty.hidden = !failed
     ui.tree.hidden = failed
@@ -249,8 +229,6 @@ function drawNow() {
   roving(hadFocus)
 }
 
-// "Add to: Files › Reports": where an upload, a drop or a new folder goes; a crumb takes rows
-// dropped on it, to move them up
 function drawDest(tree) {
   const target = targetFolder()
   const trail = target ? fileRows.pathTo(tree, target) || [] : []
@@ -279,7 +257,6 @@ function drawDest(tree) {
   ui.dest.replaceChildren(...parts)
 }
 
-// The note, or what happened in its place: a file already here has a link
 function drawNote() {
   const line = files.noteOf(room.id)
   ui.hint.style.visibility = line ? 'hidden' : ''
@@ -296,7 +273,6 @@ function drawNote() {
   ui.said.replaceChildren(...parts)
 }
 
-// A file of the tree on screen: its folders open, its row selected and in view
 function reveal(id) {
   const trail = fileRows.pathTo(files.readData(room.id)?.tree, id)
   if (!trail) return
@@ -314,15 +290,12 @@ function reveal(id) {
     ?.scrollIntoView({ block: 'nearest' })
 }
 
-// Nothing selected: an upload goes to the top of Files. The rows keep their places
 function unselect() {
   focused = ''
   for (const row of rows()) row.classList.remove('is-selected')
   draw()
 }
 
-// Removed from Files for everyone, still on this computer: who removed it can't reach this copy
-// (nobody can delete what is on someone else's computer), so this person frees it here
 function drawKept(kept) {
   ui.kept.hidden = kept.length === 0
   ui.kept.replaceChildren(
@@ -398,7 +371,6 @@ export function isOpen(id) {
   return !!query || !closedSet().has(id)
 }
 
-// A folder opened or closed, which takes the focus
 export function toggle(id, open) {
   focused = id
   setOpen(id, open)
@@ -411,7 +383,6 @@ export function nameField(node) {
     value: node.name,
     'aria-label': t('Rename')
   })
-  // a name is held as every device's apply takes it: its line floats under the row
   const { wrap, held } = limitWrap(input, TEXT.fileName)
   const finish = (commit) => {
     if (renaming !== node.id) return
@@ -450,8 +421,6 @@ export function rename(id) {
   draw()
 }
 
-// ---- the keyboard: one row in the Tab order, the arrows move it
-
 export function rows() {
   return [...ui.tree.querySelectorAll('.frow[data-id]')]
 }
@@ -477,7 +446,7 @@ export function focus(id) {
     if (on) row.focus()
   }
   const tree = files.readData(room?.id)?.tree
-  if (tree) drawDest(tree) // where an upload goes now
+  if (tree) drawDest(tree)
 }
 
 function onTreeKey(event) {
@@ -489,7 +458,6 @@ function onTreeKey(event) {
   const folder = row.dataset.kind === 'folder'
   const data = files.readData(room.id)
   const node = fileRows.findIn(data?.tree, id)
-  // right to left, the arrows that open and close trade places
   const forward = rtl ? 'ArrowLeft' : 'ArrowRight'
   const back = rtl ? 'ArrowRight' : 'ArrowLeft'
   let handled = true
@@ -518,8 +486,6 @@ function onTreeKey(event) {
   if (handled) event.preventDefault()
 }
 
-// Where an upload, a drop or a new folder goes: the folder in focus (or the one the file in
-// focus is in), else the top
 export function targetFolder() {
   const tree = files.readData(room?.id)?.tree
   if (!tree || !focused) return ''

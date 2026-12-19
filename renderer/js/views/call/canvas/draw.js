@@ -1,5 +1,3 @@
-// Drawing the canvas: each element as SVG in world units, with literal colours, so
-// the same nodes serve the live board and an exported image.
 import {
   COMPONENT_BY_KIND,
   FONT_FAMILY,
@@ -17,7 +15,7 @@ import { report } from '../../../safe.js'
 
 const NS = 'http://www.w3.org/2000/svg'
 
-// A table's own entry for a peer's value: never '__proto__' or 'constructor' of the object
+// Object.hasOwn so a peer's key can never reach __proto__ or constructor
 function own(table, key) {
   return typeof key === 'string' && Object.hasOwn(table, key) ? table[key] : undefined
 }
@@ -31,14 +29,10 @@ export function svg(tag, attrs = {}, ...children) {
   return node
 }
 
-// One element as an SVG group. `all` resolves what an arrow is bound to; `extra` says
-// what a lane counts ({ lane: { count, limit, over, points } }), who a card's owner is
-// (`who(key)` → { name, look }), how its due date reads (`due(date)` → { text, late }) and
-// whether a task is done (`task(id)` → true, false or null)
 export function drawElement(data, all, extra = {}) {
   const g = svg('g', { class: 'cv-el cv-el--' + data.type })
   const append = g.append.bind(g)
-  g.append = (...nodes) => append(...nodes.filter(Boolean)) // a part that isn't there adds nothing
+  g.append = (...nodes) => append(...nodes.filter(Boolean))
   const stroke = colorOf(data.stroke)
   switch (data.type) {
     case 'rect':
@@ -129,7 +123,6 @@ function shape(data, stroke) {
   return svg('rect', { x, y, width: w, height: h, rx: 10, ...paint(data, stroke) })
 }
 
-// A shape's label: centred, wrapped to the shape's width
 function label(data, color) {
   if (!data.text) return null
   const { x, y, w, h } = boundsOf(data)
@@ -144,7 +137,6 @@ function label(data, color) {
   })
 }
 
-// What a shape or a sticky of a template says while it's empty, faded
 function hint(data, onSolid) {
   if (data.text || !data.hint) return null
   const { x, y, w, h } = boundsOf(data)
@@ -166,8 +158,6 @@ const CARD_LINE = '#36304d'
 const MUTED = '#8e88a8'
 const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace"
 
-// A card: its labels, its title, and a row with its owner, due date, checklist, task
-// and story points
 function card(data, extra) {
   const { x, y, w, h } = boundsOf(data)
   const nodes = [
@@ -320,8 +310,6 @@ const LABEL_TONES = {
   chore: 'gray'
 }
 
-// A lane of a Kanban or a Scrum board: its title, its count against its limit (red past it),
-// its points, and a row to add a card
 function lane(data, extra) {
   const { x, y, w, h } = boundsOf(data)
   const state = extra.lane || { count: 0, limit: 0, over: false, points: 0 }
@@ -401,7 +389,6 @@ function lane(data, extra) {
   return nodes
 }
 
-// A frame: a titled area that holds what is in it; a retro's columns are frames
 function frame(data, extra = {}) {
   const { x, y, w, h } = boundsOf(data)
   const color = colorOf(data.stroke)
@@ -426,7 +413,6 @@ function frame(data, extra = {}) {
     })
   ]
   if (data.column) {
-    // a retro's column: a header band of its colour, so the three read apart at a glance
     nodes.splice(
       1,
       0,
@@ -468,7 +454,6 @@ function frame(data, extra = {}) {
   return nodes
 }
 
-// A stamp: a round mark with its sign
 const STAMP_LOOK = {
   yes: ['✓', 'mint'],
   no: ['✗', 'red'],
@@ -503,7 +488,6 @@ function stamp(data) {
   ]
 }
 
-// One line of text, its top at y
 function text(value, x, y, { size, weight, color, anchor = 'start', font = FONT_FAMILY, max = 0 }) {
   let shown = String(value)
   if (max > 0) {
@@ -572,7 +556,6 @@ function freeText(data) {
   })
 }
 
-// A system design piece: a card with its icon on a tinted tile and its name
 function component(data, stroke) {
   const { x, y, w, h } = boundsOf(data)
   const item = COMPONENT_BY_KIND.get(data.kind)
@@ -683,7 +666,6 @@ function line(data, stroke, all) {
   return nodes
 }
 
-// Text in lines: middle centres the block on y, otherwise y is its top
 function lines(text, font, maxWidth, { x, y, anchor, middle = false, color, weight }) {
   const rows = maxWidth === Infinity ? String(text).split('\n') : wrap(text, font, maxWidth, weight)
   const lineHeight = font * 1.3
@@ -710,9 +692,6 @@ function lines(text, font, maxWidth, { x, y, anchor, middle = false, color, weig
   return node
 }
 
-// The whole board as a standalone SVG document: its elements on the board's background,
-// with the interview's problem above them when there is one; extraOf(id, data) gives each
-// element what drawElement needs besides its data
 export function exportSvg(ordered, all, { problem = '', extraOf = () => ({}) } = {}) {
   const padding = 48
   let box = null
@@ -752,7 +731,6 @@ export function exportSvg(ordered, all, { problem = '', extraOf = () => ({}) } =
     )
   }
   for (const { id, data } of ordered) {
-    // an element that can't be drawn is left out of the image, the rest of the board is in it
     try {
       root.append(drawElement(data, all, { ...extraOf(id, data), readOnly: true }))
     } catch (err) {

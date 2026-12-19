@@ -1,20 +1,11 @@
-// The log on disk, for a tester who has nothing else to look at: the window's card ("Show the log", "Copy
-// diagnostics") and Settings → Help & feedback open or copy it. <userData>/logs/main.log on every platform:
-// - macOS: ~/Library/Application Support/Capy/logs/main.log
-// - Windows: %APPDATA%\Capy\logs\main.log
-// - Linux: ~/.config/Capy/logs/main.log (a snap's and a flatpak's own config folder)
-// It holds the boot's milestones, the worker's stderr and exit codes, and the main process's uncaught errors, every
-// line redacted as a bug report is (workers/lib/redact.js), at most LINE characters, the worker's stderr at most
-// BURST lines a minute. A ring of main.log and main.old.log of at most MAX / 2 bytes each. Nothing here is sent
-// anywhere. Plain fs: the Pear docs don't cover Electron's side.
 const fs = require('fs')
 const path = require('path')
 const { redact } = require('capy-worker/lib/redact')
 
-const MAX = 200 * 1024 // bytes kept, both files together
-const LINE = 600 // characters a line keeps
-const BURST = 60 // stderr lines a minute
-const TAIL = 120 // lines "Copy diagnostics" carries
+const MAX = 200 * 1024
+const LINE = 600
+const BURST = 60
+const TAIL = 120
 
 function createLog(dir, { now = Date.now, max = MAX } = {}) {
   const file = dir ? path.join(dir, 'main.log') : null
@@ -37,11 +28,10 @@ function createLog(dir, { now = Date.now, max = MAX } = {}) {
       fs.appendFileSync(file, line, { mode: 0o600 })
       size += Buffer.byteLength(line)
     } catch {
-      size = -1 // a full disk, a folder that went: never the app's end, and tried again next time
+      size = -1
     }
   }
 
-  // The worker's stderr: one entry per line, at most BURST a minute; what's dropped is counted
   function stderr(data) {
     for (const part of String(data).split(/\r?\n/)) {
       if (!part.trim()) continue
@@ -59,7 +49,6 @@ function createLog(dir, { now = Date.now, max = MAX } = {}) {
     }
   }
 
-  // The last lines, both files, redacted once more as they're read
   function tail(lines = TAIL) {
     const read = (name) => {
       try {
@@ -81,7 +70,6 @@ function clean(text) {
   return redact(one).slice(0, LINE)
 }
 
-// What "Copy diagnostics" puts on the clipboard: the versions and the log's tail
 function diagnostics(info, lines) {
   const head = [
     'Capy ' + info.version,

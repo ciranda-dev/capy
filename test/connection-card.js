@@ -1,16 +1,10 @@
-// 16v: "Your connection" in the lobby, its Test button and your card while you're alone in a call,
-// from what the worker's test that looks like a call counted (capy-worker's quality.js ofProbe on
-// recorded readings): the word, one plain line on what to expect and what to change, and a
-// Details line with only what was measured. Nothing measured: no verdict, and the line says what
-// the network itself knows. The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const ME = 'a'.repeat(64)
 const ROOM = 'e'.repeat(64)
-const NEED = 662272 // bits a second of the call's datagrams (probe.js needOf)
+const NEED = 662272
 
-// Readings as the worker's test counted them on such links (capy-worker test/quality.js)
 const RECORDED = {
   good: { lost: 0, jitter: 3, rate: 662000, need: NEED, holds: 'video', rtt: 38, relayed: false },
   lossy: {
@@ -44,7 +38,7 @@ const probeOf = (readings, more = {}) => ({
 })
 
 test('should word the test before a call as it measured it (16v)', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const { ofProbe } = require('capy-worker/lib/quality')
   const quiet = console.log
   console.log = (...args) => {
@@ -90,7 +84,6 @@ test('should word the test before a call as it measured it (16v)', { skip: isBar
   const both = read(probeOf([RECORDED.good, RECORDED.narrow]))
   t.ok(card.detailsOf(both).endsWith(' · Direct and relay'), 'some links through a relay')
 
-  // Nothing measured: no verdict, and what the network itself knows
   const alone = read(probeOf([]))
   t.is(alone.level, null)
   t.is(card.wordOf(alone.level, alone), 'Not tested', 'not a level it didn’t measure')
@@ -116,7 +109,6 @@ test('should word the test before a call as it measured it (16v)', { skip: isBar
   t.is(card.wordOf(offline.level, offline), 'Poor')
   t.is(card.explainLobby(offline), 'Capy can’t reach the network. Check your connection.')
 
-  // What a window can't read is no reading, and never a number made up
   t.is(card.fromTest('nope'), null)
   const odd = card.fromTest({ level: 'great', lost: 'a', holds: 5, route: 'moon', nat: 1 })
   t.is(odd.level, null)
@@ -198,7 +190,6 @@ test(
     t.absent(button.disabled, 'Test can be pressed again')
     const children = lobby.element.children.length
 
-    // Test again, alone now: nothing measured, the Details line keeps its room, empty
     button.click()
     await app.settle(20)
     answer(probeOf([]))

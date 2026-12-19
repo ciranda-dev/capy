@@ -1,5 +1,3 @@
-// Templates and the room's library: the picker over the board (when an empty board opens, and from
-// Templates), a template or a saved board put on the board, and the board saved to the library
 import { COLORS, PROBLEM, TIMER, cleanElement, cleanId, newId } from './model.js'
 import { drawElement, svg } from './draw.js'
 import { BOARD, META, RETRO } from './boards.js'
@@ -12,8 +10,6 @@ import { limitField } from '../../../ui/limit.js'
 import { ICONS, el, iconButton } from './ui.js'
 import { besideAll, clone, reachOf } from './view.js'
 
-// paint() draws the board at once; onTemplate(id) and onPlaced() follow a template, or a saved
-// board, put on it
 export function createLibrary({
   me,
   who,
@@ -35,7 +31,7 @@ export function createLibrary({
   onPlaced
 }) {
   const TEMPLATES = templates(t)
-  let library = [] // the room's saved boards: [{ id, name, template, count, at, by }]
+  let library = []
   let pickerOpen = false
   let pickerDismissed = false
   const picker = el('div', 'cv-picker')
@@ -61,7 +57,7 @@ export function createLibrary({
     picker.hidden = !show
     root.classList.toggle('has-picker', show)
     if (!show && picker.dataset.built) {
-      picker.replaceChildren() // its previews are drawn elements too: out of the board's DOM
+      picker.replaceChildren()
       picker.dataset.built = ''
     }
     const built =
@@ -85,8 +81,6 @@ export function createLibrary({
     const close = iconButton('close-picker', t('Close'), ICONS.close, { size: 'md' })
     close.addEventListener('click', () => closePicker())
     head.append(close)
-    // Picked the wrong one? A board with things on it can start over from another template:
-    // everything on it goes (for everyone, as a removal does) and the new one takes its place
     let fresh = false
     if (!empty) {
       const over = el('label', 'check-row cv-picker__over')
@@ -112,7 +106,6 @@ export function createLibrary({
     if (library.length > 0 && onSaveBoard) {
       picker.append(el('p', 'cv-picker__section', t('From the room’s library')))
       const saved = el('div', 'cv-picker__library')
-      // a saved board of a shape this app doesn't expect is a note in its place, the rest draw
       const rows = each(
         library,
         (item) => {
@@ -177,7 +170,6 @@ export function createLibrary({
     root.focus()
   }
 
-  // A small drawing of a template, from its own elements
   function preview(template) {
     const frameBox = el('span', 'cv-picker__art')
     const parts = instantiate(template.build([0, 0]), (key) => key)
@@ -240,22 +232,13 @@ export function createLibrary({
     return frameBox
   }
 
-  // A template on the board: on an empty board where everyone's would be, with the same ids
-  // on every device (two people picking it at once make one board); next to what is there
-  // otherwise
   function useTemplate(id, { fresh = false } = {}) {
     const template = TEMPLATES.find((item) => item.id === id)
     if (!template) return
     if (fresh && ordered().length > 0) {
-      // Start over: every element goes (the locked ones too: this is the whole board), then the
-      // template lands where a first one would, with ids of its own so nothing removed returns
-      // one batch, so one undo brings the old board back, and the retro's own element (the same
-      // id in every template that has one) is written over rather than removed and written again
       const prefix = newId()
       const parts = instantiate(template.build([0, 0]), (key) => (prefix + '-' + key).slice(0, 40))
       const kept = new Set(parts.map((part) => part.id))
-      // everything drawn, and the retro, its Ready marks, votes, comments and reactions with it
-      // (they belong to what goes); the board's own settings, the problem and the timer stay
       const gone = []
       for (const [elementId, element] of elements) {
         if (element.deleted || kept.has(elementId)) continue
@@ -300,7 +283,6 @@ export function createLibrary({
   saveBox.setAttribute('aria-label', t('Save to the room’s library'))
   const saveName = el('input', 'input input--sm cv-save__name')
   saveName.setAttribute('aria-label', t('Name'))
-  // A saved board's name is 80 at most, said near it and past it
   const saveLimit = el('span', 'cv-save__limit')
   const saveHeld = limitField(saveName, TEXT.boardName, saveLimit)
   const saveGo = el('button', 'btn btn--sm btn--primary cv-save__go', t('Save'))
@@ -343,8 +325,6 @@ export function createLibrary({
     root.focus()
   }
 
-  // What a saved board keeps: the drawing, without anyone's dots, marks or tasks, a retro
-  // ready to be run again
   function saveBoard(name) {
     const elementsOut = []
     for (const [id, element] of elements) {
@@ -362,9 +342,7 @@ export function createLibrary({
     flash(t('Saved to the room’s library'))
   }
 
-  // A saved board on this one: where a template would go, its own ids made new
   function useSaved(savedId, list) {
-    // a saved board is someone's elements too: each one cleaned as a live one is, the rest left
     list = each(list, (item) => {
       if (!item || typeof item !== 'object' || !cleanId(item.id)) return null
       const data = cleanElement(item.data, item.id)

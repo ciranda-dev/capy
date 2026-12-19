@@ -1,9 +1,3 @@
-// A secure room's clock: the rules stay (erased when its call ends, else 24 hours after it was
-// made, or by its owner), and the room shows the true time of it: "Erases in 23 h 10 min" at the
-// end of its header's line and at the start of its line in the room list, "Erases when the call
-// ends" while its call is on, a line in its welcome and its invite menu, its owner's "Erase now" in
-// words, and in its last hour the line under the composer counts down. The whole renderer, booted
-// on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -13,7 +7,7 @@ const ROOM = '5'.repeat(64)
 const MINUTE = 60 * 1000
 
 test('should show when a secure room is erased', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -30,7 +24,7 @@ test('should show when a secure room is erased', { skip: isBare }, async (t) => 
     me: { key: ME, tag: 'aaaa', name: 'Ana', look: 1, status: '' }
   })
   await app.settle(1300)
-  const eraseAt = Date.now() + 23 * 60 * MINUTE + 10 * MINUTE - 30000 // 23 h 9 min 30 s
+  const eraseAt = Date.now() + 23 * 60 * MINUTE + 10 * MINUTE - 30000
   const rooms = (at) => ({
     type: 'rooms',
     rooms: [
@@ -80,7 +74,6 @@ test('should show when a secure room is erased', { skip: isBare }, async (t) => 
   await app.settle(30)
   t.absent(document.querySelector('#pane-chat .chat-header__erase'), 'a member’s is the icon')
 
-  // Its call on: it goes with the call (or at its time, at the latest)
   app.frame({ type: 'call', roomId: ROOM, people: [{ key: BO, name: 'Bo' }] })
   await app.settle(30)
   t.is(clock().querySelector('time').textContent, 'Erases when the call ends')
@@ -88,7 +81,6 @@ test('should show when a secure room is erased', { skip: isBare }, async (t) => 
   app.frame({ type: 'call', roomId: ROOM, people: [] })
   await app.settle(30)
 
-  // The last hour: the line under the composer counts down, by the minute
   app.frame(rooms(Date.now() + 42 * MINUTE - 1000))
   await app.settle(30)
   t.is(clock().querySelector('time').textContent, 'Erases in 42 min')
@@ -97,7 +89,6 @@ test('should show when a secure room is erased', { skip: isBare }, async (t) => 
   t.ok(note.classList.contains('secure-note--soon'))
   t.ok(note.textContent.includes('erased in 42 min, on every device in it'))
 
-  // The words, as the module puts them
   const now = 1000000
   t.is(secure.eraseClock({ eraseAt: now + 30000 }, false, now).text, 'Erases in under a minute')
   t.is(secure.eraseClock({ eraseAt: now + 2 * 60 * MINUTE }, false, now).text, 'Erases in 2 h')

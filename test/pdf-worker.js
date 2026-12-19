@@ -4,13 +4,6 @@ const path = require('path')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 
-// The real PDF worker: workers/pdf.js, capy-worker's PDF worker, spawned the way main spawns a
-// worker (bare-sidecar, its pipe framed), and driven by the window's own client
-// (renderer/js/views/call/pdf-worker.js) through a bridge that does what main does. A page that
-// hangs (a document PDFium may spend a minute on) gets the worker's process killed at the client's
-// deadline, and the next document opens in a fresh one and draws: the call goes on, and nothing of
-// it ever reached the main worker. Node only (bare-sidecar is main's).
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'pdf-worker.js')
 
 function client() {
@@ -18,7 +11,6 @@ function client() {
   return new Function(source + '\nreturn { createPdfWorker }')()
 }
 
-// What main does for a window (electron/main.js getWorker, pear:stopWorker), for this one worker
 function bridgeOf(entry) {
   const Sidecar = require('bare-sidecar')
   const FramedStream = require('framed-stream')
@@ -65,7 +57,6 @@ function bridgeOf(entry) {
   }
 }
 
-// A PDF of one Letter page per content stream
 function pdfOf(contents) {
   const kids = contents.map((_, i) => `${3 + i * 2} 0 R`).join(' ')
   const objects = [
@@ -110,7 +101,6 @@ test(
     t.teardown(() => pdf.close())
 
     t.alike(await pdf.open(heavy), { name: 'Heavy', pages: 1 })
-    // PDFium may spend a minute on a page here: only the client's deadline stops it
     await bridge.writeWorkerIPC(
       '/workers/pdf.js',
       JSON.stringify({ type: 'config', pageTime: 60000 })

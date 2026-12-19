@@ -1,8 +1,3 @@
-// Reporting a message or a person to the room's owner and admins (mobile 0.0.4, D2), from the
-// desktop: a message's More menu and a person's card open one dialog (ui/report-abuse.js), the
-// phone's ReportScreen: a reason, a note under its limit, who can read it, and Send report, which
-// goes to the worker's `report` and waits for its answer. Never in a secure room. The whole
-// renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -15,8 +10,7 @@ test(
   'should report a message or a person, and nothing in a secure room',
   { skip: isBare },
   async (t) => {
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
-    // the app's own console lines stay out of the test's output
+    const { boot } = require('./helpers/boot-app.js')
     const quiet = console.log
     console.log = (...args) => {
       if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -75,7 +69,6 @@ test(
     const send = () => $('.report-abuse__send')
     const submit = () => $('form').dispatchEvent(new window.Event('submit'))
 
-    // From the message's More menu: the message quoted, six reasons, nothing picked
     menu
       .menuItems(said)
       .find((item) => item.label === 'Report')
@@ -106,7 +99,6 @@ test(
     t.ok(send().disabled, 'nothing to send before a reason')
     t.is(document.activeElement, reasons()[0], 'the focus on the first reason')
 
-    // The arrows pick, and wrap
     reasons()[0].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowUp' }))
     await app.settle(5)
     t.is(reasons()[5].getAttribute('aria-checked'), 'true', 'up from the first is the last')
@@ -117,7 +109,6 @@ test(
     t.is(reasons()[1].tabIndex, -1, 'one stop in the tab order')
     t.absent(send().disabled, 'a reason: it may go')
 
-    // A note past its limit holds it, and is never cut
     const note = $('textarea')
     note.value = 'a'.repeat(501)
     note.dispatchEvent(new window.Event('input'))
@@ -129,7 +120,6 @@ test(
     await app.settle(5)
     t.absent(send().disabled)
 
-    // Send: everything still until the worker answers; its refusal says why, and it may go again
     submit()
     await app.settle(10)
     t.alike(
@@ -166,7 +156,6 @@ test(
     t.absent(send().disabled, 'try again')
     t.absent(note.readOnly)
 
-    // …and it went: said, the dialog closes by itself
     submit()
     await app.settle(10)
     t.is(sentOf('report').length, 2)
@@ -182,7 +171,6 @@ test(
     await app.settle(1600)
     t.absent(dialog()?.open, 'closed')
 
-    // From a person's card: the dialog over it, about them
     const trust = await app.load('js/ui/trust.js')
     trust.showPerson(bo, { roomId: ROOM, roomName: 'Room' })
     await app.settle(20)
@@ -206,7 +194,6 @@ test(
       reason: 'harassment',
       note: ''
     })
-    // Cancel closes it, the card under it stays
     app.frame({
       type: 'error',
       request: 'report',
@@ -222,7 +209,6 @@ test(
     t.absent(dialog()?.open)
     t.ok(card.open, 'the card is still there')
 
-    // A room that removed you, or a secure one, has no Report anywhere
     trust.showPerson(bo, { roomId: ROOM, roomName: 'Room', banned: true })
     await app.settle(20)
     const removed = [...document.querySelectorAll('dialog.trust-modal--person')].at(-1)

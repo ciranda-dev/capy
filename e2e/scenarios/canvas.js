@@ -1,7 +1,3 @@
-// The call's Canvas: ana opens it and adds system design pieces (a load balancer, a service, a
-// database) and arrows between them; bruno sees them live, and each sees the other's cursor. After
-// the call the notes have a Canvas tab with the board, and after ana restarts the board is still in
-// the room.
 const ROOM = (h) => `Canvas ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -46,7 +42,6 @@ module.exports = {
       )
       h.signal('drawn')
 
-      // Cursors: mine moves over the board until bruno saw it; then his shows here
       await moveUntil(h, 'b-saw-cursor')
       await h.expect(
         (name) =>
@@ -127,7 +122,6 @@ function count(h) {
   return h.js(() => Number(document.querySelector('.cv')?.dataset.count || 0))
 }
 
-// The pieces' labels (sorted) and the arrows on the open board
 function boardOf(h, root = '.cv') {
   return h.js((sel) => {
     const labels = [...document.querySelectorAll(`${sel} g.cv-el--component`)].map((el) =>
@@ -141,7 +135,6 @@ function boardOf(h, root = '.cv') {
   }, root)
 }
 
-// The arrow tool, then a drag from one piece to another, as a pointer does
 async function arrow(h, from, to) {
   const before = await count(h)
   await h.clickSelector('.cv .cv__btn--arrow')
@@ -194,7 +187,6 @@ async function arrow(h, from, to) {
   )
 }
 
-// Moves this person's pointer around the board until the other role signals it saw it
 async function moveUntil(h, name) {
   for (let i = 0; !h.hasFile(name); i++) {
     await h.js((step) => {
@@ -216,7 +208,6 @@ async function moveUntil(h, name) {
   }
 }
 
-// The room's call card → the notes → Canvas: the same pieces and arrows, read-only
 async function canvasInNotes(h, what) {
   await h.clickSelector('#pane-chat li.call-card button.call-card__open', { timeout: 60000 })
   await h.until(

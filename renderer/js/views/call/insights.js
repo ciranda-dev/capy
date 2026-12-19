@@ -1,29 +1,14 @@
-// Live insights beside a call: how the talking is shared and whose sound overlapped whose. The worker counts them
-// (talk.js) from when each person's own voice detector heard them, never from what they said: a detector that hears
-// any sound over the room's learned noise (a cough, typing and music too), so the words say sound and overlaps, not
-// voices and interruptions. Each device writes its person's times in the room and everyone works the numbers out from
-// those, so they are the same for all of them, from the start of the meeting (also for someone who joined late), and
-// people who left keep theirs. "Your speaking" is yours alone: signals from your own transcript
-// (workers/lib/fluency.js), here and in the call's notes (speakingView), never about anyone else.
 import { avatar } from '../../ui/avatar.js'
 import { tagOf } from '../../me.js'
 import { t } from '../../i18n.js'
 import { report, attempt, each, listOf, numberOf, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 
-// insights: { ms, people: [{ key, talkMs, share, interruptions, interrupted, speaking, here }],
-//   you } (you: how you spoke since you joined, or null)
-// who(key) → { name, tag, look, me }
-// connection: the Connection section (call/connection.js createSection), drawn once and kept up to date by the
-// call, so a card isn't drawn again every second
-// A row of the lists (the avatar's size), the gap between two, and the talk share's bar
 const ROW = 28
 const GAP = 12
 const BAR = 12
-const BODY_GAP = 14 // between the bar and the rows, as .call-ins__body sets it
+const BODY_GAP = 14
 
-// Peers' numbers are theirs: whatever shape they sent, the panel draws what it can, and a person
-// whose record can't be drawn is a line saying so, not a blank panel
 export function renderInsights(panel, insights, who, connection = null) {
   try {
     drawInsights(panel, insights, who, connection)
@@ -46,8 +31,6 @@ function drawInsights(panel, insights, who, connection) {
     el('span', 'call-ins__since mono', t('this meeting · {time}', { time: clock(insights?.ms) }))
   )
 
-  // Nothing moves: Talk share and Interruptions hold the height of a row for each person in the call from the start,
-  // so what comes under them (the connection cards) stays where it is when someone first talks or cuts in
   const rows = Math.max(people.length, numberOf(connection?.count), 1)
   const list = rows * ROW + (rows - 1) * GAP
 
@@ -60,7 +43,6 @@ function drawInsights(panel, insights, who, connection) {
   } else {
     const bar = el('div', 'call-ins__bar')
     bar.setAttribute('aria-hidden', 'true')
-    // A bar's parts grow by share; with every share 0 (or none a number) they split it evenly
     const sum = talked.reduce((all, person) => all + Math.max(0, numberOf(person.share)), 0)
     bar.append(
       ...each(talked, (person) => {
@@ -82,7 +64,6 @@ function drawInsights(panel, insights, who, connection) {
   }
 
   const parts = [head, share]
-  // how good the connection of each person in the call is, under the talk share
   if (connection?.element instanceof Node) parts.push(connection.element)
 
   const cuts = el('section', 'call-ins__section')
@@ -114,7 +95,6 @@ function drawInsights(panel, insights, who, connection) {
       el(
         'p',
         'call-ins__note',
-        // A secure room keeps no records: there the numbers are this device's own
         insights?.shared === false
           ? t(
               'From when each mic picked up sound over its room’s noise, as this device heard it, never what was said.'
@@ -125,9 +105,6 @@ function drawInsights(panel, insights, who, connection) {
       )
     )
   }
-  // The footer sits at the bottom of the panel. Each device writes its person's talking times in the room, so
-  // everyone in the room gets them, also people who were never in the call; a secure room keeps no records, and there
-  // they only go to the people in the call
   parts.push(
     el(
       'p',
@@ -140,13 +117,6 @@ function drawInsights(panel, insights, who, connection) {
   panel.replaceChildren(...parts)
 }
 
-// How you spoke, from your own transcript: { words, counted, langs, others, repetitions,
-// phrases, partWords, fillers, pauses, counts } (workers/lib/fluency.js). Worded as what it
-// may be, never as a verdict: the transcript leaves out many "um"s and can miss or add a word.
-// Words said twice, restarts and fillers are words of a language: Capy counts them only in
-// English, Portuguese and Spanish, so for what was said in another language (or one nobody could
-// tell) they are "not available", never a 0 nobody measured. Nobody else's device works these out
-// for you, the pace included (workers/lib/notes.js)
 export function speakingView(you) {
   try {
     return drawSpeaking(you)
@@ -179,23 +149,17 @@ function drawSpeaking(you) {
     .sort((a, b) => b.count - a.count || (a.text < b.text ? -1 : 1))
   const restarts = [...new Set(entries(you.partWords).map((part) => textOf(part.text, 80)))]
   const longest = Math.max(0, ...entries(you.pauses).map((pause) => numberOf(pause.ms)))
-  // Pace: words over the time you spoke; slow under 110 a minute and fast over 160 only for English, where those
-  // bands come from: a plain rate in any other language
   const pace = you.pace && typeof you.pace === 'object' ? you.pace : { wpm: 0, level: null }
-  // Where the fillers were, as the nearest second you were speaking (at most five shown)
   const hits = listOf(you.fillerHits)
   const marks = hits.slice(0, 5).map((hit) => clock(hit?.at))
   if (hits.length > 5) marks.push('+' + (hits.length - 5))
-  // What was counted in a language Capy has words for (an older worker sent no `counted`: all)
   const counted = numberOf(you.counted, numberOf(you.words))
   const english = listOf(you.langs).includes('en')
   const shown = (text) => (english ? capitalI(text) : textOf(text, 80))
-  // A signal Capy can't read in the language spoken: no count, and it says why
   const signal = (name, line, count, examples, extra = '') =>
     counted > 0
       ? item(list, name, line, count, examples, extra)
       : item(list, name, line, null, [t('Not available in this language')])
-  // With only a few seconds of speech there is no pace to show
   if (numberOf(pace.wpm) > 0) {
     item(
       list,
@@ -237,7 +201,6 @@ function drawSpeaking(you) {
     longest ? [t('longest {time}', { time: (longest / 1000).toFixed(1) + ' s' })] : []
   )
   section.append(list)
-  // Some of it was said in a language Capy has no words for: what is counted is the rest
   if (counted > 0 && listOf(you.others).length > 0) {
     section.append(
       el(
@@ -261,13 +224,10 @@ function drawSpeaking(you) {
   return section
 }
 
-// The words come lower case: English's "I" stands up again
 function capitalI(text) {
   return textOf(text, 80).replace(/(^|[\s-])i(?=$|[\s-])/g, '$1I')
 }
 
-// One signal: its name, what it counts, how many (null: none was counted), a few of them, and
-// (for fillers) when
 function item(list, name, line, count, examples, marks = '') {
   const term = el('dt', 'speak__term')
   term.append(el('span', 'speak__name', name), el('span', 'speak__line', line))
@@ -293,7 +253,6 @@ function shareRow(person, profile) {
   return row
 }
 
-// The look number of a profile (0 to 9 as the avatars have them)
 function lookOf(profile) {
   const look = profile.look
   return Number.isInteger(look) && look >= 0 && look < 10 ? look : 0
@@ -311,7 +270,6 @@ function cutRow(person, profile) {
 }
 
 function count(value, label) {
-  // a small status of the standard: amber with a count, plain when it is zero
   const chip = el('span', 'chip call-ins__count' + (numberOf(value) ? ' chip--warn' : ' is-zero'))
   chip.append(el('b', 'mono', String(numberOf(value))), document.createTextNode(' ' + label))
   return chip
@@ -326,7 +284,6 @@ function face(profile, key) {
   })
 }
 
-// left: someone who was in the call and isn't any more; they keep their numbers
 function name(profile, key, left) {
   const label = textOf(profile.name, 80) || '#' + (textOf(profile.tag, 16) || tagOf(key))
   return el(
@@ -340,9 +297,7 @@ function name(profile, key, left) {
   )
 }
 
-// 75000 → "1:15"
 export function clock(ms) {
-  // (a peer's NaN, Infinity or negative time reads as the start)
   const seconds = Math.floor(Math.max(0, numberOf(ms)) / 1000)
   const minutes = Math.floor(seconds / 60)
   const hours = Math.floor(minutes / 60)

@@ -1,10 +1,3 @@
-// Deleting: ana sends a text, a photo and a second photo. Bruno takes the second photo off his
-// device ("Remove from this device": its blocks go) and brings it back from ana ("Download again").
-// Ana deletes the text and the first photo from their More menu: both apps say "Message deleted",
-// each message's secret leaves message-keys/ on both devices (shredded), the photo's blocks are
-// cleared, and neither the text, the caption, the photo's bytes nor the secrets (as hex or as
-// bytes) are in any file under either storage dir (Electron's own included: userData is the storage
-// dir). Both restart and all of it holds.
 const fs = require('fs')
 const path = require('path')
 const hcrypto = require('hypercore-crypto')
@@ -44,7 +37,6 @@ module.exports = {
       )
       h.signal('sent', { roomId, text, photo, keep, keys: [keys.keys[text], keys.keys[photo]] })
 
-      // Bruno can read all three, and took the kept photo off his device and back
       await h.untilFile('b-ready', 240000)
 
       await deleteFromMenu(h, TEXT(h))
@@ -74,7 +66,7 @@ module.exports = {
       await install(h)
       const sent = JSON.parse(await h.untilFile('sent', 240000))
       const { text, photo, keep, keys } = sent
-      const roomId = await roomIdOf(h) // each account has its own id for the room
+      const roomId = await roomIdOf(h)
       await h.expectMessage(TEXT(h), 120000)
       for (const caption of [CAPTION(h), KEEP(h)]) {
         await h.expect((words) => window.photoShown(words), `"${caption}" shows its photo`, {
@@ -93,7 +85,6 @@ module.exports = {
         'the storage scan finds a secret while it is here (the scan works)'
       )
 
-      // Free up space on this device, then Download again
       const before = await fileSpace(h, roomId, keep)
       h.check(before.blocks > 0, `the kept photo is on this device (${before.blocks} blocks)`)
       await menuItem(h, KEEP(h), 'Free up space on this device')
@@ -164,7 +155,6 @@ module.exports = {
     }
   },
 
-  // Once every app has quit: nothing of what was deleted is on either disk
   after(ctx) {
     const sent = path.join(ctx.shared, 'sent')
     if (!fs.existsSync(sent)) return
@@ -181,7 +171,6 @@ module.exports = {
   }
 }
 
-// After a restart: the scan of this person's storage, then the room as it was left
 async function again(h) {
   const sent = JSON.parse(await h.untilFile('sent'))
   const hits = scan({ work: h.work, tag: h.tag }, sent, h.storage)
@@ -211,13 +200,11 @@ async function again(h) {
     ms: 60000,
     args: [KEEP(h)]
   })
-  const roomId = await roomIdOf(h) // this account's id for the room
+  const roomId = await roomIdOf(h)
   await shredded(h, roomId, [sent.text, sent.photo])
   await blocksCleared(h, roomId, sent.photo)
 }
 
-// What must not be on disk once deleted: the text, the caption, a slice of the photo's bytes,
-// and both secrets as hex and as bytes. Resolves with [{ file, what }]
 function scan(ctx, sent, dir = null) {
   const tagged = { tag: ctx.tag }
   const needles = [
@@ -246,12 +233,10 @@ function photoSlice() {
   return data.subarray(data.length >> 1, (data.length >> 1) + 64)
 }
 
-// The Hypercore encryption key of a message's files (as shred.js derives it)
 function mediaKeyOf(secret) {
   return hcrypto.hash([Buffer.from('capy/message-media'), secret])
 }
 
-// Both secrets are gone from message-keys/ here, and the messages are marked shredded
 async function shredded(h, roomId, ids) {
   const file = await h.poll(() => keyFileOf(h.storage, roomId), 'my message-keys file')
   await h.poll(
@@ -273,7 +258,6 @@ async function blocksCleared(h, roomId, id) {
   )
 }
 
-// The worker's count of a message's file blocks on this device: { blocks, length }
 async function fileSpace(h, roomId, messageId) {
   const from = h.worker.messages.length
   await h.js(
@@ -315,7 +299,6 @@ async function sendPhoto(h, fixture, caption) {
   return added.messageId
 }
 
-// The id of my message with this text, from the worker's messages
 function idOf(h, text) {
   return h.poll(
     () =>
@@ -332,9 +315,6 @@ async function roomIdOf(h) {
   return message.rooms.find((r) => r.name === ROOM(h)).id
 }
 
-// Picks an item of a message's More menu (the hover toolbar's last button). As a person would,
-// the bubble is scrolled into sight first: the toolbar shows only on a bubble in sight (a text
-// above two photos is scrolled out of the list by the time ana deletes it)
 async function menuItem(h, words, label) {
   await h.until(
     (text) => {
@@ -365,7 +345,6 @@ async function deleteFromMenu(h, words) {
   await h.until(() => !document.querySelector('.modal-dialog'), 'the dialog to close')
 }
 
-// <storage>/…/message-keys/<identity>/<room id>.json
 function keyFileOf(storage, roomId) {
   return (
     pair
@@ -382,19 +361,16 @@ function readKeys(file) {
   return { keys: saved.keys || {}, shredded: saved.shredded || [] }
 }
 
-// Page helpers, as window.bubbleOf and window.photoShown
 function install(h) {
   return h.js(`window.bubbleOf = ${bubbleOf}; window.photoShown = ${photoShown}; true`)
 }
 
-// In the page: the bubble whose text (or caption) is `text`
 function bubbleOf(text) {
   return [...document.querySelectorAll('#pane-chat .bubble[data-id]')].find(
     (el) => el.querySelector('.bubble__text')?.textContent.trim() === text
   )
 }
 
-// In the page: the bubble with this caption shows its photo full size
 function photoShown(caption) {
   const img = window.bubbleOf(caption)?.querySelector('.files-cell img')
   return !!img && img.naturalWidth > 0 && !img.classList.contains('is-preview')

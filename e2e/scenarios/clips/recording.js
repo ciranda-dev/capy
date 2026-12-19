@@ -1,7 +1,6 @@
 const { BUTTON, PANEL, PHOTOS, MINE } = require('./consts')
 const { started, count, ready, recordingNow, reviewing, closed, fmt } = require('./panel')
 
-// Nothing goes until Send: Record again, Cancel while it records and Discard send nothing
 async function discards(h) {
   const before = started(h)
   const mine = await count(h, MINE)
@@ -46,8 +45,6 @@ async function discards(h) {
   )
 }
 
-// The panel's Photo side: the switch, Switch camera (two cameras here), the shutter, the
-// photo to check and Send, which shares it as a photo message
 async function photo(h) {
   await h.clickSelector(BUTTON)
   await h.expect(
@@ -80,7 +77,6 @@ async function photo(h) {
     `Photo: its title and line, and no microphone (${shown.title}: ${shown.status})`
   )
 
-  // Switch camera: shown with two cameras, it goes to the other one and the list follows
   const before = await h.js((sel) => {
     const panel = document.querySelector(sel)
     return panel.querySelector('.recorder__flip').hidden
@@ -107,7 +103,7 @@ async function photo(h) {
   )
   h.log(`camera: ${switched}`)
 
-  await h.clickSelector(PANEL + ' .recorder__record') // the shutter
+  await h.clickSelector(PANEL + ' .recorder__record')
   const still = await h.expect(
     (sel) => {
       const panel = document.querySelector(sel)

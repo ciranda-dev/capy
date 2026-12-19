@@ -1,10 +1,3 @@
-// Insights that make sense: ana and bruno are in a call, each one's voice detector writes when they
-// were heard as a signed record in the room (no transcript is on: no model is needed), and both
-// apps work the same numbers out of those records. In the call both see a talk share for both
-// people, adding up to 100%; after it, the room's Meetings panel lists the call as a meeting of its
-// own with both voices, and the call's notes (Insights) show the very same talk times and shares in
-// the two apps, for the one who talked less as much as for the other: nobody is at 0% for keeping a
-// transcript off.
 const ROOM = (h) => `Meeting ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -55,7 +48,6 @@ module.exports = {
   }
 }
 
-// Both people have a talk share beside the call, adding up to 100%
 async function liveShares(h) {
   const shares = await h.until(
     () => {
@@ -79,7 +71,6 @@ async function liveShares(h) {
   )
 }
 
-// The room's Meetings panel, then the call's notes: the same numbers on both apps
 async function afterTheCall(h, me, other) {
   await h.until(() => document.getElementById('pane')?.dataset.pane === 'chat', 'back in the room')
   await h.header('Meetings')
@@ -103,7 +94,6 @@ async function afterTheCall(h, me, other) {
   await h.until(() => document.getElementById('pane')?.dataset.pane === 'notes', 'the notes')
   await h.click('Insights', { within: '#pane-notes .notes__tabs' })
 
-  // Each app writes what its notes say; they agree once the other's records arrived
   const read = () =>
     h.js(() =>
       [...document.querySelectorAll('#pane-notes .notes-person')]

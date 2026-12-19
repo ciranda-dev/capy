@@ -1,12 +1,9 @@
-// The board's keys: tools by letter, Space to pan, undo, copy and paste, group, lock, order,
-// nudge, zoom, the presenter's arrows, and Esc one layer at a time
 import { KEYS } from './ui.js'
 import { clone, moved } from './view.js'
 import { safely } from '../../../safe.js'
 
 const NUDGE = 1
 
-// onClose() closes the canvas
 export function createKeys({
   root,
   board,
@@ -58,7 +55,7 @@ export function createKeys({
       } else if (!help.hidden) {
         help.hidden = true
       } else if (following()) {
-        looked() // one layer at a time: the view is yours first, the next Esc folds it away
+        looked()
       } else if (selection.size > 0) {
         selection.clear()
       } else if (currentTool() !== 'select') {

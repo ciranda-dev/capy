@@ -1,17 +1,4 @@
-// CAPY_TEST_HIDDEN=1 (the default of `npm run e2e`): the run never shows on the screen nor takes
-// the front from whoever uses this computer. Every window of the app is made with show: false
-// (main.js, shell.js, savepdf.js) and stays that way: Chromium still lays it out, paints it and
-// captures it. Background throttling stays off in every page, whatever the app asks (it reads back
-// what it asked): an unshown page with it on is hidden for Chromium, its timers slowed, while the
-// page it stands for is on a screen.
-// What the app and the scenarios ask of a window (show, hide, focus, minimize) is kept here as a
-// screen would answer it, and the window that has "the front" is one for the whole run: the role
-// that took it last (a file in the work dir), its page focused as DevTools focuses a page in the
-// background (Emulation.setFocusEmulationEnabled). No Dock icon (macOS), no app activation, no
-// native full screen (the page's own still works), no menu popping up (it says it showed and
-// closed as a real one does), DevTools only in an unshown window, and no system notification (its
-// text goes to the role's log). A message box gets its cancel answer, said in the run's output; a save or open
-// dialog the scenario didn't answer itself fails the role, as one left open on a screen would.
+// an unshown page with background throttling on counts as hidden for Chromium, which slows its timers
 const fs = require('fs')
 const { app, BrowserWindow, Menu, Notification, dialog } = require('electron')
 
@@ -42,7 +29,6 @@ function hideWindows({ role, frontFile, out }) {
       openDevTools({ ...opts, mode: 'detach', activate: false })
     }
   })
-  // A page's requestFullscreen() then stays in the page (Electron's SetFullScreen returns early)
   app.on('browser-window-created', (evt, win) => win.setFullScreenable(false))
 
   const states = new WeakMap()
@@ -78,7 +64,7 @@ function hideWindows({ role, frontFile, out }) {
     front = win
     if (last) loseFront(last)
     emulateFocus(win, true).then((ok) => {
-      if (!ok && front === win) front = null // the next show() or focus() tries again
+      if (!ok && front === win) front = null
     })
     win.emit('focus')
   }
@@ -90,7 +76,6 @@ function hideWindows({ role, frontFile, out }) {
     win.emit('blur')
   }
 
-  // Another role took the front: this one's window is in the back now
   let unread = false
   setInterval(() => {
     if (!front) return
@@ -104,7 +89,6 @@ function hideWindows({ role, frontFile, out }) {
     if (holder !== role) loseFront(front)
   }, POLL).unref()
 
-  // The page stays focused while `run` goes, as a click keeps a window in front (main.js asFront)
   holdFront = async (win, run) => {
     held.add(win)
     try {
@@ -116,7 +100,6 @@ function hideWindows({ role, frontFile, out }) {
     }
   }
 
-  // As Electron answers: a minimized window isn't visible on macOS, and focus() leaves it be
   const proto = BrowserWindow.prototype
   proto.isVisible = function () {
     const s = state(this)
@@ -166,7 +149,7 @@ function hideWindows({ role, frontFile, out }) {
   proto.moveTop = () => {}
   proto.flashFrame = () => {}
 
-  const menus = new WeakMap() // a menu "up" -> its popup's callback
+  const menus = new WeakMap()
   Menu.prototype.popup = function (opts = {}) {
     log('hidden: a menu, not shown: ' + this.items.map((item) => item.label).join(' · '))
     menus.set(this, opts.callback)
@@ -183,7 +166,6 @@ function hideWindows({ role, frontFile, out }) {
   Notification.prototype.show = function () {
     log(`hidden: a system notification, not shown: ${this.title} — ${this.body}`)
   }
-  // Electron's answer when none is set: the first button named Cancel or No, else the first
   const cancelOf = (opts) =>
     opts.cancelId ??
     Math.max(
@@ -199,7 +181,6 @@ function hideWindows({ role, frontFile, out }) {
   dialog.showMessageBox = (...args) =>
     Promise.resolve({ response: answer('showMessageBox', optsOf(args)), checkboxChecked: false })
   dialog.showMessageBoxSync = (...args) => answer('showMessageBoxSync', optsOf(args))
-  // A scenario that needs a save or open dialog answers it itself (as big-files.js does for Save)
   const unanswered = (name, canceled) => () => {
     out.fail(`hidden: dialog.${name} asked, and the scenario gave it no answer`)
     return canceled

@@ -1,4 +1,3 @@
-// What you chose to look at on your own stage: zoom on a shared thing, side by side, full screen
 import { icon } from '../../ui/icons.js'
 import { safely } from '../../safe.js'
 import * as zoom from '../../ui/zoom.js'
@@ -9,10 +8,8 @@ import { canvasOpen, canvas } from './canvas-notes.js'
 import { pinOver } from './guests.js'
 import { layout } from './stage.js'
 
-// each shared thing's zoom, the one beside the main one, the one full screen; nothing is sent
 export let stageView = emptyView()
 
-// The main place, or beside the open canvas
 export function putOnStage(id) {
   if (canvasOpen && canvas) stageView = { ...stageView, beside: id }
   else pinOver(id, true)
@@ -30,7 +27,6 @@ export function keepView(ids, canvasShown) {
   if (stageView.expanded === 'canvas' && !canvasShown) stageView = setExpanded(stageView, null)
 }
 
-// Both pictures are drawn fitted whole, so a transform round their centre zooms what is seen
 function zoomParts(id) {
   const card = root.querySelector(`.call__tile--main[data-tile="${window.CSS.escape(id)}"]`)
   if (!card) return null
@@ -59,7 +55,6 @@ export function applyZoom(id) {
   const parts = zoomParts(id)
   const card = parts?.card || root.querySelector(`[data-tile="${window.CSS.escape(id)}"]`)
   const tools = card?.querySelector('.call__zoom')
-  // nothing to measure yet (no page or frame came): no level is claimed
   if (!parts) {
     if (tools) tools.querySelector('.call__zoom-level').textContent = '—'
     return
@@ -87,7 +82,6 @@ export function applyZoom(id) {
   set('actual', Math.abs(view.scale - zoom.actualScale(parts.fit, parts.natural, max)) < 0.005)
 }
 
-// About the pointer, or the picture's centre
 function zoomTo(id, scale, point = null) {
   const parts = zoomParts(id)
   if (!parts) return
@@ -120,7 +114,6 @@ function zoomActual(id) {
   zoomTo(id, zoom.actualScale(parts.fit, parts.natural, zoom.maxScale(parts.fit, parts.natural)))
 }
 
-// A PDF keeps its own arrows, which turn pages, and its page bar works while zoomed
 function wireZoom(card, id) {
   card.addEventListener(
     'wheel',
@@ -206,7 +199,6 @@ function wireZoom(card, id) {
   )
 }
 
-// Every button always there, so nothing moves when one is pressed
 export function sharedCorner(card, id, size) {
   const corner = el('div', 'call__corner')
   if (size === 'main') {
@@ -244,7 +236,7 @@ function cornerButton(className, glyph, label, title, run) {
 function zoomTools(id) {
   const tools = el('div', 'call__zoom')
   tools.setAttribute('role', 'group')
-  tools.dir = 'ltr' // − 100% + reads the same in every language
+  tools.dir = 'ltr'
   const step = (part, glyph, label, title, run) => {
     const button = cornerButton('call__zoom-btn', glyph, label, title, run)
     button.dataset.zoom = part
@@ -302,14 +294,12 @@ function fullButton(id) {
   return button
 }
 
-// The thing full screen goes on the main place too, so ending full screen leaves it there
 function startFullScreen(id) {
   pinOver(id, true)
   stageView = setExpanded(stageView, id)
   document.documentElement.classList.add('is-call-full')
   render()
   root.querySelector(`[data-tile="${window.CSS.escape(id)}"] .call__full`)?.focus()
-  // the window full screen too, where the system lets it be; else the call fills the window
   const page = document.documentElement
   if (!document.fullscreenElement && page.requestFullscreen) {
     page.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
@@ -327,7 +317,6 @@ export function endFullScreen() {
   return was
 }
 
-// The system took the window out of full screen: the call follows
 document.addEventListener(
   'fullscreenchange',
   safely(() => {

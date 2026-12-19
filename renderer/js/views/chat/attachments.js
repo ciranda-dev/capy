@@ -1,5 +1,3 @@
-// The tray above the composer: files picked with Attach, dropped on the room or pasted go in it,
-// and Send shares them with the composer's text as their caption.
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { closeViewer } from '../../ui/viewer.js'
@@ -11,12 +9,10 @@ import { resetViews } from './filesview.js'
 import { resetBigFiles } from './bigfiles.js'
 import { resetRemoved } from './filesremoved.js'
 
-let tray = null // { element, list, notice, count, input, onChange }
+let tray = null
 let trayRoom = null
-const trays = new Map() // room id -> [{ id, file, name, size, type, url, record }]
+const trays = new Map()
 
-// onChange(): the tray filled or emptied; opening(button): false when the menu may not open;
-// also(): rows after File; extra(): rows Attach's menu ends with, after a line
 export function mountAttachments({
   form,
   field,
@@ -60,12 +56,10 @@ export function mountAttachments({
   form.append(picker, mediaPicker)
   tray = { element, list, notice, count, input, onChange }
 
-  // The menu opens above `over` (the composer's field for Attach): the composer sits at the
-  // bottom of the window
   const choose = (anchor, over) => {
     if (!opening(anchor)) return
     const pick = (chooser) => () => {
-      anchor.focus() // where the focus comes back once the picker closes
+      anchor.focus()
       chooser.click()
     }
     const rows = anchor === attach ? extra() : []
@@ -91,7 +85,6 @@ export function mountAttachments({
       chooser.value = ''
     })
   }
-  // A pasted image goes in the tray; pasted text still pastes
   input.addEventListener('paste', (event) => {
     const files = [...(event.clipboardData?.files || [])]
     if (files.length === 0) return
@@ -100,7 +93,6 @@ export function mountAttachments({
   })
 }
 
-// The room the composer writes to: each room keeps its own tray
 export function setAttachmentsRoom(room) {
   trayRoom = room
   drawTray()
@@ -120,7 +112,6 @@ function setItems(list, problem = '') {
   drawTray(problem)
 }
 
-// Files into the tray; what doesn't fit is said under it
 function addFiles(files) {
   if (!trayRoom || !tray) return
   const list = [...items()]
@@ -135,7 +126,6 @@ function addFiles(files) {
       )
       break
     }
-    // a big file is read by its path, so a pasted one can't be one
     if (file.size > MAX_FILE && !window.bridge.pathForFile?.(file)) {
       problems.push(
         t('{name} is over {size}, which only a file on this computer can be.', {
@@ -195,8 +185,6 @@ function drawTray(problem = '') {
   tray.onChange()
 }
 
-// Send: the tray's files into `room`, with `caption`. False when the tray was empty
-// extras: the message it answers and who the caption mentions
 export function sendAttachments(room, caption, extras = {}) {
   const list = trays.get(room?.id) || []
   if (list.length === 0) return false
@@ -206,7 +194,6 @@ export function sendAttachments(room, caption, extras = {}) {
   return true
 }
 
-// Files dragged over `area` light it up; dropped, they go in the tray
 export function mountDrop(area, roomName) {
   const title = h('strong', { class: 'drop__title' })
   const overlay = h(
@@ -244,8 +231,7 @@ export function mountDrop(area, roomName) {
     overlay.hidden = true
     if (carriesFiles(event) && trayRoom) addFiles([...event.dataTransfer.files])
   })
-  // Anywhere else (or with no room open) a dropped file does nothing: the window would
-  // otherwise open it
+  // a dropped file nobody handles makes Chromium open it in the window, so stop it everywhere
   document.addEventListener('dragover', (event) => {
     if (!carriesFiles(event) || event.defaultPrevented) return
     event.preventDefault()
@@ -256,7 +242,6 @@ export function mountDrop(area, roomName) {
   })
 }
 
-// A log out: nothing of the old identity's files stays
 export function resetFiles() {
   for (const list of trays.values()) for (const item of list) URL.revokeObjectURL(item.url)
   trays.clear()

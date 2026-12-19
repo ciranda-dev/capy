@@ -1,5 +1,3 @@
-// Work and calls stickers: the things said in a room at work, and in a call whose
-// microphone is off. Each word is what the message carries, so an older app reads it.
 import { capy, SMILE, sparkle } from '../capy-art.js'
 import { CLOCK, FLAT, LENS, MIC, OPEN, QUESTION, ROCKET, SOUND, SPEED, tear } from './parts.js'
 

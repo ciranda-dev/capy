@@ -1,5 +1,3 @@
-// Your microphone in the call: muting, your voice going out, its level and transcript, and
-// everyone else's voice coming in
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { getMe } from '../../me.js'
@@ -18,21 +16,20 @@ import { callBegan, callStart, callIds, showSpeaking } from './people.js'
 import { meTile } from './tiles.js'
 import { captioned } from './transcript.js'
 
-export let mic = null // your microphone while it's on: { stream, setMuted, muted, stop }
+export let mic = null
 let micStarting = false
 export let level = 0
-export let talking = false // what your voice detector says
-let sender = null // your voice going out while the mic is on: { setPaused, stop }
-export let player = null // everyone else's voice coming in while you're in the call
-let seq = 0 // numbers your frames, so the others can drop late or doubled ones
-let mutedWarned = false // "You're muted" was said already in this mute
-let silentTimer = null // counting a silence from the microphone
-let silentWarned = false // "We can't hear your microphone" was said in this silence
-const SILENT_AFTER = 12000 // ms of silence from an unmuted mic before that
-export const levels = new Map() // identity key -> their voice's level, kept across redraws
-let transcriber = null // your utterances turned into the call's transcript, while the mic is on
+export let talking = false
+let sender = null
+export let player = null
+let seq = 0
+let mutedWarned = false
+let silentTimer = null
+let silentWarned = false
+const SILENT_AFTER = 12000
+export const levels = new Map()
+let transcriber = null
 
-// The lobby's open mic becomes the call's: it listens from now on and starts sending
 export async function adoptMic(open) {
   mic = open
   mic.setOnLevel(showLevel)
@@ -60,12 +57,10 @@ export async function adoptMic(open) {
 export function mountMic() {
   bus.on('audio', (message) => {
     if (!player || message.roomId !== roomId) return
-    // A frame that doesn't decode costs that frame, not the listeners or frames after it
     attempt(() => player.push(message.from, message.seq, message.at, fromBase64(message.data)))
   })
 }
 
-// A new mute or mic: "You're muted" and the silence may be said again
 export function resetWarnings() {
   mutedWarned = false
   stopSilenceWatch()
@@ -79,11 +74,10 @@ export function closePlayer() {
   }
 }
 
-// The first press opens the microphone; then it mutes and unmutes
 async function toggleMic(button) {
   if (micStarting) return
   if (mic) {
-    muteMic(!mic.muted) // muted: nothing goes out, and you're not talking
+    muteMic(!mic.muted)
     render()
     renderDock()
     focusMic(button)
@@ -98,12 +92,12 @@ async function toggleMic(button) {
       onBroken: showVoiceBroken
     })
     startTranscriber()
-    if (!roomId) stopMic() // left the call while macOS was asking
+    if (!roomId) stopMic()
   } catch (err) {
     stopMic()
     const message = MIC_ERRORS[err.name] || t("Couldn't open the microphone.")
     if (button) showTip(button, message)
-    else toast(message) // switched from the devices menu, which is gone by now
+    else toast(message)
   } finally {
     micStarting = false
   }
@@ -116,7 +110,7 @@ export function stopMic() {
   resetWarnings()
   if (sender) sender.stop()
   sender = null
-  if (transcriber) transcriber.stop() // what you were saying still makes it to the transcript
+  if (transcriber) transcriber.stop()
   transcriber = null
   if (!mic) return
   const old = mic
@@ -125,7 +119,6 @@ export function stopMic() {
   if (roomId) render()
 }
 
-// The track stays open while muted, so the detector still hears you and says you're muted
 export function muteMic(value) {
   if (!mic) return
   mic.setMuted(value)
@@ -133,21 +126,18 @@ export function muteMic(value) {
   resetWarnings()
 }
 
-// The voice encoder gave up: the mic goes, so turning it on again starts a new one
 function showVoiceBroken() {
   if (!mic) return
   stopMic()
   toast(t('Your voice stopped going out. Turn the microphone on again.'))
 }
 
-// Unplugged, or taken by the system
 function showMicGone() {
   if (!mic) return
   stopMic()
   toast(t('Your microphone went away. Plug it back in, or pick another one.'))
 }
 
-// Another microphone was picked: the open one is swapped, muted or not
 export async function switchMic() {
   if (!mic) return
   const muted = mic.muted
@@ -159,19 +149,16 @@ export async function switchMic() {
   }
 }
 
-// With "Transcribe my voice" off, only when you spoke goes in (for the insights), no words
 function startTranscriber() {
-  if (transcriber || !roomId || secureOf(roomId)) return // a secure room has no transcript
+  if (transcriber || !roomId || secureOf(roomId)) return
   const id = roomId
   transcriber = createTranscriber({
     clock: () => Date.now() - (callBegan.get(id) ?? callStart()),
     transcribing: () => settings.get('transcribe') !== false,
-    // the last utterance's words come back after you left, and belong to the call they were said in
     tag: () => callIds.get(id),
     onSegment: (segment, saidIn) => {
       const callId = saidIn ?? callIds.get(id)
       if (callId) bus.send('add-segment', { roomId: id, callId, ...segment })
-      // your own captions come straight from here, not back from the room
       const me = getMe()
       if (me && segment.text && callId === callIds.get(id)) {
         captioned.add(me.key + ':' + segment.startMs)
@@ -188,7 +175,6 @@ function sendFrame(bytes, frame) {
   bus.send('audio', { roomId, seq: number, at, data: toBase64(bytes) })
 }
 
-// Muted, the detector still hears you here: that's how the call says "You're muted" while you speak
 function setTalking(value) {
   const audible = value && !mic?.muted
   talking = audible
@@ -205,10 +191,9 @@ export async function startPlayer(id) {
   try {
     const started = await createPlayer(showLevelOf)
     if (roomId === id && !player) player = started
-    else started.close() // left, or joined another call, while it started
+    else started.close()
   } catch (err) {
     console.error('voice player:', err.message)
-    // Nobody would be heard, and nothing would say why
     if (roomId === id) {
       toast(
         t("You can't hear the others: the sound couldn't start. Leave the call and join again.")
@@ -230,7 +215,6 @@ export function showLevel(value) {
   watchSilence(value)
 }
 
-// Said once per silence; any sound above the room's floor starts the count again
 function watchSilence(value) {
   if (!mic || mic.muted) return stopSilenceWatch()
   if (value > 0.02) {
@@ -254,7 +238,6 @@ function stopSilenceWatch() {
   silentWarned = false
 }
 
-// The mic button was drawn again: the keyboard goes to the new one, in the call or in the dock
 function focusMic(button) {
   const inDock = button?.classList.contains('call-dock__mic')
   document.querySelector(inDock ? '.call-dock__mic' : '.call__mic')?.focus()

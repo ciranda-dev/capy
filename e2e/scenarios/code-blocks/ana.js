@@ -39,8 +39,6 @@ const {
 
 async function ana(h) {
   await pair.host(h, ROOM(h))
-  // Link previews are off until a person turns them on: on, so a link in code is the one that
-  // asks for nothing
   await settings(h).linkPreviews(true)
   await install(h)
   await h.focus()
@@ -58,7 +56,6 @@ async function ana(h) {
 }
 
 async function typeBlock(h) {
-  // Nothing for code in the pill
   h.check(
     await h.js(
       (form) =>
@@ -72,7 +69,6 @@ async function typeBlock(h) {
   const note = await composerState(h)
   h.check(!note.code && !note.hint, 'an empty draft: no code mode, the encrypted note')
 
-  // A block typed: Enter opens it, Tab and Shift+Tab indent, Enter keeps the indentation
   await h.type(INPUT, '```js')
   let state = await composerState(h)
   h.check(state.code && state.hint, 'a fence typed: the field is in code and the hint shows')
@@ -120,7 +116,6 @@ async function typeBlock(h) {
 }
 
 async function inlineCode(h) {
-  // ⌘E on a selected word: inline code, and out again
   await h.type(INPUT, 'run npm test now')
   await select(h, INPUT, 4, 12)
   await h.key(INPUT, 'e', CODE_KEY)
@@ -135,7 +130,6 @@ async function inlineCode(h) {
 }
 
 async function formatBar(h) {
-  // The format bar, over a selection: Code wraps the words
   await h.type(INPUT, SELECTED)
   const from = SELECTED.indexOf('swarm')
   await select(h, INPUT, from, from + 'swarm.join(topic)'.length)
@@ -177,7 +171,6 @@ async function formatBar(h) {
   )
   await h.type(INPUT, '')
 
-  // Lines selected: the bar offers Code block alone, which fences them
   await h.type(INPUT, TABS)
   await select(h, INPUT, 0, TABS.length)
   await h.key(INPUT, 'Shift')
@@ -209,7 +202,6 @@ async function formatBar(h) {
 }
 
 async function attachMenu(h) {
-  // Attach's menu ends with Code block: an empty block, the caret in it
   await h.type(INPUT, '')
   await h.clickSelector(ATTACH)
   const rows = await h.until(() => {
@@ -233,7 +225,6 @@ async function attachMenu(h) {
   let state = await composerState(h)
   h.check(state.code && state.hint, 'in code, the hint says the block’s keys')
   await insert(h, INPUT, OPEN)
-  // Esc leaves it: the caret past the closing fence, the note back, and Enter sends
   await h.key(INPUT, 'Escape')
   field = await valueOf(h, INPUT)
   state = await composerState(h)
@@ -248,7 +239,6 @@ async function attachMenu(h) {
     { args: [OPEN] }
   )
 
-  // A block left open: Esc closes it; ⌘↩ sends from inside one
   await h.type(INPUT, '```\nls')
   await select(h, INPUT, 6, 6)
   await h.key(INPUT, 'Escape')
@@ -265,7 +255,6 @@ async function attachMenu(h) {
 }
 
 async function pasteAsCode(h) {
-  // A real paste of indented lines offers "Paste as code", in the reply bar's slot
   await h.type(INPUT, '')
   await paste(h, PASTE)
   await h.expect(
@@ -277,7 +266,7 @@ async function pasteAsCode(h) {
     (form) => document.querySelector(`${form} .composer__field`).offsetHeight,
     FORM
   )
-  await h.sleep(400) // its height opened
+  await h.sleep(400)
   const offer = await h.js((form) => {
     const field = document.querySelector(`${form} .composer__field`)
     const box = document.querySelector(`${form} .paste-bar`).getBoundingClientRect()
@@ -302,7 +291,6 @@ async function pasteAsCode(h) {
     'the pasted block in the room',
     { args: [PASTE] }
   )
-  // Typing lets it go, and so does Esc, the paste staying as it is
   await paste(h, PASTE)
   await h.until(
     (form) => document.querySelector(`${form} .paste-slot`).dataset.state === 'open',
@@ -325,7 +313,6 @@ async function pasteAsCode(h) {
 }
 
 async function longAndMentions(h) {
-  // A long line, and a long block: sent as blocks
   for (const code of [LONG, LOG]) {
     await h.type(INPUT, '```\n' + code + '\n```')
     await h.js((sel) => document.querySelector(sel).requestSubmit(), FORM)
@@ -336,7 +323,6 @@ async function longAndMentions(h) {
     )
   }
 
-  // In a block an '@' is code: no list of people (outside one, the list opens)
   await h.type(INPUT, '@Bru')
   await h.expect(
     () => !document.querySelector('#pane-chat form.composer .mention-list').hidden,
@@ -349,9 +335,8 @@ async function longAndMentions(h) {
     'an @ in a block opens no mention list'
   )
 
-  // A link typed only in code: the worker is asked for no card
   await h.type(INPUT, `try \`${TYPED_LINK}\``)
-  await h.sleep(1600) // the composer looks at a link 600 ms after the typing stops
+  await h.sleep(1600)
   h.check(
     !h.worker.messages.some((m) => m.type === 'link-preview' && m.url === TYPED_LINK),
     'a link in code asks the worker for no preview'
@@ -366,7 +351,6 @@ async function longAndMentions(h) {
 }
 
 async function trapMessage(h, roomId) {
-  // As another app could send it: a mention and a card pointing into code
   const bruno = kit.membersOf(h, roomId).find((member) => !member.me)
   const text = TRAP(h)
   const first = text.indexOf('@')
@@ -394,7 +378,6 @@ async function trapMessage(h, roomId) {
 }
 
 async function thread(h) {
-  // A thread's composer: Enter in a block adds a line there too
   await h.js((code) => {
     const bubble = window.bubbleWith(code)
     bubble.focus()
@@ -435,14 +418,12 @@ async function lastAndLight(h) {
   await h.until(() => window.inlines().includes('ok'), 'the last message in the room')
   h.signal('sent')
 
-  // The composer while a block is in the draft, for the design's shot
   await draft(h, DRAFT)
   await h.shot('in-block')
   await h.type(INPUT, '')
   await h.shot('mine')
   await h.untilFile('bruno-done', 300000)
 
-  // The light theme: the same code on its own surface, on her accent bubbles and in the field
   await h.js(() => {
     const settings = JSON.parse(localStorage.getItem('capy:settings') || '{}')
     localStorage.setItem('capy:settings', JSON.stringify({ ...settings, theme: 'light' }))

@@ -1,16 +1,3 @@
-// Privacy & security. Read receipts and the typing indicator go to the worker (app.js sends
-// { type: 'privacy' } on change); Online status is the Invisible status's lasting form, so
-// it picks a status (status.js) and follows the one picked anywhere; Lock Capy
-// (settings/lock.js: Off, Touch ID or a PIN) is asked for when Capy opens and before the recovery
-// words show. There are no safety codes and no blocking here (no Trust panel): the
-// worker keeps any verification and block it already holds. Link previews are the one
-// thing Capy fetches from the web: a link you type, once, by this device's worker, never by the
-// people in the room; the switch here turns them off and then nothing is fetched. There is no
-// GIF search. Download automatically is the worker's too: off, it fetches nothing of an
-// attachment by itself but GIFs of up to 8 MB. The privacy screen is this device's own: the first
-// switch here, the eye in the sidebar and the View menu turn it on and off, and the three below
-// turn it on by themselves. Last, out of the way, "Log out and erase" (settings/logout.js): a quiet
-// section whose button opens the confirm that says what really goes from this computer.
 import { t } from '../../i18n.js'
 import { erasePanel } from './logout.js'
 import { lockRows } from './lock.js'
@@ -112,8 +99,6 @@ function build(root) {
     rows(lock.row),
     lock.note,
     rows(
-      // the one web request, a typed link's page for its card; off, nothing is fetched,
-      // and it starts off: it happens only once its person turns it on
       switchRow({
         key: 'linkPreviewsOn',
         icon: 'globe',
@@ -123,7 +108,6 @@ function build(root) {
           'When you type a link, this device fetches its page and its picture once to show a card with it. Those sites see your address, the people in the room fetch nothing. Off, links stay plain text.'
         )
       }),
-      // "Open this link?" before a message's link opens in the browser
       switchRow({
         key: 'askBeforeLinks',
         icon: 'link',
@@ -133,8 +117,6 @@ function build(root) {
           'A link from a message opens in your browser only after you say so, with its whole address shown first. A link whose address imitates another site always asks.'
         )
       }),
-      // what comes to this disk by itself. The worker enforces it, not the view. A
-      // file over BYTES.file is a big one, which never comes by itself
       switchRow({
         key: 'downloads',
         icon: 'download',
@@ -156,11 +138,9 @@ function build(root) {
     device,
     erasePanel()
   )
-  // what this computer has may have changed since (a PIN set from the recovery words' page)
   return {
     show(intent) {
       lock.refresh().catch(() => {})
-      // from the sidebar's Lock Capy card, the lock's row, in view
       if (intent === 'lock') {
         requestAnimationFrame(() => {
           lock.row.scrollIntoView?.({ block: 'center' })
@@ -171,10 +151,6 @@ function build(root) {
   }
 }
 
-// Online status: the lasting form of the Invisible status, so the two never disagree.
-// On is any other status; off is Invisible until you change it, and an Invisible picked for a
-// while shows here as off too. The status is the account's, so this follows every device of
-// yours, and what it says is what the worker says it is now (status.js)
 function onlineRow() {
   const title = t('Online status')
   const button = el('button', 'switch')
@@ -195,7 +171,7 @@ function onlineRow() {
         )
   }
   sync()
-  status.onChange(sync) // (the pane is built once: settings.js)
+  status.onChange(sync)
   button.addEventListener(
     'click',
     safely(() => status.pick(status.invisible() ? 'active' : 'invisible', 0))

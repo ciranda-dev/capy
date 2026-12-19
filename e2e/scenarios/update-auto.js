@@ -1,14 +1,3 @@
-// The update that restarts by itself: an update ready for a while restarts at a safe moment, after
-// a 60 s countdown with Restart now and Not now. The schedule's times are shortened through
-// electron/autoupdate.js's test hook (seconds for the two hours, the countdown and the hour Not now
-// puts off), which also gives the idle time and a ready update's status in place of the worker's (a
-// dev build never updates), and the version a restart by itself went to (the strip after it). The
-// window's card is told the update is ready as the worker tells it. Checked: the ready card's foot
-// with a time; Settings → About's plan; nothing restarts during a call, and a card that says it
-// restarts after it; the countdown once the call is over and the person is idle; Not now three
-// times, then no Not now; a call that starts in the countdown stops it; the apply is then asked for
-// (main's pear:applyUpdate, answered here) through the card's own Restart now; the rail's ring; and
-// the strip "Updated to … while you were away" after a reload. Pictures in dark, light and Arabic.
 const path = require('path')
 const { ipcMain } = require('electron')
 const { sleep } = require('../lib/page')
@@ -39,7 +28,6 @@ module.exports = {
       await h.createRoom(room)
       const autoUpdate = require(path.join(appDir, 'electron', 'autoupdate.js'))
 
-      // The apply is counted, not done, as main's own handler would start it
       let applied = 0
       ipcMain.removeHandler('pear:applyUpdate')
       ipcMain.handle('pear:applyUpdate', () => {
@@ -54,7 +42,7 @@ module.exports = {
         h.win.webContents.send('pear:worker:ipc:' + WORKER, Buffer.from(text))
       }
       const ready = async () => {
-        worker('updating') // a fresh card: no restart under way
+        worker('updating')
         worker({ type: 'update-version', version: '99.0.5' })
         worker('updated')
         await h.expect(() => document.querySelector('.side__update--ready'), 'the ready card')
@@ -74,7 +62,6 @@ module.exports = {
         await h.expect(() => !document.querySelector('.side__update--soon'), label)
       }
 
-      // ---- 1 · Ready, left alone: the foot says when it restarts by itself, About says the plan
       await ready()
       autoUpdate.test({
         timings: { ...QUICK, readyFor: 60 * 60 * 1000 },
@@ -104,7 +91,6 @@ module.exports = {
       await h.js(async () => (await import('./js/router.js')).go('main'))
       await h.expect(() => document.querySelector('.side__update--ready'), 'back to the card')
 
-      // ---- 2 · The two hours pass during a call: nothing restarts, the card says after the call
       await inCall()
       autoUpdate.test({ timings: QUICK, status: READY, idle: 600, hidden: false })
       await h.expect(
@@ -122,9 +108,6 @@ module.exports = {
       h.check(applied === 0, 'nothing restarted during the call')
       await shoot('2-after-your-call')
 
-      // ---- 3 · The call is over and the person idle, but a file is still being written into
-      // the stores (the worker's { type: 'uploads' }, workers/lib/busy.js): it waits for it.
-      // The frame is the worker's, handed to main as its pipe would
       const uploads = (count) =>
         autoUpdate.onWorkerData(
           Buffer.from(JSON.stringify({ type: 'uploads', count, kinds: count ? ['upload'] : [] }))
@@ -134,7 +117,6 @@ module.exports = {
       await sleep(4000)
       h.check(!(await h.js(counting)), 'no countdown while a file uploads')
       h.check(applied === 0, 'nothing restarted during the upload')
-      // Then the upload is done: the countdown
       uploads(0)
       await h.expect(counting, 'the countdown appears', { ms: 10000 })
       h.check(
@@ -158,7 +140,6 @@ module.exports = {
       )
       await shoot('3-countdown')
 
-      // ---- 4 · Not now three times, then no more Not now
       await notNow('Not now: the countdown goes')
       const off = await text('.side__update-auto')
       h.check(/^Put off: not before \d/.test(off || ''), `the foot says put off (${off})`)
@@ -182,7 +163,6 @@ module.exports = {
       )
       await shoot('4-no-not-now')
 
-      // ---- 5 · A call that starts in the countdown stops it; then it runs out: the apply
       await inCall()
       await h.expect(() => !document.querySelector('.side__update--soon'), 'a call stops it')
       h.check(
@@ -200,7 +180,6 @@ module.exports = {
         'the card says it restarts'
       )
 
-      // ---- 6 · Light, and the rail's ring with the sidebar collapsed
       await h.js(async () => (await import('./js/settings.js')).set('theme', 'light'))
       await ready()
       autoUpdate.test({ timings: { ...QUICK, countdown: 60000 }, status: READY, idle: 600 })
@@ -219,7 +198,6 @@ module.exports = {
       await shoot('6b-rail-ring-light')
       await h.click('Expand sidebar')
 
-      // ---- 7 · Arabic, dark, after a restart by itself: the strip, once, and the countdown
       autoUpdate.test({ timings: { ...QUICK, countdown: 60000 }, came: { version } })
       await h.js(async () => {
         const settings = await import('./js/settings.js')
@@ -229,7 +207,7 @@ module.exports = {
         try {
           localStorage.removeItem('capy:auto-updated-seen')
         } catch {}
-        window.location.reload() // a page loaded after the restart (the language applies in place)
+        window.location.reload()
       })
       await sleep(3000)
       await h.expect(() => document.documentElement.dir === 'rtl', 'Arabic, right to left', {
@@ -252,7 +230,6 @@ module.exports = {
       await shoot('7-countdown-ar')
       await h.clickSelector('.come-over--updated .report-strip__close')
       await h.expect(() => !document.querySelector('.come-over--updated'), 'Dismiss')
-      // Back to English for whoever runs next on this storage
       await h.js(async () => {
         const settings = await import('./js/settings.js')
         settings.set('language', 'en')

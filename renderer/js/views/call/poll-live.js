@@ -1,5 +1,3 @@
-// The live poll's card: built once per poll and painted in place, so a vote that arrives never
-// moves a box; only starting a poll, or closing it, builds it again
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
 import { t } from '../../i18n.js'
@@ -20,7 +18,6 @@ import {
   spreadText
 } from './poll-result.js'
 
-// refOf(ref) → the chip of what the poll is about
 export function liveCard(roomId, ctx, refOf) {
   const element = el('section', 'poll-card')
   element.hidden = true
@@ -37,7 +34,6 @@ export function liveCard(roomId, ctx, refOf) {
     const key = poll.id + ':' + poll.done
     try {
       if (built !== key) {
-        // the button that was pressed goes with the old body: focus stays on the card
         const focused = element.contains(document.activeElement)
         built = null
         parts = make(poll)
@@ -46,7 +42,6 @@ export function liveCard(roomId, ctx, refOf) {
       }
       parts.paint(poll)
     } catch (err) {
-      // a poll that can't be drawn says so in the card's place; the next state tries again
       report(err)
       built = null
       element.className = 'poll-card'
@@ -123,14 +118,11 @@ export function liveCard(roomId, ctx, refOf) {
   return { element, update }
 }
 
-// A poll's options: a button for each, with its count, a bar and the faces of who chose it
 function optionsBody(roomId, poll, body, ctx) {
   const list = el('ul', 'poll-opts')
-  // an option that can't be drawn is a note in its place, and has no row to paint
   const rows = poll.options.map((label, i) => {
     const row = attempt(() => {
       const item = el('li', 'poll-opt')
-      // an option is a button of the standard, lit (aria-pressed) for your vote
       const button = el('button', 'btn poll-opt__button')
       button.type = 'button'
       button.disabled = poll.done
@@ -154,9 +146,6 @@ function optionsBody(roomId, poll, body, ctx) {
   body.append(list)
   if (poll.anon) {
     list.classList.add('is-anon')
-    // What is true of it: a hidden poll this app started seals every vote until it
-    // closes; one an older app started sends its votes in the clear, and only the screen and the
-    // record leave the names out
     body.append(
       el(
         'p',
@@ -176,7 +165,6 @@ function optionsBody(roomId, poll, body, ctx) {
       if (!row) return
       row.button.setAttribute('aria-pressed', String(next.mine === i))
       row.button.classList.toggle('is-mine', next.mine === i)
-      // sealed until it closes: no count to show (the box keeps its place)
       row.fill.style.width = next.counted ? (next.counts[i] / most) * 100 + '%' : '0%'
       row.count.textContent = next.counted ? String(next.counts[i]) : ''
       const percent = total ? Math.round((next.counts[i] / total) * 100) : 0
@@ -198,8 +186,6 @@ function optionsBody(roomId, poll, body, ctx) {
   }
 }
 
-// Poker and fist of five: the cards, who has voted, and (once revealed) the votes with their
-// spread. The stats are reserved from the start so the reveal moves nothing
 function deckBody(roomId, poll, body, ctx) {
   const hint = el('p', 'poll-card__note')
   const deck = el('div', 'poll-deck poll-deck--' + poll.kind)

@@ -1,13 +1,3 @@
-// Quick polls, planning poker and a fist of five: ana and bruno are in a call and open its Polls
-// tab. Ana starts a poll (three options): both see the card, bruno's vote shows as a count with his
-// face on ana's device, a person's vote changes until the poll closes (one vote each), and the last
-// vote closes it for both. A hidden poll says how many voted, keeps each vote sealed until it ends
-// and then shows the counts, never a face. A poker round keeps its votes hidden (no card on anyone's
-// screen) until bruno reveals it with ana's vote in, then both see the same cards and the spread; a
-// second round closes when both voted, with the highest and the lowest named. Bruno starts a fist
-// of five and it reads "someone has concerns". The live card keeps its size while votes come and
-// when they are revealed. After the call both open its notes and see the five polls under the
-// call's Polls tab.
 const ROOM = (h) => `Polls ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -35,7 +25,6 @@ module.exports = {
       )
       await h.shot('composer')
 
-      // ---- A quick poll with three options
       await startPoll(h, 'Ship on Friday?', ['Yes', 'No', 'Later'])
       await live(h, 'Ship on Friday?')
       await h.shot('poll-open')
@@ -65,7 +54,6 @@ module.exports = {
       await h.shot('poll-closed')
       h.signal('a-closed-1')
 
-      // ---- A hidden poll: sealed votes, counted once it closes, no faces
       await startPoll(h, 'How was the sprint?', ['Good', 'Bad'], { anon: true })
       await live(h, 'How was the sprint?')
       await earlier(h, 1)
@@ -90,7 +78,6 @@ module.exports = {
       await countIs(h, 'Good', 1, 'then the votes open and the count shows')
       h.signal('a-closed-2')
 
-      // ---- Planning poker: hidden until someone reveals
       await startPoker(h, 'Login page')
       await live(h, 'Login page')
       await h.click('8', { within: '.poll-deck' })
@@ -118,7 +105,6 @@ module.exports = {
       )
       await h.shot('poker-revealed')
 
-      // A second round closes when both voted, and names the highest and the lowest
       await startPoker(h, 'Checkout')
       await live(h, 'Checkout')
       await h.click('3', { within: '.poll-deck' })
@@ -137,7 +123,6 @@ module.exports = {
       await h.shot('poker-spread')
       h.signal('a-closed-poker-2')
 
-      // ---- A fist of five, started by bruno
       await h.untilFile('b-started-fist')
       await live(h, 'Ready to ship?')
       await h.click('5', { within: '.poll-deck' })
@@ -150,7 +135,6 @@ module.exports = {
       h.signal('a-done')
       await h.untilFile('b-done')
 
-      // ---- The call's notes show all five
       await h.leaveCall()
       await notesPolls(h, 'a')
     },
@@ -167,7 +151,6 @@ module.exports = {
       await call.tab('polls')
       await composerReady(h)
 
-      // ---- The poll
       await h.untilFile('a-started-1')
       await live(h, 'Ship on Friday?')
       await vote(h, 'Yes')
@@ -185,7 +168,6 @@ module.exports = {
       await closed(h, 'ana’s vote closed the poll')
       await h.untilFile('a-closed-1')
 
-      // ---- The hidden poll
       await live(h, 'How was the sprint?')
       await earlier(h, 1)
       await vote(h, 'Good')
@@ -197,7 +179,6 @@ module.exports = {
         'a hidden poll shows no faces after it closed either'
       )
 
-      // ---- Poker: ana's card is in, bruno reveals before voting
       await live(h, 'Login page')
       await h.untilFile('a-voted-poker')
       await h.expect(
@@ -217,7 +198,6 @@ module.exports = {
       )
       h.signal('b-revealed')
 
-      // Second round
       await live(h, 'Checkout')
       await h.untilFile('a-voted-3')
       h.check(
@@ -229,7 +209,6 @@ module.exports = {
       await closed(h, 'the round closed')
       await h.untilFile('a-closed-poker-2')
 
-      // ---- The fist of five
       await startFist(h, 'Ready to ship?')
       await live(h, 'Ready to ship?')
       h.signal('b-started-fist')
@@ -246,8 +225,6 @@ module.exports = {
     }
   }
 }
-
-// ---- helpers
 
 function composerReady(h) {
   return h.expect(
@@ -347,8 +324,6 @@ function people(h) {
   )
 }
 
-// The boxes of the card and its parts (what comes under it is the composer, which a closed
-// poll brings back)
 function layout(h) {
   return h.js(() => {
     const box = (el) => {
@@ -367,7 +342,6 @@ function layout(h) {
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
-// The call's notes: five polls under the Polls tab, in the order they were started
 async function notesPolls(h, me) {
   await h.until(() => document.getElementById('pane')?.dataset.pane === 'chat', 'back in the room')
   h.win.setContentSize(1200, 800)

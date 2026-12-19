@@ -1,5 +1,3 @@
-// The camera panel's video message: recorded into pieces kept on this computer, checked in a
-// review, and sent all at once (clips.js sendClip).
 import { t } from '../../i18n.js'
 import { CLIP_MIME, sendClip } from './clips.js'
 import { sizeOf } from './incoming.js'
@@ -18,25 +16,20 @@ import {
 } from './recorder.js'
 import { stream, asSeen } from './recorder-camera.js'
 
-const PIECE_MS = 1000 // the docs' TIMESLICE_MS
+const PIECE_MS = 1000
 const MAX_SECONDS = 120
-// the worker's MAX_CLIP; STOP_AT leaves room for the piece the recorder still hands over as it
-// stops (about 133 kB at these bitrates, seven times that for an encoder well over them)
 export const MAX_BYTES = BYTES.clip
 export const STOP_AT = MAX_BYTES - 1e6
-const MEASURE_PIECES = 2 // pieces that came before the time left is worked out from them
-const MIN_HELD_MS = 1000 // a hold let go sooner keeps nothing: a slip of the finger
-// the longest a clip-end may say (the worker's); a longer video message goes without it, and its
-// badge waits for the video
+const MEASURE_PIECES = 2
+const MIN_HELD_MS = 1000
 const MEASURED_MS = 5 * 60 * 1000
 
-export let recording = null // { recorder, pieces, bytes, started, at, timer, next } while it records
-export let take = null // { pieces, ms, url } a video message recorded, waiting for Send or Discard
-export let sending = false // from Send until the worker opened the clip and has its pieces
+export let recording = null
+export let take = null
+export let sending = false
 
 export function begin() {
   if (!stream || !room || isBusy() || mode !== 'video') return
-  // WebM/VP8 is what Chromium's MediaRecorder reliably encodes
   if (!window.MediaRecorder.isTypeSupported(CLIP_MIME)) {
     endHold()
     setState('error', t("This computer can't record {format}", { format: CLIP_MIME }))
@@ -52,10 +45,10 @@ export function begin() {
     recorder,
     pieces: [],
     bytes: 0,
-    full: false, // stopped at STOP_AT
-    note: '', // why it stopped by itself, said over the recording
+    full: false,
+    note: '',
     started: Date.now(),
-    at: 0, // when the last piece came
+    at: 0,
     timer: null,
     next: null,
     mirror: mirror ? mirror.stop : null,
@@ -68,13 +61,10 @@ export function begin() {
     current.at = Date.now()
     if (current.bytes < STOP_AT || current.full || recording !== current) return
     current.full = true
-    stop('review') // by itself into the review, a hold's too
+    stop('review')
   }
-  // After the last piece: Stop, a hold let go, the time up, Cancel, or the camera gone
   recorder.onstop = () => recorded(current)
   recorder.start(PIECE_MS)
-  // A track gone, or the window hidden while the mirror draws (Chromium draws nothing then, so the
-  // picture would freeze): it stops into the review and says why
   const cut = (note) => {
     if (recording !== current || current.next) return
     current.note = note
@@ -107,7 +97,6 @@ export function begin() {
   hold?.live?.()
 }
 
-// A camera that faces you, drawn flipped into a canvas with its sound, for MediaRecorder
 function mirroredStream(source) {
   const canvas = document.createElement('canvas')
   canvas.width = ui.preview.videoWidth || source.getVideoTracks()[0]?.getSettings().width || 640
@@ -137,17 +126,14 @@ function mirroredStream(source) {
   }
 }
 
-// Seconds until it stops by itself, at STOP_AT at the rate its pieces came so far or at
-// MAX_SECONDS; null until MEASURE_PIECES came
 export function timeLeft(current, now = Date.now()) {
   if (current.pieces.length < MEASURE_PIECES || current.at <= current.started) return null
-  const rate = current.bytes / (current.at - current.started) // bytes a ms
+  const rate = current.bytes / (current.at - current.started)
   const byBytes = (STOP_AT - current.bytes) / rate - (now - current.at)
   const byTime = MAX_SECONDS * 1000 - (now - current.started)
   return Math.max(0, Math.ceil(Math.min(byBytes, byTime) / 1000))
 }
 
-// next: 'review' (Stop, or by itself) or 'released' (a hold let go: the review too, unless a slip)
 export function stop(next) {
   if (!recording) return
   recording.next = next
@@ -155,7 +141,6 @@ export function stop(next) {
   if (recording.recorder.state !== 'inactive') recording.recorder.stop()
 }
 
-// Nothing recorded, or a hold let go at once: back to the camera, nothing kept
 function recorded(current) {
   clearInterval(current.timer)
   current.mirror?.()
@@ -169,7 +154,7 @@ function recorded(current) {
     again()
     return
   }
-  // Never past MAX_BYTES: the last pieces go (a WebM cut after a piece still plays)
+  // drop the last pieces to stay under MAX_BYTES: a WebM cut after a piece still plays
   while (current.bytes > MAX_BYTES && current.pieces.length > 1) {
     current.bytes -= current.pieces.pop().size
   }
@@ -182,7 +167,6 @@ function full() {
   return t('Video messages can be up to {size}, so it stopped there.', { size: sizeOf(MAX_BYTES) })
 }
 
-// Played as the room will play it: its pieces into a MediaSource, which then knows its length
 function showTake(note = '') {
   const current = take
   const source = new window.MediaSource()
@@ -224,8 +208,6 @@ export function dropTake() {
   ui.playback.load()
 }
 
-// The panel waits for the worker to open the clip, so a refusal shows here with the recording
-// still there to send again or discard
 export async function sendTake() {
   const current = take
   if (!current || !room || sending) return
@@ -233,8 +215,6 @@ export async function sendTake() {
   ui.playback.pause()
   setState('sending')
   let failed = null
-  // the preview's length once it knew it, else from start to stop: the bubble's badge says it
-  // until the video says its own
   const played = ui.playback.duration
   const ms = Number.isFinite(played) && played > 0 ? Math.round(played * 1000) : current.ms
   const meta = ms <= MEASURED_MS ? { duration: ms, waveform: [] } : null
@@ -255,7 +235,6 @@ export async function sendTake() {
   )
 }
 
-// Cancel while it records: the recorder stops, and what it hands over is thrown away
 export function discardRecording() {
   const current = recording
   recording = null

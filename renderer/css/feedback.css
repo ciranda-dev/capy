@@ -1,9 +1,3 @@
-/* Help & feedback: the strip that offers a report when something went wrong, the dialog that writes one (Settings'
-   modal, wider), and "Your reports". */
-
-/* ---------- The strip: across the top, floating over the app: the app keeps its size, so nothing under it moves
-   when the strip comes ---------- */
-
 .report-strip {
   position: fixed;
   top: 0;
@@ -54,11 +48,6 @@
   text-overflow: ellipsis;
 }
 
-/* Dismiss is the standard's small quiet square (.btn.btn--sm.btn--icon.btn--quiet), whichever strip
-   draws it: the report's, the update's, how the rooms come over */
-
-/* How the rooms come over, once, on a device that went on without your other ones. The report strip's look in the accent;
-   the line may wrap, the strip is fixed so nothing moves */
 .come-over {
   height: auto;
   min-height: 44px;
@@ -75,8 +64,6 @@
   white-space: normal;
   line-height: 1.4;
 }
-
-/* ---------- The dialog ---------- */
 
 .set-modal.report {
   width: min(620px, calc(100vw - 48px));
@@ -95,8 +82,6 @@
   flex-direction: column;
 }
 
-/* Each field is the standard's .input.input--multi under its .input-label; the person may still
-   make it taller (only by dragging it: no state of the dialog changes its size) */
 .report__text {
   resize: vertical;
 }
@@ -168,8 +153,6 @@
 .report__status {
   margin-top: 12px;
 }
-
-/* ---------- Your reports ---------- */
 
 .report-list__empty {
   padding: 6px 0;

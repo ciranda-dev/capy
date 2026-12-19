@@ -2,8 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/views/call/record-model.js (CAPY 3): recording a call's pure parts, evaluated here as
-// test/stage-view.js does, since the renderer's modules are ES modules
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'record-model.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const NAMES = [
@@ -20,7 +18,6 @@ const NAMES = [
 // eslint-disable-next-line no-new-func
 const r = new Function(SOURCE + `\nreturn { ${NAMES.join(', ')} }`)()
 
-// English as the key, its {placeholders} filled
 const say = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, name) => vars[name] ?? all)
 
 test('the recording takes VP9, then VP8, then sound alone, and nothing else', (t) => {

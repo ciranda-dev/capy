@@ -1,16 +1,3 @@
-// The call's side panel: a tab bar over one content area, the tabs registered here and
-// drawn by call.js in order. A tab is
-//
-//   { id, label, order, primary?, render(content, panel), opened?(panel), dot?(panel) }
-//
-// A primary tab has a place in the tab row; the others are in the row's More, whose slot is
-// lit while one of them shows, so the row never grows past four tabs and More.
-//
-// render draws the tab into `content` (it may keep its own element across draws), opened
-// runs when it's picked, and dot says whether it has something new: a dot on the tab while
-// another one shows. `panel` is the call's { roomId, callId, who(key), owner, refresh() },
-// refresh() drawing the panel again. Insights, Transcript and Messages are the call's own;
-// the Agenda goes first: addPanelTab({ id: 'agenda', label: 'Agenda', order: 0, … })
 const tabs = []
 
 export function addPanelTab(tab) {

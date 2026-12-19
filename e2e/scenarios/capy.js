@@ -1,7 +1,3 @@
-// Capy’s own emoji: ana picks one from the picker’s Capy tab, searching in Portuguese ("beijo"),
-// and it goes as its name (`:capy-kiss:`) and draws in her bubble, big because it is alone. She
-// reacts to it with another Capy face (capy:laugh) from the React panel. Bruno sees both drawn, not
-// as text.
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Capy ${h.tag}`
@@ -21,7 +17,6 @@ module.exports = {
       await pair.host(h, ROOM(h))
       await h.focus()
 
-      // The picker's Capy tab: fifty faces, each a name the worker knows
       await h.clickSelector('#pane-chat form.composer .composer__emoji')
       await h.until((picker) => !document.querySelector(picker)?.hidden, 'the picker', {
         args: [PICKER]
@@ -37,7 +32,6 @@ module.exports = {
       )
       h.check(faces === 50, `the picker draws fifty Capy emoji (${faces})`)
 
-      // "beijo" finds the kiss, whose name goes into the composer
       await h.type(SEARCH, 'beijo')
       await h.until(
         (picker) => {
@@ -55,7 +49,6 @@ module.exports = {
       )
       await h.js((composer) => document.querySelector(composer).requestSubmit(), COMPOSER)
 
-      // In the bubble the name is art, big: a message of Capy names alone
       await h.expect(() => {
         const text = document.querySelector('#pane-chat .group--mine .bubble__text')
         return (
@@ -64,7 +57,6 @@ module.exports = {
         )
       }, 'my Capy draws in the bubble, big')
 
-      // React with capy:laugh from the whole set, found by "risada"
       await h.until(() => {
         const bubble = document.querySelector('#pane-chat .group--mine .bubble[data-id]')
         bubble?.scrollIntoView({ block: 'nearest' })

@@ -2,9 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/views/call/shelf.js: what someone else puts on your stage and what you fold into the
-// call's header, read and evaluated here as test/deck-state.js does, since the renderer's modules
-// are ES modules
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'shelf.js')
 const source = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const NAMES = [
@@ -100,16 +97,13 @@ test('should keep the same thing started again folded, and open a different one 
   t.ok(guestOf(state, 'screen:ana').fresh, 'the chip comes back with the dot')
   t.alike(state.folded, {}, 'and it is no longer remembered as folded')
 
-  // A PDF from the same person is a different thing: it opens once
   const pdf = syncShelf(state, [screen('ana'), deck('d1', 'ana')])
   t.alike(pdf.opened, ['deck:d1'])
-  // Someone else opens once too
   const rui = syncShelf(pdf.state, [screen('ana'), deck('d1', 'ana'), screen('rui')])
   t.alike(rui.opened, ['screen:rui'])
 
   t.ok(minimizeGuest(rui.state, 'deck:d1').auto, 'folding her twice keeps hers folded')
 
-  // The same file presented again (a new deck id) after it was folded once stays folded
   let decks = syncShelf(emptyShelf(), [deck('d1', 'bea', 3)]).state
   decks = minimizeGuest(decks, 'deck:d1').state
   decks = syncShelf(decks, [screen('rui')]).state
@@ -146,17 +140,14 @@ test('should keep a person’s shares folded after the second minimize, said onc
   state = step.state
   t.ok(state.kept.ana)
 
-  // From then on theirs arrive folded, a different thing too
   state = syncShelf(state, [screen('ana')]).state
   const pdf = syncShelf(state, [screen('ana'), deck('d1', 'ana')])
   t.alike(pdf.opened, [])
   t.alike(pdf.arrived, [{ id: 'deck:d1', by: 'ana', kind: 'deck', why: 'kept' }])
   t.is(guestOf(pdf.state, 'deck:d1').fresh, false, 'a kept arrival is a chip, no dot')
-  // Someone else's still opens once
   const rui = syncShelf(pdf.state, [screen('ana'), deck('d1', 'ana'), screen('rui')])
   t.alike(rui.opened, ['screen:rui'])
 
-  // A third minimize says nothing more
   state = showGuest(rui.state, 'deck:d1')
   t.is(minimizeGuest(state, 'deck:d1').auto, false)
 })
@@ -173,7 +164,6 @@ test('should leave the rule alone once a hand chose, and forget nothing it was t
   t.is(second.auto, false, 'the hand chose: the second minimize does not turn it on')
   t.absent(second.state.kept.ana)
 
-  // Undo of the rule is a hand's choice too
   let bea = syncShelf(emptyShelf(), [screen('bea')]).state
   bea = minimizeGuest(bea, 'screen:bea').state
   bea = minimizeGuest(showGuest(bea, 'screen:bea'), 'screen:bea').state

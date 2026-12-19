@@ -3,11 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const rescue = require('../electron/rescue')
 
-// "Nothing may crash, freeze or leave a dead screen": the window's page that dies or hangs
-// (electron/rescue.js), one view's listener that throws (renderer/js/events.js), a peer's
-// record with a time Intl can't write (views/chat/format.js), and the boot's splash when app.js
-// can't start (js/boot-guard.js). The renderer is plain ES modules, so its files are read and
-// evaluated here with their imports handed in, as test/stickers.js does.
 const JS = path.join(__dirname, '..', 'renderer', 'js')
 
 function load(file, scope, names) {
@@ -42,7 +37,6 @@ function fakeWindow() {
   return win
 }
 
-// Timers run when the test says so
 function clock() {
   let time = 1000
   let timers = []
@@ -97,7 +91,7 @@ test('a page that dies while the app quits, or exits cleanly, is left alone', as
   const gone = fakeWindow()
   rescue.watch(gone, { onError: () => {}, ...c })
   gone.emit('render-process-gone', {}, { reason: 'crashed', exitCode: 11 })
-  gone.destroyed = true // the window closed before the reload
+  gone.destroyed = true
   await c.advance(500)
   t.is(gone.reloads, 0, 'no reload on a destroyed window')
 })
@@ -170,7 +164,7 @@ test('a time Intl cannot write is an empty label, never a throw', (t) => {
     'views/chat/format.js',
     {
       t: (text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (all, k) => vars[k]) : text),
-      liveWords: (build) => build(), // js/i18n.js's tables in one language here
+      liveWords: (build) => build(),
       lang: 'en',
       clockLocale: 'en',
       capital: (s) => s
@@ -198,7 +192,6 @@ test('the boot has a last word when app.js cannot start', (t) => {
     fs.readFileSync(path.join(JS, '..', 'app.js'), 'utf8').includes('window.capyStarted = true'),
     'app.js says it started'
   )
-  // The guard on a page whose app.js never ran, and on one where it did
   for (const started of [false, true]) {
     const listeners = {}
     const splash = { classes: new Set(), classList: { add: (c) => splash.classes.add(c) } }

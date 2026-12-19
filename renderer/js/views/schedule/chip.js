@@ -1,5 +1,3 @@
-// The room's next meeting in its header: "Design review · in 25 min", with Join while it's on (from
-// ten minutes before). Shown when the room has one within a day.
 import { icon } from '../../ui/icons.js'
 import { h } from '../chat/dom.js'
 import { openDetail, saneItems } from './detail.js'
@@ -8,8 +6,6 @@ import { t } from '../../i18n.js'
 import { report, safely } from '../../safe.js'
 import { joinLabel } from '../call/asks.js'
 
-// Fills `element` (the header's slot) for the room, or empties it. A meeting this app can't
-// read leaves the chip out; it never throws to the header
 export function renderChip(element, roomId) {
   try {
     drawChip(element, roomId)
@@ -20,7 +16,6 @@ export function renderChip(element, roomId) {
   }
 }
 
-// The room's next occurrence that isn't over or cancelled (or the one whose call is going)
 function nextIn(roomId, now) {
   return (
     saneItems().find(
@@ -55,7 +50,6 @@ function drawChip(element, roomId) {
     safely(() => openDetail(item))
   )
   element.replaceChildren(open)
-  // Ask to join while the room's switch holds you; none in the minute after a denial
   const word = on ? joinLabel(item.roomId, t('Join')) : null
   if (word !== null) {
     const go = h(

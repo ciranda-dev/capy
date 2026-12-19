@@ -1,13 +1,6 @@
 const test = require('brittle')
 const { page, element, fake, watcher, row } = require('./helpers/privacy-page.js')
 
-// renderer/js/privacy.js: the privacy screen's rules. The eye in the sidebar turns it
-// on and off, and it stays on until it is turned off; Settings → Privacy can turn it on by
-// itself when Capy goes to the background, when you are away or while you share your
-// screen in a call. The pointer (or the focus) on one message, photo or room shows it until
-// it leaves; what a screen reader would say aloud is hidden from it. Run here with a stand-in
-// page: an <html>, a settings store, a status and a toast
-
 test('privacy: the eye turns the screen on and off, and it stays on', (t) => {
   const p = page()
   t.is(p.api.on(), false, 'off to begin with')
@@ -54,7 +47,7 @@ test('privacy: the background turns it on by itself', (t) => {
 
 test('privacy: a window minimized in a call, whose page still says it is visible, is in the background', (t) => {
   const p = page({ privacyBackground: true })
-  p.away(true) // main stops throttling the page in a call, so only main can tell
+  p.away(true)
   t.is(p.api.on(), true, 'minimized or hidden away: on')
   t.is(p.lit(), true)
   p.away(false)
@@ -167,8 +160,6 @@ test('privacy: a hidden element the page wrote into is rewritten once for the ba
   const other = { nodeType: 3 }
   const bubble = { hiddenWords: true, closest: () => null }
   p.calls.length = 0
-  // the page wrote twice into the same bubble before the observer ran: one rewrite, not two,
-  // or the second would take the first's decoy for the words
   watchers[0].fn([
     { type: 'childList', target: bubble, addedNodes: [text] },
     { type: 'childList', target: bubble, addedNodes: [other] }
@@ -186,8 +177,8 @@ test('privacy: the decoys it draws and the words it puts back are not the page w
   const back = { nodeType: 1, querySelectorAll: () => [], matches: () => false }
   p.calls.length = 0
   watchers[0].fn([
-    { type: 'childList', target: hidden, addedNodes: [mine] }, // our own decoy
-    { type: 'childList', target: revealed, addedNodes: [back] } // the words, back for the pointer
+    { type: 'childList', target: hidden, addedNodes: [mine] },
+    { type: 'childList', target: revealed, addedNodes: [back] }
   ])
   t.is(p.calls.length, 0, 'nothing is rewritten or hidden again')
   const fresh = { nodeType: 1, querySelectorAll: () => [], matches: () => false }
@@ -198,8 +189,6 @@ test('privacy: the decoys it draws and the words it puts back are not the page w
     'but what the page draws new is hidden'
   )
 })
-
-// A page for js/decoy.js: elements with a text, a box that depends on the text (an emoji is
 
 test('privacy: the pointer on a member, a call tile, a mention or your chip shows that one', (t) => {
   const p = page({ privacyScreen: true })
@@ -263,9 +252,6 @@ test('privacy: a picture open full size closes when the screen comes on, by itse
   t.absent(p.viewer.open, 'the eye closes it too')
 })
 
-// One rule for a person's card, your profile's header, the mention list's keyboard and your
-// tile's mic-off icon (the menu bar's popover is in test/privacy-dom.js): a focus Capy moves by
-// itself shows nothing
 test('privacy: a focus Capy moves by itself shows nothing, one the person moved does', (t) => {
   const p = page({ privacyScreen: true })
   const now = Date.now
@@ -301,7 +287,6 @@ test('privacy: a focus Capy moves by itself shows nothing, one the person moved 
   t.ok(item.named.has('is-revealed'), 'a click that moved the focus shows it')
   p.blur(target)
 
-  // and a focus nobody moved hides nothing either: what the pointer shows stays
   const pointed = element().item
   p.over({ closest: () => pointed })
   clock += 1000
@@ -349,7 +334,6 @@ test('privacy: the row the arrows are on is shown, one at a time, and the pointe
   p.api.light(two)
   t.ok(two.named.has('is-revealed') && !three.named.has('is-revealed'), 'the next arrow: lit again')
 
-  // The list closes (Escape, a pick): what it lit hides, and what the pointer shows elsewhere stays
   p.api.light(null)
   t.absent(two.named.has('is-revealed'), 'Escape hides what the list showed')
   p.api.light(one)

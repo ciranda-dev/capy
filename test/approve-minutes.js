@@ -1,9 +1,3 @@
-// Approving a call's minutes: only the room's shared minutes are approved, so the Minutes tab says
-// whose text is on screen (with Yours · The room's when this computer's own differ) and the Approve
-// block shows only under the room's; the confirm shows the whole text, turns Approve on once it was
-// read to its end, and sends the digest the minutes came with ('approve-minutes'); the call's card
-// in the room and the export say who approved them. The whole renderer, booted on the fake DOM
-// (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -15,7 +9,7 @@ const CALL = '100000000000002-0a0b0c0e'
 const DIGEST = '3f9a2c1e' + '0'.repeat(52) + 'b7d4'
 
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -121,7 +115,6 @@ test('the Approve block, its confirm, and who approved', { skip: isBare }, async
   const approve = dialog.querySelector('.approve-dialog__approve')
   t.is(approve.getAttribute('aria-disabled'), null, 'a text that fits is read as it shows')
 
-  // A refusal says why; Approve may go again
   approve.click()
   await app.settle(10)
   t.alike(sentOf('approve-minutes').at(-1), {
@@ -167,7 +160,6 @@ test('the Approve block, its confirm, and who approved', { skip: isBare }, async
     'Bo approved an earlier version'
   )
 
-  // Muted: the names, no button, and why
   app.frame(notes({ approvedBy: [CY], mayApprove: false }))
   await app.settle(20)
   t.is(
@@ -176,7 +168,6 @@ test('the Approve block, its confirm, and who approved', { skip: isBare }, async
   )
   t.absent(block().querySelector('.notes-approve__btn'))
 
-  // An older worker gave no digest: nothing to approve
   app.frame(notes({ digest: undefined }))
   await app.settle(20)
   t.absent(block(), 'no digest, no block')
@@ -213,7 +204,6 @@ test('yours or the room’s, the card’s line and the export', { skip: isBare }
     roomShown: true
   })
 
-  // The call's card says who approved, under who came
   app.frame({ type: 'messages', roomId: ROOM, messages: [] })
   app.frame({
     type: 'calls',
@@ -252,7 +242,6 @@ test('yours or the room’s, the card’s line and the export', { skip: isBare }
   t.ok(line, 'the call’s card has the line')
   t.is(line.textContent, 'Minutes approved by Bo and Cy')
 
-  // The export: right after the AI's note, who approved and the digest their approvals name
   const { notesMarkdown, notesHtml } = await app.load('js/export.js')
   const doc = {
     eyebrow: 'CALL NOTES',

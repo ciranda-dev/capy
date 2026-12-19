@@ -1,15 +1,11 @@
-// Voice messages in the bubble: played once every piece is on this device, with seeking and
-// speed, one at a time, and transcribed on this computer (ai.js).
 import * as bus from '../../bus.js'
 import * as ai from '../../ai.js'
 import * as settings from '../../settings.js'
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
-// still loaded here, so every module loads in the order it did
 import '../../media/devices.js'
 import '../../media/mic.js'
 import { h } from './dom.js'
-// still loaded here, so every module loads in the order it did
 import './clips.js'
 import {
   download,
@@ -24,11 +20,11 @@ import { BARS, GRACE_MS, MAX_MS, MIME, clock, discardVoice } from './voice-recor
 
 const SPEEDS = [1, 1.5, 2]
 const WHISPER_RATE = 16000
-const WHISPER_PIECE_S = 25 // Whisper hears 30 s at a time
+const WHISPER_PIECE_S = 25
 
-const players = new Map() // clip id -> player, the same element across redraws
-const transcripts = new Map() // clip id -> text, for this session
-let playing = null // the one player playing now
+const players = new Map()
+const transcripts = new Map()
+let playing = null
 
 export function voicePlayer(roomId, message, author = '') {
   let player = players.get(message.id)
@@ -106,15 +102,15 @@ export function voicePlayer(roomId, message, author = '') {
     done: false,
     known: false,
     author,
-    status: null, // what the worker measured of its pieces: { state, bytes, size, sources }
+    status: null,
     line,
-    reason: '', // the words the line says, which Play waits for
+    reason: '',
     meta: null,
-    refused: null, // 'long' or 'big': no device takes it
-    manual: false, // it waits for its Download
-    audio: null, // made on the first play
+    refused: null,
+    manual: false,
+    audio: null,
     loading: null,
-    position: 0, // 0 to 1, where playing starts (a seek before loading)
+    position: 0,
     rate: 1,
     frame: 0
   }
@@ -138,7 +134,6 @@ export function voicePlayer(roomId, message, author = '') {
   return element
 }
 
-// The worker's measure of the pieces (the same 'file-progress' that photos get)
 bus.on('file-progress', ({ roomId, messageId, ...status }) => {
   const player = players.get(messageId)
   if (!player || player.roomId !== roomId) return
@@ -146,8 +141,6 @@ bus.on('file-progress', ({ roomId, messageId, ...status }) => {
   drawStatus(player)
 })
 
-// Download automatically changed: asked again once app.js has told the worker, after this key's
-// own listeners ran
 settings.onChange('downloads', () =>
   setTimeout(() => {
     for (const player of players.values()) {
@@ -165,7 +158,6 @@ function again(player) {
 }
 
 function drawStatus(player) {
-  // one no device takes says why, whatever was measured
   const state = player.refused ? 'refused' : player.status?.state
   player.element.setAttribute(
     'aria-busy',
@@ -180,8 +172,6 @@ function drawStatus(player) {
   draw(player)
 }
 
-// The worker's answer to get-clip, and each change until it ends; chat.js passes on every 'clip',
-// most of them video messages'
 export function voiceUpdate({
   clipId,
   fragments = [],
@@ -199,11 +189,10 @@ export function voiceUpdate({
   player.manual = !!manual
   if (refused) player.refused = refused
   if (meta) player.meta = meta
-  if (ended) rewatch(player.element) // it had no pieces to measure until it ended
+  if (ended) rewatch(player.element)
   drawStatus(player)
 }
 
-// Logged out
 export function resetVoice() {
   discardVoice()
   if (playing) pause(playing)
@@ -215,7 +204,6 @@ export function resetVoice() {
   transcripts.clear()
 }
 
-// A room drawn again: every transcript starts closed
 export function closeTranscripts() {
   for (const player of players.values()) {
     if (player.text.dataset.state === 'done') openText(player, false)
@@ -224,7 +212,6 @@ export function closeTranscripts() {
 
 function draw(player) {
   const { element, meta, wave } = player
-  // Ready once every piece is on this device (the worker's word; 'pending' while it records)
   const ready =
     !player.refused && player.done && player.links.length > 0 && player.status?.state === 'done'
   element.classList.toggle('is-recording', player.known && !player.done)
@@ -233,7 +220,6 @@ function draw(player) {
   if (player.reason && !ready) player.play.title = player.reason
   else player.play.removeAttribute('title')
   player.transcribe.hidden = !ready || player.text.dataset.state === 'busy'
-  // a waveform nobody measured (undecodable, or flat) is a plain bar, never bars that look measured
   const heights = meta?.waveform || []
   const plain = heights.length === 0 || heights.every((bar) => bar === heights[0])
   wave.classList.toggle('is-plain', plain)
@@ -245,7 +231,6 @@ function draw(player) {
   progress(player)
 }
 
-// The played part of the waveform and the time: elapsed while playing, the length otherwise
 function progress(player) {
   const length = lengthOf(player)
   const at = player.audio && !player.audio.paused ? player.audio.currentTime * 1000 : null
@@ -253,7 +238,7 @@ function progress(player) {
   const played = Math.round(fraction * BARS)
   const bars = player.wave.children
   for (let i = 0; i < BARS; i++) bars[i].classList.toggle('is-played', i < played)
-  player.wave.style.setProperty('--played', String(fraction)) // a plain bar's fill
+  player.wave.style.setProperty('--played', String(fraction))
   player.wave.setAttribute('aria-valuenow', String(Math.round(fraction * 100)))
   if (!player.known) player.time.textContent = '…'
   else if (!player.done) player.time.textContent = t('Recording…')
@@ -271,7 +256,7 @@ async function toggle(player) {
     pause(player)
     return
   }
-  if (playing && playing !== player) pause(playing) // one voice message at a time
+  if (playing && playing !== player) pause(playing)
   playing = player
   try {
     await load(player)
@@ -280,15 +265,13 @@ async function toggle(player) {
     player.time.textContent = t("Can't play")
     return
   }
-  // what its audio really lasts, once decoded: one past the limit plays nothing, whatever its
-  // message said
   if (lengthOf(player) > MAX_MS + GRACE_MS) {
     player.refused = 'long'
     if (playing === player) playing = null
     drawStatus(player)
     return
   }
-  if (playing !== player) return // another one started while this loaded
+  if (playing !== player) return
   const audio = player.audio
   const length = lengthOf(player) / 1000
   if (player.position > 0 && length) audio.currentTime = player.position * length
@@ -325,8 +308,6 @@ function tick(player) {
   }
 }
 
-// The pieces, in order, into a MediaSource: a recording's WebM has no length of its own, so
-// a plain src couldn't seek; once every piece is in, the MediaSource knows it
 function load(player) {
   if (player.loading) return player.loading
   player.element.classList.add('is-loading')
@@ -334,7 +315,7 @@ function load(player) {
   player.loading = (async () => {
     const audio = new window.Audio()
     audio.hidden = true
-    player.element.append(audio) // kept with its bubble (and where a test can look)
+    player.element.append(audio)
     const source = new window.MediaSource()
     audio.src = URL.createObjectURL(source)
     await new Promise((resolve) => source.addEventListener('sourceopen', resolve, { once: true }))
@@ -402,7 +383,7 @@ function seekable(player) {
     const up = () => {
       wave.removeEventListener('pointermove', move)
       wave.removeEventListener('pointerup', up)
-      if (playing !== player) toggle(player) // a tap on the waveform plays from there
+      if (playing !== player) toggle(player)
     }
     wave.addEventListener('pointermove', move)
     wave.addEventListener('pointerup', up)
@@ -421,8 +402,6 @@ function seekable(player) {
   })
 }
 
-// ---- Transcribing, on this computer
-
 async function transcribeIt(player) {
   if (player.text.dataset.state === 'busy') return
   player.text.dataset.state = 'busy'
@@ -437,7 +416,6 @@ async function transcribeIt(player) {
       whole.set(new Uint8Array(piece), at)
       at += piece.byteLength
     }
-    // Decoded straight at Whisper's 16 kHz: the AudioContext resamples
     const context = new window.AudioContext({ sampleRate: WHISPER_RATE })
     const decoded = await context.decodeAudioData(whole.buffer)
     context.close()
@@ -454,7 +432,6 @@ async function transcribeIt(player) {
   } catch (err) {
     player.text.dataset.state = ''
     player.transcribe.hidden = false
-    // No model on this computer: nothing is transcribed, and no download starts
     showText(
       player,
       err.noModel
@@ -465,7 +442,6 @@ async function transcribeIt(player) {
   }
 }
 
-// open: false keeps a kept transcript closed (a player made again for a room drawn again)
 function showText(player, text, quiet = false, open = true) {
   player.text.textContent = text
   player.text.classList.toggle('is-quiet', quiet)
@@ -478,7 +454,6 @@ function showText(player, text, quiet = false, open = true) {
   openText(player, open)
 }
 
-// Once there are words the button only opens and closes them
 function openText(player, open) {
   player.text.hidden = !open
   player.transcribe.textContent = open ? t('Hide transcript') : t('Show transcript')

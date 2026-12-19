@@ -1,10 +1,7 @@
-/* In the call: reactions, raised hands, the owner's menu on a tile and the side panel's dots */
-
 .pane__call.call {
   position: relative;
 }
 
-/* The stage and what sits over it */
 .call__scene {
   position: relative;
   flex: 1;
@@ -13,9 +10,6 @@
   display: flex;
 }
 
-/* ---- Controls: the Reactions button is the bar's, lit by .is-on while your hand is up */
-
-/* The bar above the reactions button */
 .call-react {
   position: fixed;
   z-index: 40;
@@ -60,7 +54,6 @@
   transform: scale(1.18);
 }
 
-/* Too many at once: the button shakes instead of sending */
 .call-react__emoji.is-held {
   animation: call-react-held 0.3s ease;
 }
@@ -81,12 +74,10 @@
   background: var(--border-strong);
 }
 
-/* Raise hand: the standard's pill, lit (.is-on) while your hand is up */
 .call-react__hand {
   flex: none;
 }
 
-/* ---- Reactions floating up from a tile */
 .call-floats {
   position: absolute;
   inset: 0;
@@ -143,7 +134,6 @@
   }
 }
 
-/* ---- Raised hands: a badge with the place in line on the tile */
 .call__hand {
   position: absolute;
   top: 14px;
@@ -193,7 +183,6 @@
   height: 14px;
 }
 
-/* The owner's menu sits beside the pin: Pin's 32px and a gap of 8 (6 in the strip) */
 .call__more {
   inset-inline-end: 54px;
 }
@@ -202,7 +191,6 @@
   inset-inline-end: 48px;
 }
 
-/* ---- The side panel: raised hands on top, dots on tabs with something new */
 .call-hands {
   flex: none;
   display: flex;
@@ -285,7 +273,7 @@
 }
 
 .call-hands__lower {
-  flex: none; /* Lower: the standard's small quiet button */
+  flex: none;
 }
 
 .call-ins__tabs button {
@@ -305,7 +293,6 @@
   box-shadow: 0 0 0 2px var(--surface);
 }
 
-/* The panel button's dot sits outside the box, as the standard's badge does, so the button keeps its size */
 .call__panel-btn.has-dot::after {
   top: -4px;
   inset-inline-end: -4px;

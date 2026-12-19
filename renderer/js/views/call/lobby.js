@@ -1,6 +1,3 @@
-// Before a call: your camera's picture and your mic's level to check both, the devices, and
-// whether you join with the mic and camera on. Joining hands the open mic and camera to the call,
-// so nothing opens twice.
 import * as settings from '../../settings.js'
 import { avatar } from '../../ui/avatar.js'
 import { icon } from '../../ui/icons.js'
@@ -26,7 +23,7 @@ import { deviceFields, fillDevices, transcribeField } from './lobby-fields.js'
 import { drawAsk, drawFaces, names } from './lobby-ask.js'
 import { el } from '../call.js'
 
-const OPENING_WAIT = 20000 // ms Join waits for a mic or camera that is still opening
+const OPENING_WAIT = 20000
 
 export const MIC_ERRORS = liveWords(() => ({
   NotAllowedError: micDenied(),
@@ -36,17 +33,11 @@ export const CAMERA_ERRORS = liveWords(() => ({
   NotAllowedError: cameraDenied(),
   NotFoundError: t('No camera found.'),
   NotReadableError: cameraBusy(),
-  // a background effect is picked but can't run here: the camera stays off
   BackgroundUnavailable: t(
     'Not available on this computer: Capy can’t use its graphics for this (no WebGL2).'
   )
 }))
 
-// openLobby(root, { room, people, camera, meeting, secure, members, asking, onJoin({ mic, camera }),
-// onCancel() }) → { update(people), answered(ask), refused(message), close({ handedOver }) }.
-// asking: { on, applies, deniedFor, hosts, heard, asked, unlinkedSince, send, cancel }: while it
-// applies, Join asks and the lobby waits with the open mic and camera, nothing going out, then joins
-// by itself once let in
 export function openLobby(
   root,
   {
@@ -64,23 +55,20 @@ export function openLobby(
   const state = {
     micOn: settings.get('joinWithMic') !== false,
     cameraOn: withCamera ?? settings.get('joinWithCamera') === true,
-    mic: null, // the open mic: { stream, setMuted, setOnLevel, stop }
-    camera: null, // the open camera stream
+    mic: null,
+    camera: null,
     micError: '',
     cameraError: '',
-    // the mic or the camera isn't there for Capy (a snap without its plug connected)
     micUnavailable: false,
     cameraUnavailable: false,
     people,
     closed: false,
     joining: false,
-    // getUserMedia while it runs (macOS may be asking): Join waits
     micOpening: null,
     cameraOpening: null,
-    // your ask: null, { phase: 'waiting', since, call } or { phase: 'denied', until }
     ask: null,
     askTimer: null,
-    emptyTimer: null // the call you asked to join went empty: back to the start once it is over
+    emptyTimer: null
   }
 
   const header = el('header', 'call__header')
@@ -94,7 +82,6 @@ export function openLobby(
   cancel.type = 'button'
   cancel.addEventListener('click', () => onCancel())
   header.append(pill, title)
-  // a secure room keeps none of a meeting's past
   if (meeting?.meetingId && !secure) {
     const prepare = el('button', 'btn call__chat lobby__prepare', t('Prepare me'))
     prepare.type = 'button'
@@ -166,7 +153,6 @@ export function openLobby(
   meter.append(meterIcon, levelBars)
   const meterText = el('p', 'lobby__meter-text')
 
-  // a snap whose microphone or camera plug isn't connected says how to turn it on
   const snap = snapSlot('lobby__snap', { title: false })
 
   const stage = el('section', 'lobby__stage')
@@ -175,18 +161,14 @@ export function openLobby(
   const heading = el('h2', 'lobby__title')
   const who = el('p', 'lobby__who')
   who.id = 'lobby-who'
-  // each change of what it says while you wait is read once
   who.setAttribute('role', 'status')
   who.setAttribute('aria-live', 'polite')
-  // a secure room's call isn't started alone: Start waits for someone else to be online
   const alone = () => !!secure && state.people.length === 0 && !someoneElseOnline(members())
   const faces = el('div', 'lobby__faces')
   const join = el('button', 'btn btn--primary btn--lg lobby__join')
   join.type = 'button'
-  // as wide as the longest of the words, so the button never jumps
   const askLabel = fitLabel([t('Ask to join'), t('Asking…'), t('Waiting…'), t('Ask again')])
   const asks = () => !!asking && attempt(() => asking.applies(), false)
-  // opened again within the minute after a denial: it counts the rest of the minute
   const left = asking ? attempt(() => asking.deniedFor?.() || 0, 0) : 0
   if (left > 0) {
     state.ask = { phase: 'denied', until: Date.now() + left * 1000 }
@@ -217,15 +199,14 @@ export function openLobby(
   async function joinNow() {
     if (state.joining || alone()) return
     state.joining = true
-    // a mic or camera still opening joins with you, but one that never answers doesn't hold Join
     await within(
       Promise.allSettled([state.micOpening, state.cameraOpening]),
       OPENING_WAIT,
       'devices'
     ).catch(() => {})
-    if (state.closed) return // cancelled meanwhile
+    if (state.closed) return
     if (alone()) {
-      state.joining = false // the other one went away while the devices opened
+      state.joining = false
       return
     }
     settings.set('joinWithMic', state.micOn)
@@ -242,7 +223,6 @@ export function openLobby(
 
   const transcribe = transcribeField(secure)
 
-  // a repeating meeting opens with what the one before left in the room
   const lastTime =
     meeting && !secure
       ? lastTimeCard({
@@ -258,7 +238,6 @@ export function openLobby(
       : null
 
   const side = el('aside', 'lobby__side')
-  // a card that can't be made leaves the lobby without it: Join and the devices still work
   const link = attempt(() => createLobbyCard(room.id), null)
   side.append(
     ...[
@@ -290,7 +269,6 @@ export function openLobby(
   })
   camToggle.addEventListener('click', () => {
     state.cameraOn = !state.cameraOn
-    // after the effect stopped the camera, it comes back on with Background Off
     if (state.cameraOn && state.backdropStopped) backdrop.save({ mode: 'off' })
     state.backdropStopped = false
     if (state.cameraOn) openCam()
@@ -302,7 +280,6 @@ export function openLobby(
     draw()
   })
 
-  // Whether a snap holds back the mic or the camera that just failed, and the note if so
   function checkSnap() {
     const kinds = []
     if (state.micOn && state.micUnavailable) kinds.push('microphone')
@@ -318,8 +295,7 @@ export function openLobby(
     return state.micOpening
   }
 
-  // Each open has its turn, and closing or a newer open ends it, so an open that comes back late
-  // never stays beside the newer one
+  // each open has its turn, so one that comes back late never stays beside a newer one
   let micTurn = 0
   let cameraTurn = 0
 
@@ -340,9 +316,9 @@ export function openLobby(
       })
       if (state.closed || !state.micOn || turn !== micTurn) return mic.stop()
       state.mic = mic
-      refreshDevices() // names show up once the app may use the mic
+      refreshDevices()
     } catch (err) {
-      if (turn !== micTurn) return // a newer open says how it went
+      if (turn !== micTurn) return
       state.micError = MIC_ERRORS[err.name] || t("Couldn't open the microphone.")
       state.micUnavailable = unavailable(err)
     }
@@ -376,7 +352,6 @@ export function openLobby(
       state.camera = stream
       video.srcObject = stream
       showChip()
-      // Join hands the call no camera that has ended; once the call has it, its own listener does
       stream.getVideoTracks()[0]?.addEventListener('ended', () => {
         if (state.camera !== stream || state.closed) return
         closeCam()
@@ -385,7 +360,7 @@ export function openLobby(
       })
       refreshDevices()
     } catch (err) {
-      if (turn !== cameraTurn) return // a newer open says how it went
+      if (turn !== cameraTurn) return
       state.cameraError = CAMERA_ERRORS[err.name] || t("Couldn't open the camera.")
       state.cameraUnavailable = unavailable(err)
     }
@@ -423,7 +398,6 @@ export function openLobby(
     }
   })
 
-  // A new pick: the effect takes it live, or the camera opens again
   const offBackdrop = backdrop.onChange(() => {
     if (state.closed) return
     drawBackdrop()
@@ -468,7 +442,6 @@ export function openLobby(
 
   function draw() {
     const cameraLive = state.cameraOn && !!state.camera
-    // the snap's line in place of the device's error, when it is why
     const held = snap.held()?.kinds || []
     const micError = held.includes('microphone') ? snapLine(['microphone']) : state.micError
     const cameraError = held.includes('camera') ? snapLine(['camera']) : state.cameraError
@@ -502,7 +475,6 @@ export function openLobby(
     sub.textContent = start
       ? t('Nobody is in the call yet')
       : t('{count} in call', { count: others.length })
-    // the switch went off while you waited: nothing holds you, Join joins
     if (state.ask && !attempt(() => asking.on(), false)) {
       if (state.ask.phase === 'waiting') attempt(() => asking.cancel())
       state.ask = null
@@ -555,7 +527,6 @@ export function openLobby(
   return {
     update(people) {
       state.people = people
-      // the call you asked to join is over (empty for 3 s, as a ring counts it): back to the start
       clearTimeout(state.emptyTimer)
       const asked = attempt(() => asking?.asked(), null)
       if (state.ask?.phase === 'waiting' && people.length === 0 && asked && asked !== 'new') {
@@ -589,12 +560,10 @@ export function openLobby(
       toast(t(String(message || '')))
       draw()
     },
-    // handedOver: the call took the mic and camera, so they stay open
     close({ handedOver = false } = {}) {
       state.closed = true
       clearInterval(state.askTimer)
       clearTimeout(state.emptyTimer)
-      // leaving the lobby any way at all withdraws the ask (joining ends it in the worker)
       if (state.asked && !handedOver) attempt(() => asking.cancel())
       lastTime?.close()
       link?.close()

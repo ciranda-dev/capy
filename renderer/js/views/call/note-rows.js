@@ -1,5 +1,3 @@
-// The lines of a call's shared notes as they show: a line's row and how it paints, the people an
-// '@' offers, a line's menu, and the templates an empty document starts from
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { avatar } from '../../ui/avatar.js'
@@ -13,7 +11,6 @@ const KINDS = () => ({
   check: t('Checkbox')
 })
 
-// A line's row, its text held to a line's limit by `held`
 export function rowOf(held) {
   const li = el('li', 'notes-line')
   const mark = el('button', 'notes-line__mark')
@@ -37,13 +34,11 @@ export function rowOf(held) {
   return { li, mark, input, owner, task, tag, more }
 }
 
-// lock: who is typing in it ({ from, text }) or null; mineNow: you are typing in it
 export function paintRow(row, block, { lock, mineNow, done, who, readOnly }) {
   row.li.className = 'notes-line notes-line--' + block.kind + (lock ? ' is-locked' : '')
   row.li.dataset.id = block.id
   const by = block.by ? who(block.by) : null
   row.li.style.setProperty('--by', `var(--look-${by?.look ?? 0})`)
-  // While someone is typing in it, you see what they type; in the one you are typing in, yours
   const text = lock && !mineNow ? lock.text : (block.text ?? '')
   if (row.input.value !== text && !mineNow) {
     const focused = document.activeElement === row.input
@@ -86,7 +81,6 @@ export function paintRow(row, block, { lock, mineNow, done, who, readOnly }) {
   }
   row.task.hidden = !block.task
 
-  // Who last edited it, or who is typing in it now
   row.tag.replaceChildren()
   row.tag.classList.toggle('is-typing', !!lock)
   const person = lock ? who(lock.from) : by
@@ -104,7 +98,6 @@ export function paintRow(row, block, { lock, mineNow, done, who, readOnly }) {
   row.more.hidden = readOnly && block.kind !== 'check'
 }
 
-// The people an '@' offers, `index` the one Enter picks
 export function drawPeople(list, items, index, onPick) {
   list.replaceChildren()
   items.forEach((person, i) => {
@@ -121,14 +114,13 @@ export function drawPeople(list, items, index, onPick) {
       el('span', 'notes-people__name', person.name || '#' + person.tag)
     )
     item.addEventListener('mousedown', (event) => {
-      event.preventDefault() // the field keeps its focus
+      event.preventDefault()
       onPick(person)
     })
     list.append(item)
   })
 }
 
-// A line's menu: its kinds, Make a task for a checkbox, Delete
 export function lineMenu(block, { readOnly, onKind, onTask, onDelete }) {
   const popup = el('div', 'notes-menu')
   popup.setAttribute('role', 'menu')
@@ -153,7 +145,6 @@ export function lineMenu(block, { readOnly, onKind, onTask, onDelete }) {
   return popup
 }
 
-// A document with nothing in it: pick where to start
 export function drawStart(start, readOnly, onStart) {
   const kind = readOnly ? 'ro' : 'rw'
   if (start.dataset.drawn === kind) return

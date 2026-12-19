@@ -1,15 +1,7 @@
-// The call's shared notes: ana and bruno are in a call and write one document together, started
-// from the Daily template. What one writes shows on the other's screen, attributed to its last
-// editor; a block someone is typing in is locked for the other (read-only, "Ana is typing…") until
-// they leave it; a checkbox with an @name becomes a task of the room whose owner is that person;
-// and when both write in the same block at the same moment, neither loses words: the two texts end
-// up in the document, one of them in a new line, on both screens. After the call the notes have a
-// Notes tab with the same document.
 const ROOM = (h) => `Notes ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
 
-// The lines of the document in `root`: kind, words, done, whether it has an owner and a task
 const DOC = '#pane .notes-doc'
 
 module.exports = {
@@ -29,7 +21,6 @@ module.exports = {
       await h.untilFile('b-in-call')
       await call.untilTiles(2)
 
-      // The Notes tab starts empty: pick the Daily template, and both have its lines
       await call.tab('notes')
       await h.expect(
         () => !!document.querySelector('#pane .notes-start .notes-start__choice'),
@@ -46,15 +37,12 @@ module.exports = {
       )
       h.signal('started')
 
-      // What I type shows on bruno's screen, attributed to me
       await write(h, 2, 'Shipped the shared notes')
       h.signal('wrote-yesterday')
       await h.untilFile('b-saw-yesterday')
 
-      // A block I am typing in is locked for him, with my name on it, until I leave it
       await write(h, 4, 'Reviewing the notes')
       h.signal('typing-today')
-      // (still typing until he has seen it: the lock lasts a few seconds after the last word)
       for (let i = 0; i < 40 && !(await h.hasFile('b-saw-lock')); i++) {
         await write(h, 4, 'Reviewing the notes')
         await h.sleep(500)
@@ -64,7 +52,6 @@ module.exports = {
       h.signal('left-today')
       await h.untilFile('b-saw-unlock')
 
-      // His checkbox with my @name shows here, with me as its owner, and becomes a task
       await h.untilFile('b-made-task')
       const check = await untilLines(h, DOC, 7, 'his checkbox', (all) =>
         all.some((line) => line.kind === 'check' && /Review the PR/.test(line.text))
@@ -78,8 +65,6 @@ module.exports = {
         "the task 'Review the PR' is mine in the room's tasks"
       )
 
-      // Both of us write in one block at the same moment (neither focused, so nobody is told
-      // of the other in time): both texts stay
       const at = Date.now() + 2500
       h.signal('race-at', String(at))
       await h.sleep(Math.max(0, at - Date.now()))
@@ -95,8 +80,6 @@ module.exports = {
       h.signal('a-saw-both')
       await h.untilFile('b-saw-both')
 
-      // And with both of us in the block, typing: the app of the one with the smaller key gives
-      // its words a new line, or the lock keeps the other out; either way nothing is lost
       const again = Date.now() + 2500
       h.signal('again-at', String(again))
       await h.sleep(Math.max(0, again - Date.now()))
@@ -110,7 +93,6 @@ module.exports = {
       await h.shot('notes-tab')
       await h.leaveCall('End call for everyone')
 
-      // After the call: the same document, in the call's notes
       await h.clickSelector('#pane-chat li.call-card button.call-card__open', { timeout: 60000 })
       await h.until(() => document.getElementById('pane')?.dataset.pane === 'notes', 'the notes')
       await h.click('Notes', { within: '#pane-notes .notes__tabs' })
@@ -154,7 +136,6 @@ module.exports = {
       )
       h.signal('b-saw-yesterday')
 
-      // Ana is typing in a block: it is read-only here, her name on it, her words as she types
       await h.untilFile('typing-today')
       await h.expect(
         () => {
@@ -177,8 +158,6 @@ module.exports = {
       )
       h.signal('b-saw-unlock')
 
-      // A checkbox with @Ana: the shortcut makes the line a checkbox, the picker makes her its
-      // owner, and the line's menu makes it a task
       await h.clickSelector('#pane .notes-doc__add')
       await untilLines(h, DOC, 7, 'a new line at the end')
       await write(h, 7, '[] Review the PR @An')
@@ -199,7 +178,6 @@ module.exports = {
       await untilLines(h, DOC, 7, 'the checkbox as a task', (all) => all[6].task)
       h.signal('b-made-task')
 
-      // The same block, at the same moment as ana
       const at = Number(await h.untilFile('race-at'))
       await h.sleep(Math.max(0, at - Date.now()))
       await bypass(h, 6, 'Blocked by the VPN')
@@ -230,7 +208,6 @@ module.exports = {
   }
 }
 
-// The document's lines as the page shows them
 function lines(h, root) {
   return h.js((sel) => {
     return [...document.querySelectorAll(`${sel} .notes-doc__list > li`)].map((li) => ({
@@ -244,7 +221,6 @@ function lines(h, root) {
   }, root)
 }
 
-// Waits for at least `n` lines (and `test` on them, if given), and resolves with them
 async function untilLines(h, root, n, what, test = null) {
   const started = Date.now()
   for (;;) {
@@ -261,12 +237,10 @@ async function untilLines(h, root, n, what, test = null) {
   }
 }
 
-// Types in the n-th line (1-based) the way the page's own typing does: focus, value, input
 function write(h, n, text) {
   return h.type(`${DOC}__list > li:nth-child(${n}) textarea`, text)
 }
 
-// The same without focus: the field is not "in", as when nobody told the app of the other
 function bypass(h, n, text) {
   return h.js(
     (selector, value) => {
@@ -288,7 +262,6 @@ function blur(h, n) {
   )
 }
 
-// Every text is somewhere in the document, and nothing was lost
 async function bothTexts(h, root, texts, where) {
   await h.expect(
     (sel, wanted) => {

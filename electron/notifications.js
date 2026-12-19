@@ -1,9 +1,7 @@
-// Native notifications, kept until closed
 const { Notification } = require('electron')
 
-const notifications = new Set() // kept until closed, or their events stop firing
+const notifications = new Set()
 
-// it opens the window on a click, even in Do not disturb, since it isn't news from a room
 function say(title, body, show) {
   if (!Notification.isSupported()) return
   const notification = new Notification({
@@ -52,7 +50,6 @@ function roomNotice(options, roomId, { show, command, t }) {
   notification.show()
 }
 
-// Electron's close() takes a delivered one away too
 function closeNotifications() {
   for (const notification of [...notifications]) {
     notifications.delete(notification)
@@ -73,7 +70,6 @@ function lockedNotice(options, show) {
 }
 
 function remind(options, roomId, meeting, { show, command, t }) {
-  // null for none (the minute after a denial)
   const join = options.join === null ? null : String(options.join || t('Join')).slice(0, 40)
   const notification = new Notification({
     title: String(options.title || 'Capy').slice(0, 120),

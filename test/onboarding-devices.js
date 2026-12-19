@@ -1,13 +1,7 @@
-// the first screens of a device that already uses Capy. "I already use Capy" asks how to sign in;
-// Link to my account takes a capy://device link, asks with it and waits for the device that keeps
-// the words to accept it, saying each step in one card; a device its account removed says who did
-// it; Recovery warns first, and reads the saved words file through the worker. The whole renderer,
-// booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 const z32 = require('z32')
 const BlindPairing = require('blind-pairing')
 
-// A frame the window wrote, as JSON (its hello is a plain string)
 function jsonOf(data) {
   try {
     return JSON.parse(data)
@@ -18,7 +12,6 @@ function jsonOf(data) {
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const ME = 'a'.repeat(64)
-// the device that keeps the words, as the worker says it: its label, from its code
 const DESK = { name: 'Mac · ybndrf', platform: 'darwin', code: 'ybndrf' }
 
 const randomKey = () => {
@@ -31,7 +24,7 @@ test(
   'should link this device with a link, and say each step on one card',
   { skip: isBare },
   async (t) => {
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never in Bare
+    const { boot } = require('./helpers/boot-app.js')
     const quiet = console.log
     console.log = (...args) => {
       if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -69,7 +62,6 @@ test(
     t.ok([...document.querySelectorAll('.ob-card .actions--wizard button')].includes(link))
     const feedback = document.querySelector('.ob-card__body > .input-hint')
 
-    // A room invite is no device link, and Link stays off
     const room = z32.encode(BlindPairing.createInvite(randomKey()).invite)
     input.value = 'capy://join/' + room
     input.dispatchEvent(new Event('paste'))
@@ -100,7 +92,6 @@ test(
       'the worker asks with it'
     )
 
-    // The worker said no (its own words, in the window's): said under the field
     app.frame({ type: 'error', request: 'link-device', message: 'That isn’t a device link' })
     await app.settle(20)
     t.is(feedback.textContent, 'That isn’t a device link.')
@@ -124,7 +115,6 @@ test(
       'the title keeps two lines'
     )
     t.ok(card.textContent.includes('Nothing of your account travels yet.'))
-    // nobody answered for a while (the worker's slow): what to try, still looking
     app.frame({
       type: 'link-status',
       state: 'asking',
@@ -137,7 +127,6 @@ test(
     t.is(title(), 'Looking for your other device…')
     t.ok(card.textContent.includes('Not found yet.'), 'it says what to try')
     t.ok(card.textContent.includes('Add a device open there'))
-    // Found: the other device answered, and the two connect
     app.frame({
       type: 'link-status',
       state: 'connecting',
@@ -150,7 +139,6 @@ test(
     t.is(title(), 'Found Mac · ybndrf', 'found it, by its label')
     t.ok(card.textContent.includes('Connecting…'))
 
-    // The device that keeps the words has the request: accept it there
     app.frame({
       type: 'link-status',
       state: 'asked',
@@ -160,7 +148,6 @@ test(
     })
     await app.settle(20)
     t.is(document.querySelector('.ob-card'), card, 'the same card, its words swapped')
-    // the other device by its label, this one by its type (no code before it's in)
     t.is(title(), 'Accept it on Mac · ybndrf')
     t.ok(card.querySelector('.ob-card__title .dev-name'), 'the name is isolated')
     t.ok(card.textContent.includes('This device says it is “Linux”.'))
@@ -170,7 +157,6 @@ test(
       'with the time the link has left, as the invite says'
     )
 
-    // Declined there
     app.frame({
       type: 'link-status',
       state: 'declined',
@@ -194,7 +180,6 @@ test(
     await app.settle(20)
     t.is(sent('retry-link').length, 1, 'Try again asks again')
 
-    // Accepted: the account comes, and the card says you're in
     app.frame({
       type: 'link-status',
       state: 'accepted',
@@ -237,7 +222,6 @@ test(
     t.ok(card.textContent.includes('Your rooms and messages are coming over from Mac · ybndrf.'))
     t.ok(card.textContent.includes('Linux · cpqxot'), 'and this one by its label, once it’s in')
     t.ok(primary.textContent.includes('Open Capy'))
-    // the rooms as they come over, counted from the worker's list
     app.frame({ type: 'rooms', rooms: [{ id: 'r'.repeat(64), name: 'Team' }] })
     await app.settle(20)
     t.ok(card.textContent.includes('1 room here so far.'))
@@ -289,7 +273,6 @@ test('should say a device was removed, and offer the ways back in', { skip: isBa
   t.is(rows.length, 2)
   t.absent(rows[0].textContent.includes('Usual'))
 
-  // Recovery: the warning first, then the words, or the saved file the worker reads
   rows[1].click()
   await app.settle(20)
   t.is(title(), 'Recovery')

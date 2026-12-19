@@ -1,10 +1,3 @@
-// Chat: two apps sign up; ana creates a room and bruno joins it by invite. Messages both
-// ways, "typing…", Seen, a pin and bruno's "You joined"; ana pins a second room to the top of
-// her list. The list's order: a third room ana makes comes under the pinned one, then bruno's
-// new message moves the first room up above it, its time saying "now" and then, a minute
-// later, the time, while the third room stays open with the keyboard focus on its row. Then
-// both restart on the same storage and everything is still there, the order too, and a new
-// message still goes through.
 const ROOM = (h) => `Chat ${h.tag}`
 const SECOND = (h) => `Second ${h.tag}`
 const THIRD = (h) => `Third ${h.tag}`
@@ -37,7 +30,6 @@ module.exports = {
         'the header says 2 members'
       )
 
-      // bruno types without sending: "Bruno … is typing…" here
       await h.untilFile('typing')
       await h.expect(
         () =>
@@ -46,7 +38,6 @@ module.exports = {
       )
       h.signal('typing-seen')
 
-      // Seen: bruno reads this one in a focused window
       await h.sendMessage(SEEN)
       await h.expect(
         () =>
@@ -57,7 +48,6 @@ module.exports = {
         60000
       )
 
-      // A pin, from the bubble's hover toolbar
       await pin(h, HELLO)
       await h.expect(
         (text) => {
@@ -71,12 +61,10 @@ module.exports = {
       )
       h.signal('pinned')
 
-      // A second room, listed after the first until its row's menu pins it to the top
       await h.createRoom(SECOND(h))
       await pinRoom(h, SECOND(h))
       await firstRoom(h, SECOND(h), 'the pinned room comes first in the list and the rail')
 
-      // The order: the pinned room, then the others by their latest activity
       await h.createRoom(THIRD(h))
       await order(h, [SECOND(h), THIRD(h), ROOM(h)], 'a new room comes right under the pinned one')
       await h.js((name) => {
@@ -104,7 +92,6 @@ module.exports = {
         return nameOf(active) === name && nameOf(focused) === name
       }, THIRD(h))
       h.check(stayed, 'the open room and the keyboard focus stay on the third room')
-      // A minute later the label is the time (the list writes it again as time passes)
       await h.expect(
         (want) => {
           const row = [...document.querySelectorAll('#sidebar button.room-row')].find(
@@ -119,7 +106,7 @@ module.exports = {
         'a minute later its time shows instead of "now"',
         { args: [ROOM(h)], ms: 100000 }
       )
-      await h.openRoom(ROOM(h)) // the room the restart opens again
+      await h.openRoom(ROOM(h))
       await h.untilFile('b-done')
     },
 
@@ -155,7 +142,6 @@ module.exports = {
         "ana's pin shows here",
         { args: [HELLO], ms: 60000 }
       )
-      // A message that moves the room up ana's list
       await h.untilFile('order-ready', 180000)
       await h.sendMessage(MOVE)
       h.signal('b-done')
@@ -169,7 +155,7 @@ module.exports = {
       await order(h, [SECOND(h), ROOM(h), THIRD(h)], 'the order is the same after the restart')
       await h.sendMessage(BACK)
       await h.expectMessage(BACK2, 180000)
-      h.signal('a-again-done') // bruno's app stays open until his answer got here
+      h.signal('a-again-done')
       await h.untilFile('b-again-done')
     },
 
@@ -208,7 +194,6 @@ async function stillThere(h) {
   )
 }
 
-// Pins a message of the open room from its hover toolbar
 async function pin(h, text) {
   await h.until(
     (want) => {
@@ -217,7 +202,6 @@ async function pin(h, text) {
       )
       if (!bubble) return false
       bubble.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }))
-      // Pin is in the toolbar's More (S5)
       const more = document.querySelector('#pane-chat .bubble-actions button[aria-label="More"]')
       if (!more || more.hidden) return false
       more.click()
@@ -231,7 +215,6 @@ async function pin(h, text) {
   )
 }
 
-// Pins a room to the top of the sidebar from its row's menu
 async function pinRoom(h, name) {
   await h.until(
     (want) => {
@@ -247,7 +230,6 @@ async function pinRoom(h, name) {
   await h.click('Pin to top', { within: '.menu' })
 }
 
-// The rooms of the sidebar, in the list and in the rail, are `names`, in this order
 function order(h, names, what, ms) {
   return h.expect(
     (want) => {
@@ -267,7 +249,6 @@ function order(h, names, what, ms) {
   )
 }
 
-// The sidebar's first room, in the list and in the rail, is `name`, with its pin
 function firstRoom(h, name, what, ms) {
   return h.expect(
     (want) => {

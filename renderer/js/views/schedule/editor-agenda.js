@@ -1,4 +1,3 @@
-// The meeting dialog's agenda: items with their minutes and who leads each, dragged into order
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
 import { avatar } from '../../ui/avatar.js'
@@ -166,7 +165,6 @@ export function agendaEditor(state) {
         return {
           value: key,
           label: member.me ? t('You') : name || '#' + tag,
-          // no photo: a click there is a pick
           icon: () => avatar({ name: name || tag, look, size: 20 })
         }
       })
@@ -250,7 +248,6 @@ export function agendaEditor(state) {
     paintAgenda()
   }
 
-  // Open tasks from the room's earlier meetings, to carry into this agenda
   function askOpenTasks() {
     if (!state.roomId) return
     const roomId = state.roomId

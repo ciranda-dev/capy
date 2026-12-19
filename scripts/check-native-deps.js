@@ -1,6 +1,3 @@
-// Lists every native library in a packaged macOS app that links a library from outside the app
-// and the system (a Homebrew OpenSSL, say): it loads on the Mac that built it and fails on
-// anyone else's. node scripts/check-native-deps.js out/Capy-darwin-arm64/Capy.app
 const { execFileSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
@@ -30,14 +27,13 @@ for (const file of files) {
   try {
     out = execFileSync('otool', ['-L', file], { encoding: 'utf8' })
   } catch {
-    continue // not Mach-O (another platform's prebuild)
+    continue
   }
   const deps = out
     .split('\n')
     .slice(1)
     .map((line) => line.trim().split(' (')[0])
     .filter(Boolean)
-  // the first line after the header is the library's own install name
   const outside = deps.slice(1).filter((dep) => !OK.some((re) => re.test(dep)))
   if (outside.length) {
     bad++

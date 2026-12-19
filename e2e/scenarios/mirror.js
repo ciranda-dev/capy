@@ -1,9 +1,3 @@
-// A photo goes as you saw it: a fake camera with a red mark on its left. The camera panel shows it
-// as a mirror, so the mark is on the right there; the photo the shutter draws, the preview before
-// Send and the photo bruno gets all have it on the right too, as on screen. So does a video message
-// recorded from the same camera. Ana turns Settings → Audio & video's "Send photos and videos as
-// you see them" off: the panel is still a mirror, as every self view is, but the photo to check and
-// the one bruno gets have the mark on the left, as the camera sees it.
 const pair = require('../lib/pair')
 const flows = require('../lib/flows')
 
@@ -12,7 +6,7 @@ const PANEL = '#pane-chat .recorder'
 const BUTTON = '#pane-chat form.composer .composer__video'
 const PHOTOS = '#pane-chat .bubble--files[data-id] .files-cell'
 const SWITCH = 'Send photos and videos as you see them'
-const WIDTH = 640 // the fake camera's picture
+const WIDTH = 640
 const HEIGHT = 360
 
 module.exports = {
@@ -27,7 +21,6 @@ module.exports = {
       await install(h)
       await h.js(`(${fakeCamera})()`)
 
-      // The panel: a camera that faces you is a mirror, the mark on the right
       await h.clickSelector(BUTTON)
       await ready(h, 'the camera panel opens, ready')
       await h.clickSelector(PANEL + ' .recorder__mode[data-mode="photo"]')
@@ -38,7 +31,6 @@ module.exports = {
         `the panel is a mirror: the mark is on the right (${fmt(panel)})`
       )
 
-      // The shutter: the photo to check is what the panel showed, not the camera's raw frame
       await h.clickSelector(PANEL + ' .recorder__record')
       const still = await h.expect(
         (sel) => {
@@ -68,8 +60,6 @@ module.exports = {
       h.signal('on-photo', on)
       await h.untilFile('b-on', 120000)
 
-      // A video message from the same camera: recorded mirrored, so its own check has the mark
-      // on the right too. The panel opens as it was last used (a photo), so Video is picked
       await h.clickSelector(BUTTON)
       await ready(h, 'the panel opens, ready')
       await h.clickSelector(PANEL + ' .recorder__mode[data-mode="video"]')
@@ -103,8 +93,6 @@ module.exports = {
         args: [PANEL]
       })
 
-      // The switch off: the panel still shows a mirror, as a call's own tile does, but what's
-      // taken and sent is as the camera has it
       await flows.openSettings(h, 'Audio & video')
       await h.click(SWITCH)
       h.check(
@@ -175,9 +163,6 @@ module.exports = {
   }
 }
 
-// The side of the mark in what the window shows at `selector`, from capturePage's pixels (CSS
-// transforms included): 0 at the left, 1 at the right. A red mark is the channel that is high
-// with the other two low, whether the bitmap comes BGRA or RGBA
 async function sideOnScreen(h, selector) {
   const rect = await h.until(
     (sel) => {
@@ -211,8 +196,6 @@ async function sideOnScreen(h, selector) {
   return count > 20 ? sum / count / (width - 1) : null
 }
 
-// Ana's newest photo message, by the name its cell shows; `not` is the one she sent before,
-// which stays in the room, so the new one is the first with another name
 function mine(h, what, not = '') {
   return h.expect(
     (sel, old) => {
@@ -230,7 +213,6 @@ function mine(h, what, not = '') {
   )
 }
 
-// The side of the mark in the photo bruno's app shows under this name
 function photoSide(h, name) {
   return h.expect(
     (sel, file) => {
@@ -291,11 +273,6 @@ function install(h) {
   return h.js(`window.redSideOf = ${redSideOf}; true`)
 }
 
-// In the page: a fake camera with a red mark on its left, as a real one would see it. Every
-// getUserMedia that asks for video gets a fresh capture of the same canvas, so opening another
-// camera or closing the panel doesn't stop the picture. A canvas captured with nothing drawn
-// since gives that capture no frame at all (Chromium sends one only for a canvas that changed),
-// so the scene is painted again every 100 ms, as a camera would keep sending it
 function fakeCamera() {
   const canvas = document.createElement('canvas')
   canvas.width = 640
@@ -312,8 +289,6 @@ function fakeCamera() {
   window.__fakeCamera = canvas
   const media = navigator.mediaDevices
   const real = media.getUserMedia.bind(media)
-  // A video message has the microphone's sound in it (the panel plays it back as video/webm with
-  // vp8 and opus), so a request for audio too gets the page's real (fake) microphone beside it
   media.getUserMedia = async (constraints = {}) => {
     if (!constraints.video) return real(constraints)
     const stream = canvas.captureStream(10)
@@ -326,8 +301,6 @@ function fakeCamera() {
   }
 }
 
-// In the page: where the red mark sits in an image or a video's frame, 0 at its left and 1 at
-// its right (null when there's no mark yet)
 function redSideOf(el) {
   const width = el.videoWidth || el.naturalWidth
   const height = el.videoHeight || el.naturalHeight

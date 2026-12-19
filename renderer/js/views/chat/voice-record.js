@@ -1,5 +1,3 @@
-// Voice messages in the composer: the bar that records into a review to play, seek, discard or
-// send, and the mic button's tap and hold.
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { openMicStream } from '../../media/devices.js'
@@ -9,24 +7,22 @@ import { sendClip } from './clips.js'
 
 export const MIME = 'audio/webm;codecs=opus'
 const PIECE_MS = 1000
-export const MAX_MS = 5 * 60 * 1000 // what every device takes (the worker's MAX_VOICE_MS)
-export const GRACE_MS = 2000 // a recorder a little late, as the worker allows
-const NEAR_MS = 30 * 1000 // the bar says how much is left from here
-const MIN_MS = 600 // shorter is a slip of the finger, not a message
-const HOLD_MS = 350 // a press this long is a hold: letting go stops it
-const SLIDE_PX = 80 // a held press that goes this far off the button throws the recording away
-const SAMPLE_MS = 50 // how often the level is read while recording
-export const BARS = 48 // the waveform a voice message carries
-const LIVE_BARS = 160 // the bars the recording bar shows, newest on the right
+export const MAX_MS = 5 * 60 * 1000
+export const GRACE_MS = 2000
+const NEAR_MS = 30 * 1000
+const MIN_MS = 600
+const HOLD_MS = 350
+const SLIDE_PX = 80
+const SAMPLE_MS = 50
+export const BARS = 48
+const LIVE_BARS = 160
 
 let ui = null
 let rec = null
 let review = null
-let stopping = false // between Stop and its review: the recording is being put together
-let discards = 0 // each discard counts, so a review being put together knows it was thrown away
+let stopping = false
+let discards = 0
 
-// onChange(state): 'idle', 'recording' or 'review', for the composer to swap the field and the
-// round button for the bar and stop or send
 export function mountVoiceRecorder(host, { onChange }) {
   const cancel = h(
     'button',
@@ -62,7 +58,6 @@ export function mountVoiceRecorder(host, { onChange }) {
     'aria-valuenow': '0'
   })
   for (let i = 0; i < BARS; i++) wave.append(h('i'))
-  // over the bar, out of its row, so nothing in the composer moves as it comes and goes
   const noteText = h('span', { class: 'voice-rec__note', 'aria-hidden': 'true' })
   const note = {
     element: noteText,
@@ -86,22 +81,18 @@ export function voiceState() {
   return rec || stopping ? 'recording' : review ? 'review' : 'idle'
 }
 
-// the update that restarts by itself waits for it
 export function isRecording() {
   return voiceState() !== 'idle'
 }
 
-// Rejects like getUserMedia when the mic can't be opened
 export async function startRecording(room, { held = false } = {}) {
   if (rec || stopping || review || !ui) return
   const stream = await openMicStream()
-  // 48 kbps: the recording goes into the room as it is, and a thin one stays thin
   const recorder = new window.MediaRecorder(stream, { mimeType: MIME, audioBitsPerSecond: 48000 })
   const chunks = []
   recorder.ondataavailable = (event) => {
     if (event.data && event.data.size > 0) chunks.push(event.data)
   }
-  // The level, read from the same stream: the bar's live waveform, then the message's
   const context = new window.AudioContext()
   const analyser = context.createAnalyser()
   analyser.fftSize = 1024
@@ -169,7 +160,6 @@ export function discardVoice() {
   done()
 }
 
-// reached: stopped at MAX_MS. One shorter than MIN_MS, or with nothing in it, keeps nothing
 export async function stopRecording({ reached = false } = {}) {
   if (!rec) return
   const old = rec
@@ -190,7 +180,7 @@ export async function stopRecording({ reached = false } = {}) {
   } finally {
     stopping = false
   }
-  if (discards !== asOf) return // thrown away meanwhile (Escape, the bin)
+  if (discards !== asOf) return
   if (measured < MIN_MS || old.chunks.length === 0) {
     done()
     return
@@ -203,7 +193,7 @@ export async function stopRecording({ reached = false } = {}) {
     reached,
     context: null,
     source: null,
-    offset: 0, // seconds
+    offset: 0,
     startedAt: 0,
     playing: false,
     frame: 0,
@@ -231,7 +221,7 @@ export async function sendReview() {
 }
 
 function release(old) {
-  for (const track of old.stream.getTracks()) track.stop() // macOS's orange dot goes off
+  for (const track of old.stream.getTracks()) track.stop()
   old.context.close()
 }
 
@@ -250,7 +240,6 @@ function closeReview() {
   review = null
 }
 
-// The composer passes on its keys; returns whether the key was the review's
 export function reviewKey(event) {
   if (!review) return false
   if (event.key === ' ' && event.target !== ui.wave) togglePlay()
@@ -281,7 +270,6 @@ function drawReview() {
   ui.play.setAttribute('aria-label', review.playing ? t('Pause recording') : t('Play recording'))
 }
 
-// in seconds
 function positionOf() {
   if (!review.playing) return review.offset
   if (review.audio) return review.audio.currentTime
@@ -295,7 +283,6 @@ function togglePlay() {
   drawReview()
 }
 
-// From the decoded recording, so seeking is exact; one that couldn't be decoded plays as it is
 function startPlay() {
   const length = review.meta.duration / 1000
   if (review.offset >= length - 0.05) review.offset = 0
@@ -354,7 +341,6 @@ function seekTo(fraction) {
 }
 
 function seekableReview(wave) {
-  // left to right in every language, as the bubble's (css/rtl.css)
   const fractionAt = (event) => {
     const box = wave.getBoundingClientRect()
     return (event.clientX - box.left) / box.width
@@ -384,8 +370,6 @@ function seekableReview(wave) {
   })
 }
 
-// A tap records until the button is pressed again; held past HOLD_MS it records until let go, and
-// a slide past SLIDE_PX, Escape or the window losing the front throws it away
 export function bindMicHold(button, { allowed, room, failed }) {
   let press = null
   let swallow = false
@@ -401,7 +385,7 @@ export function bindMicHold(button, { allowed, room, failed }) {
     if (event.button !== 0 || !event.isPrimary || press || !allowed()) return
     const target = room()
     if (!target) return
-    event.preventDefault() // the button keeps the focus it had, and nothing is selected
+    event.preventDefault()
     press = { id: event.pointerId, x: event.clientX, y: event.clientY, timer: 0, started: null }
     try {
       button.setPointerCapture(event.pointerId)
@@ -424,7 +408,7 @@ export function bindMicHold(button, { allowed, room, failed }) {
   button.addEventListener('pointerup', async (event) => {
     if (!press || event.pointerId !== press.id) return
     swallow = true
-    setTimeout(() => (swallow = false)) // the click, if any, comes before this
+    setTimeout(() => (swallow = false))
     const wasHeld = !!rec?.held
     const started = press.started
     end()
@@ -481,8 +465,7 @@ async function decodeOf(chunks) {
   }
 }
 
-// The length and waveform from the decoded audio, as timers slow down in a window in the back.
-// One that couldn't be decoded has no waveform: the bubble draws a plain bar, never unmeasured bars
+// length from the decoded audio, since Chromium slows timers in a window in the back
 function metaOf(decoded, measured) {
   const limit = MAX_MS + GRACE_MS
   if (!decoded) return { duration: Math.min(measured, limit), waveform: [] }

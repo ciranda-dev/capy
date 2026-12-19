@@ -1,8 +1,3 @@
-// Building blocks for the onboarding, after Lario's first-run wizard: one centred card per
-// step with a stepper ("Quest 2 of 4" and segmented dots), a title, a subtitle, a body of
-// bullets and status rows, and the actions on the right. Children that are strings become
-// text nodes, so words and names can never turn into HTML.
-//   h('button', { class: 'btn btn--lg', type: 'button', onclick: go }, 'Back')
 import { t, say, lang, LANGUAGES } from '../../i18n.js'
 
 export function h(tag, props = {}, ...children) {
@@ -21,7 +16,6 @@ export function h(tag, props = {}, ...children) {
   return element
 }
 
-// Across the languages, for the first screen, where a pick draws it again in another one: a text that takes the room of its longest translation, so no box moves when the language changes. Every language's version sits in the same grid cell (.ob-fit in onboarding-first.css): the page's own is the text, the others are drawn by the CSS from their label, so they take their room without being read, copied or found. `key` is the English, as for t(); `line` keeps it on one line (a button, a pill); `shown` is the page's own version when it is more than a text (the agreement's links), with `parts` making the others the same way: [text, kind] pairs, a kind of 'link' set as the links are (one box each)
 export function fit(key, vars = null, { line = false, shown = null, parts = null } = {}) {
   const element = h('span', { class: 'ob-fit' + (line ? ' ob-fit--line' : '') })
   for (const language of LANGUAGES) {
@@ -50,14 +44,13 @@ export function fit(key, vars = null, { line = false, shown = null, parts = null
   return element
 }
 
-// Static SVG markup from art.js only, never anything a peer or the user typed
+// static SVG from art.js only, never anything a peer or the user typed: this is innerHTML
 export function svg(markup) {
   const template = document.createElement('template')
   template.innerHTML = markup.trim()
   return template.content.firstElementChild
 }
 
-// "QUEST 2 OF 4 · YOUR WORDS" and one dot per quest: 'past', 'now' or '' (to come)
 export function stepper(label, { dots = null, tone = '' } = {}) {
   return h(
     'div',
@@ -73,7 +66,6 @@ export function stepper(label, { dots = null, tone = '' } = {}) {
   )
 }
 
-// The step's card. size: '' (560px) or 'wide' (the 24 words). twoLines: the title and the subtitle keep the room of two lines each, for a card whose states swap them
 export function card({
   head,
   title,
@@ -97,7 +89,6 @@ export function card({
   )
 }
 
-// The card's wizard row: the asides (Skip, a third action) at the far start; then Back, the other actions and the main one at the end, so the eye reads [Skip] … [Back][Next]. In Arabic the row mirrors by itself
 export function actions({ aside = [], back = null, extras = [], primary = null }) {
   const start = [].concat(aside).filter(Boolean)
   return h(
@@ -110,8 +101,6 @@ export function actions({ aside = [], back = null, extras = [], primary = null }
   )
 }
 
-// The card's buttons are the standard's large ones (48px): the one primary, the secondary (Back
-// and every other action that does something) and the quiet one (Skip, the ways out)
 export function primaryButton(label, onclick, { disabled = false } = {}) {
   return h(
     'button',
@@ -136,17 +125,13 @@ export function bullets(items) {
   )
 }
 
-// The chip's tone for each of the pill's (a status pill is the standard's .chip)
 const CHIP_TONES = { ok: 'ok', now: 'accent', warn: 'warn' }
 
-// A small status: 'ok', 'now', 'warn' or '' (quiet)
 export function pill(text, tone = '') {
   const chip = CHIP_TONES[tone]
   return h('span', { class: 'chip' + (chip ? ' chip--' + chip : '') }, text)
 }
 
-// The line under a field or a choice (the standard's .input-hint, its height reserved): what it
-// says, as 'error', 'ok' or '' (plain)
 export function hintLine(props = {}) {
   return h('p', { ...props, class: 'input-hint' + (props.class ? ' ' + props.class : '') })
 }
@@ -156,7 +141,6 @@ export function hintTone(line, kind = '') {
   line.classList.toggle('is-ok', kind === 'ok')
 }
 
-// A status row: an icon (optional), a title with a detail line, a pill on the right
 export function row({
   icon = null,
   tone = 'accent',

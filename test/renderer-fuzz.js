@@ -1,21 +1,11 @@
 const test = require('brittle')
 
-// "One app (a modified one, or a bug) must never break the others": the whole renderer booted on
-// a small fake DOM (test/helpers/boot-app.js), fed records of every shape a peer could make them
-// (test/helpers/hostile.js), the real way in (worker frames through bus.js to every view that
-// listens) and straight into the functions that draw peer data. Whatever they get, no error
-// escapes (none uncaught, none thrown at the caller) and the screens still draw: after the storm
-// a good message still shows in the room, and every panel still has something in it.
-//
-// Seeded: FUZZ_SEED=<n> runs that seed alone, FUZZ_RUNS=<n> sets the inputs per seed. A failure
-// names its seed and step, and the same seed gives the same inputs again. Node only: Bare runs
-// the renderer's pure modules in their own tests, and has no ES module copy of the renderer.
 const { random, mutate } = require('./helpers/hostile.js')
 const { ME, BO, ROOM, CALL, who, messageOf, frames, sendAll } = require('./helpers/fuzz-frames.js')
 const { drawEverything, modules, SETTINGS, PANELS } = require('./helpers/fuzz-views.js')
 const { DIRECT, liveBoard } = require('./helpers/fuzz-direct.js')
 
-const env = typeof process === 'undefined' ? {} : process.env // Bare has no process
+const env = typeof process === 'undefined' ? {} : process.env
 const SEEDS = env.FUZZ_SEED ? [Number(env.FUZZ_SEED)] : [1, 7, 42, 1337, 9001]
 const RUNS = Number(env.FUZZ_RUNS) || 150
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -26,7 +16,6 @@ test(
   'the renderer survives hostile peer data, the real way in and straight into its views',
   { skip: isBare, timeout: 600000 },
   async (t) => {
-    // The app's own console lines (each frame's type…) stay out of the test's output
     const quiet = { log: console.log, warn: console.warn, error: console.error }
     const fromTest = (fn) =>
       function (...args) {
@@ -35,7 +24,7 @@ test(
     console.log = fromTest(quiet.log)
     console.warn = fromTest(quiet.warn)
     console.error = fromTest(quiet.error)
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+    const { boot } = require('./helpers/boot-app.js')
     const app = await boot()
     try {
       app.frame({
@@ -43,7 +32,7 @@ test(
         state: 'ready',
         me: { key: ME, tag: 'aaaa', name: 'Ana', look: 1, status: '' }
       })
-      await app.settle(1300) // the splash's least time
+      await app.settle(1300)
       const mods = await modules(app)
       const good = frames()
       sendAll(app, good)
@@ -56,7 +45,6 @@ test(
         if (panel && panel.childNodes.length > 0) panes.push(tab)
       }
       mods.router.go('main')
-      // the call's board, which hears the room's 'canvas' frames and the live ones
       const session = mods.call.canvas.openCanvas({
         roomId: ROOM,
         boardId: CALL,
@@ -71,8 +59,6 @@ test(
       await app.settle(20)
       await app.settle(20)
 
-      // The control: good records draw with nothing reported, so what fails later is the data's
-      // doing and not the fake DOM's
       const controlThrown = await drawEverything(app, mods)
       for (const [name, target] of Object.entries(DIRECT)) {
         try {
@@ -112,8 +98,6 @@ test(
 
       let inputs = 0
       let failures = 0
-      // Each kind of failure once (its message and where it threw), with the first seed and
-      // step that gave it
       const distinct = new Set()
       const fail = (message) => {
         failures++
@@ -128,7 +112,6 @@ test(
         const r = random(seed)
         for (let step = 0; step < RUNS; step++) {
           const where = `seed ${seed}, step ${step}`
-          // 1. A hostile frame the real way in, then every panel drawn from what it left
           const [kind, template] = r.pick(goodFrames)
           const frame = mutate(template, r, { json: true, rate: 0.3 })
           if (frame && typeof frame === 'object' && !Array.isArray(frame)) {
@@ -164,7 +147,6 @@ test(
           }
           inputs++
 
-          // The AI worker's frames too (Settings → Notes & AI, every AI panel)
           if (r.chance(0.2) && app.ipc.ai) {
             const status = {
               t: 'status',
@@ -186,8 +168,6 @@ test(
             }
           }
 
-          // 2. A hostile record straight into a function that draws one, with values no frame
-          // carries too (a getter that throws, a Proxy)
           const [name, target] = r.pick(Object.entries(DIRECT))
           const value = mutate(target.good, r, { json: r.chance(0.5), rate: 0.35 })
           try {
@@ -208,8 +188,6 @@ test(
           }
         }
 
-        // 3. After each seed's storm, good records draw again: the room is still there, a new
-        // message shows, and the panels have their content back
         sendAll(app, good)
         const fresh = messageOf(100 + seed, { text: 'Still here after seed ' + seed })
         app.frame({ type: 'messages', roomId: ROOM, messages: [fresh] })
@@ -221,7 +199,6 @@ test(
         if (!document.querySelector('#sidebar .room-row')) {
           fail(`seed ${seed}: the room list is gone`)
         }
-        // the board still draws a good element, and its view is a place, not NaN
         const board = liveBoard()
         if (board) {
           const id = 'ok-' + seed
@@ -235,11 +212,9 @@ test(
             fail(`seed ${seed}: the board's view went to ${world.getAttribute('transform')}`)
           }
         }
-        // the call's board drew the room's good elements again, the real way in
         if (!session.element.querySelector('[data-id="n1"]')) {
           fail(`seed ${seed}: the call's board no longer draws the room's elements`)
         }
-        // and no dialog was left up behind a veil
         if (document.querySelector('.modal-overlay')) fail(`seed ${seed}: a dialog stayed up`)
       }
       t.is(failures, 0, `${inputs} hostile inputs over ${SEEDS.length} seeds, no error escaped`)

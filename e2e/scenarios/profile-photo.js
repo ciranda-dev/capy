@@ -1,12 +1,3 @@
-// See a profile photo big, every way in, with real mouse and key events: ana's photo is made a 512
-// px WebP (at most 32 KB); a click on her avatar (on a message, in the member list, in her card, on
-// her call tile, in the call's Messages tab) opens it in the viewer with her name and #tag under
-// it, shown at its size and above whatever is open (the card is a modal dialog); Escape closes only
-// the viewer. Ana opens her own from Settings → Profile (the header and the "Your look" previews)
-// and the sidebar's chip, whose name and dot still open her status. An avatar without a photo opens
-// too: her letter, large, on her look's colour, with her name and #tag, by click and by keyboard.
-// The picture is drawn as large as the window allows, an older 256 px photo bigger than it is,
-// smoothed. Screenshots of each go to the work dir's shots/.
 const pair = require('../lib/pair')
 const flows = require('../lib/flows')
 
@@ -25,7 +16,6 @@ module.exports = {
     async a(h) {
       await pair.host(h, ROOM(h))
 
-      // A photo: any picture, cut to the middle square, 512 px, a WebP of at most 32 KB
       await flows.openSettings(h, 'Profile')
       await letterPicture(h, '.profile-hero__avatar .avatar[data-zoom]', 'Settings → Profile')
       await h.pick([h.fixtures.file('jpeg')], 'input.profile-photo-input')
@@ -61,7 +51,6 @@ module.exports = {
       h.signal('photo-saved', { key, name, tag })
       const caption = name + ' #' + tag
 
-      // Your own, from Settings → Profile: a real click, full size, the name and #tag under it
       await openPhoto(h, HERO_AVATAR, photo, caption, 'Settings → Profile', 'hero')
       h.check(
         await h.js(() => !document.querySelector('.viewer__btn[aria-label="Save"]')),
@@ -71,7 +60,6 @@ module.exports = {
         await h.js(() => [...document.querySelectorAll('.viewer__nav')].every((el) => el.hidden)),
         'and no arrows, for a single photo'
       )
-      // Nothing to save or copy: no context menu, no drag
       const prevented = await h.js(() => {
         const img = document.querySelector('.viewer__img')
         const menu = new window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })
@@ -84,13 +72,10 @@ module.exports = {
         prevented[0] && prevented[1] && prevented[2] === false,
         'no context menu and no drag on the photo'
       )
-      // Zoom: wheel, pinch, keys, a double click and a drag, in a window that is in front
       await zoomChecks(h)
       await realKey(h, 'Escape')
       await closed(h, 'Esc closes it')
 
-      // The keyboard: the avatar is a button with the person's name, Enter opens it, Esc closes
-      // and the focus is back on it
       const aria = await h.js((sel) => {
         const el = document.querySelector(sel)
         el.focus()
@@ -111,7 +96,6 @@ module.exports = {
       }, HERO_AVATAR)
       h.check(back[0], `the focus is back on the avatar (${back.slice(1).join(' ')})`)
 
-      // "Your look": the previews take the photo too
       await openPhoto(
         h,
         '.profile-sample--chat .avatar--photo[data-zoom]',
@@ -132,7 +116,6 @@ module.exports = {
       await closed(h, 'Esc closes it')
       await flows.backToRooms(h)
 
-      // The sidebar's chip: the photo opens big, the name and the dot still open the status
       await openPhoto(h, SIDE_AVATAR, photo, caption, 'the sidebar', 'sidebar')
       h.check(
         await h.js(() => !document.querySelector('.modal-overlay')),
@@ -148,7 +131,6 @@ module.exports = {
       await realKey(h, 'Escape')
       await h.expect(() => !document.querySelector('.modal-overlay'), 'Esc closes the picker')
 
-      // An older 256 px photo is drawn bigger than it is, smoothed, as large as the window allows
       const old = await h.js(async () => {
         const canvas = document.createElement('canvas')
         canvas.width = canvas.height = 256
@@ -172,7 +154,7 @@ module.exports = {
         await shown?.decode()
         const result = {
           natural: shown?.naturalWidth || 0,
-          width: shown?.offsetWidth || 0, // layout size: the entrance animation scales the box
+          width: shown?.offsetWidth || 0,
           smooth: shown ? window.getComputedStyle(shown).imageRendering : '',
           wanted: Math.max(120, Math.min(720, window.innerHeight - 230, window.innerWidth - 128)),
           caption: document.querySelector('.viewer__caption')?.textContent
@@ -194,7 +176,6 @@ module.exports = {
       await h.sendMessage(HELLO)
       await h.untilFile('b-room-done', 240000)
 
-      // The call: her tile on his screen
       await h.startCall()
       await h.untilFile('b-done', 240000)
       await h.leaveCall('End call for everyone')
@@ -206,7 +187,6 @@ module.exports = {
       await h.expectMessage(HELLO, 120000)
       const caption = `${name} #${tag}`
 
-      // bruno has no photo: his own chip in the sidebar opens his letter
       await letterPicture(
         h,
         '#sidebar .side__me-status .avatar[data-zoom]',
@@ -214,7 +194,6 @@ module.exports = {
         false
       )
 
-      // ana's photo, on her message: a click opens it big
       await h.expect(
         (who) =>
           !!document.querySelector(`#pane-chat ol.messages .avatar--photo[data-key="${who}"]`),
@@ -222,7 +201,6 @@ module.exports = {
         { args: [key], ms: 60000 }
       )
       const onMessage = `#pane-chat ol.messages .avatar--photo[data-key="${key}"][data-zoom]`
-      // The pointer on it: a veil with a magnifier says it opens, and nothing moves
       const before = await h.js((sel) => {
         const r = document.querySelector(sel).getBoundingClientRect()
         return [r.left, r.top, r.width, r.height]
@@ -231,7 +209,7 @@ module.exports = {
         const r = document.querySelector(sel).getBoundingClientRect()
         return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
       }, onMessage)
-      await h.focus() // macOS gives no hover to a window that is not the front one
+      await h.focus()
       h.win.webContents.sendInputEvent({ type: 'mouseMove', ...at })
       await h.sleep(400)
       const hover = await h.js((sel) => {
@@ -260,7 +238,6 @@ module.exports = {
       )
       await realKey(h, 'Escape')
       await closed(h, 'Esc closes it')
-      // The member list: the avatar opens the photo, the row around it opens her card
       await h.click('Members', { within: MEMBERS })
       const inList = `aside.members:not(.tasks):not(.ask) .avatar--photo[data-key="${key}"][data-zoom]`
       await h.expect((sel) => !!document.querySelector(sel), "ana's photo in the member list", {
@@ -274,7 +251,6 @@ module.exports = {
       await pair.mouse(h, '.viewer', { fx: 0.04, fy: 0.6 })
       await closed(h, 'a click outside closes it')
 
-      // Her card is a modal dialog; the photo opens above it and Esc closes only the photo
       await pair.mouse(h, 'aside.members .member--opens .member__name')
       await h.expect((sel) => !!document.querySelector(sel), "ana's card", {
         args: [CARD],
@@ -301,7 +277,6 @@ module.exports = {
         await h.js((sel) => !!document.querySelector(sel), CARD),
         'and only the photo: the card is still open'
       )
-      // The keyboard from the card
       await h.js((sel) => document.querySelector(sel).focus(), inCard)
       await realKey(h, 'Enter')
       await opened(h, caption, 'Enter on the card’s avatar')
@@ -315,7 +290,6 @@ module.exports = {
       await h.click('Members', { within: MEMBERS })
       h.signal('b-room-done')
 
-      // The call: her tile, and her avatar in the call's Messages tab
       await h.answerRing()
       const onTile = '#pane-call .call__tile:not(.is-me) .avatar--photo[data-zoom]'
       await h.expect((sel) => !!document.querySelector(sel), "ana's photo on her tile", {
@@ -340,11 +314,6 @@ module.exports = {
   }
 }
 
-// The viewer zooms with real input events: the wheel towards the pointer, a pinch (a wheel with
-// Control), + − 0 1, the arrows panning, a double click and a drag, and the toolbar in its bar
-// (zoom out, the level, zoom in, Actual size, each disabled at its limit); the frame around the
-// photo and the toolbar never move, the photo never leaves its box, and the viewer starts at fit
-// again when it is opened anew
 async function zoomChecks(h) {
   h.win.show()
   h.win.focus()
@@ -385,7 +354,7 @@ async function zoomChecks(h) {
       x,
       y,
       deltaX: 0,
-      deltaY: -deltaY, // the page sees the opposite sign: negative deltaY (up) zooms in
+      deltaY: -deltaY,
       wheelTicksY: -Math.sign(deltaY),
       hasPreciseScrollingDeltas: true,
       modifiers
@@ -395,7 +364,7 @@ async function zoomChecks(h) {
   const key = async (keyCode) => {
     contents.sendInputEvent({ type: 'keyDown', keyCode })
     contents.sendInputEvent({ type: 'keyUp', keyCode })
-    await h.sleep(350) // past the glide
+    await h.sleep(350)
   }
 
   await h.js(() => {
@@ -404,14 +373,12 @@ async function zoomChecks(h) {
   })
   const before = await state()
   h.check(!before.zoomed && before.scale === 1 && !before.chipShown, 'the photo opens at fit')
-  // (zoom out goes on under fit, to half of it, so it is on at fit)
   h.check(
     before.out && before.into && /^\d+%$/.test(before.chipText),
     `at fit the toolbar shows the level (${before.chipText}) with zoom out and zoom in on`
   )
 
   const [left, top, width, height] = before.img
-  // A point a quarter in from the photo's top-left corner
   const px = Math.round(left + width * 0.25)
   const py = Math.round(top + height * 0.25)
   await wheel(px, py, -120)
@@ -450,9 +417,6 @@ async function zoomChecks(h) {
   const deep = now.scale
   h.check(deep > 3, `and more (${deep.toFixed(2)}×)`)
 
-  // A drag pans, a real one
-  // From the middle of the picture's box (the photo is clipped to it, and its own middle may be
-  // out of sight)
   const cx = Math.round(now.frame[1][0] + now.frame[1][2] / 2)
   const cy = Math.round(now.frame[1][1] + now.frame[1][3] / 2)
   contents.sendInputEvent({ type: 'mouseMove', x: cx, y: cy })
@@ -484,7 +448,6 @@ async function zoomChecks(h) {
     'the drag did not close the viewer'
   )
 
-  // It never leaves the box, however far it is dragged
   contents.sendInputEvent({ type: 'mouseDown', x: cx, y: cy, button: 'left', clickCount: 1 })
   for (let i = 1; i <= 8; i++) {
     contents.sendInputEvent({
@@ -512,7 +475,6 @@ async function zoomChecks(h) {
     now.img[1] + now.img[3] >= box[1] + box[3] - 1
   h.check(covers, 'dragged far, the photo still covers its box (it never leaves the window)')
 
-  // The arrows pan while zoomed, and + − 0 are keys
   const atEdge = now.x
   await key('Left')
   let moved = await state()
@@ -538,7 +500,6 @@ async function zoomChecks(h) {
     'and everything is where it was'
   )
 
-  // A double click: fit to 100% and back, and the chip goes back to fit
   const dbl = async () => {
     for (const clickCount of [1, 2]) {
       contents.sendInputEvent({ type: 'mouseDown', x: px, y: py, button: 'left', clickCount })
@@ -558,8 +519,6 @@ async function zoomChecks(h) {
   now = await state()
   h.check(!now.zoomed, 'the chip itself goes back to fit')
 
-  // The toolbar, with real clicks: + and − go by the keys' step, the level goes back to fit,
-  // and a small profile photo has no Actual size (it is drawn larger than its own pixels)
   const click = async (selector) => {
     await pair.mouse(h, selector)
     await h.sleep(350)
@@ -606,12 +565,10 @@ async function zoomChecks(h) {
   now = await state()
   h.check(!now.zoomed, 'the 1 key on a picture with no zoom below its fit stays at fit')
 
-  // Zoomed, then closed: it opens at fit again
   await wheel(px, py, -120)
   h.check((await state()).zoomed, 'zoomed again')
   await realKey(h, 'Escape')
   await closed(h, 'Esc closes the zoomed viewer')
-  // The hint shows once per device: forget it was seen, and the next viewer says how to zoom
   await h.js(async () => (await import('./js/settings.js')).set('viewerHint', false))
   await pair.mouse(h, HERO_AVATAR)
   await h.expect(() => !!document.querySelector('dialog.viewer.is-ready'), 'it opens again')
@@ -637,13 +594,11 @@ async function zoomChecks(h) {
   )
 }
 
-// A real click on `selector`; the viewer opens showing `src` (when given) and `caption`, drawn
-// as large as the window allows, and above the page
 async function openPhoto(h, selector, src, caption, where, shot) {
   await pair.mouse(h, selector)
   await opened(h, caption, `a click on the avatar in ${where}`, src)
   if (shot) {
-    await h.sleep(500) // past the entrance
+    await h.sleep(500)
     await h.shot('viewer-' + shot)
   }
 }
@@ -667,7 +622,7 @@ async function opened(h, caption, where, src = null) {
   )
   const size = await h.js(() => {
     const img = document.querySelector('.viewer__img')
-    const rect = { width: img.offsetWidth, height: img.offsetHeight } // not the entrance's scale
+    const rect = { width: img.offsetWidth, height: img.offsetHeight }
     const wanted = Math.max(120, Math.min(720, window.innerHeight - 230, window.innerWidth - 128))
     return [img.naturalWidth, Math.round(rect.width), Math.round(rect.height), wanted]
   })
@@ -681,7 +636,6 @@ async function closed(h, what) {
   await h.expect(() => !document.querySelector('.viewer'), what)
 }
 
-// Tab stays inside the open viewer
 async function trapped(h) {
   for (let i = 0; i < 4; i++) await realKey(h, 'Tab')
   h.check(
@@ -690,7 +644,6 @@ async function trapped(h) {
   )
 }
 
-// A key as the keyboard sends it (Chromium's input events, which a modal dialog also hears)
 async function realKey(h, keyCode) {
   const contents = h.win.webContents
   contents.sendInputEvent({ type: 'keyDown', keyCode })
@@ -699,9 +652,6 @@ async function realKey(h, keyCode) {
   await h.sleep(250)
 }
 
-// An avatar without a photo: a button with the person's name, a zoom cursor, and a click (a real
-// one) or Enter opens their letter, large, on the colour of their look, with the name and #tag
-// under it; Escape closes it and gives the focus back
 async function letterPicture(h, selector, where, button = true) {
   const before = await h.js((sel) => {
     const el = document.querySelector(sel)
@@ -716,8 +666,6 @@ async function letterPicture(h, selector, where, button = true) {
       background: window.getComputedStyle(el).backgroundColor
     }
   }, selector)
-  // (the sidebar's chip is a button around its avatar: the click opens the picture, the keyboard
-  // goes to the chip)
   h.check(
     !before.photo &&
       (!button || (before.role === 'button' && before.tab === 0 && /profile/.test(before.label))) &&
@@ -757,7 +705,7 @@ async function letterPicture(h, selector, where, button = true) {
     `as large as the window allows, square (${shown.width}×${shown.height} of ${shown.wanted})`
   )
   h.check(/#[0-9a-f]{4}$/.test(shown.caption) && !!shown.ring, `with the #tag (${shown.caption})`)
-  await h.sleep(500) // past the entrance
+  await h.sleep(500)
   await h.shot('viewer-letter')
   await realKey(h, 'Escape')
   await closed(h, 'Esc closes the letter')

@@ -1,5 +1,3 @@
-/* Voice call: the header, the stage and its tiles, voice levels, pinned and shared screens */
-
 .pane__call.call {
   flex-direction: column;
   min-width: 0;
@@ -17,10 +15,9 @@
 }
 
 .call__pill {
-  flex: none; /* "On a call" (and the lobby's "Before you join"): a .chip of the standard */
+  flex: none;
 }
 
-/* the green dot of the call in the sidebar's dock */
 .call__dot {
   width: 8px;
   height: 8px;
@@ -52,10 +49,9 @@
 }
 
 .call__chat {
-  flex: none; /* the header's buttons (the panel's, the lobby's Prepare me and Cancel) */
+  flex: none;
 }
 
-/* Recording, for everyone in the call while anyone records it: the names give way first */
 .call__recording {
   flex: 0 1 auto;
   min-width: 0;
@@ -75,14 +71,12 @@
   color: var(--text-2);
 }
 
-/* The stage, and the insights beside it */
 .call__body {
   flex: 1;
   min-height: 0;
   display: flex;
 }
 
-/* Balanced rows of 16:10 tiles, the largest that fit (call.js sets --call-columns and --call-rows) */
 .call__grid {
   --call-columns: 3;
   --call-rows: 1;
@@ -103,7 +97,6 @@
   container-type: size;
 }
 
-/* as wide as its columns of tiles, so each row holds that many; a shorter last row centred */
 .call__rows {
   width: calc(var(--call-columns) * var(--call-tile) + (var(--call-columns) - 1) * var(--call-gap));
   display: flex;
@@ -119,7 +112,6 @@
   container-type: inline-size;
 }
 
-/* the face and the name follow the tile's size */
 .call__rows > .call__tile .avatar {
   --avatar-size: clamp(56px, 28cqw, 132px) !important;
   font-size: clamp(22px, 10cqw, 48px);
@@ -142,7 +134,6 @@
   font-size: 48px;
 }
 
-/* The tile's name: its words (what the privacy screen hides) take the ellipsis, your crossed-out mic never */
 .call__name {
   display: inline-flex;
   align-items: center;
@@ -176,7 +167,6 @@
   padding: 8px 0 36px;
 }
 
-/* The bar's circles are the standard's stage buttons, one 56px slot each, devices on the corner caret */
 .call__share.has-activity::after {
   content: '';
   position: absolute;
@@ -195,14 +185,12 @@
   }
 }
 
-/* The handset glyph sits in the lower half of its box: lifted to the middle, never the button */
 .call__leave > .icon,
 .call-dock__hang > .icon,
 .ring__btn--decline > .icon {
   translate: 0 -12.5%;
 }
 
-/* Voice levels: --level, 0 to 1 (mic.js, voice.js), grows a ring round the avatar while they talk */
 .call__tile {
   --level: 0;
   transition:
@@ -218,10 +206,9 @@
 
 .call__tile.is-speaking {
   border-color: var(--success);
-  box-shadow: 0 0 0 1px var(--success); /* 2px in all */
+  box-shadow: 0 0 0 1px var(--success);
 }
 
-/* Muted or off: a crossed-out mic by your name */
 .call__name .call__muted {
   flex: none;
   width: 18px;
@@ -231,7 +218,6 @@
   color: var(--danger);
 }
 
-/* Pin: shows on hover or focus and stays while pinned; opacity only reveals it, never paints a state */
 .call__pin {
   position: absolute;
   top: 14px;
@@ -246,7 +232,6 @@
   opacity: 1;
 }
 
-/* Alone in the call: one tile and what's happening (calling, nobody picked up, they left) */
 .call__grid--alone {
   --call-tile: min(760px, 100cqw, calc((100cqh - 110px) * 1.6));
 }
@@ -290,7 +275,6 @@
   margin-inline-start: -6px;
 }
 
-/* Calling: rings ripple out of your avatar until someone joins */
 .call__tile .avatar {
   position: relative;
 }
@@ -321,7 +305,6 @@
   }
 }
 
-/* A big call's stage in pages: an opaque bar under its tiles, as the deck's page bar */
 .call__pager {
   flex: none;
   display: flex;
@@ -355,7 +338,6 @@
   font-weight: 600;
 }
 
-/* Someone on an older Capy that seats the call without you: you don't hear each other */
 .call__apart {
   position: absolute;
   top: 14px;
@@ -380,7 +362,6 @@
   font-size: 11px;
 }
 
-/* Pinned: the pinned tile fills the stage, everyone else lines up on the right */
 .call__pinned {
   flex: 1;
   min-height: 0;
@@ -393,14 +374,13 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  container-type: size; /* cqw/cqh for a shared screen's tile */
+  container-type: size;
 }
 
 .call__main > .call__tile {
   flex: 1;
 }
 
-/* A shared screen takes its picture's shape (--share-w, --share-h from call.js), the stage's ground round it */
 .call__pinned:not(.call__pinned--beside) .call__main > .call__tile--screen.has-shape {
   flex: none;
   width: min(100cqw, calc(100cqh * var(--share-w) / var(--share-h)));
@@ -443,7 +423,6 @@
   inset-inline-end: 10px;
 }
 
-/* A wide screen gets the stage's width: the strip goes under the main tile as a paged row */
 .call__pinned--under {
   flex-direction: column;
 }

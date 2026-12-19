@@ -3,8 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const rules = require('capy-worker/lib/rules')
 
-// The pure side of the call's agenda (renderer/js/views/call/agenda-model.js). It is an ES module
-// with no imports, so it is read and evaluated here, as test/shared-notes.js does
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'agenda-model.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const NAMES = [
@@ -179,7 +177,6 @@ test('should move the agenda the way each button says, and the same way on every
   t.is(last.since, 0)
   t.is(m.nextUndone(agenda([item('a', 5, { done: true })]), 0), -1)
 
-  // The vote passing checks the item off and goes on, whoever's device writes it
   t.alike(m.movedOn(base, now), m.completed(base, 0, now), 'the same state from every device')
   const left = m.ending(base, now)
   t.is(left.current, -1)
@@ -228,7 +225,7 @@ test('a row that came broken from a peer is left out of what goes to the room, n
       { id: 'bad id!', title: 'Odd id', minutes: 1 },
       { id: 'd4', title: 'Budget', minutes: 10 }
     ],
-    current: 1, // the broken one was on
+    current: 1,
     since: 5000
   }
   const agenda = m.cleanAgenda(raw)

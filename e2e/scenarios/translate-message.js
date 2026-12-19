@@ -1,12 +1,3 @@
-// Translate a message, with a FAKE QVAC worker (e2e/lib/fake-qvac.js, `fakeQvac`): its
-// translate-message is capy-worker's own cut of the text (lib/translate.js: code and links kept as
-// they are) with each line's words marked «to», and its Bergamot registry has every pair at one
-// size. Bruno writes in the room; ana's More menu has Translate, and the translation shows under
-// his words, marked as made on this computer, his link untouched (code: test/translate-message.js);
-// Show original folds it; Translate to… Español asks again and is kept as her pick on this device.
-// Nothing of it reaches bruno: his worker hears no translation and the room gets no message. Ana's
-// Settings → Notes & AI lists the translation models with the registry's size, downloads one on a
-// click (its progress as the worker says it) and removes it.
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Translate ${h.tag}`
@@ -76,7 +67,6 @@ module.exports = {
       h.check((await settings.stored()).translateTo === 'es', 'the pick is kept on this device')
       h.signal('translated')
 
-      // Settings → Notes & AI: the models, a download on a click, a removal
       await settings.open('Notes & AI')
       await h.until(
         () => document.querySelectorAll('.ai-trans .ai-pair').length > 0,
@@ -146,7 +136,6 @@ async function menuItem(h, words, label) {
   await h.click(label, { within: '.menu' })
 }
 
-// In the page: the bubble whose text is `text`
 function bubbleOf(text) {
   return [...document.querySelectorAll('#pane-chat .bubble[data-id]')].find(
     (el) => el.querySelector('.bubble__text')?.textContent.trim() === text

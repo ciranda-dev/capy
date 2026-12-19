@@ -1,13 +1,3 @@
-// Feedback and bug reports: the runner starts the team's inbox (scripts/feedback-inbox.js under
-// node, on the public DHT) and points the app at it with --feedback-key. From the app: feedback,
-// then a bug report with a screenshot, both Delivered; a renderer error brings up "Something went
-// wrong. Send a report?" and its Send delivers the error report. With the inbox stopped a report
-// waits ("Waiting to send"), and goes once it's back. In a secure room nothing is captured, no
-// strip shows and captureWindow() gives null. The inbox, read with its own list and show, holds the
-// four reports, opened and redacted: none has the 24 words, keys, room ids, invites, room names,
-// message text, paths or names, and they're sealed on disk. The bug report's preview shows the
-// network's summary (status, NAT, counters, failure codes) and the inbox opens it the same, with no
-// address and no key of the device's. No window makes a web request.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -29,7 +19,6 @@ module.exports = {
   plan: [['a']],
   timeout: 600000,
   speech: false,
-  // The renderer errors this scenario throws on purpose
   ignoreErrors: [/Boom in /],
 
   async before(ctx) {
@@ -50,8 +39,6 @@ module.exports = {
     ctx.env.CAPY_E2E_INBOX = dir
     ctx.env.CAPY_E2E_NODE = process.execPath
 
-    // The role stops and starts the inbox with signal files: inbox-stop → inbox-stopped,
-    // inbox-start → inbox-started (holding the key it listens on again)
     const has = (name) => fs.existsSync(path.join(ctx.shared, name))
     const signal = (name, text = '') => {
       const file = path.join(ctx.shared, name)
@@ -109,7 +96,6 @@ module.exports = {
       )
       await flows.openSettings(h, 'Help & feedback')
 
-      // Feedback, with a secret pasted in: the preview already shows it redacted
       await h.click('Write')
       await h.type('dialog.report textarea', `Love it! My invite is ${invite} and my key ${me.key}`)
       await h.expect(
@@ -123,7 +109,6 @@ module.exports = {
       const feedback = await send(h, 'feedback')
       await delivered(h, feedback, 'Feedback')
 
-      // A bug report, with a screenshot of the window
       await h.click('Report')
       await h.type(
         'dialog.report .report__field:nth-of-type(1) textarea',
@@ -153,7 +138,7 @@ module.exports = {
       }, 'the preview shows the network’s summary')
       const summary = JSON.parse(preview).diagnostics.network
       h.log('network in the report:', JSON.stringify({ ...summary, connections: undefined }))
-      await h.focus() // a window in front paints, so the shot shows the preview as it is
+      await h.focus()
       await h.js(() => {
         const pre = document.querySelector('dialog.report pre.report__json')
         const lines = pre.textContent.split('\n')
@@ -174,7 +159,6 @@ module.exports = {
       const bug = await send(h, 'bug')
       await delivered(h, bug, 'Bug report')
 
-      // A renderer error: the strip, and its Send
       await throwError(h, `Boom in ${ROOM(h)} for ${NAME(h)} at ${PLANTED} with ${me.key}`)
       await h.expect(() => {
         const strip = document.getElementById('report-strip')
@@ -194,7 +178,6 @@ module.exports = {
       h.check(error.kind === 'error', 'the strip sent an error report')
       await delivered(h, error, 'Error report')
 
-      // The inbox goes away: a report waits, and goes when it's back
       h.signal('inbox-stop')
       await h.untilFile('inbox-stopped', 60000)
       await h.click('Write')
@@ -203,7 +186,7 @@ module.exports = {
       await h.expect(firstReport, 'the report shows "Waiting to send"', {
         args: ['Feedback', 'Waiting to send']
       })
-      await h.sleep(15000) // the outbox tries the inbox and fails, at least once
+      await h.sleep(15000)
       h.check(
         status(h, late.id) === 'queued' && (await h.js(firstReport, 'Feedback', 'Waiting to send')),
         'it still waits while the inbox is away'
@@ -219,7 +202,6 @@ module.exports = {
         'all four reports delivered'
       )
 
-      // A secure room: nothing captured, no strip, no screenshot
       await flows.backToRooms(h)
       await h.newRoomMenu('Create a secure room')
       await h.type('#create-name', SECURE(h))
@@ -231,7 +213,7 @@ module.exports = {
       )
       const logged = await errorLog(h)
       await throwError(h, `Boom in ${SECURE(h)}, which nobody may see`)
-      await h.sleep(1500) // what the strip and the log would take to hear it
+      await h.sleep(1500)
       h.check((await errorLog(h)) === logged, 'nothing goes in the error log')
       h.check(await h.js(() => document.getElementById('report-strip').hidden), 'no strip shows')
       h.check(
@@ -252,7 +234,6 @@ module.exports = {
       }, 'the bug report offers no screenshot')
       await h.click('Cancel', { within: 'dialog.report' })
 
-      // The inbox, read with its own list and show
       const rooms = h.worker.messages.findLast((m) => m.type === 'rooms').rooms
       const devices = await flows.ask(h, 'get-devices', {}, 'devices')
       const seen = await flows.ask(h, 'get-network', {}, 'network')
@@ -323,7 +304,6 @@ module.exports = {
           (leaks.length ? ': ' + leaks.map(([what]) => what).join(', ') : '')
       )
 
-      // Sealed at rest: in the inbox's folder and in this device's outbox
       const files = sealedFiles(path.join(process.env.CAPY_E2E_INBOX, 'reports'))
       h.check(files.length === 4, `the inbox keeps ${files.length} sealed files`)
       const outbox = findDir(h.storage, 'outbox').flatMap(sealedFiles)
@@ -340,7 +320,6 @@ module.exports = {
   }
 }
 
-// The dialog's Send; resolves with the worker's feedback-sent { ref, id, kind, at }
 async function send(h, kind) {
   const from = h.worker.messages.length
   await h.click('Send', { within: 'dialog.report' })
@@ -353,7 +332,6 @@ async function send(h, kind) {
   return sent
 }
 
-// The worker says it's delivered, and "Your reports" shows it so, at the top
 async function delivered(h, sent, title, ms = 120000) {
   await h.poll(() => status(h, sent.id) === 'delivered', `the ${title} to be delivered`, ms)
   await h.expect(firstReport, `${title}: Delivered`, { args: [title, 'Delivered'] })
@@ -364,7 +342,6 @@ function status(h, id) {
   return list?.reports.find((r) => r.id === id)?.status
 }
 
-// In the page: the newest of "Your reports" has this title and state
 function firstReport(title, state) {
   const row = document.querySelector('.report-list > .set-item')
   return (
@@ -373,7 +350,6 @@ function firstReport(title, state) {
   )
 }
 
-// An uncaught error in the window, as a bug in a view would throw it
 async function throwError(h, message) {
   await h.js((text) => {
     setTimeout(() => {
@@ -386,7 +362,6 @@ function errorLog(h) {
   return h.js(() => localStorage.getItem('capy:errors') || '[]')
 }
 
-// `feedback-inbox.js list`, then `show` of each: { count, listed, reports, shown }
 function readInbox(h) {
   const run = (...args) =>
     execFileSync(
@@ -417,7 +392,6 @@ function sealedFiles(dir) {
   }
 }
 
-// Directories named `name` under `root`
 function findDir(root, name, depth = 6) {
   const out = []
   let entries = []
@@ -435,7 +409,6 @@ function findDir(root, name, depth = 6) {
   return out
 }
 
-// A file a person could read: JSON, or any of these texts in it
 function readable(file, texts) {
   const bytes = fs.readFileSync(file)
   const text = bytes.toString('utf8')

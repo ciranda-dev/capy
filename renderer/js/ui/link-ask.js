@@ -1,16 +1,9 @@
-// "Open this link?": a link from a message asks before the browser opens it, showing the address as the browser
-// will get it: the host in bold, the whole address under it, and a warning when the host is written in another
-// alphabet or mixes alphabets (js/link-host.js). "Don't ask again" turns the question off on this device (Settings
-// → Privacy & security turns it back on); a lookalike's host asks every time. Cancel has the focus, the safe
-// default. A secure room has no links, and only http and https reach this (js/links.js).
 import { h } from '../views/chat/dom.js'
 import { Modal, modalHead, modalActions } from '../views/chat/modal.js'
 import * as settings from '../settings.js'
 import { describeLink, looksLikeAnother } from '../link-host.js'
 import { t } from '../i18n.js'
 
-// Resolves with true when the person says to open `href` (or was asked not to be asked), false
-// otherwise
 export function askToOpen(href) {
   const info = describeLink(href)
   if (!info) return Promise.resolve(false)

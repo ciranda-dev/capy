@@ -1,5 +1,3 @@
-// The style panel of what is selected: colour, fill, width, text size, a card's details, a lane's
-// limit, reactions and comments, order, duplicate, group, lock and delete
 import { COLORS, FILLS, FONTS, STROKES, WIDTHS } from './model.js'
 import {
   CONTAINERS,
@@ -15,7 +13,6 @@ import { TEXT, COUNT } from '../../../limits.js'
 import { limitField } from '../../../ui/limit.js'
 import { ICONS, el, iconButton, iconSvg } from './ui.js'
 
-// tasks: the room's tasks by id; members() the room's people, a card's possible owners
 export function createStyle({
   style,
   me,
@@ -82,7 +79,7 @@ export function createStyle({
     for (const name of STROKES) {
       const swatch = el('button', 'cv__swatch' + (first.stroke === name ? ' is-on' : ''))
       swatch.type = 'button'
-      swatch.title = t(name) // the colour's name; `name` itself is the stored value
+      swatch.title = t(name)
       swatch.style.setProperty('--swatch', COLORS[name])
       swatch.addEventListener('click', () => restyle({ stroke: name }))
       colors.append(swatch)
@@ -133,8 +130,6 @@ export function createStyle({
     }
     if (single?.type === 'sticky' && !elements.get(firstId)?.local) {
       const task = group(t('Task'))
-      // a sticky that is a task already says so on a plain chip (green once it's done), no
-      // longer one to press
       const done = single.task ? tasks.get(single.task)?.done : false
       const button = el(
         'button',
@@ -187,7 +182,6 @@ export function createStyle({
     }
   }
 
-  // A card's details: its owner, due date, labels, points, checklist and task
   function cardSection(id, data, group) {
     const update = (props) => updateCard(id, props)
     const owner = group(t('Owner'))
@@ -278,7 +272,6 @@ export function createStyle({
     if (items.length < COUNT.checklistItems) {
       const add = el('input', 'input input--sm cv__check-add')
       add.placeholder = t('Add an item')
-      // An item is 140 at most, said near it and past it; one past it isn't added
       const limit = el('span', 'cv__check-limit')
       const held = limitField(add, TEXT.canvasItem, limit)
       add.addEventListener('keydown', (event) => {
@@ -290,7 +283,6 @@ export function createStyle({
       })
       checklist.append(add, limit)
     } else {
-      // At its 20th item it says that's the most, where the field to add one was
       checklist.append(
         el(
           'p',
@@ -319,7 +311,6 @@ export function createStyle({
     }
   }
 
-  // A lane's limit of work in progress, and whether it's the Done one
   function laneSection(id, data, group) {
     const limit = group(t('Limit of cards'))
     const less = el('button', 'chip chip--btn cv__chip', '−')

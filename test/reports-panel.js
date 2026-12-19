@@ -1,7 +1,3 @@
-// Reports (mobile 0.0.4, D2): what the people of a room reported to its owner and admins, in the
-// Room menu for them alone, each card with what this computer may still do about it (show or
-// delete the message, mute or remove the person, let it go here). The whole renderer, booted on
-// the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -15,8 +11,7 @@ test(
   'should list a room’s reports for whoever runs it, and act on them',
   { skip: isBare },
   async (t) => {
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
-    // the app's own console lines stay out of the test's output
+    const { boot } = require('./helpers/boot-app.js')
     const quiet = console.log
     console.log = (...args) => {
       if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -71,7 +66,6 @@ test(
     await closeMenu()
     t.is(sentOf('get-reports').length, 0, 'nor asks for any')
 
-    // The owner: Reports in the Room menu, its count asked for before the panel opens
     members({ owner: true, role: 'owner' })
     await app.settle(50)
     t.alike(
@@ -141,7 +135,6 @@ test(
     t.ok(row.textContent.includes('2'), 'the Room menu says how many')
     await closeMenu()
 
-    // Delete, after its confirm: the button waits for the worker
     card().querySelector('.report__delete').click()
     await app.settle(20)
     const confirmDelete = [...document.querySelectorAll('.modal__form--delete .btn--danger')].at(-1)
@@ -162,7 +155,6 @@ test(
     await app.settle(20)
     t.absent(card().querySelector('.report__delete').classList.contains('is-busy'), 'refused')
 
-    // Mute, after its confirm (it deletes all they wrote), and Remove, after its own
     card().querySelector('.report__mute').click()
     await app.settle(20)
     document.querySelector('.trust-confirm__mute').click()
@@ -187,12 +179,10 @@ test(
     )
     t.ok(card().querySelector('.report__remove').disabled)
 
-    // Show in the room
     card().querySelector('.report__show').click()
     await app.settle(20)
     t.absent(panel.hidden, 'the panel stays')
 
-    // Dismiss: busy until the worker's list no longer has it
     card().querySelector('.report__dismiss').click()
     await app.settle(20)
     t.alike(
@@ -205,8 +195,6 @@ test(
     t.is(cards().length, 1)
     t.is(panel.querySelector('[role="status"]').textContent, 'Dismissed on this computer.')
 
-    // What the room did since: the message gone, the person out; and nobody to act on (an admin
-    // can't mute the owner or another admin, as the members list says)
     members({ owner: true, role: 'owner' })
     app.frame({
       type: 'reports',
@@ -238,7 +226,6 @@ test(
     t.is(cards()[2].querySelector('.report__title').textContent, 'Cy reported Unnamed')
     t.alike(buttons(cards()[2], '.report__actions'), ['Dismiss'], 'Cy isn’t one this may act on')
 
-    // An edit whose key hasn't reached this computer yet
     app.frame({
       type: 'reports',
       roomId: ROOM,
@@ -252,7 +239,6 @@ test(
       'Edited. The new text is still arriving.'
     )
 
-    // A long message shows folded until Show all
     const long = Array.from({ length: 9 }, (_, i) => 'line ' + i).join('\n')
     app.frame({
       type: 'reports',
@@ -272,14 +258,12 @@ test(
     t.is(panel.querySelector('.members__empty').textContent, 'No reports.')
     t.is(panel.querySelector('.members__count').textContent, '0')
 
-    // No longer running the room: the panel closes by itself, and the row goes
     members({ role: null })
     await app.settle(20)
     t.ok(panel.hidden, 'the panel closes')
     t.absent(reportsRow(await roomMenu()), 'and the row goes')
     await closeMenu()
 
-    // its ✕ closes it
     members({ owner: true, role: 'owner' })
     await app.settle(20)
     reportsRow(await roomMenu()).click()

@@ -1,5 +1,3 @@
-/* ---------- Settings → About → Open-source licenses (16aa) ---------- */
-
 .lic-modal {
   width: min(760px, calc(100vw - 48px));
   max-height: calc(100vh - 64px);
@@ -27,12 +25,10 @@
   margin: 2px 0 14px;
 }
 
-/* the standard's quiet buttons, their icon after the word */
 .lic-btn {
   flex-direction: row-reverse;
 }
 
-/* the search is the standard's .input.input--search; the list under it takes the room left */
 .lic-search {
   flex: none;
 }
@@ -200,7 +196,6 @@
   margin: 10px 0 0;
 }
 
-/* Settings → Notes & AI: each model's license on its card, and the two without a card */
 .ai-model__license {
   display: inline-flex;
   align-items: center;
@@ -245,7 +240,6 @@
   font-size: inherit;
 }
 
-/* Search & ask before the search model's terms are accepted */
 .ask__terms,
 .call-ask__terms {
   padding: 0;
@@ -259,7 +253,6 @@
   text-underline-offset: 2px;
 }
 
-/* About: whose Capy is, and FFmpeg's line */
 .about-legal {
   max-width: 560px;
   margin: 0 auto;

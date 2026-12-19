@@ -1,23 +1,3 @@
-// Getting ready with the AI on this computer (11.14 "Prepare me", 11.23 the daily written for you,
-// 11.25 asking the past from a call). Two apps in a room with a daily Standup. The models are QVAC's
-// own, from ~/.qvac/models (the minutes' Qwen3 1.7B and EmbeddingGemma): no fake AI worker, so the
-// prompts are what a real small model reads. What the scenario seeds it seeds through the worker's
-// own messages, as the app's views send them (an earlier call of the daily with what was said, its
-// minutes and a decision marked; tasks; check-ins), because speech through Whisper is 8.4's
-// followup scenario, not this one: the mic's transcription is off here.
-//
-//  - Prepare me, from the meeting's details: the last time (its minutes), the open tasks, the
-//    decisions and the message since show in cards of a fixed size, a "Since last time" is written on
-//    this computer, nothing is posted to the room and nothing moves when it arrives.
-//  - Ask the past, in a call that is the next occurrence: the call's Ask tab answers from the
-//    earlier call, a source opens right there (the call is still the pane) and a word only the
-//    live call has is not found: the call you are in is left out.
-//  - The daily written for you, in that call: bruno also says things (his own words, with a passphrase
-//    that must never show in ana's draft); ana's draft comes from her lines only (the worker's
-//    `checkin-source`), is not a record until she presses Save, fills the form on Use, and bruno
-//    sees her check-in only once saved.
-//  - On a Friday: the week's dailies of the daily, what each person reported, a summary written on
-//    this computer and posted to the room with a click, which bruno receives as ana's message.
 const ROOM = (h) => `Prep ${h.tag}`
 const TITLE = 'Daily'
 const MINUTES = (bruno) => ({
@@ -56,13 +36,11 @@ module.exports = {
       const roomId = await roomIdOf(h, ROOM(h))
       const me = await myKey(h)
       await h.js(async () => {
-        // no transcription from the mic, and no minutes written for the calls of this scenario
         const settings = await import('./js/settings.js')
         settings.set('transcribe', false)
         settings.set('autoMinutes', false)
       })
 
-      // A daily from three weeks ago, every day, at 09:00 UTC
       const start = daysFrom(new Date(), -21)
       await send(h, 'schedule-meeting', {
         roomId,
@@ -95,7 +73,6 @@ module.exports = {
       h.signal('meeting', JSON.stringify({ meetingId, next: next.occurrence, friday }))
       h.log(`the daily: next ${next.occurrence}, held before ${before}, the Friday ${friday}`)
 
-      // The earlier call of the daily: what was said, a decision marked, the minutes
       await send(h, 'join-call', { roomId, meeting: { meetingId, occurrence: before } })
       const old = await liveCallId(h, roomId, null)
       let at = 0
@@ -104,7 +81,7 @@ module.exports = {
           roomId,
           callId: old,
           startMs: at,
-          endMs: at + 100, // the call ends in a moment: the time is real
+          endMs: at + 100,
           text,
           lang: 'en'
         })
@@ -120,11 +97,10 @@ module.exports = {
         model: 'e2e'
       })
       await send(h, 'set-task', { roomId, task: { title: 'Send the beta invites', owner: me } })
-      await h.sleep(1500) // past the earlier call's own clock
+      await h.sleep(1500)
       await h.sendMessage('The Linux build is ready for review')
       const messagesBefore = (await h.messageTexts()).length
 
-      // ---- Prepare me, from the meeting's details
       await h.clickSelector('#pane-chat .meeting-card .meeting-card__open')
       await h.clickSelector('.sched-detail .sched-detail__prepare')
       await h.expect(
@@ -186,7 +162,6 @@ module.exports = {
       h.check((await h.messageTexts()).length === messagesBefore, 'Prepare me posted nothing')
       h.signal('a-prepared')
 
-      // ---- The call that is the next occurrence: Ask the past, then the daily written for you
       await h.js(
         async (item) => {
           const events = await import('./js/events.js')
@@ -240,7 +215,6 @@ module.exports = {
         const panel = document.querySelector('#pane .call-ins').getBoundingClientRect()
         return [Math.round(panel.width), Math.round(panel.height)]
       })
-      // nothing is read until EmbeddingGemma's terms are accepted on this computer
       await h.click('Read and accept', { within: '#pane .call-ask__status' })
       await h.click('Accept', { within: 'dialog.terms-modal' })
       await h.expect(
@@ -289,7 +263,6 @@ module.exports = {
         `the panel keeps its size when the answer comes (${askSize} → ${askAfter})`
       )
       await h.shot('ask-answer')
-      // the word only the live call has is not in the past
       await h.type('#pane .call-ask__input', 'What is the release codename?')
       await h.js(() => document.querySelector('#pane .call-ask__form').requestSubmit())
       await h.expect(
@@ -314,7 +287,6 @@ module.exports = {
         `no pelican from the call you are in ("${codename.slice(0, 120)}")`
       )
 
-      // ---- The daily written for you: her own words only
       await call.tab('agenda')
       await h.clickSelector('#pane .checkin-call .checkin-btn')
       await h.expect(
@@ -402,7 +374,6 @@ module.exports = {
         ),
         'using it saves nothing'
       )
-      // closing the dialog does not write a draft either
       await h.key('.modal-dialog.checkin', 'Escape')
       await h.until(() => !document.querySelector('.modal-dialog.checkin'), 'the dialog to close')
       await h.sleep(1500)
@@ -430,9 +401,8 @@ module.exports = {
       h.signal('a-saved')
       await h.key('.modal-dialog.checkin', 'Escape')
       await h.untilFile('b-saw-draft', 300000)
-      await h.leaveCall() // bruno may still be in it: Leave call, not End for everyone
+      await h.leaveCall()
 
-      // ---- On a Friday: the week's dailies
       for (const [i, day] of weekDays(friday).entries()) {
         await send(h, 'set-checkin', {
           roomId,
@@ -500,7 +470,6 @@ module.exports = {
       const me = await myKey(h)
       const { meetingId, next, friday } = JSON.parse(await h.untilFile('meeting', 300000))
 
-      // His dailies of the Friday's week (Monday to Thursday)
       const days = weekDays(friday)
       for (const [i, day] of days.entries()) {
         await send(h, 'set-checkin', {
@@ -514,7 +483,6 @@ module.exports = {
       }
       await h.sleep(500)
 
-      // He joins the call that is the next occurrence and says things of his own
       await h.untilFile('a-in-call', 600000)
       await h.poll(
         () => {
@@ -585,7 +553,6 @@ async function roomIdOf(h, name) {
   return message.rooms.find((r) => r.name === name).id
 }
 
-// The id of the call this device is in, other than `not`
 function liveCallId(h, roomId, not) {
   return h.poll(
     () => {
@@ -602,13 +569,11 @@ function liveCallId(h, roomId, not) {
 
 const pad = (n) => String(n).padStart(2, '0')
 
-// The UTC date `days` from `date`, 'YYYY-MM-DD'
 function daysFrom(date, days) {
   const at = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days))
   return `${at.getUTCFullYear()}-${pad(at.getUTCMonth() + 1)}-${pad(at.getUTCDate())}`
 }
 
-// The Friday before a date (always a week earlier or less, at least a day before it)
 function lastFriday(occurrence) {
   let day = daysFrom(new Date(occurrence + 'T12:00:00Z'), -2)
   while (new Date(day + 'T12:00:00Z').getUTCDay() !== 5) {
@@ -617,7 +582,6 @@ function lastFriday(occurrence) {
   return day
 }
 
-// Monday to Thursday of the week a Friday is in
 function weekDays(friday) {
   return [4, 3, 2, 1].map((back) => daysFrom(new Date(friday + 'T12:00:00Z'), -back))
 }

@@ -2,11 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/errors.js: every error the window keeps says the version of the app it happened in,
-// and after an update the log starts over, so an old error never heads the next report. The
-// renderer's module is an ES module, so it is read and evaluated here (as test/bus.js does) with a
-// stand-in window, localStorage and bus
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'errors.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8')
 const BODY = SOURCE.replace(/^import [^]*? from .*$/gm, '').replace(/^export /gm, '')

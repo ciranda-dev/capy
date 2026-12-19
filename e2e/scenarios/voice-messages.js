@@ -1,10 +1,3 @@
-// Voice messages: ana records one from the composer's mic (her speech file is the mic) and sends
-// it; bruno sees its bubble with a waveform and a length, plays it (the audio's time goes on),
-// changes the speed, seeks with the mouse and has Whisper transcribe it on this computer, then
-// opens and closes the words with the same button. A recording cancelled with Esc sends nothing.
-// After a restart ana's voice message is still there and plays. Ana's voice message goes as it was
-// recorded, with no filter: the recorder's piece a second, with the length and waveform her window
-// measured.
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Voice ${h.tag}`
@@ -24,8 +17,6 @@ module.exports = {
       await pair.host(h, ROOM(h))
       await h.focus()
 
-      // Record about seven seconds of ana's speech, stop it with the same button into its review
-      // (nothing is sent on its own), and send it from there
       await record(h)
       await h.sleep(RECORD_MS)
       await h.expect(
@@ -36,7 +27,7 @@ module.exports = {
         const bars = [...document.querySelectorAll('.voice-rec__live i')]
         return bars.some((bar) => Number(bar.style.getPropertyValue('--bar')) > 0.2)
       }, 'the recording bar shows the voice level')
-      await h.clickSelector(MIC) // Stop
+      await h.clickSelector(MIC)
       await h.expect(
         (sel) => {
           const bar = document.querySelector(sel).closest('form').querySelector('.voice-rec')
@@ -51,7 +42,7 @@ module.exports = {
         'the round button is Send now',
         { args: [MIC] }
       )
-      await h.clickSelector(MIC) // Send
+      await h.clickSelector(MIC)
       await h.until(
         (sel) =>
           !document.querySelector(sel)?.closest('form').classList.contains('composer--voice'),
@@ -81,7 +72,6 @@ module.exports = {
         `with the length it was recorded (${sent.meta.duration} ms) and a 48-bar waveform`
       )
 
-      // A recording cancelled with Esc: nothing goes
       await record(h)
       await h.sleep(1500)
       await h.key('#pane-chat form.composer', 'Escape')
@@ -91,7 +81,7 @@ module.exports = {
           !form.classList.contains('composer--voice') && form.querySelector('.voice-rec').hidden
         )
       }, 'Esc cancels the recording')
-      await h.sleep(2000) // what a cancelled recording would have sent, had it sent anything
+      await h.sleep(2000)
       h.check((h.worker.counts['clip-started'] || 0) === 1, 'the cancelled recording sent nothing')
       await h.expect(
         (sel) => document.querySelectorAll(sel).length === 1,
@@ -132,7 +122,6 @@ module.exports = {
       )
       h.check(/^0:0[5-9]$/.test(length), `the bubble shows its length (${length})`)
 
-      // Play: the audio's time goes on
       await h.clickSelector(VOICE_THEIRS + ' .voice__play')
       const started = await h.expect(
         (sel) => {
@@ -144,7 +133,6 @@ module.exports = {
       )
       h.log(`playing at ${started.toFixed(2)}s`)
 
-      // Speed: 1× → 1.5×
       await h.clickSelector(VOICE_THEIRS + ' .voice__speed')
       await h.expect(
         (sel) =>
@@ -154,7 +142,6 @@ module.exports = {
         { args: [VOICE_THEIRS] }
       )
 
-      // Pause, then seek with the mouse to 70% of the waveform: a tap there plays from there
       await h.clickSelector(VOICE_THEIRS + ' .voice__play')
       await h.until(
         (sel) => document.querySelector(sel + ' audio').paused,
@@ -181,7 +168,6 @@ module.exports = {
         { ms: 15000, args: [VOICE_THEIRS] }
       )
 
-      // Whisper, on this computer (the model loads the first time)
       await h.clickSelector(VOICE_THEIRS + ' .voice__transcribe')
       const text = await h.expect(
         (sel) => {
@@ -196,7 +182,6 @@ module.exports = {
       h.log(`transcript: ${text}`)
       h.check(/release|planning|everyone|joining|thanks/i.test(text), 'the words are what ana said')
 
-      // the button now opens and closes the words, without transcribing again
       const label = (sel) =>
         h.js((s) => {
           const el = document.querySelector(s + ' .voice__transcribe')
@@ -252,7 +237,6 @@ module.exports = {
   }
 }
 
-// Starts a voice recording from the composer's mic button
 async function record(h) {
   await h.until(
     (sel) => document.querySelector(sel)?.getAttribute('aria-label') === 'Record voice message',

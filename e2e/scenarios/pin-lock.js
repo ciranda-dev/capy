@@ -1,15 +1,3 @@
-// the PIN lock, on a computer without Touch ID (taken out of the way, as onboarding's e2e does).
-// Ana signs up, picks PIN in Settings → Privacy & security → Lock Capy and sets one (a mismatch
-// first: it starts again), and the row says so. View → Reload brings the lock screen up before the
-// rooms (and DevTools opened meanwhile close by themselves: main keeps its own lock): a wrong PIN
-// says the tries left, the right one opens Capy. Settings → Recovery words asks for the PIN before
-// the hold reveals the words. Then Capy quits and opens again: locked from the start; five wrong
-// tries bring a 30 s wait that main keeps, and the right PIN after it opens Capy. The record in the
-// storage folder is mode 0600 and holds no PIN. Its own section, below: while Capy is locked
-// nothing outside the lock screen works or shows. At the end: "Forgot your PIN?" offers no erase,
-// only proof: wrong words say one sentence and open nothing, the right 24 words (checked in the
-// worker, never kept) let main forget the PIN, and "Choose a new PIN" with Skip leaves Capy open
-// with no PIN
 const fs = require('fs')
 const path = require('path')
 const { ipcMain } = require('electron')
@@ -24,7 +12,6 @@ function noTouchId() {
   ipcMain.handle('app:canPromptTouchID', () => false)
 }
 
-// Typing six digits into the field the page has focused, as a person does
 async function enter(h, selector, digits) {
   await h.until(
     (sel) => {
@@ -55,23 +42,11 @@ async function lockScreenUp(h) {
   )
 }
 
-// ---- while Capy is locked, nothing outside the lock screen works or shows ----------------
-// Ana opens a room (so main holds what the window last said), the clipboard holds something of her
-// own, and the window loads again, locked. Then every popover action and every app menu item that
-// acts (by id, clicked past its greying, so what refuses is main's handler) changes nothing: the
-// clipboard, Settings, the New room menu, Do not disturb, the privacy screen and the rooms stay as
-// they were, the menu's acting items are off while Quit, Minimize and the Edit items stay, the
-// popover says only "Capy is locked" with Open Capy and Quit Capy, the Dock shows no count, and a
-// capy:// link opened meanwhile waits in main. The right PIN opens it all at once: the link fills
-// the Join dialog (and joins nothing), the items are on, and the popover names her and its Copy
-// invite and Do not disturb work
 const electron = require('electron')
-const tray = require('../lib/tray') // keeps the menu-bar icon, to open its popover (macOS)
+const tray = require('../lib/tray')
 
 const isMac = process.platform === 'darwin'
 const MENU_OFF = ['new-room', 'copy-invite', 'settings', 'privacy-screen', 'reload', 'devtools']
-// (a role's item, reload and devtools, runs its role when clicked whatever its state: those two
-// are only checked off)
 const MENU_CLICKED = ['new-room', 'copy-invite', 'settings', 'privacy-screen']
 const MENU_KEPT = ['quit', 'minimize', 'copy', 'paste', 'selectall']
 const LOCKED_ROWS = ['Capy is locked', 'Open Capy', 'Quit Capy']
@@ -91,7 +66,6 @@ function menuItems() {
   return out
 }
 
-// What the popover shows: its rows' words, all its text, whether Copy invite is on, the status
 function popoverSays(pop) {
   return pop.webContents.executeJavaScript(`(() => {
     const card = document.getElementById('card')
@@ -105,7 +79,6 @@ function popoverSays(pop) {
   })()`)
 }
 
-// A popover action, as its page sends one
 const popoverCommand = (pop, command) =>
   pop.webContents.executeJavaScript(`window.tray.command(${JSON.stringify(command)})`)
 
@@ -136,7 +109,6 @@ async function nothingOutsideTheLock(h, settings) {
   }
   await electron.clipboard.writeText(CLIPBOARD)
 
-  // ---- Locked: the window loads again while main still holds what it last said
   h.win.webContents.reload()
   await h.poll(() => !h.win.webContents.isLoading(), 'the page loads again')
   await lockScreenUp(h)
@@ -150,7 +122,6 @@ async function nothingOutsideTheLock(h, settings) {
     `locked: ${kept.map((item) => item.role).join(', ')} stay on`
   )
   for (const id of MENU_CLICKED) menuItem(id).click()
-  // A capy:// link opened meanwhile, as macOS delivers a click on one
   electron.app.emit('open-url', { preventDefault() {} }, 'capy://join/' + invite)
   if (pop) {
     const locked = await h.poll(async () => {
@@ -179,7 +150,7 @@ async function nothingOutsideTheLock(h, settings) {
       await popoverCommand(pop, command)
     }
   }
-  await h.sleep(2000) // what a command let through would have done by now
+  await h.sleep(2000)
   h.check((await electron.clipboard.readText()) === CLIPBOARD, 'locked: the clipboard is unchanged')
   const page = await h.js(() => ({
     lock: !!document.querySelector('.lock'),
@@ -200,7 +171,6 @@ async function nothingOutsideTheLock(h, settings) {
   if (isMac) h.check(electron.app.getBadgeCount() === 0, 'locked: the Dock shows no count')
   await h.shot('locked-everywhere')
 
-  // ---- The right PIN: everything again, at once
   await enter(h, PIN_INPUT, PIN)
   await h.expect(
     () =>
@@ -279,7 +249,6 @@ async function nothingOutsideTheLock(h, settings) {
   )
   await settings.close()
 }
-// ---- end of 16t ---------------------------------------------------------------------------
 
 module.exports = {
   order: 49,
@@ -293,7 +262,6 @@ module.exports = {
       h.signal('a-words', words.join(' '))
       const settings = require('../lib/settings')(h)
 
-      // ---- Settings → Privacy & security → Lock Capy: Off · Touch ID (dimmed) · PIN
       await settings.open('Privacy & security')
       const before = await h.until(() => {
         const options = [...document.querySelectorAll('.set-main .lock-method .seg__item')]
@@ -327,7 +295,6 @@ module.exports = {
           'Set a PIN',
         'Set a PIN opens'
       )
-      // What the keychain may ask, said before it asks, in a line of its own reserved height
       const keeper = await h.until(() => {
         const line = document.querySelector('dialog.pin-dialog .pin-keeper')
         return line && line.textContent ? { text: line.textContent, h: line.offsetHeight } : null
@@ -384,7 +351,6 @@ module.exports = {
       )
       await h.shot('settings-pin')
 
-      // The record: this user's only, and no PIN in it
       const file = path.join(h.storage, 'pin-lock.json')
       const text = fs.readFileSync(file, 'utf8')
       h.check(!text.includes(PIN), 'the record holds no PIN')
@@ -394,11 +360,9 @@ module.exports = {
       h.log(`record: ${JSON.parse(text).sealed ? 'sealed by the keychain' : 'a plain file'}`)
       await settings.close()
 
-      // ---- View → Reload: the lock screen before the rooms
       h.win.webContents.reload()
       await h.poll(() => !h.win.webContents.isLoading(), 'the page loads again')
       await lockScreenUp(h)
-      // DevTools can't open the page past the lock: main shuts them while it is locked
       h.win.webContents.openDevTools({ mode: 'detach' })
       await h.poll(
         () => !h.win.webContents.isDevToolsOpened(),
@@ -426,7 +390,6 @@ module.exports = {
         60000
       )
 
-      // ---- Settings → Recovery words: the PIN before the hold
       await settings.open('Recovery words')
       await h.expect(
         () =>
@@ -434,7 +397,7 @@ module.exports = {
             'Enter your PIN to see the words' && !document.querySelector('.words__reveal'),
         'the words ask for the PIN first'
       )
-      await h.sleep(500) // the splash's fade after the unlock, for the picture
+      await h.sleep(500)
       await h.shot('words-gate')
       await enter(h, '.words-gate .pin__input', WRONG)
       await h.expect(
@@ -468,15 +431,11 @@ module.exports = {
       h.check(shown === 24, 'the 24 words show after the PIN and the hold')
       await h.click('Hide words', { within: '.words__actions' })
 
-      // ---- while locked, nothing outside the lock screen works or shows (section above)
       await settings.close()
       await nothingOutsideTheLock(h, settings)
     },
 
     async 'a-again'(h) {
-      // ---- Capy opens again: locked from the start. (Touch ID is asked first where the computer
-      // has it, so it is taken out of the way here, and the page loads again with it out of the
-      // way, as role a's did)
       noTouchId()
       await lockScreenUp(h)
       h.win.webContents.reload()
@@ -507,7 +466,6 @@ module.exports = {
       const wait = await lineOf(h, LOCK)
       h.check(/^Try again in (30|29|28) seconds$/.test(wait), `the line counts down ("${wait}")`)
       await h.shot('lock-wait')
-      // Main refuses the PIN during the wait, whatever the window sends
       const early = await h.js((pin) => window.bridge.pinVerify(pin), PIN)
       h.check(
         early && early.ok === false && early.waitMs > 0 && early.left === 0,
@@ -535,7 +493,6 @@ module.exports = {
   }
 }
 
-// ---- "Forgot your PIN?" needs proof, never an erase --------------------------------------
 async function forgotNeedsProof(h) {
   noTouchId()
   const words = (await h.untilFile('a-words')).split(' ')
@@ -560,7 +517,6 @@ async function forgotNeedsProof(h) {
   h.check(!offered.erase, 'no erase is offered from the lock screen')
   await h.shot('reset-pin')
   await h.click('Type your 24 words', { within: 'dialog.reset-dialog' })
-  // Wrong words first: one sentence, still locked
   const fill = (list) =>
     h.until(
       (typed) => {
@@ -593,7 +549,6 @@ async function forgotNeedsProof(h) {
     ),
     'the words leave the page as soon as they are sent'
   )
-  // The right words: main forgets the PIN on the worker's word, then Choose a new PIN
   await fill(words)
   await h.click('Check', { within: 'dialog.reset-dialog' })
   await h.expect(

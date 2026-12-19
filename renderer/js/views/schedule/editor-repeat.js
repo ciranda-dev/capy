@@ -1,4 +1,3 @@
-// The meeting dialog's repeat: how often, on which days, until when
 import { select as uiSelect } from '../../ui/select.js'
 import { disclosure } from '../../ui/disclosure.js'
 import { h } from '../chat/dom.js'

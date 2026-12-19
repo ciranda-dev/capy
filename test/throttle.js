@@ -1,11 +1,6 @@
 const test = require('brittle')
 const { create, init } = require('../electron/throttle')
 
-// while a call is on, Chromium doesn't throttle Capy's window when it is covered, minimized or
-// hidden (a Keet user's report: on Windows a shared screen stalls with the window covered), and the
-// window is told when it is out of sight, since its page then always says it is visible. The module
-// takes the window as an argument, so a fake one stands in for Electron's
-
 function fakeWindow() {
   const handlers = {}
   const loads = []

@@ -1,12 +1,8 @@
-// The capybara stickers: Everyday, Work and calls, Feelings and the flame, each a tab of the picker's Stickers. The art
-// lives in data/stickers/ and is loaded when the picker first opens (or a message with a sticker needs it), so boot
-// doesn't carry the drawings. Each sticker goes as a message that names it (`sticker`, a short id) with its word as the
-// text, so a preview, a search or an app that doesn't know the sticker still says something.
 import { t } from '../../i18n.js'
 
 let data = null
 let loading = null
-const listeners = new Set() // views to redraw once the art arrives
+const listeners = new Set()
 
 export function loadStickers() {
   if (!loading) {
@@ -20,7 +16,6 @@ export function loadStickers() {
   return loading
 }
 
-// Called once the packs are here (at once if they already are); returns how to stop waiting
 export function onStickersLoaded(listener) {
   if (data) {
     listener()
@@ -38,7 +33,6 @@ export function stickerOf(id) {
   return data ? data.stickerOf(id) : null
 }
 
-// The sticker's art as an element, or null for one this app doesn't have (its word shows)
 export function stickerArt(id) {
   if (!data) {
     loadStickers().catch(() => {})
@@ -47,7 +41,7 @@ export function stickerArt(id) {
   const sticker = stickerOf(id)
   if (!sticker) return null
   const template = document.createElement('template')
-  template.innerHTML = sticker.svg // the app's own art, never a peer's
+  template.innerHTML = sticker.svg // the app's own art, never a peer's: it goes through innerHTML
   return template.content.firstElementChild
 }
 
@@ -57,7 +51,6 @@ const fold = (text) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 
-// Stickers whose word, in either language, contains the query
 export function searchStickers(query) {
   if (!data) {
     loadStickers().catch(() => {})

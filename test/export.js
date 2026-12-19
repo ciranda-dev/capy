@@ -2,11 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// what a call's notes (Markdown, the PDF's HTML), the Tasks panel (Markdown, CSV) and the Decisions
-// panel (Markdown) save as files (renderer/js/export.js). The module is an ES module, so it is read
-// and evaluated here (as test/i18n.js does) with stand-ins for what it imports: the app's t() in
-// English or in Portuguese, its language, the icons and the bridge
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'export.js')
 const BODY = fs
   .readFileSync(FILE, 'utf8')
@@ -33,7 +28,6 @@ const NAMES = [
   'saveText'
 ]
 
-// t() as the app's i18n.js says it: the dictionary's words (English is the key, a |context goes)
 function translator(words = {}) {
   return (text, vars) => {
     const out = words[text] ?? text.split('|')[0]

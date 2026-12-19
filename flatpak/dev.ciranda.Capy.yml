@@ -2,11 +2,10 @@ id: dev.ciranda.Capy
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
-# The Electron base app's branch is the runtime it was built on: 26.08 is on Flathub for x86_64
-# and aarch64 (zypak, which entrypoint.sh runs, and libsecret for safeStorage are in it)
+# zypak, which entrypoint.sh runs, and libsecret for safeStorage are in the Electron base app
 base: org.electronjs.Electron2.BaseApp
 base-version: '26.08'
-command: Capy # the launcher script installed below
+command: Capy
 separate-locales: false
 finish-args:
   - --share=ipc
@@ -16,8 +15,7 @@ finish-args:
   - --socket=fallback-x11
   # calls, voice and video messages (PulseAudio, or PipeWire's PulseAudio server)
   - --socket=pulseaudio
-  # cameras (/dev/video*) and the GPU; screen and window sharing and the file dialogs go
-  # through xdg-desktop-portal, which needs no permission here
+  # cameras (/dev/video*) and the GPU; screen sharing and the file dialogs go through the portal
   - --device=all
   # the tray (StatusNotifierItem)
   - --talk-name=org.kde.StatusNotifierWatcher
@@ -38,17 +36,11 @@ modules:
       - install -Dm755 flatpak/entrypoint.sh /app/bin/Capy
       - mkdir -p /app/lib/${FLATPAK_ID}
       - cp -r ./Capy-*/* /app/lib/${FLATPAK_ID}
-      # The licenses, where Flathub wants them: Capy's (AGPL-3.0-only), its third-party notices
-      # (scripts/notices.js writes them into the app), Electron's and Chromium's
       - install -Dm644 Capy-*/resources/app/LICENSE -t /app/share/licenses/${FLATPAK_ID}/
       - install -Dm644 Capy-*/resources/app/THIRD-PARTY-NOTICES.txt -t /app/share/licenses/${FLATPAK_ID}/
       - install -Dm644 Capy-*/LICENSE /app/share/licenses/${FLATPAK_ID}/LICENSE.electron
       - install -Dm644 Capy-*/LICENSES.chromium.html -t /app/share/licenses/${FLATPAK_ID}/
     sources:
-      # The tarballs pear-electron-forge-maker-flatpak makes (npm run make:stores) on the
-      # release v<version>: .github/workflows/linux-stores.yml keeps them on a
-      # draft release of each run (or attaches them, with `attach`) and prints this file with
-      # their sha512 in its summary
       - type: archive
         url: https://github.com/ciranda-dev/capy-releases/releases/download/v1.0.17/Capy-linux-arm64-flatpak.tar.gz
         only-arches:

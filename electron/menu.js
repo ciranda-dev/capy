@@ -1,10 +1,8 @@
-// The application menu's template, in the app's language
 const { app } = require('electron')
 const lockstate = require('./lockstate')
 
 const isMac = process.platform === 'darwin'
 
-// the items that act on rooms are off while locked, so are their accelerators (lockstate.js)
 function menuTemplate({ t, locked, site, command, copyInvite, showWindow, openLegal }) {
   const on = (id) => ({ id, enabled: lockstate.menuEnabled(id, locked) })
   const settingsItem = {
@@ -56,13 +54,11 @@ function menuTemplate({ t, locked, site, command, copyInvite, showWindow, openLe
           : [
               settingsItem,
               { type: 'separator' },
-              // with the window kept in the tray it is the way to quit from the keyboard
               { role: 'quit', label: t('Quit'), accelerator: 'CmdOrCtrl+Q' }
             ])
       ]
     },
     {
-      // spelled out so their items take the app's language
       label: t('Edit'),
       submenu: [
         { role: 'undo', label: t('Undo') },
@@ -77,7 +73,6 @@ function menuTemplate({ t, locked, site, command, copyInvite, showWindow, openLe
       ]
     },
     {
-      // not the stock View menu: its DevTools shortcut is Ctrl+Shift+I, which Copy Invite uses
       label: t('View'),
       submenu: [
         { ...on('reload'), role: 'reload', label: t('Reload') },

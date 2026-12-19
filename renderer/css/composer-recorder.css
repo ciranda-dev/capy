@@ -1,4 +1,3 @@
-/* Recording a video message: a panel over the composer, like the picker */
 .recorder {
   position: absolute;
   inset-inline-end: 108px;
@@ -20,7 +19,6 @@
   display: none;
 }
 
-/* The title, and the switch between a photo and a video message */
 .recorder__head {
   display: flex;
   align-items: center;
@@ -28,7 +26,6 @@
   gap: 12px;
 }
 
-/* Photo · Video: the standard's segmented control (.seg) */
 .recorder__modes {
   flex: none;
 }
@@ -61,7 +58,6 @@
   outline-color: var(--danger-strong);
 }
 
-/* A camera that faces you always shows as a mirror; the photo or video follows Settings → Audio & video */
 .recorder__preview {
   display: block;
   width: 100%;
@@ -70,12 +66,10 @@
   transform: scaleX(-1);
 }
 
-/* A camera that faces away from you shows as it is */
 .recorder__preview.is-as-is {
   transform: none;
 }
 
-/* The photo just taken, over the camera, as it will be sent */
 .recorder__still {
   position: absolute;
   inset: 0;
@@ -85,7 +79,6 @@
   background: #000;
 }
 
-/* The video message just recorded, over the camera, as it will be sent */
 .recorder__take {
   position: absolute;
   inset: 0;
@@ -95,7 +88,6 @@
   background: #000;
 }
 
-/* The shutter's flash */
 .recorder__stage.is-flash::after {
   content: '';
   position: absolute;
@@ -115,7 +107,6 @@
   }
 }
 
-/* Switch camera: on the picture, when there are two or more: the standard's stage round */
 .recorder__flip {
   position: absolute;
   top: 10px;
@@ -123,7 +114,6 @@
   z-index: 1;
 }
 
-/* Said over the picture when it's black or very dark */
 .recorder__hint {
   position: absolute;
   inset-inline-start: 10px;
@@ -142,7 +132,6 @@
   display: none;
 }
 
-/* The camera in use, and the others to pick */
 .recorder__camera {
   display: flex;
   align-items: center;
@@ -156,7 +145,6 @@
   height: 16px;
 }
 
-/* The camera to use: the standard's closed select (.input--select), taking the row */
 .recorder__camera-select {
   flex: 1;
   min-width: 0;
@@ -168,7 +156,6 @@
   gap: 8px;
   min-height: 20px;
   margin: 0;
-  /* A camera's name can be one long unbroken string */
   overflow-wrap: anywhere;
   font-size: 13px;
   color: var(--text-3);
@@ -193,14 +180,12 @@
   animation: clip-live 1.2s ease-in-out infinite;
 }
 
-/* While the composer's camera button is held */
 .recorder__holding {
   margin: -4px 0 0;
   font-size: 12px;
   color: var(--accent-hover);
 }
 
-/* The row: Cancel at the start, the shutter or Retake and Send at the end, one line of the shutter's height */
 .recorder__actions {
   flex-wrap: nowrap;
   justify-content: space-between;
@@ -208,7 +193,6 @@
   margin-top: 0;
 }
 
-/* A photo or a recording to check: Retake (Record again) and Send on the right */
 .recorder__retake {
   margin-inline-start: auto;
 }
@@ -217,7 +201,6 @@
   display: none;
 }
 
-/* Record: a red dot in a ring; recording, the dot becomes a square to stop */
 .recorder__record {
   width: 56px;
   height: 56px;
@@ -231,7 +214,6 @@
   cursor: pointer;
 }
 
-/* The shutter is its own control: off, it is recoloured, never faded */
 .recorder__record:disabled {
   border-color: var(--btn-2-line-off);
   cursor: not-allowed;
@@ -263,12 +245,10 @@
   border-radius: 5px;
 }
 
-/* For a photo it's a shutter: a full dot in the ring */
 .recorder[data-mode='photo'] .recorder__record-mark {
   background: var(--text);
 }
 
-/* The camera button held down (hold.js): lit while the camera wakes, solid red once it records */
 .composer__video {
   touch-action: none;
   -webkit-user-select: none;

@@ -1,10 +1,3 @@
-// Settings → About → Open-source licenses and the models' terms (16aa). The list is what the app
-// was packaged with (bridge.licenses, electron/notices.js), grouped, searchable, a component's
-// texts drawn when they open, a model's entry found by its registry name; the LGPL libraries'
-// source opens in the browser only on a click, and a file the system can't open says where it is.
-// Llama and EmbeddingGemma are accepted before they download (js/model-terms.js): a no keeps them
-// off, a yes is kept on this device; and Search & ask reads nothing until EmbeddingGemma's terms
-// are accepted. The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -64,7 +57,7 @@ const NOTICES = {
 }
 
 async function start(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -87,7 +80,6 @@ async function start(t) {
   return { app, opened }
 }
 
-// The fake <dialog> closes without its close event: the browser's, by hand
 function close(dialog) {
   dialog.close()
   dialog.dispatchEvent(new Event('close'))
@@ -117,14 +109,12 @@ test(
     )
     t.is(dialog.querySelector('.lic-status').textContent, '3 components')
 
-    // a text is drawn the first time it opens
     const fold = llama.querySelector('.lic-text')
     t.absent(fold.querySelector('pre'), 'not drawn before it opens')
     fold.open = true
     fold.dispatchEvent(new Event('toggle'))
     t.is(fold.querySelector('pre').textContent, 'LLAMA 3.2 COMMUNITY LICENSE AGREEMENT\n')
 
-    // search
     const input = dialog.querySelector('.lic-search input')
     input.value = 'ffm'
     input.dispatchEvent(new Event('input'))
@@ -138,7 +128,6 @@ test(
     input.dispatchEvent(new Event('input'))
     t.is(dialog.querySelector('.lic-status').textContent, 'Nothing here matches “zzz”')
 
-    // the release page, in the browser on a click; a file the system can't open says where it is
     const buttons = dialog.querySelectorAll('.lic-actions button')
     buttons.find((b) => b.textContent.startsWith('Open the release page')).click()
     t.alike(opened, ['https://releases.example/releases/tag/v1.0.12'], 'only on a click')
@@ -161,7 +150,6 @@ test('Llama and EmbeddingGemma are accepted before they come', { skip: isBare },
   const settings = await app.load('js/settings.js')
   t.absent(terms.accepted('llama'), 'not before anyone said yes')
 
-  // no
   const no = terms.askTerms('llama')
   await app.settle(5)
   let dialog = document.querySelector('dialog.terms-modal')
@@ -180,7 +168,6 @@ test('Llama and EmbeddingGemma are accepted before they come', { skip: isBare },
   t.is(await no, false, 'a no')
   t.absent(terms.accepted('llama'))
 
-  // "Read them" opens the texts that came with Capy, at Llama's
   const yes = terms.askTerms('llama')
   await app.settle(5)
   dialog = document.querySelector('dialog.terms-modal')

@@ -1,7 +1,5 @@
 #!/bin/sh
-# draft-release.sh <label> <file...>: keeps what a build job made on a draft release of this
-# repository (ci-<run id>-<label>), for the maintainer to check and publish. A release asset
-# doesn't count against the account's artifact storage, which a few installers fill
+# a release asset doesn't count against the account's artifact storage, which a few installers fill
 set -e
 label="$1"
 shift

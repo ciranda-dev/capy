@@ -1,7 +1,3 @@
-/* ---------- The daily check-in ---------- */
-
-/* Check-in: the standard's secondary; done, its label says so, never a colour of its own */
-
 .modal-dialog.checkin {
   position: relative;
   width: min(960px, 100%);
@@ -83,17 +79,14 @@
   gap: 4px;
 }
 
-/* The label and field are the standard's; the grid's gap is the space under the label */
 .checkin-form__label {
   margin-bottom: 0;
 }
 
-/* The count sits in the box's bottom corner: the field keeps the room for it at its foot */
 .checkin-form__input {
   padding-bottom: 20px;
 }
 
-/* It never adds a line of its own */
 .checkin-form__count {
   position: absolute;
   inset-inline-end: 10px;
@@ -103,7 +96,6 @@
   pointer-events: none;
 }
 
-/* Past its limit the corner says by how much, and the line by Save says it in words */
 .checkin-form__count.is-over,
 .checkin-form__status.is-over {
   color: var(--danger);
@@ -137,8 +129,6 @@
   flex: none;
 }
 
-/* ---- The answers, a card per person */
-
 .checkin-reader {
   display: flex;
   flex-direction: column;
@@ -167,7 +157,6 @@
   text-align: end;
 }
 
-/* A fixed size: a long answer scrolls inside it, so the buttons under it stay where they are */
 .checkin-card {
   box-sizing: border-box;
   display: flex;
@@ -234,7 +223,6 @@
   gap: 3px;
 }
 
-/* A blocker is marked, so it is the thing the eye finds */
 .checkin-card__field.is-blocked {
   padding-inline-start: 10px;
   border-inline-start: 3px solid var(--warning);
@@ -289,7 +277,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Make a task: the standard's small secondary; once made it is off and its label says so */
 .checkin-task {
   flex: none;
 }
@@ -309,7 +296,6 @@
   text-align: center;
 }
 
-/* One size for every state, the call's panel narrow enough for the note to take three lines */
 .checkin-foot {
   display: flex;
   flex-wrap: wrap;
@@ -374,7 +360,6 @@
   flex: none;
 }
 
-/* In the call's Agenda tab: the same, a little shorter */
 .checkin-call {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,3 @@
-// The card of a call that ended, in the room's list: its recap, or a line that opens its notes
 import * as events from '../../events.js'
 import * as afterCall from '../../after-call.js'
 import * as found from '../../found.js'
@@ -14,14 +13,13 @@ import { meetingOf as scheduledMeeting } from '../schedule/state.js'
 import { nextToEdit, putOnNext, scheduleNext, weekAfter } from '../call/next-meeting.js'
 import { callApprovals } from '../../ballots.js'
 
-const writing = new Map() // call id -> { phase, percentage } while its minutes are written here
+const writing = new Map()
 
 events.on('minutes-progress', ({ callId, state }) => {
   if (state) writing.set(callId, state)
   else writing.delete(callId)
 })
 
-// One card per call that ended, its recap when it left one; none when its record can't be drawn
 export function callCards(room, call) {
   try {
     return [call.recap ? recapCard(room, call) : callCard(room, call)]
@@ -42,7 +40,6 @@ function recapCard(room, call) {
       })
     : lengthOf(recap.lengthMs)
   const ticked = recap.checks.filter((item) => item.done).length
-  // A tile only for what the call has: three zeros said nothing
   const decisions = recap.decisions.length
   const tasks = recap.tasks.length
   const checks = recap.checks.length
@@ -77,7 +74,6 @@ function recapCard(room, call) {
     tiles.length > 0
       ? h('div', { class: 'recap-card__tiles' }, ...tiles)
       : h('p', { class: 'recap-card__none' }, t('Nothing was marked in this call'))
-  // The AI's suggestions on this computer that wait for a click; what the room has already isn't
   const known = {
     marks: recap.decisions.map((item) => ({ kind: 'decision', text: item.text })),
     tasks: recap.tasks
@@ -160,7 +156,6 @@ function recapCard(room, call) {
     button.addEventListener('click', safely(run))
     return button
   }
-  // a decision or a task at its moment of the call, when the room knows it; else the notes
   const momentOf = (id, ms) =>
     Number.isFinite(ms) && ms >= 0
       ? toNotes({ tab: 'transcript', at: ms, mark: id })
@@ -260,9 +255,8 @@ function recapCard(room, call) {
   )
 }
 
-const RECAP_ROWS = 4 // lines of each list the card shows; the rest is in the call's notes
+const RECAP_ROWS = 4
 
-// Nothing while nobody approved the minutes (never "approved by nobody")
 function approvedLine(room, call) {
   const approved = callApprovals(room.id, call.id)
   if (!approved || approved.by.length === 0) return null
@@ -300,7 +294,6 @@ function list(names) {
   }
 }
 
-// What "Schedule the next one" starts from: the same meeting a week later, with who came
 function nextSeed(room, call) {
   const recap = call.recap
   const data = recap.meetingId ? scheduledMeeting(room.id, recap.meetingId) : null
@@ -320,7 +313,6 @@ function nextSeed(room, call) {
   }
 }
 
-// What a call's notes are now: minutes ready, being written here, or only the transcript
 function callChip(call) {
   const state = writing.get(call.id)
   const after = afterCall.stateOf(call.id)?.step
@@ -339,7 +331,6 @@ function callChip(call) {
           : h('span', { class: 'call-card__chip' }, t('Notes'))
 }
 
-// A call that left no recap, or whose recap is still coming
 function callCard(room, call) {
   const minutes = call.minutes
   const names = call.people.map((key) => nameOf(room, key))

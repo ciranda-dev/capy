@@ -1,14 +1,10 @@
-// the splash never waits for ever. A worker that says it couldn't start ('boot-failed') turns it
-// into a still "Capy couldn't start" card, with what happened, the worker's own words (redacted by
-// it), Show the log, Copy diagnostics and Try again; a worker that answers after all takes the card
-// away. The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const ME = 'a'.repeat(64)
 
 test('should show "Capy couldn’t start" when the worker says so', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -49,7 +45,6 @@ test('should show "Capy couldn’t start" when the worker says so', { skip: isBa
   await app.settle(5)
   t.alike(asked, ['log'], 'Show the log asks main for the folder')
 
-  // The worker answered after all: the card goes, the app opens
   app.frame({
     type: 'identity',
     state: 'ready',

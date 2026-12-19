@@ -1,10 +1,3 @@
-// Find a time: ana opens Schedule a meeting, picks Propose times and proposes two times for "Design
-// review" in her own zone; the room shows the proposal's card on both apps (not a meeting: nothing
-// in the calendar). Bruno marks the first Yes and the second If needed (his answers go once both
-// are marked); ana marks hers; both see the tally and who answered. Bruno has no Pick. Ana picks
-// the first time from Pick a time, after a confirm: the worker writes the usual meeting under the
-// proposal's id, both cards say it was picked, the meeting is in Upcoming, and a late answer is
-// refused.
 const ROOM = (h) => `Find a time ${h.tag}`
 const TITLE = 'Design review'
 const WORKER = '/workers/main.js'
@@ -29,7 +22,6 @@ module.exports = {
         'bruno in the members list'
       )
 
-      // Schedule a meeting → Propose times: two times, two and three days out, at 14:00
       await h.header('Schedule a meeting')
       await h.clickSelector('.sched-dialog .sched-mode .seg__item:nth-child(2)')
       await h.expect(
@@ -60,7 +52,6 @@ module.exports = {
         'a proposal is no meeting yet'
       )
 
-      // Ana marks hers, then waits for bruno's
       await h.clickSelector(`${CARD} .proposal__level[data-slot="0"][data-level="2"]`)
       await h.clickSelector(`${CARD} .proposal__level[data-slot="1"][data-level="0"]`)
       await h.untilFile('b-answered', 300000)
@@ -73,7 +64,6 @@ module.exports = {
         { args: [CARD], ms: 120000 }
       )
 
-      // Pick the first time, after the confirm
       await h.clickSelector(`${CARD} .proposal__pick`)
       await h.clickSelector('.menu .menu__item')
       await h.expect(

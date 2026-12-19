@@ -1,9 +1,3 @@
-// Chapters in a call's transcript: the AI on this computer gives each stretch of the call a
-// title (js/ai.js → workers/qvac.js), and a click on one jumps to its moment. They are made
-// after the call by themselves when a model is here (js/after-call.js), or when the person
-// asks, from the transcript they have, with the model they picked, and they are kept on this
-// device only: they are not a record of the room and nobody else gets them. A chapter is the
-// model's, drawn apart from the lines people said, under a mark that says so, and as text only.
 import * as ai from '../../ai.js'
 import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
@@ -20,19 +14,15 @@ function el(tag, className, text) {
   return element
 }
 
-// nameOf(roomId, key) → the name people see; space(roomId) → '<identity key>/<room id>' or null;
-// onChange(callId) → something of a call's chapters changed
 export function createChapters({ nameOf, space, onChange: changed }) {
-  // (the call's redraw failing is the call's to report, not a reason to leave a job half done)
   const onChange = (callId) => attempt(() => changed(callId))
 
-  // call id -> { phase, list, model, current, error, percentage, job, looked }
   const calls = new Map()
 
   const stateOf = (callId) => {
     if (!calls.has(callId)) {
       calls.set(callId, {
-        phase: 'idle', // idle, loading, writing, done, error, no-model
+        phase: 'idle',
         list: [],
         model: '',
         current: true,
@@ -45,14 +35,12 @@ export function createChapters({ nameOf, space, onChange: changed }) {
     return calls.get(callId)
   }
 
-  // Peers' lines: one that isn't a line with text is left out
   const spokenOf = (notes) =>
     listOf(notes?.segments).filter(
       (segment) =>
         segment && typeof segment === 'object' && typeof segment.text === 'string' && segment.text
     )
 
-  // What the model gave back: only chapters with a time and a title, as plain values
   const cleanOf = (chapters) =>
     listOf(chapters)
       .filter((chapter) => chapter && typeof chapter === 'object')
@@ -69,7 +57,6 @@ export function createChapters({ nameOf, space, onChange: changed }) {
       text: segment.text
     }))
 
-  // What this device kept of a call's chapters, read once for the transcript as it is now
   function ensure(roomId, callId, notes) {
     attempt(() => lookAt(roomId, callId, notes))
   }
@@ -100,12 +87,10 @@ export function createChapters({ nameOf, space, onChange: changed }) {
       )
       .catch((err) => {
         if (state.job === job) state.job = null
-        // (a look that found nothing kept is quiet; a failure is not)
         if (!err?.noModel && !err?.cancelled) report(err)
       })
   }
 
-  // Writes them (again): the model reads the transcript and titles each stretch
   async function make(roomId, callId, notes, redo) {
     const state = stateOf(callId)
     const where = space(roomId)
@@ -134,12 +119,10 @@ export function createChapters({ nameOf, space, onChange: changed }) {
         current: true
       })
     } catch (err) {
-      // (a job that was replaced meanwhile is not this one's to say)
       if (job && state.job !== job) return
       if (err?.noModel) state.phase = 'no-model'
       else if (err?.cancelled) state.phase = state.list.length > 0 ? 'done' : 'idle'
       else {
-        // The AI that stopped answering rejects here too: the card says so, with Try again
         report(err)
         state.phase = 'error'
         state.error = textOf(err?.message, 300)
@@ -152,7 +135,6 @@ export function createChapters({ nameOf, space, onChange: changed }) {
 
   const chaptersOf = (callId) => calls.get(callId)?.list || []
 
-  // The card above the transcript: the chapters to jump from, or the button that writes them
   function card(roomId, callId, notes, on) {
     try {
       return drawCard(roomId, callId, notes, on)
@@ -162,8 +144,6 @@ export function createChapters({ nameOf, space, onChange: changed }) {
     }
   }
 
-  // writing: this computer's own run after the call (js/after-call.js), its row: { state,
-  // done?, total? }; while it waits or runs the card says so, with the parts it counted
   function drawCard(roomId, callId, notes, { jump, writing = null }) {
     const state = stateOf(callId)
     const box = el('section', 'notes-chapters')
@@ -281,9 +261,6 @@ export function createChapters({ nameOf, space, onChange: changed }) {
     return box
   }
 
-  // The chapters this computer writes by itself after the call: waiting their turn, or written
-  // part by part, the bar filling with the parts the worker counted and claiming no share when
-  // there is nothing to count (one part)
   function afterLine(row) {
     const line = el('div', 'notes-chapters__after')
     const counted =
@@ -316,7 +293,6 @@ export function createChapters({ nameOf, space, onChange: changed }) {
     return line
   }
 
-  // A chapter among the transcript's lines, at its moment
   function heading(chapter) {
     try {
       return drawHeading(chapter)
@@ -340,8 +316,6 @@ export function createChapters({ nameOf, space, onChange: changed }) {
     return item
   }
 
-  // The chapters were written apart from this view (after the call, js/after-call.js): what this
-  // device kept is read again the next time the transcript shows
   function reload(callId) {
     const state = calls.get(callId)
     if (!state || state.phase === 'writing') return

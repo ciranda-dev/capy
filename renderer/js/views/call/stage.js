@@ -1,4 +1,3 @@
-// The stage's layout: the grid, the pinned tile with its strip, the canvas, and their pages
 import * as bus from '../../bus.js'
 import { avatar } from '../../ui/avatar.js'
 import { icon } from '../../ui/icons.js'
@@ -16,40 +15,35 @@ import { waiting, members, rangOut, rooms, calls } from './people.js'
 import { startTiles, tile, drawnCameras } from './tiles.js'
 import { stageView, keepView, endFullScreen, applyZoom } from './zoom-tools.js'
 
-export let layout = { main: null, beside: null, strip: [], expanded: false, under: false } // as last drawn
-const shapes = new Map() // a shared screen's tile id → { w, h } of its last frame
-// once a big call's stage pages, the window takes only the cameras of the tiles it shows
-export const stagePages = createPages() // the grid's
-export const stripPages = createPages() // the strip's, beside a pinned tile or the canvas
-let stageSize = 0 // tiles a page held (of the grid, or of the strip), as last drawn
-let stageKind = 'grid' // which of the two
-let paged = false // the stage had more tiles than a page holds, as last drawn
-let takenCameras = null // whose camera it takes, as last said (null: everyone's)
-let viewSaid = null // what it last said it takes
+export let layout = { main: null, beside: null, strip: [], expanded: false, under: false }
+const shapes = new Map()
+export const stagePages = createPages()
+export const stripPages = createPages()
+let stageSize = 0
+let stageKind = 'grid'
+let paged = false
+let takenCameras = null
+let viewSaid = null
 
 const TILE_RATIO = 1.6
 const TILE_GAP = 20
-let stageBox = null // the grid's content box, { width, height }, as last measured
+let stageBox = null
 let stageColumns = 0
 const stageWatch = new window.ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect
   if (!width || !height) return
   stageBox = { width, height }
-  // the strip under a shared screen or beside it, as this stage size gives it more room
   if (layout.main && layout.main !== 'canvas' && wantUnder() !== layout.under) {
     scheduleRender()
     return
   }
   const count = entry.target.querySelectorAll('.call__rows > .call__tile').length
   if (count > 1 && columnsFor(count, stageBox) !== stageColumns) scheduleRender()
-  // a page holds more or fewer tiles now, and the stage has more than one holds
   else if (paged && fitsNow() !== stageSize) scheduleRender()
 })
-// as call-stage.css sizes the strip's tiles
 const STRIP = { width: 220, height: 168 }
 const STRIP_NARROW = { width: 160, height: 132 }
 
-// What went takes its own choices and shape with it
 export function layoutStage(list) {
   const ids = list.map((item) => item.id)
   for (const id of shapes.keys()) if (!ids.includes(id)) shapes.delete(id)
@@ -63,7 +57,6 @@ export function layoutStage(list) {
     canvas: canvasOpen && !!canvas
   })
   layout.under = wantUnder(wasUnder)
-  // the thing that was full screen went (it stopped, or you minimized it): full screen ends
   if (wasFull && !layout.expanded) endFullScreen()
   root.classList.toggle('is-expanded', layout.expanded)
 }
@@ -75,29 +68,24 @@ export function drawStage(list) {
   return layout.main ? pinnedStage(list) : gridStage(list)
 }
 
-// The stage's tiles in balanced rows, each 16:10 and the largest that fits: never one tile alone on
-// the last row when another layout is about as big (3 → 3, 4 → 2×2, 5 → 3 + 2), at most four
 function columnsFor(n, box = null, max = 4) {
   if (n <= 1) return 1
   const layouts = []
   for (let c = 1; c <= Math.min(n, max); c++) {
     const rows = Math.ceil(n / c)
-    const last = n - (rows - 1) * c // tiles on the last row
+    const last = n - (rows - 1) * c
     const size = box
       ? Math.min(
           (box.width - (c - 1) * TILE_GAP) / c,
           ((box.height - (rows - 1) * TILE_GAP) / rows) * TILE_RATIO
         )
-      : -(c * rows - n) - (rows > c ? rows - c : (c - rows) / 10) // fewest empty, then wide
-    // a lone tile on the last row, or three or more stacked one per row (lone tiles, each)
+      : -(c * rows - n) - (rows > c ? rows - c : (c - rows) / 10)
     const alone = (c > 1 && rows > 1 && last === 1) || (c === 1 && n > 2)
     layouts.push({ c, size, empty: c * rows - n, alone })
   }
   const top = Math.max(...layouts.map((layout) => layout.size))
-  // a layout without a lone tile, if its tiles are no more than 25% smaller than the biggest
   const fair = layouts.filter((layout) => !layout.alone && (box ? layout.size >= top * 0.75 : true))
   const pool = fair.length ? fair : layouts
-  // the biggest tile; within 8% of it, the fewer empty cells and then the wider row
   const biggest = Math.max(...pool.map((layout) => layout.size))
   const near = box ? biggest * 0.08 : 0
   let best = null
@@ -119,7 +107,6 @@ function gridStage(all) {
   grid.style.setProperty('--call-rows', String(Math.max(1, Math.ceil(list.length / columns))))
   stageWatch.disconnect()
   stageWatch.observe(grid)
-  // the rows: as wide as their columns of tiles, so a row holds that many and no more
   const rows = el('div', 'call__rows')
   for (const item of list) rows.append(tile(item, 'grid'))
   grid.append(rows)
@@ -131,7 +118,6 @@ function gridStage(all) {
   return grid
 }
 
-// A leave and a dropped connection look the same here
 function aloneNote() {
   const note = el('div', 'call__alone')
   if (breakoutOf(roomId)) {
@@ -164,7 +150,6 @@ function aloneNote() {
         : t('Calling the room…')
     )
   )
-  // whoever is connected and online sees the call; whether it rings there is theirs
   if (online.length === 0) {
     note.append(
       el(
@@ -198,7 +183,6 @@ function aloneNote() {
   return note
 }
 
-// A shared screen or PDF can go beside the canvas, the two halves of the main place
 function canvasStage(list) {
   const stage = el(
     'div',
@@ -218,7 +202,6 @@ function canvasStage(list) {
   return stage
 }
 
-// The pinned tile fills the main place, everyone else in the strip
 function pinnedStage(list) {
   const stage = el(
     'div',
@@ -245,7 +228,6 @@ function pinnedStage(list) {
 }
 
 function stripOf(strip, items) {
-  // a row under the main tile holds as many as fit across the stage
   stageKind = layout.under ? 'row' : 'strip'
   stageSize = layout.under
     ? perStrip(stageBox?.width, stripSize().width)
@@ -265,7 +247,6 @@ function watchStage(stage) {
   stageWatch.observe(stage)
 }
 
-// Yours on every page; the list also says the page and how many there are
 function pageOf(pages, items, size) {
   const fixed = items.filter((item) => item.kind === 'person' && item.person.me)
   const rest = items.filter((item) => !fixed.includes(item))
@@ -318,8 +299,6 @@ function pager(pages, { page, pages: count }) {
   return bar
 }
 
-// While the stage pages, only the cameras of the tiles it drew; never the screens you folded. A
-// camera no longer taken has its decoder closed, and starts at a keyframe when it comes again
 export function syncView() {
   if (!roomId) return
   const folded = foldedGuests(shelf)
@@ -352,7 +331,6 @@ export function resetView() {
   viewSaid = null
 }
 
-// On the main place the tile follows its picture's shape; moving the strip under it is a redraw
 export function noteShape(id, w, h) {
   if (!(w > 0 && h > 0)) return
   const was = shapes.get(id)
@@ -367,7 +345,7 @@ export function noteShape(id, w, h) {
   const card = root.querySelector(`.call__tile--main[data-tile="${window.CSS.escape(id)}"]`)
   if (!card) return
   setShape(card, id)
-  applyZoom(id) // the box changed: the fit with it, and a zoom's pan stays inside
+  applyZoom(id)
 }
 
 export function setShape(card, id) {
@@ -378,7 +356,6 @@ export function setShape(card, id) {
   card.classList.add('has-shape')
 }
 
-// `under` is the arrangement in use, for stripUnder's hysteresis
 function wantUnder(under = layout.under) {
   if (!layout.main || layout.main === 'canvas' || layout.beside || layout.expanded) return false
   return stripUnder({ shape: shapes.get(layout.main), box: stageBox, strip: stripSize(), under })

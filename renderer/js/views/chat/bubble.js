@@ -1,4 +1,3 @@
-// A message's bubble and the group it sits in, as the room's list and a thread draw them
 import { icon } from '../../ui/icons.js'
 import { veil } from '../../ui/veil.js'
 import { t } from '../../i18n.js'
@@ -58,7 +57,6 @@ export function groupFor(message) {
   return { element, stack, meta }
 }
 
-// Beside a thread a reply doesn't quote the first message, which is on top of the panel
 export function bubble(message, options) {
   try {
     return drawBubble(message, options)
@@ -92,7 +90,6 @@ function drawBubble(message, { inThread = false } = {}) {
   }
   if (message.mentionsMe) element.classList.add('bubble--mention')
   const art = message.sticker ? stickerArt(message.sticker) : null
-  // A sticker this app doesn't have shows its word
   if (message.deleted || message.locked || message.refused) {
     goneBubble(element, message)
   } else if (art) {
@@ -107,7 +104,6 @@ function drawBubble(message, { inThread = false } = {}) {
       )
     )
   } else if ((message.voice || message.clip) && message.removedHere) {
-    // freed up on this device: no player, which would fetch it, until Download again
     element.classList.add(message.voice ? 'bubble--voice' : 'bubble--clip')
     element.append(removedNote(room.id, message))
   } else if (message.voice) {
@@ -128,7 +124,6 @@ function drawBubble(message, { inThread = false } = {}) {
     markCode(element)
   }
   if (message.preview && !message.deleted && !message.locked && !art) {
-    // a card that can't be drawn leaves the message without it, never the message gone
     try {
       const card = linkCard(message.preview, { open: !room.secure })
       element.classList.add('bubble--link')
@@ -148,7 +143,6 @@ function drawBubble(message, { inThread = false } = {}) {
     element.classList.add('bubble--translated')
     element.append(translated)
   }
-  // What people write reads in its own direction, whatever the app's
   if (
     message.text &&
     !message.deleted &&
@@ -156,7 +150,7 @@ function drawBubble(message, { inThread = false } = {}) {
     !art &&
     !message.voice &&
     !message.clip &&
-    !isPoll(message) // its question and options take their own direction
+    !isPoll(message)
   ) {
     element.setAttribute('dir', 'auto')
   }
@@ -170,7 +164,6 @@ function drawBubble(message, { inThread = false } = {}) {
       )
     )
   }
-  // Theirs say Edited after the time, yours under the group (metaOf, editedInline)
   const edited = isEdited(message)
   if (edited && message.mine) element.append(editedNote())
   if (!message.mine) {
@@ -208,7 +201,6 @@ function isEdited(message) {
   return !!message.edited && !message.deleted && !message.locked && !message.refused
 }
 
-// "Edited Today, 14:05": the last edit's time
 function editedTitle(message) {
   const at = message.edited?.at
   return Number.isFinite(at)
@@ -216,12 +208,10 @@ function editedTitle(message) {
     : t('Edited')
 }
 
-// What a screen reader hears at the end of an edited message
 function editedNote() {
   return h('span', { class: 'visually-hidden' }, t(', edited'))
 }
 
-// Under your group, after its last message's time: "14:02 · Edited"
 export function editedMeta(message) {
   if (!isEdited(message)) return []
   return [
@@ -233,7 +223,6 @@ export function editedMeta(message) {
   ]
 }
 
-// Your edited message with more of yours under it in the same group says it in its bubble
 export function editedInline(element, message) {
   if (!element || !isEdited(message) || element.querySelector('.bubble__edited')) return
   element.append(
@@ -249,12 +238,10 @@ export function editedInline(element, message) {
   )
 }
 
-// Links open and code blocks copy, but never a secure room's
 function textOfBubble(message) {
   return messageText(message, undefined, { links: !room.secure, copy: !room.secure })
 }
 
-// A bubble that holds a code block takes its column's width
 function markCode(element) {
   if (element.querySelector('.code-block')) element.classList.add('bubble--code')
 }
@@ -265,7 +252,6 @@ function goneBubble(element, message) {
     element.append(h('span', { class: 'bubble__gone' }, icon('trash'), t('Message deleted')))
     return
   }
-  // A sealed message longer than a message can be, which no honest Capy sends
   if (message.refused) {
     element.append(
       h(

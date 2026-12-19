@@ -1,16 +1,3 @@
-// The first run goes into Capy first, and what keeps the
-// account safe comes after, as one quiet card in the sidebar's card slot (where the update card,
-// the AppImage card and the reach card go), never a modal, a toast or anything over the messages:
-// - Save your 24 words, the first time this identity has a room here (made or joined; a message
-//   is sent in one), or "Checked your paper?" once Settings showed them and three weren't checked.
-//   Later brings it back in 7 days, then every 30, and at once when a second device is added
-// - Lock Capy when it opens, where no lock is set; then Add a device, on the device that keeps the
-//   words while the account has one. Each once the card before is settled and 3 days after the
-//   first run; Later brings it back in 30 days
-// Each has Don't remind me. The rules and where each stands are js/reminders.js's, kept on this
-// device per identity; nothing here carries a word, and nothing goes to the worker or a peer. It
-// waits while another card holds the slot, the tour runs, a call is on or rings, or a secure room
-// is on screen; the collapsed rail shows nothing of it (it isn't urgent)
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import * as router from '../../router.js'
@@ -27,17 +14,15 @@ import { rooms } from './state.js'
 import { h } from './dom.js'
 
 const bridge = window.bridge
-const AGAIN_MS = 30000 // a Later's end, a call that ended: looked at again this often
+const AGAIN_MS = 30000
 
-// others: the cards that hold the slot before this one (the update, the AppImage, the reach card,
-// the ask cards); while one shows, this one waits
 export function mountNudges({ others = [], now = Date.now } = {}) {
   const card = h('div', { class: 'side__update side__update--nudge', role: 'region' })
   card.hidden = true
-  let shown = null // the card drawn: 'save' | 'check' | 'lock' | 'device'
+  let shown = null
   let call = false
   let touring = false
-  let lock = null // { set, touch } once main says
+  let lock = null
   let devicesAsked = false
 
   function slotTaken() {
@@ -61,7 +46,7 @@ export function mountNudges({ others = [], now = Date.now } = {}) {
             shown: Boolean(reminders.shownAt(me.key)),
             linked: me.words === false,
             hasRoom: hasRoom(),
-            lockSet: lock ? lock.set : true, // nothing about the lock until main says
+            lockSet: lock ? lock.set : true,
             devices: Array.isArray(getDevices()) ? getDevices().length : null
           })
         : null
@@ -88,7 +73,6 @@ export function mountNudges({ others = [], now = Date.now } = {}) {
     )
   }
 
-  // Whether a lock is set here (a PIN, or Touch ID picked), and whether Touch ID can be asked
   let asking = false
   async function askLock() {
     if (asking) return
@@ -196,7 +180,6 @@ export function mountNudges({ others = [], now = Date.now } = {}) {
     card.hidden = false
   }
 
-  // Looked at again whenever what it waits on may have changed
   const again = () => setTimeout(() => attempt(check, null), 0)
   for (const type of ['rooms', 'identity']) bus.on(type, again)
   onMe(again)
@@ -220,15 +203,13 @@ export function mountNudges({ others = [], now = Date.now } = {}) {
   events.on('secure-state', again)
   router.onView(again)
   for (const key of ['nudges', 'backupChecked', 'wordsShown']) settings.onChange(key, again)
-  // A lock picked or a PIN set in Settings: asked again
   settings.onChange('lock', () => {
     lock = null
     again()
   })
   router.onView((name) => {
-    if (name === 'main' && lock) lock = null // back from Settings, where a lock may have been set
+    if (name === 'main' && lock) lock = null
   })
-  // The other cards come and go: this one waits for them, and never stacks with them
   if (typeof MutationObserver === 'function') {
     const watch = new MutationObserver(again)
     const what = { attributes: true, attributeFilter: ['hidden'], childList: true }

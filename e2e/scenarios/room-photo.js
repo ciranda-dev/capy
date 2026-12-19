@@ -1,9 +1,3 @@
-// A room's picture, with the test release's stylesheet on (simple: true), as people get it. Ana
-// owns the room; Bruno and Cris joined. Cris, a plain member, finds no picture in the room's menu.
-// Ana's has Set a picture: the system's file dialog (DevTools intercepts it and picks a photo, as a
-// person would), a preview, Save; her sidebar and header show the picture, a small WebP, and so do
-// Bruno's and Cris's, with a line in the history saying Ana changed it. Ana makes Bruno an admin:
-// his menu has Change picture, and the picture he picks reaches the others too
 const ROOM = (h) => `Picture ${h.tag}`
 const ROW = '#sidebar button.room-row'
 const pair = require('../lib/pair')
@@ -29,9 +23,8 @@ module.exports = {
       )
       await h.untilFile('c-checked', 240000)
 
-      // The room's letter, then Set a picture from its menu
       h.check(!(await h.js(hasPicture, ROW)), 'the room shows its letter at first')
-      await zoomRoom(h, null) // its letter opens big, as a person's does
+      await zoomRoom(h, null)
       await choosePicture(h, 'Set a picture', h.fixtures.file('jpeg'))
       await h.expect(
         () =>
@@ -62,7 +55,6 @@ module.exports = {
       await zoomRoom(h, photo)
       h.signal('pictured', photo)
 
-      // Bruno, an admin, may change it
       await openCard(h, `Bruno ${h.tag}`)
       await h.click('Change role', { within: 'dialog.trust-modal--person[open]' })
       await h.click('Make admin', {
@@ -88,9 +80,8 @@ module.exports = {
       await h.joinRoom(await h.untilFile('invite', 240000), ROOM(h))
       const photo = await h.untilFile('pictured', 240000)
       await seesPicture(h, photo, `Ana ${h.tag}`)
-      await zoomRoom(h, photo) // a member sees it big too
+      await zoomRoom(h, photo)
 
-      // Made an admin: his menu has Change picture, and what he picks is the room's picture
       await h.untilFile('admin', 240000)
       await h.waitMessage(
         'members',
@@ -115,7 +106,6 @@ module.exports = {
     async c(h) {
       await h.signUp(`Cris ${h.tag}`, { look: 3 })
       await h.joinRoom(await h.untilFile('invite', 240000), ROOM(h))
-      // a plain member's menu has no picture (once the members list says who's who)
       await h.waitMessage(
         'members',
         (m) => m.members.some((member) => member.me) && m.members.some((x) => x.owner),
@@ -154,7 +144,6 @@ async function roomIdOf(h) {
   return message.rooms.find((room) => room.name === ROOM(h)).id
 }
 
-// The room's right-click menu in the sidebar
 async function openRoomMenu(h, name) {
   await h.until(
     (want) => {
@@ -177,8 +166,6 @@ async function openRoomMenu(h, name) {
   )
 }
 
-// The room's menu, then `label`: the file dialog it opens is DevTools' to answer
-// (Page.setInterceptFileChooserDialog), which picks `file` as a person would
 async function choosePicture(h, label, file) {
   const dbg = h.win.webContents.debugger
   if (!dbg.isAttached()) dbg.attach('1.3')
@@ -195,7 +182,6 @@ async function choosePicture(h, label, file) {
   await h.until(() => !document.querySelector('.modal-dialog'), 'no dialog open')
   await h.until(
     (want, item) => {
-      // (a menu without it yet, before the members list came, goes as the next one opens)
       const row = [...document.querySelectorAll('#sidebar button.room-row')].find(
         (el) => el.querySelector('.room-row__name')?.textContent.trim() === want
       )
@@ -228,7 +214,6 @@ async function choosePicture(h, label, file) {
   await dbg.sendCommand('Page.setInterceptFileChooserDialog', { enabled: false })
 }
 
-// Opens the members panel and someone's card
 async function openCard(h, name) {
   await h.until(() => !document.querySelector('dialog.trust-modal'), 'no card open')
   await h.js(() => {
@@ -257,12 +242,10 @@ async function openCard(h, name) {
   )
 }
 
-// In the page: whether an element's avatar shows a picture
 function hasPicture(selector) {
   return !!document.querySelector(selector + ' .avatar img.avatar__photo')
 }
 
-// The picture in the sidebar's row and the header, and the history's line saying who changed it
 async function seesPicture(h, photo, by) {
   await h.expect(
     (name, url) =>
@@ -290,9 +273,6 @@ async function seesPicture(h, photo, by) {
   )
 }
 
-// A click on the header's picture (a real mouse) opens it big, with the room's name under it and
-// nothing to save; Escape closes it and the focus is back on the picture; Enter opens it again.
-// photo null: the room's letter, an SVG
 async function zoomRoom(h, photo) {
   const name = ROOM(h)
   const before = await h.js((sel) => {

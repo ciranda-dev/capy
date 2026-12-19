@@ -1,53 +1,13 @@
-// An AppImage that needs no libfuse2. pear-electron-forge-maker-appimage builds the AppImage with
-// app-builder, which writes the type-2 runtime of electron-builder-binaries' appimage-12.0.1 in
-// front of the squashfs: that runtime dlopen()s libfuse.so.2, which Ubuntu 22.04 and later don't
-// install. Neither the maker nor app-builder has an option for another runtime, so
-// forge.config.js's postMake hands each AppImage the maker made to this file, which puts the
-// AppImage project's own static runtime (github.com/AppImage/type2-runtime) in place of the old one
-// and leaves the squashfs after it byte for byte as it was.
-//
-// An AppImage is an ELF runtime with the squashfs right after its last byte: the runtime finds its
-// payload at its own ELF size, so the squashfs needs no change when the runtime does (the mount
-// passes offset=<ELF size>). The static runtime links libfuse 3 into itself and still mounts with
-// the setuid fusermount the desktop has; it reads gzip and zstd squashfs, and app-builder's
-// mksquashfs writes gzip.
-//
-// The runtime is a release file of AppImage/type2-runtime, downloaded with curl while making (as
-// scripts/lgpl-sources.js fetches its sources) and checked against its SHA-256. The pins are the
-// `appimage-runtime` entry of scripts/notices/fixed.json, where the notices list it with what it
-// carries.
-//
-// The same app-builder step also copies six old libraries (libXss, libXtst, libgconf-2, libnotify,
-// libappindicator, libindicator) from its lib/x64 folder into usr/lib of every x64 AppImage, and
-// neither the maker nor app-builder can leave them out. Capy needs none of them: its tray is a
-// StatusNotifierItem over D-Bus (never an AppIndicator, and these are GTK 2 builds besides),
-// nothing it ships names GConf, XScreenSaver or XTest, and its notifications dlopen()
-// libnotify.so.4, which every desktop has (this 2014 copy took over the desktop's own; where none
-// is, Electron turns notifications off and nothing else changes). So they go, and libindicator's
-// GPL with them: the squashfs is unpacked, the six and the usr/lib they leave empty removed, and it
-// is packed again as app-builder packs it (gzip, 128 KiB blocks, every file root's, no xattrs, no
-// fragments) behind the runtime. A file in usr/lib that isn't one of the six stops the build
-// instead of shipping unread. It needs squashfs-tools (4.5 or later: unsquashfs's -offset) on the
-// PATH, which the Linux CI jobs install.
-//
-//   node scripts/appimage-runtime.js <file.AppImage> <x64|arm64>   swaps the runtime of one and
-//     takes app-builder's libraries out of it
-//   node scripts/appimage-runtime.js --check <file.AppImage> <x64|arm64>   says whether it has the
-//     static runtime and none of those libraries
-//   node scripts/appimage-runtime.js --fetch <x64|arm64>   downloads and checks the runtime only
+// the maker's AppImage runtime dlopen()s libfuse.so.2, which Ubuntu 22.04 and later don't install
 
-// fixed.json's entry: { version, downloads: { x64, arm64 } }, each { url, size, sha256 }
 function pinned() {
   const entry = require('./notices/fixed.json').linux.find((one) => one.id === 'appimage-runtime')
   return { version: entry.version, files: entry.downloads }
 }
 
-const SQUASHFS = [0x68, 0x73, 0x71, 0x73] // "hsqs", a little-endian squashfs superblock's magic
-const TYPE2 = [0x41, 0x49, 0x02] // "AI\x02" at offset 8: a type-2 AppImage runtime
+const SQUASHFS = [0x68, 0x73, 0x71, 0x73]
+const TYPE2 = [0x41, 0x49, 0x02]
 
-// The size of the ELF at the start of `bytes`, as the runtime itself works it out (runtime.c,
-// appimage_get_elf_size): the end of the section header table or of the last section, whichever is
-// later. Only a 64-bit little-endian ELF, which x86_64's and aarch64's are
 function elfSize(bytes) {
   if (bytes.length < 64 || bytes[0] !== 0x7f || bytes[1] !== 0x45 || bytes[2] !== 0x4c) {
     throw new Error('not an ELF file')
@@ -72,9 +32,6 @@ function startsWith(bytes, at, magic) {
   return magic.every((byte, i) => bytes[at + i] === byte)
 }
 
-// Where the squashfs of an AppImage starts, from the file's first bytes (`head`, which holds the
-// whole runtime: under a megabyte), checking that `runtime` can take the old one's place. Throws
-// when either isn't what it should be
 function payloadAt(head, runtime) {
   const old = elfSize(head)
   if (!startsWith(head, old, SQUASHFS)) {
@@ -89,8 +46,6 @@ function payloadAt(head, runtime) {
   return old
 }
 
-// The AppImage `appimage` with `runtime` in place of the runtime it has: the runtime's bytes, then
-// every byte of the old file from its squashfs on
 function swap(appimage, runtime) {
   const old = payloadAt(appimage, runtime)
   const out = new Uint8Array(runtime.length + appimage.length - old)
@@ -99,14 +54,12 @@ function swap(appimage, runtime) {
   return out
 }
 
-// Whether `appimage` already starts with `runtime` and has its squashfs right after it
 function has(appimage, runtime) {
   if (appimage.length <= runtime.length) return false
   for (let i = 0; i < runtime.length; i++) if (appimage[i] !== runtime[i]) return false
   return startsWith(appimage, runtime.length, SQUASHFS)
 }
 
-// app-builder's lib/x64, which it copies into usr/lib of the AppImage (the list above)
 const LIBRARY_DIR = 'usr/lib'
 const LIBRARIES = [
   'libXss.so.1',
@@ -117,11 +70,6 @@ const LIBRARIES = [
   'libnotify.so.4'
 ]
 
-// The entries of a squashfs from `unsquashfs -lls` (with "squashfs-root" as the prefix it lists
-// under): each one's path inside it, whether it's a directory, and a key that is the same for the
-// same entry packed again (its type and mode, a file's size and time, a link's target; not a
-// directory's size or time, which a removed child changes, nor a link's mode, which Linux keeps
-// at 777 and a Mac at its umask's)
 function entriesOf(listing) {
   const entries = []
   for (const line of String(listing).split('\n')) {
@@ -129,7 +77,7 @@ function entriesOf(listing) {
     const m = /^([-dl][-rwxsStT]{9})\s+\S+\s+(\d+)\s+(\S+ \S+)\s+squashfs-root(\/.*)?$/.exec(line)
     if (!m) throw new Error(`unsquashfs listed an entry this build can't read: ${line}`)
     const [, mode, size, time, rest = ''] = m
-    if (rest === '') continue // the root itself
+    if (rest === '') continue
     const type = mode[0]
     const path = type === 'l' ? rest.slice(1).replace(/ -> .*$/, '') : rest.slice(1)
     const key =
@@ -139,9 +87,6 @@ function entriesOf(listing) {
   return entries
 }
 
-// What to take out of a squashfs with these entries: app-builder's six libraries in usr/lib, and
-// usr/lib once nothing else is in it. Anything else in usr/lib throws: a library this build hasn't
-// read the license of and decided on never ships by default
 function strip(entries) {
   const prefix = LIBRARY_DIR + '/'
   const inside = entries.filter((one) => one.path.startsWith(prefix))
@@ -160,14 +105,10 @@ function strip(entries) {
   return { files, dirs: dirs ? [LIBRARY_DIR] : [] }
 }
 
-// ---- The build's side: Node only (forge.config.js, CI), never the app or Bare
-
 function sha256(bytes) {
   return require('crypto').createHash('sha256').update(bytes).digest('hex')
 }
 
-// The runtime for `arch`, from the cache folder or downloaded, and always checked. `options.download`
-// (url, file) puts the file there, curl by default
 async function runtimeFor(arch, options = {}) {
   const { version, files } = pinned()
   const want = files[arch]
@@ -217,7 +158,7 @@ function defaultCache() {
   return path.join(base, 'capy-build', 'appimage-runtime')
 }
 
-const HEAD = 4 * 1024 * 1024 // more than any runtime: where the old one ends and the squashfs starts
+const HEAD = 4 * 1024 * 1024
 
 function readHead(fs, file) {
   const fd = fs.openSync(file, 'r')
@@ -230,10 +171,6 @@ function readHead(fs, file) {
   }
 }
 
-// The AppImage at `file` with the static runtime, written in place: a new file (the runtime, then
-// the old file's bytes from its squashfs on, streamed) renamed over the old one, executable as the
-// maker left it
-// (`options.runtime`: the runtime's bytes, already checked, in place of runtimeFor's)
 async function useStaticRuntime(file, arch, options = {}) {
   const fs = require('fs')
   const { pipeline } = require('stream/promises')
@@ -260,14 +197,12 @@ async function useStaticRuntime(file, arch, options = {}) {
   }
 }
 
-// Whether the AppImage at `file` starts with the static runtime, its squashfs right after it
 async function check(file, arch, options = {}) {
   const fs = require('fs')
   const runtime = options.runtime || (await runtimeFor(arch, options))
   return has(readHead(fs, file), runtime)
 }
 
-// Where the squashfs of the AppImage at `file` starts: its runtime's ELF end, checked
 function squashfsAt(fs, file) {
   const head = readHead(fs, file)
   const at = elfSize(head)
@@ -277,8 +212,6 @@ function squashfsAt(fs, file) {
   return { head: head.subarray(0, at), at }
 }
 
-// squashfs-tools, run with `args`; its output when `out`. Says which package to install when the
-// tool isn't there
 function squashfs(tool, args, { out = false } = {}) {
   try {
     return require('child_process').execFileSync(tool, args, {
@@ -296,14 +229,12 @@ function squashfs(tool, args, { out = false } = {}) {
   }
 }
 
-// The entries of the squashfs in `file`, `at` bytes in (0: a squashfs file alone)
 function listOf(file, at, tools = {}) {
   return entriesOf(
     squashfs(tools.unsquashfs || 'unsquashfs', ['-o', String(at), '-lls', file], { out: true })
   )
 }
 
-// What of app-builder's usr/lib the AppImage at `file` still has (none, once it's made)
 function bundledLibraries(file, options = {}) {
   const fs = require('fs')
   const prefix = LIBRARY_DIR + '/'
@@ -313,11 +244,6 @@ function bundledLibraries(file, options = {}) {
     .map((one) => one.path)
 }
 
-// The AppImage at `file` without app-builder's libraries, written in place: its squashfs unpacked
-// into a folder beside it, the six and their usr/lib removed, packed again with app-builder's
-// options and checked to hold every other entry as it was, then the runtime the file has followed
-// by the new squashfs renamed over it. Nothing is done to an AppImage that has none of them (the
-// arm64 one). `options.unsquashfs` and `options.mksquashfs` name the tools (on the PATH by default)
 async function withoutBundledLibraries(file, options = {}) {
   const fs = require('fs')
   const path = require('path')
@@ -326,7 +252,7 @@ async function withoutBundledLibraries(file, options = {}) {
   const before = listOf(file, at, options)
   const { files, dirs } = strip(before)
   if (files.length === 0) return { changed: false, removed: [] }
-  const work = fs.mkdtempSync(file + '.libs-') // beside it, so the rename stays on one disk
+  const work = fs.mkdtempSync(file + '.libs-')
   try {
     const root = path.join(work, 'root')
     squashfs(options.unsquashfs || 'unsquashfs', ['-o', String(at), '-d', root, '-n', '-q', file])
@@ -354,9 +280,6 @@ async function withoutBundledLibraries(file, options = {}) {
   }
 }
 
-// mksquashfs's options for the squashfs packed again: app-builder's (createSquashFs in its
-// appImage.go: every file root's, no xattrs, no fragments) with mksquashfs's defaults it relied
-// on written out (gzip, 128 KiB blocks), which the static runtime reads
 const PACK = [
   '-noappend',
   '-all-root',

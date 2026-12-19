@@ -1,12 +1,6 @@
-// The canvas's pieces: what an element is, the colours it can take, the system design components, and the geometry
-// the board needs (bounds, hit tests, where an arrow meets a shape). An element is plain data, the same that goes over
-// presence and into the room:
-// { type, x, y, w, h, z, stroke, fill, width, font, text, kind, points, start, end }
 import { t, liveWords } from '../../../i18n.js'
 import { META } from './boards.js'
 
-// Colours by name, so a board looks the same on every screen and in an exported image.
-// The first five are the avatars' looks, so a person's cursor matches their colour
 export const COLORS = {
   ink: '#ece9f7',
   lilac: '#c7a6ff',
@@ -23,16 +17,13 @@ export const STROKES = Object.keys(COLORS)
 export const FILLS = ['none', 'soft', 'solid']
 export const WIDTHS = [1.5, 2.5, 4]
 export const FONTS = [14, 18, 24, 32]
-export const INK_ON_SOLID = '#1a1030' // text on a solid fill or a sticky note
+export const INK_ON_SOLID = '#1a1030'
 export const BOARD_BG = '#0a0912'
 export const FONT_FAMILY = "Figtree, -apple-system, 'Helvetica Neue', Arial, sans-serif"
 
-// Elements that aren't drawn on the board but kept with it: the interview's problem and timer
 export const PROBLEM = 'problem'
 export const TIMER = 'timer'
 
-// System design pieces, grouped as the palette shows them, peer-to-peer first. Each is a card
-// with an icon (24×24 strokes, the app's icon style) and a label you can rename
 export const GROUPS = liveWords(() => [
   { id: 'p2p-net', label: t('P2P network'), color: 'teal' },
   { id: 'p2p-data', label: t('P2P data'), color: 'mint' },
@@ -44,7 +35,6 @@ export const GROUPS = liveWords(() => [
 ])
 
 export const COMPONENTS = liveWords(() => [
-  // Peer to peer: who connects, how they find and reach each other
   {
     kind: 'peer',
     label: t('Peer'),
@@ -105,7 +95,6 @@ export const COMPONENTS = liveWords(() => [
     group: 'p2p-net',
     icon: 'M12 22V12M12 12c0-4.5-3.5-7-8-7 0 4.5 3.5 7 8 7zM12 12c0-3.5 3-6 8-6 0 3.5-3 6-8 6z'
   },
-  // Peer to peer: what replicates between them
   {
     kind: 'hypercore',
     label: t('Hypercore'),
@@ -142,7 +131,6 @@ export const COMPONENTS = liveWords(() => [
     group: 'p2p-data',
     icon: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M2 15.5h2M20 15.5h2'
   },
-  // Client-server pieces
   {
     kind: 'client',
     label: t('Client'),
@@ -253,7 +241,6 @@ export const COMPONENT_BY_KIND = liveWords(
 )
 
 export function colorOf(name) {
-  // a peer's '__proto__' or 'constructor' is no colour of ours
   return (typeof name === 'string' && Object.hasOwn(COLORS, name) && COLORS[name]) || COLORS.ink
 }
 
@@ -262,7 +249,6 @@ export function groupOf(kind) {
   return GROUPS.find((item) => item.id === group) || GROUPS[1]
 }
 
-// A fresh element id, unique enough across everyone drawing at once
 export function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 }
@@ -289,12 +275,9 @@ export const BINDABLE = new Set([
   'card'
 ])
 export const LINES = new Set(['arrow', 'line'])
-// A frame or a lane is picked by its title row or its edge, so a click inside it reaches what it holds or starts a
-// marquee
 export const HOLDERS = new Set(['frame', 'lane'])
 export const HOLDER_HEAD = 56
 
-// What a new element of each type looks like before it's drawn bigger
 export function defaults(type, extra = {}) {
   const base = { type, z: 0, stroke: 'ink', fill: 'none', width: 2.5, font: 18, text: '' }
   switch (type) {
@@ -350,7 +333,6 @@ export function defaults(type, extra = {}) {
   }
 }
 
-// { x, y, w, h } with w and h positive
 export function boundsOf(data) {
   if (LINES.has(data.type) || data.type === 'pen') {
     const points = data.points || []
@@ -383,7 +365,6 @@ export function normalize(data) {
   return { ...data, x: box.x, y: box.y, w: box.w, h: box.h }
 }
 
-// Whether a point (world units) touches the element, within `tolerance`
 export function hits(data, [px, py], tolerance, all) {
   if (data.type === 'pen') return nearPolyline(data.points || [], px, py, tolerance + data.width)
   if (LINES.has(data.type)) {
@@ -408,7 +389,6 @@ export function hits(data, [px, py], tolerance, all) {
   return Math.abs(px - cx) <= hw && Math.abs(py - cy) <= hh
 }
 
-// Whether the element lies inside a box (marquee selection)
 export function inside(data, box, all) {
   const own = LINES.has(data.type) ? boundsOfPoints(lineEnds(data, all)) : boundsOf(data)
   return (
@@ -438,7 +418,6 @@ function distanceToSegment(px, py, [x1, y1], [x2, y2]) {
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
 }
 
-// Where a line from the shape's centre toward `to` leaves the shape, a little outside it
 export function edgePoint(data, [tx, ty], gap = 6) {
   const box = boundsOf(data)
   const cx = box.x + box.w / 2
@@ -461,7 +440,6 @@ export function edgePoint(data, [tx, ty], gap = 6) {
   return [cx + dx * out, cy + dy * out]
 }
 
-// An arrow's two ends as drawn: a bound end sits on its shape's edge, aimed at the other end
 export function lineEnds(data, all) {
   const points = data.points || []
   const startShape = data.start && all?.get(data.start.id)
@@ -473,7 +451,6 @@ export function lineEnds(data, all) {
   return [start, end]
 }
 
-// The topmost bindable shape under a point, for an arrow's end
 export function shapeAt(point, ordered, tolerance, skip = null) {
   for (let i = ordered.length - 1; i >= 0; i--) {
     const { id, data } = ordered[i]
@@ -483,7 +460,6 @@ export function shapeAt(point, ordered, tolerance, skip = null) {
   return null
 }
 
-// The arrowhead at `end`, coming from `from`: a small filled triangle
 export function arrowHead(from, end, width) {
   const angle = Math.atan2(end[1] - from[1], end[0] - from[0])
   const size = 10 + width * 2
@@ -493,7 +469,6 @@ export function arrowHead(from, end, width) {
   return [end, left, right]
 }
 
-// A freehand stroke as a smooth path: quadratic curves through the midpoints
 export function penPath(points) {
   if (points.length === 0) return ''
   if (points.length < 3) return 'M' + points.map(([x, y]) => x + ' ' + y).join(' L')
@@ -515,7 +490,6 @@ export function textWidth(text, font, weight = 500) {
   return measurer.measureText(text).width
 }
 
-// Lines of text wrapped to a width (words kept whole where they fit)
 export function wrap(text, font, maxWidth, weight = 500) {
   const lines = []
   for (const paragraph of String(text || '').split('\n')) {
@@ -535,7 +509,6 @@ export function wrap(text, font, maxWidth, weight = 500) {
   return lines
 }
 
-// How tall a card is: its labels, its title's lines, and a row for what it carries
 export function cardHeight(data) {
   const lines = Math.min(6, wrap(data.text || ' ', 14, (data.w || 268) - 28, 600).length)
   let h = 14 + lines * 19 + 12
@@ -545,26 +518,19 @@ export function cardHeight(data) {
   return Math.max(56, Math.ceil(h))
 }
 
-// How big free text is: as wide as its longest line, as tall as its lines
 export function textBox(text, font) {
   const lines = String(text || '').split('\n')
   const width = Math.max(...lines.map((line) => textWidth(line || ' ', font)), font)
   return { w: Math.ceil(width + 8), h: Math.ceil(lines.length * font * 1.3 + 8) }
 }
 
-// An element as it arrives from someone else (presence, the room, a saved board) has any shape
-// a modified app or a bug gives it. cleanElement(data, id) is the element this board can draw,
-// hit and export, or null when it is none (not an object, a type this app doesn't know). Only
-// what is wrong is changed: numbers that aren't finite or are out of reach, text past its
-// length, lists that aren't lists, an arrow's end that names itself. A valid element comes back
-// as it was, the same object
 const KNOWN = new Set([...SHAPES, ...LINES, 'pen', ...META])
-const FAR = 1e6 // world units an element may sit from the middle
-const BIG = 1e5 // world units an element may measure
+const FAR = 1e6
+const BIG = 1e5
 const MAX_POINTS = 2000
 const MAX_TEXT = 4000
 const MAX_ID = 200
-const MAX_AT = 8.64e15 // the latest time a Date can hold
+const MAX_AT = 8.64e15
 
 function finite(value, min, max, fallback) {
   return typeof value === 'number' && Number.isFinite(value)
@@ -603,11 +569,10 @@ function pointsOf(value) {
   return out
 }
 
-// An arrow's end: { id } of another element, or null
 function endOf(value, id) {
   if (value === null || value === undefined) return value
   if (typeof value !== 'object' || typeof value.id !== 'string' || !value.id) return null
-  if (value.id === id || value.id.length > MAX_ID) return null // bound to itself
+  if (value.id === id || value.id.length > MAX_ID) return null
   return value
 }
 
@@ -632,7 +597,6 @@ function checklistOf(value) {
   return out
 }
 
-// A retro's countdown: { ms, running, elapsedMs }, or null
 function countdownOf(value) {
   if (value === null || value === undefined) return null
   if (typeof value !== 'object' || !Number.isSafeInteger(value.ms)) return null
@@ -658,7 +622,6 @@ export function cleanElement(data, id = null) {
     if (type === 'timer') set('elapsedMs', finite(data.elapsedMs, 0, 1e10, 0))
     if (type === 'retro') set('countdown', countdownOf(data.countdown))
     if (type === 'board' && data.template !== undefined) set('template', capped(data.template, 40))
-    // what a comment, a reaction or a dot is on: an element's id, nothing else
     const on = type === 'react' ? data.target : data.on
     if (
       ['comment', 'react', 'vote'].includes(type) &&
@@ -707,7 +670,6 @@ export function cleanElement(data, id = null) {
   return out
 }
 
-// An element's id and time as they arrive: a string of a sane length, and a time a Date holds
 export function cleanId(id) {
   return typeof id === 'string' && id.length > 0 && id.length <= MAX_ID ? id : null
 }
@@ -716,8 +678,6 @@ export function cleanAt(at) {
   return finite(at, 0, MAX_AT, 0)
 }
 
-// Someone's cursor over presence: { x, y, sel, laser, lead } with x and y finite (or gone),
-// sel a short list of ids, lead a view of the board { x, y, w, h } (or gone); null for none
 export function cleanCursor(cursor) {
   if (!cursor || typeof cursor !== 'object' || Array.isArray(cursor)) return null
   const out = { ...cursor }

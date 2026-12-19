@@ -1,11 +1,3 @@
-// Capy installs itself on Linux, the main process's part: an AppImage run from anywhere else copies
-// itself to ~/Applications/Capy.AppImage, writes its desktop entry and icons, and starts again from there.
-// The decisions are in workers/lib/linux-install.js; this gives them the real process.
-//
-// app.relaunch is not used: Electron starts that child at exit with this process's group, so closing the
-// terminal (SIGHUP) would stop the new Capy too. The copy is spawned detached (its own session), its output
-// going to a log under userData, and unref()'d. A shell in front of it waits for this process to exit first
-// (the single-instance lock and the storage are free only then).
 const { app } = require('electron')
 const { spawn, execFile } = require('child_process')
 const fs = require('fs')
@@ -15,10 +7,8 @@ const L = require('capy-worker/lib/linux-install')
 const report = require('./report')
 
 const LOG = 'launch.log'
-const GONE = ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD'] // the old run's; the new AppImage sets its own
+const GONE = ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']
 
-// The AppImage at `dest` started detached, resolving once it has spawned and throwing when it
-// couldn't
 async function relaunch(dest) {
   const { command, args } = L.relaunchCommand({
     exec: dest,
@@ -48,15 +38,12 @@ async function relaunch(dest) {
   }
 }
 
-// The desktop database knows the new entry; a computer without the tool is fine
 function refresh(dir) {
   return new Promise((resolve) => {
     execFile('update-desktop-database', [dir], { timeout: 5000 }, () => resolve())
   })
 }
 
-// force: opens the copy even when this run is itself a relaunch ("Move it for me"). Resolves what
-// selfInstall says; when it can't, the caller keeps running where it is.
 async function run({ dir, version, force = false }) {
   const result = await L.selfInstall({
     platform: process.platform,
@@ -83,7 +70,6 @@ async function run({ dir, version, force = false }) {
   return result
 }
 
-// At launch, before the window. Resolves true when the copy is starting (this one should quit)
 async function launch(ctx) {
   if (process.platform !== 'linux') return false
   const result = await run({ dir: ctx.dir, version: ctx.version })

@@ -1,4 +1,3 @@
-// Starting a poll: its kind, the question, a poll's options or what a poker round estimates
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
 import { t } from '../../i18n.js'
@@ -9,15 +8,12 @@ import { KINDS, el } from './poll-result.js'
 
 const MAX_OPTIONS = COUNT.pollOptionsMax
 
-// refsOf() → { tasks, cards }: the room's tasks and the call's board cards a poker round can
-// estimate
 export function composer(roomId, refsOf) {
   const draft = { kind: 'poll', question: '', options: ['', ''], anon: false, ref: '' }
   const element = el('section', 'poll-new')
   element.setAttribute('aria-label', t('New poll'))
   const title = el('h3', 'polls__title mono')
 
-  // a choice of three, one on: the standard's segmented control
   const kinds = el('div', 'seg poll-kinds')
   kinds.setAttribute('role', 'radiogroup')
   kinds.setAttribute('aria-label', t('Kind of poll'))
@@ -54,7 +50,6 @@ export function composer(roomId, refsOf) {
   const question = el('input', 'input poll-field__input')
   question.type = 'text'
   question.autocomplete = 'off'
-  // The question and the options say their limits on one line, under the options
   const held = limitNote(el('span', 'poll-limit'))
   held.watch(question, TEXT.pollQuestion)
   question.addEventListener(
@@ -72,7 +67,6 @@ export function composer(roomId, refsOf) {
   )
   questionLabel.append(questionText, question)
 
-  // A poll: its options, and whether it hides who voted
   const choices = el('div', 'poll-choices')
   const optionList = el('ul', 'poll-optlist')
   const add = el('button', 'btn btn--sm btn--quiet poll-add')
@@ -108,7 +102,6 @@ export function composer(roomId, refsOf) {
   )
   choices.append(optionList, add, anonLabel)
 
-  // Poker: a task of the room or a card of the board to estimate, or any topic
   const pickRef = el('label', 'poll-field poll-ref-pick')
   const pickRefText = el('span', 'poll-field__label', t('A task or a card on the board'))
   const select = el('select', 'input poll-field__input')
@@ -118,7 +111,6 @@ export function composer(roomId, refsOf) {
       const [ref, text] = JSON.parse(select.value)
       draft.ref = ref
       if (ref) {
-        // As the task or card says it; past 140 the line under the options says by how much
         draft.question = text
         question.value = draft.question
         held.paint()
@@ -215,7 +207,6 @@ export function composer(roomId, refsOf) {
         return item
       })
     )
-    // At its sixth option the button says that's the most, in its own place
     add.disabled = draft.options.length >= MAX_OPTIONS
     addText.textContent = add.disabled
       ? t('A poll has up to {count} options', { count: MAX_OPTIONS })
@@ -224,8 +215,6 @@ export function composer(roomId, refsOf) {
 
   let refsSeen = null
   function drawRefs() {
-    // the list of tasks and cards is the room's and the board's, which a peer's app writes: when
-    // it can't be read the picker keeps what it had
     attempt(drawRefsNow)
   }
 
@@ -301,7 +290,6 @@ export function composer(roomId, refsOf) {
     element.hidden = open
     element.inert = open
     title.textContent = poll ? t('START ANOTHER') : t('NEW POLL')
-    // the task and card lists may have changed
     if (!open && draft.kind === 'poker') drawRefs()
   }
 
@@ -309,7 +297,6 @@ export function composer(roomId, refsOf) {
   return { element, update }
 }
 
-// An option of the task and card picker: it carries [ref, words]
 function choice(label, value) {
   const option = document.createElement('option')
   option.textContent = label

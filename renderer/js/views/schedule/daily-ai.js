@@ -1,18 +1,3 @@
-// The daily written for you, two boxes for the check-in's dialog (checkin.js).
-//
-// draftBox: a draft of YOUR check-in from what YOU said in the standup. The worker hands over
-// only the lines this identity signed (`get-checkin-source`), the LLM on this computer writes
-// the draft, and it comes back to this window and no further: it is not a record, nobody else
-// sees it, and nothing is saved until you press Save in the form (a draft only fills the form,
-// and what you had typed stays). Each point brings the words of yours it comes from, and the
-// ones the worker could not find in them are not shown. It is marked as a draft, written here.
-//
-// weekBox: on a Friday, the week's saved check-ins of that meeting in one place: what each
-// person reported (from the check-ins themselves) and, when you ask, a short summary the LLM on
-// this computer writes from them. It posts to the room only with your click, as your message.
-//
-// Both sit in boxes of a fixed size, so nothing moves as they work. Everything a peer
-// wrote goes on screen as text (textContent), never as HTML.
 import * as bus from '../../bus.js'
 import * as ai from '../../ai.js'
 import { request } from '../../request.js'
@@ -33,14 +18,13 @@ const FIELDS = [
 
 const sameCheckin = (ref) => (m) => m.meetingId === ref.meetingId && m.occurrence === ref.occurrence
 
-const MAX_POINT = 600 // a point of a draft or a digest, as long as a check-in field
+const MAX_POINT = 600
 const MAX_POINTS = 50
 const MAX_PEOPLE = 200
-const ASKED_MS = 30000 // how long the model's readiness may take before it is taken as silent
+const ASKED_MS = 30000
 
 const isObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value)
 
-// The worker's lines of what you said, or a throw: [{ startMs, text }]
 function saneLines(source) {
   if (!isObject(source)) throw new TypeError('the check-in source is not an object')
   return each(listOf(source.lines).slice(-200), (line) => {
@@ -49,8 +33,6 @@ function saneLines(source) {
   })
 }
 
-// The model's draft as this window shows it: { yesterday, today, blockers, items: [{ field, text,
-// quote }], dropped }, every field of the type it should be, or a throw when it is no draft
 function saneDraft(raw) {
   if (!isObject(raw)) throw new TypeError('the draft is not an object')
   return {
@@ -71,24 +53,17 @@ function saneDraft(raw) {
   }
 }
 
-// The model is here, or it is not: a worker silent for too long is no
 function llmReady() {
   return within(ai.ready('llm'), ASKED_MS, t('The AI stopped answering.'))
 }
 
-// ---- A draft of your own check-in
-
-// ref: { roomId, meetingId, occurrence }. `closed()`: the call ended, so it can't be saved.
-// `use(draft)`: puts the draft's points in the form (without saving). Returns the element and a
-// `repaint()` for when the check-in closes
 export function draftBox(ref, { closed, use }) {
   const element = h('section', { class: 'checkin-draft', 'aria-live': 'polite' })
-  let phase = 'idle' // idle, reading, writing, ready, used, none, empty, no-model, failed
+  let phase = 'idle'
   let draft = null
   let error = ''
-  let running = 0 // which run is current, so a dismissed one does not land
+  let running = 0
 
-  // The box always shows something: its parts, or a line saying one couldn't be shown
   function paint() {
     try {
       element.dataset.phase = closed() ? 'closed' : phase
@@ -253,7 +228,6 @@ export function draftBox(ref, { closed, use }) {
         if (run !== running) return
         phase = 'writing'
         paint()
-        // a model that goes quiet rejects ('The AI stopped answering.'): Try again is there
         const done = await ai.draftCheckin(lines)
         if (run !== running) return
         draft = saneDraft(done?.draft)
@@ -272,9 +246,6 @@ export function draftBox(ref, { closed, use }) {
   return { element, repaint: paint }
 }
 
-// ---- The week's dailies, on a Friday
-
-// 2026-10-23 → true
 export function isFriday(occurrence) {
   const found = /^(\d{4})-(\d{2})-(\d{2})$/.exec(textOf(occurrence, 20))
   if (!found) return false
@@ -282,8 +253,6 @@ export function isFriday(occurrence) {
   return Number.isFinite(at) && new Date(at).getUTCDay() === 5
 }
 
-// The worker's week as this window draws it, or a throw: days (what the AI reads) and the digest
-// of what each person reported
 function saneWeek(raw) {
   if (!isObject(raw)) throw new TypeError('the week is not an object')
   return {
@@ -316,17 +285,13 @@ function saneWeek(raw) {
   }
 }
 
-// ref: { roomId, meetingId, occurrence, title }
 export function weekBox(ref) {
   const element = h('section', { class: 'checkin-week', 'aria-live': 'polite' })
-  let week = null // the worker's week-checkins
-  let digest = [] // what each person reported, from the worker (workers/lib/daily.js weekDigest)
+  let week = null
+  let digest = []
   let failure = ''
-  // phase: 'idle' | 'writing' | 'done' | 'failed' | 'no-model'
   let summary = { phase: 'idle', text: '', error: '' }
 
-  // The week as the room has it now: read when the box opens, and again when the room's check-ins
-  // change while it is open (a person saved theirs)
   let reading = false
   function read() {
     if (reading) return
@@ -359,7 +324,7 @@ export function weekBox(ref) {
     safely(({ roomId }) => {
       if (roomId !== ref.roomId) return
       if (!element.isConnected) {
-        if (week || failure) off() // the dialog closed
+        if (week || failure) off()
         return
       }
       read()
@@ -367,7 +332,6 @@ export function weekBox(ref) {
   )
   read()
 
-  // The box always shows something: its parts, or a line saying one couldn't be shown
   function paint() {
     try {
       element.replaceChildren(...view())
@@ -531,7 +495,6 @@ export function weekBox(ref) {
         summary = { phase: 'no-model', text: '', error: '' }
         return paint()
       }
-      // a model that goes quiet rejects ('The AI stopped answering.'): it is a failure, not a wait
       const done = await ai.summarizeWeek(week.days)
       const text = textOf(done?.summary?.summary, 2000)
       if (!text) throw new Error(t("This part couldn't be shown."))
@@ -547,9 +510,7 @@ export function weekBox(ref) {
     paint()
   }
 
-  // What the room gets if you post it: whose AI wrote it first (readers' "this computer" would
-  // be their own), then the summary and who reported what. A long week loses its end, never
-  // the mark
+  // name whose AI wrote it, since 'this computer' would mean each reader's own
   function postText() {
     const lines = [
       t('Written by the AI on the computer of whoever posted this, from the week’s dailies.'),

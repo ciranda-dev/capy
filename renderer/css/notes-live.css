@@ -1,6 +1,3 @@
-/* A call's notes: the room's timeline cards and the live transcript beside a call */
-
-/* The room's timeline: a card for each call that ended, to open its notes */
 .call-card {
   display: flex;
   justify-content: center;
@@ -90,10 +87,8 @@
   background: var(--surface-selected);
 }
 
-/* The live transcript beside a call */
 .call-ins__tabs {
   display: grid;
-  /* The tabs never cut a name: up to four a row, then two rows; call.js sets --tab-cols */
   grid-template-columns: repeat(var(--tab-cols, 4), minmax(0, 1fr));
   gap: 2px;
   padding: 4px;
@@ -108,7 +103,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 0 4px; /* three to a row at least 86px wide, so no name is cut, in any language */
+  padding: 0 4px;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -119,7 +114,6 @@
   cursor: pointer;
 }
 
-/* With More: four tabs as wide as their names, and More's narrow slot, lit while one of its tabs shows */
 .call-ins__tabs.has-more {
   display: flex;
 }
@@ -171,7 +165,6 @@
   color: var(--text-2);
 }
 
-/* Follow at the head's end, and the jump-to-newest chip in a slot of no height, so nothing moves when it shows */
 .call-live__head {
   position: relative;
 }
@@ -191,7 +184,7 @@
   position: sticky;
   bottom: 0;
   height: 0;
-  margin-top: -22px; /* the content's gap: the slot takes no room */
+  margin-top: -22px;
   display: flex;
   justify-content: center;
 }
@@ -228,7 +221,6 @@
   }
 }
 
-/* The side panel of a call holds its tabs, then the insights or the transcript */
 .call-ins__content {
   flex: 1;
   min-height: 0;
@@ -243,7 +235,6 @@
   color: var(--conn-ink-2);
 }
 
-/* The lobby's transcription line */
 .lobby__transcribe {
   display: flex;
   align-items: flex-start;
@@ -263,7 +254,6 @@
   font-weight: 600;
 }
 
-/* A decision or task marked in the call, among the transcript's lines at its moment */
 .notes-mark {
   display: flex;
   flex-direction: column;

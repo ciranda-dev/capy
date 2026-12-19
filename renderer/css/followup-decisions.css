@@ -1,6 +1,3 @@
-/* Follow up: the decisions log and what the AI found */
-
-/* ---- Decisions: the log of what was decided in the room's calls, meeting by meeting */
 .decisions > * {
   flex: none;
 }
@@ -10,8 +7,6 @@
   flex-direction: column;
   gap: 8px;
 }
-
-/* The search is the standard's .input--search, the meeting picker a closed select */
 
 .decisions__list {
   display: flex;
@@ -81,7 +76,6 @@
   border-radius: var(--radius);
 }
 
-/* Its moment in the call is the standard's pressable chip, in mono */
 .decision__moment {
   flex: none;
 }
@@ -107,7 +101,6 @@
   color: var(--text-4);
 }
 
-/* The words edited in place: the standard's small field */
 .decision__edit {
   width: 100%;
 }
@@ -134,7 +127,6 @@
   opacity: 1;
 }
 
-/* What the AI found and waits on this computer, above the Tasks and Decisions lists */
 .found-waiting {
   display: flex;
   flex-wrap: wrap;
@@ -153,12 +145,10 @@
   flex: 1 1 140px;
 }
 
-/* Review (and the duplicates' Close): the standard's small buttons, at the line's end */
 .found-waiting__review {
   flex: none;
 }
 
-/* Find duplicates, at the end of the filters, and the pairs it offers */
 .tasks__find {
   min-width: 0;
   margin-inline-start: auto;
@@ -235,12 +225,10 @@
   height: 12px;
 }
 
-/* Under the new task's field, what is left of its title near its limit */
 .tasks__limit.limit-note {
   margin: 2px 4px 0;
 }
 
-/* Mark a decision, in the empty log while this room's call is on */
 .btn.decisions__mark {
   align-self: flex-start;
   margin-top: 4px;

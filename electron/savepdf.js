@@ -1,30 +1,15 @@
-// A call's notes as a PDF (Export, Save as PDF). printToPDF is a webContents method, so
-// the window builds the document's HTML (renderer/js/export.js, no library) and main draws it:
-// a hidden window with its own in-memory session, no preload, no Node, JavaScript off, and every
-// request cancelled but the document itself (a data: URL, nothing on disk) and the fonts in it
-// (data: too, read here from renderer/fonts). Its page says the same in a Content-Security-Policy.
-// Then the system's save dialog, and the bytes are written only where the person picked,
-// readable by them alone (0600). Nothing while Capy is locked or while a secure room is on screen.
-//
-// No Electron at the top: shell.js hands in what it uses (test/save-pdf.js runs this in Node and
-// in Bare with stand-ins)
 const path = require('path')
-const b4a = require('b4a') // Node's Buffer in main, and Bare's bytes in the tests
+const b4a = require('b4a')
 
-const PARTITION = 'capy-print' // no 'persist:': the session lives in memory
-const MAX_HTML = 3 * 1024 * 1024 // characters the window may send
-// Chromium refuses a URL longer than 2 MiB (url::kMaxURLChars: ERR_INVALID_URL), a data: URL too
+const PARTITION = 'capy-print'
+const MAX_HTML = 3 * 1024 * 1024
 const MAX_URL = 2 * 1024 * 1024 - 1024
-const PRINT_FOR = 60000 // ms the hidden window has to load and draw the document
+const PRINT_FOR = 60000
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:"
-// Letter where the system's region says US, Canada, Mexico or the Philippines; A4 elsewhere
 const LETTER = new Set(['US', 'CA', 'MX', 'PH'])
-const INCH = 25.4 // mm
-// 18 mm at the top, 20 at the sides and the bottom (the footer sits in the bottom one)
+const INCH = 25.4
 const MARGINS = { top: 18 / INCH, bottom: 20 / INCH, left: 20 / INCH, right: 20 / INCH }
 const ARABIC = /[؀-ۿݐ-ݿࡰ-ࣿﭐ-﷿ﹰ-ﻼ]/
-// The app's fonts (renderer/css/tokens.css), each glyph by its range, so Figtree sets the Latin
-// letters and Noto Sans Arabic the Arabic ones
 const LATIN_EXT =
   'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF'
 const LATIN =
@@ -49,9 +34,6 @@ const FONTS = [
   }
 ]
 
-// What the window asks for, checked: { name, html, footer: { left, page }, rtl }, or null.
-// The name is a file name (no folders, nothing a file system refuses, no direction marks) ending
-// in .pdf; the page line keeps Chromium's two numbers ({n}, {total})
 function jobOf(file) {
   if (!file || typeof file !== 'object') return null
   const name = fileNameOf(file.name)
@@ -81,8 +63,6 @@ const escape = (text) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
 
-// Every page's foot: the title and the date at the start, "Page 2 of 7" at the end (Chromium fills
-// its two spans). The page's own fonts don't reach it: the system's sans
 function footerTemplate(footer, rtl) {
   const page = escape(footer.page)
     .replace('{n}', '<span class="pageNumber"></span>')
@@ -109,9 +89,6 @@ function documentUrl(html) {
   return 'data:text/html;charset=utf-8;base64,' + b4a.toString(b4a.from(html), 'base64')
 }
 
-// create({ BrowserWindow, session, dialog, app, fs, getWindow, isLocked, isSecure, t, onError,
-// fontsDir }) → { save(evt, file) }, which answers { ok: true } once written, or { ok: false,
-// reason: 'refused' | 'busy' | 'cancelled' | 'failed' }. A refusal opens nothing
 function create(options) {
   const { BrowserWindow, session, dialog, app, fs } = options
   const getWindow = options.getWindow || (() => null)
@@ -120,7 +97,7 @@ function create(options) {
   const t = options.t || ((text) => text)
   const onError = options.onError || (() => {})
   const fontsDir = options.fontsDir
-  const fonts = new Map() // file -> its base64, read once
+  const fonts = new Map()
   let busy = false
   let ses = null
 
@@ -147,9 +124,7 @@ function create(options) {
         onError(err)
         return { ok: false, reason: 'failed' }
       }
-      // locked, or a secure room opened, while it was drawn: nothing is offered
       if (refused(evt)) return { ok: false, reason: 'refused' }
-      // the window's Export says Export again: the system's dialog is what shows now
       try {
         evt.sender.send('app:pdf-printed')
       } catch {}
@@ -157,7 +132,7 @@ function create(options) {
       if (!place) return { ok: false, reason: 'cancelled' }
       try {
         await fs.promises.writeFile(place, bytes, { mode: 0o600 })
-        await fs.promises.chmod(place, 0o600).catch(() => {}) // a file it replaced kept its mode
+        await fs.promises.chmod(place, 0o600).catch(() => {})
       } catch (err) {
         onError(err)
         return { ok: false, reason: 'failed' }
@@ -170,7 +145,6 @@ function create(options) {
 
   async function print(job) {
     let url = documentUrl(withHead(job.html, await fontsFor(job.html)))
-    // a very long call: the system's fonts, which leave room for more words
     if (url.length > MAX_URL) url = documentUrl(withHead(job.html, ''))
     if (url.length > MAX_URL) throw new Error('The notes are too long for one PDF')
     const win = new BrowserWindow({
@@ -189,7 +163,7 @@ function create(options) {
         backgroundThrottling: false
       }
     })
-    win.capyPdf = true // main's broadcasts skip it (main.js sendToAll)
+    win.capyPdf = true
     let timer = null
     try {
       guardSession()
@@ -204,9 +178,9 @@ function create(options) {
           margins: MARGINS,
           printBackground: true,
           displayHeaderFooter: true,
-          headerTemplate: '<span></span>', // a span of nothing: Chromium draws no header
+          headerTemplate: '<span></span>',
           footerTemplate: footerTemplate(job.footer, job.rtl),
-          generateTaggedPDF: true, // a screen reader reads the file in order
+          generateTaggedPDF: true,
           generateDocumentOutline: true
         })
       })()
@@ -220,8 +194,6 @@ function create(options) {
     }
   }
 
-  // The print session, set once: no permission, no spell check (Windows and Linux would fetch
-  // dictionaries), every request cancelled but data: ones (the document, its fonts)
   function guardSession() {
     if (ses) return
     const next = session.fromPartition(PARTITION)
@@ -234,7 +206,6 @@ function create(options) {
     ses = next
   }
 
-  // The @font-face rules, the fonts in them as data: (Arabic only when the document has some)
   async function fontsFor(html) {
     if (!fontsDir) return ''
     const arabic = ARABIC.test(html)
@@ -247,7 +218,7 @@ function create(options) {
           fonts.set(font.file, b4a.toString(data, 'base64'))
         }
       } catch {
-        continue // a font that can't be read leaves the system's
+        continue
       }
       rules.push(
         `@font-face{font-family:'${font.family}';font-style:normal;font-weight:${font.weight};` +
@@ -262,11 +233,10 @@ function create(options) {
     let folder = ''
     try {
       folder = app.getPath('documents')
-    } catch {} // the system picks one
+    } catch {}
     const dialogOptions = {
       defaultPath: folder ? path.join(folder, name) : name,
       filters: [{ name: t('PDF document'), extensions: ['pdf'] }],
-      // Windows keeps it off its recent documents
       properties: ['createDirectory', 'showOverwriteConfirmation', 'dontAddToRecent']
     }
     const win = getWindow()

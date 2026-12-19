@@ -1,20 +1,10 @@
-// Every request the app's windows make, watched from the main process: what went out
-// (`onSendHeaders`) and what was stopped (`onErrorOccurred`, e.g. the guard's cancel). The app's
-// guard owns `onBeforeRequest` (one listener per event), so this never touches it.
-//
-//   const { watchRequests } = require('../lib/net')
-//   const net = watchRequests()          // at the start of a role
-//   ...
-//   h.check(net.web().length === 0, 'no web request from any window')
-//
-// `web()` is every request that isn't the app's own files, data in memory, DevTools or this
-// device's blob server on 127.0.0.1 (the only HTTP Capy talks to), sent or stopped.
+// the app's guard owns onBeforeRequest (one listener per event), so watch only sends and errors
 const { app, session } = require('electron')
 
 const LOCAL = new Set(['file:', 'data:', 'blob:', 'devtools:', 'chrome-extension:', 'chrome:'])
 
 function watchRequests() {
-  const seen = [] // { url, sent, error }
+  const seen = []
   const watched = new Set()
   const watch = (ses) => {
     if (!ses || watched.has(ses)) return

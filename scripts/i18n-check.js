@@ -1,10 +1,3 @@
-// Checks the translations: every literal t('…') in renderer/ and electron/ has an entry in
-// renderer/js/i18n/pt-BR.js, and every entry keeps its {placeholders}; the other languages
-// (es.js, ar.js, 11.26) must have every key pt-BR.js has, with the same placeholders (an entry
-// with a {count} may be six plural forms, Arabic's, in the order of Intl.PluralRules).
-// Run it after wrapping new strings: node scripts/i18n-check.js (exits 1 on a missing key or a
-// placeholder slip). Keys passed through a variable (worker errors, colour ids) can't be seen
-// in the code, so they are checked between the languages only.
 const fs = require('fs')
 const path = require('path')
 
@@ -30,9 +23,7 @@ function walk(dir) {
 walk(path.join(ROOT, 'renderer'))
 walk(path.join(ROOT, 'electron'))
 
-// t('…'), t("…") and t(`…`) without ${}, the way the code writes them
 const CALL = /\bt\(\s*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g
-// t(cond ? '…' : '…'): both texts a ternary picks between
 const PICK = /\bt\(\s*(?!['"`])[^()?]*?\?\s*'((?:[^'\\\n]|\\.)*)'\s*:\s*'((?:[^'\\\n]|\\.)*)'/g
 const unescape = (text) => text.replace(/\\(.)/g, (all, char) => (char === 'n' ? '\n' : char))
 const holes = (text) =>
@@ -54,7 +45,7 @@ for (const file of files) {
   }
   for (const [at, text] of found) {
     const line = code.slice(code.lastIndexOf('\n', at) + 1, at)
-    if (line.includes('//')) continue // an example in a comment
+    if (line.includes('//')) continue
     const key = unescape(text)
     used.add(key)
     if (!(key in words)) {
@@ -72,7 +63,6 @@ for (const [key, value] of Object.entries(words)) {
 const entries = Object.keys(words).length
 console.log(`${used.size} keys used in the code, ${entries} in pt-BR.js, ${problems} problems`)
 
-// The emoji names (name|emoji) are the picker's old keys: the picker reads its own data now
 const live = Object.keys(words).filter((key) => !key.endsWith('|emoji'))
 const FORMS = 6
 for (const code of OTHERS) {
@@ -102,7 +92,7 @@ for (const code of OTHERS) {
       )
     }
     forms.forEach((form, at) => {
-      const optional = Array.isArray(value) && at < 3 // zero, one and two may drop {count}
+      const optional = Array.isArray(value) && at < 3
       if (typeof form !== 'string' || !form.trim()) {
         bad++
         console.log(code + '.js: empty entry', JSON.stringify(key))

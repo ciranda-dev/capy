@@ -1,9 +1,3 @@
-// Hostile records for fuzzing what the renderer draws from peers: a valid record, mutated by a
-// seeded random generator so a failure says its seed and comes back the same. `json` keeps to
-// what a worker frame can carry (JSON); without it, values no frame carries also come (a getter
-// that throws, a Proxy that throws on every read), for functions called directly.
-
-// mulberry32: small, fast, and the same numbers for the same seed everywhere
 function random(seed) {
   let a = seed >>> 0
   const next = () => {
@@ -23,7 +17,6 @@ function random(seed) {
 
 const HUGE = 'x'.repeat(200000)
 
-// Values a modified app (or a bug) can put where anything else was expected
 function hostileValue(r, json = true) {
   const values = [
     null,
@@ -104,8 +97,6 @@ function throwingProxy() {
   )
 }
 
-// A copy of `value` with some of its parts swapped for hostile ones, some dropped, some
-// repeated, and keys added that no app sends. `rate` is how often a part is touched
 function mutate(value, r, { json = true, rate = 0.25, depth = 0 } = {}) {
   if (depth > 6) return value
   if (r.chance(rate / (depth + 1))) return hostileValue(r, json)
@@ -113,13 +104,13 @@ function mutate(value, r, { json = true, rate = 0.25, depth = 0 } = {}) {
     const out = value.map((item) => mutate(item, r, { json, rate, depth: depth + 1 }))
     if (r.chance(0.2)) out.push(hostileValue(r, json))
     if (r.chance(0.1) && out.length) out.splice(r.int(out.length), 1)
-    if (r.chance(0.05) && out.length) out.push(...out) // the same ids twice
+    if (r.chance(0.05) && out.length) out.push(...out)
     return out
   }
   if (value && typeof value === 'object') {
     const out = {}
     for (const [key, inner] of Object.entries(value)) {
-      if (r.chance(0.05)) continue // a field left out
+      if (r.chance(0.05)) continue
       out[key] = mutate(inner, r, { json, rate, depth: depth + 1 })
     }
     if (r.chance(0.1)) out[r.pick(['__proto__', 'constructor', 'extra', 'type'])] = hostileValue(r)

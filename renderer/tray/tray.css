@@ -1,4 +1,3 @@
-/* The menu-bar popover: a 320px card in a transparent window that fits it */
 html,
 body {
   background: transparent;
@@ -41,7 +40,6 @@ body {
   font-weight: 600;
 }
 
-/* locked, a padlock where the avatar goes, the same 34px, so the row keeps its height */
 .pop__lock {
   display: grid;
   place-items: center;
@@ -112,7 +110,6 @@ body {
   white-space: nowrap;
 }
 
-/* your status, and the dot that says it */
 .pop__status-value {
   display: inline-flex;
   align-items: center;
@@ -136,7 +133,6 @@ body {
   background: var(--danger);
 }
 
-/* Invisible, a hollow ring */
 .pop__dot--invisible {
   background: transparent;
   box-shadow: inset 0 0 0 1.5px var(--text-4);

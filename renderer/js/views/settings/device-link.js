@@ -1,14 +1,3 @@
-// Add a device, on the device that keeps the 24 words: a dialog of one size in every state. The worker makes the link
-// (workers/lib/link.js): a QR code and capy://device/…, which works once, for 10 minutes. Copy and Share side by side
-// (Share where the system has a share sheet, macOS; Copy alone elsewhere), and no Cancel link: closing the dialog (X,
-// Escape, a click outside) ends a link nobody used yet, so an unused link never stays open; one a device took runs its
-// course. When a device uses it, the dialog asks "Add this device?" with the type and platform the device gave of itself
-// (never a name; its code comes once it's added, from its writer), Decline first; Accept sends it the account. Each step
-// says itself as the worker's link takes it (connecting, Accept, waiting for the new device, adding it, added), and a
-// wait on the new device that lasts (the worker's `slow`) says what to try. No lock is asked first: the open, unlocked
-// app is enough (the maintainer's call). If the dialog is closed when a device asks, the room list shows the same
-// question as a card (views/chat/ask-cards.js), never both. Also the link's state for that card: linkState(),
-// onLinkState(fn), answer(accept)
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
@@ -20,16 +9,14 @@ import { el, append, button } from './ui.js'
 import { iconOf, platformName, phaseOf } from './device-facts.js'
 import { deviceLabel, isCode, typeName } from '../../device-label.js'
 
-const CLOSES_AFTER = 3000 // ms the dialog says "added" before it goes by itself
+const CLOSES_AFTER = 3000
 const HOUR = 60 * 60 * 1000
 const NONE = { state: 'none', expires: 0, name: '', platform: '', code: '', slow: false }
-// The states of a link nobody used yet (a new link's 'cancelled' is the one before it): closing
-// the dialog ends it
 const UNUSED = ['none', 'open', 'cancelled']
 
-let made = null // the link this device shows: { link, expires, size, rows }
+let made = null
 let state = { ...NONE }
-let open = null // the dialog on screen: { close(), paint() }
+let open = null
 const listeners = new Set()
 
 bus.on('device-link', (message) => {
@@ -51,7 +38,7 @@ bus.on('device-link-state', (message) => {
     name: textOf(message?.name, 100),
     platform: textOf(message?.platform, 20),
     code: isCode(message?.code) ? message.code : '',
-    slow: message?.slow === true // the new device hasn't come for a while
+    slow: message?.slow === true
   }
   changed()
 })
@@ -74,37 +61,29 @@ export function isDialogOpen() {
   return open !== null
 }
 
-// The person's answer, from the dialog or the room list's card
 export function answer(accept) {
   bus.send('device-link-answer', { accept: accept === true })
 }
 
-// What the device that used the link is: its type, from the platform it says ("iPhone"), then,
-// once it's added, its label with its code ("iPhone · 9kq2xa"), as the list will show it
 export function askerOf(state) {
   return state.code
     ? deviceLabel({ platform: state.platform, code: state.code })
     : typeName(state.platform)
 }
 
-// Its platform's name under its type, when that says more than the type ("iOS" under "iPhone",
-// nothing under "Windows")
 export function askerKindOf(state) {
   const kind = platformName(state.platform)
   return kind === typeName(state.platform) ? '' : kind
 }
 
-// Share, where the system has a share sheet (macOS, electron/shell.js); elsewhere Copy alone
 function canShare() {
   return window.bridge?.platform === 'darwin' && typeof window.bridge?.shareLink === 'function'
 }
 
-// Asks the worker where the link stands (a window that opened again while one lives)
 export function askLinkState() {
   bus.send('get-device-link')
 }
 
-// Opens the dialog: on the link that lives, or a new one (fresh, or when none lives)
 export function openDeviceLink({ fresh = false } = {}) {
   if (open) {
     if (!fresh) return
@@ -143,24 +122,19 @@ function build() {
   const stage = el('div', 'dlink__stage')
   const chip = el('div', 'dlink__chip')
   const foot = el('p', 'dlink__foot')
-  foot.setAttribute('aria-live', 'off') // read once on open; the minutes aren't announced
+  foot.setAttribute('aria-live', 'off')
   const status = el('p', 'visually-hidden')
   status.setAttribute('role', 'status')
-  // The standard's footer: end-aligned, the way out first, the one that commits last
   const actions = el('div', 'actions')
   dialog.append(close, title, sub, stage, chip, foot, status, actions)
 
-  // The buttons, made once: each keeps the width of its longest label
   const copyLabel = fitLabel([t('Copy link'), t('Copied'), t("Couldn't copy")])
-  // Copy link: the QR dialog's own button, its link turning into a check with "Copied" (it stays the
-  // primary, trust.css)
   const copy = button('', 'btn btn--primary trust-qr__copy')
   const linkIcons = el('span', 'trust-qr__icons')
   linkIcons.setAttribute('aria-hidden', 'true')
   linkIcons.append(icon('link'), icon('check'))
   copy.append(linkIcons, copyLabel.element)
   copy.setAttribute('aria-live', 'polite')
-  // Share beside Copy link, the same size: the system's sheet, where the person picks
   const share = button('', 'btn btn--primary')
   share.append(icon('share'), el('span', '', t('Share')))
   const decline = button(t('Decline'), 'btn btn--quiet')
@@ -184,7 +158,7 @@ function build() {
         ok = false
       }
       clearTimeout(copiedTimer)
-      copy.classList.toggle('is-copied', ok) // the link turns into the check; the button stays
+      copy.classList.toggle('is-copied', ok)
       copyLabel.show(ok ? t('Copied') : t("Couldn't copy"))
       copiedTimer = setTimeout(
         safely(() => {
@@ -199,7 +173,6 @@ function build() {
     'click',
     safely(async () => {
       if (!made || !canShare()) return
-      // the sheet opens under the button (a keyboard's Enter has no pointer there)
       const box = attempt(() => share.getBoundingClientRect(), null)
       await window.bridge.shareLink(made.link, box ? { x: box.left, y: box.bottom } : null)
     })
@@ -236,7 +209,6 @@ function build() {
       if (event.target === dialog) dialog.close()
     })
   )
-  // The worker can't make the link (this device doesn't keep the words, or still waits)
   let failed = ''
   const offError = bus.on('error', (message) => {
     if (message?.request !== 'device-link-start' && message?.request !== 'device-link-answer') {
@@ -247,8 +219,8 @@ function build() {
     attempt(paint, null)
   })
 
-  let drawnQr = null // the link whose code is in the stage, so a tick doesn't draw it again
-  let shown = '' // the phase drawn, so the focus moves only when it changes
+  let drawnQr = null
+  let shown = ''
   let closeTimer = null
   let tickTimer = null
 
@@ -257,7 +229,6 @@ function build() {
     return clock(Math.max(0, expires - Date.now()))
   }
 
-  // "Works once, for 9:41 more. …": the time in its own <b>, left to right in every language
   function timed(key, rest = '') {
     const marker = '\u0001'
     const text = t(key, { time: marker })
@@ -335,7 +306,6 @@ function build() {
     actions.replaceChildren(...buttons.filter(Boolean))
   }
 
-  // Copy link and Share, side by side and the same size (Copy alone where there's no sheet)
   function linkActions(on) {
     copy.disabled = share.disabled = !on
     actions.classList.toggle('actions--fill', canShare())
@@ -360,8 +330,6 @@ function build() {
       say = failed
       failed = ''
     } else if (phase === 'busy') {
-      // Accepted, each step as the worker takes it: the new device answers with its writer
-      // ('accepting'), then this one adds it ('adding'); a new device that doesn't answer says so
       title.textContent = t('Adding {name}', { name })
       sub.replaceChildren(
         el(
@@ -392,7 +360,6 @@ function build() {
             ? t('Adding it to your account…')
             : t('Waiting for {name} to answer…', { name })
         stage.replaceChildren(seek(line))
-        // the answer's buttons stay where they were, off, so nothing moves
         accept.disabled = decline.disabled = true
         accept.setAttribute('aria-busy', 'true')
         acceptLabel.show(t('Adding…'))
@@ -489,7 +456,6 @@ function build() {
       title.textContent = t('Add a device')
       sub.replaceChildren(steps())
       if (state.slow) {
-        // It found this device a while ago and hasn't reached it: what to try
         stage.replaceChildren(
           ended('warn', 'alert', [
             [t('It hasn’t reached this computer yet.'), true],
@@ -510,7 +476,6 @@ function build() {
       timed('Waiting for the new device · {time} left.')
       linkActions(false)
     } else {
-      // The link (or the moment before it comes): the code, its two ends, the countdown
       title.textContent = t('Add a device')
       sub.replaceChildren(steps())
       if (made && drawnQr !== made.link) {
@@ -544,7 +509,6 @@ function build() {
       linkActions(!!made)
     }
     if (say && say !== status.textContent) status.textContent = say
-    // The focus follows what there is to do now: Copy link, Decline, Make a new link, Close
     const now = phase + (state.slow ? ':slow' : '')
     if (now !== shown) {
       shown = now
@@ -570,8 +534,6 @@ function build() {
     clearTimeout(copiedTimer)
     offError()
     open = null
-    // Leaving ends a link nobody used yet (the worker's Cancel: a device that asks with it
-    // later hears so); the next Add a device makes a new one
     if (UNUSED.includes(state.state)) {
       bus.send('device-link-cancel')
       made = null
@@ -579,7 +541,6 @@ function build() {
     }
     attempt(() => dialog.remove(), null)
     if (returnFocus && returnFocus.isConnected) attempt(() => returnFocus.focus(), null)
-    // a device that asks now shows in the room list instead (ask-cards.js)
     for (const fn of listeners) attempt(() => fn(state), null)
   })
 

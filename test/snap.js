@@ -2,11 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// 15.2: a snap of Capy whose microphone or camera plug isn't connected says how to turn it on.
-// renderer/js/media/snap.js decides when (an ES module with no imports, read and evaluated here
-// as test/adapt.js does), and electron/snap.js asks snapctl which plugs are connected (a fake
-// execFile here)
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'media', 'snap.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 // eslint-disable-next-line no-new-func
@@ -92,8 +87,6 @@ test('heldBack: a second install side by side is named as snapd names it', (t) =
   t.is(snap.SNAP_PLUGS.camera, 'camera')
 })
 
-// A fake execFile: answers[args.join(' ')] is [code, stdout, stderr] (code 0: no error), an
-// Error to fail with as it is, or missing (snapctl isn't there)
 function fakeRun(answers, calls = []) {
   return (file, args, options, callback) => {
     calls.push({ file, args, options })
@@ -235,8 +228,6 @@ test('access: the plugs it asks about', (t) => {
   t.is(snap.KEYCHAIN_PLUG, main.PLUGS[2], 'the window and main name the same plug')
 })
 
-// The real execFile, out of any snap: snapctl isn't there (a Mac) or refuses outside a snap (a
-// Linux with snapd), so it can't say. Node only: Bare has no child_process
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 
 test('access: the real snapctl, outside a snap, can’t say', { skip: isBare }, async (t) => {

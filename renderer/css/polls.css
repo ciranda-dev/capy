@@ -1,9 +1,3 @@
-/* ---------- The call's polls: the Polls tab, and the results in a call's notes ----------
-   One live card per poll. Everything in it has a size of its own: the options' rows and the room
-   kept under each for faces, the deck, the strip of people, and the stats block, which is there
-   from the start and only turns visible when the votes are revealed, so a vote or a reveal that
-   arrives moves nothing. Numbers are monospace. */
-
 .polls {
   display: flex;
   flex-direction: column;
@@ -59,7 +53,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 32px; /* End poll's height (the standard's sm), kept once it is hidden */
+  min-height: 32px;
 }
 
 .poll-card__eyebrow,
@@ -141,10 +135,6 @@
   color: var(--text-2);
 }
 
-/* ---- a poll's options: each a button of the standard, lit by aria-pressed for your vote,
-   with its share drawn behind its words; once the poll closes it is off (recoloured) and your vote
-   keeps its line. A kept result draws the same row as a plain box (.poll-opt__row) */
-
 .poll-opts {
   display: flex;
   flex-direction: column;
@@ -165,10 +155,9 @@
   width: 100%;
   overflow: hidden;
   text-align: start;
-  white-space: normal; /* a long option wraps */
+  white-space: normal;
 }
 
-/* a kept result: the option's box, drawn without being a button */
 .poll-opt__row {
   position: relative;
   display: flex;
@@ -191,7 +180,6 @@
   pointer-events: none;
 }
 
-/* the share: opaque, mixed into the secondary's fill */
 .poll-opt__bar i {
   display: block;
   height: 100%;
@@ -213,7 +201,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* the faces of who chose it: a row of its own, kept even when empty */
 .poll-opt__who {
   display: flex;
   align-items: center;
@@ -230,8 +217,6 @@
   font-size: 11px;
   color: var(--text-3);
 }
-
-/* ---- poker and fist of five: each card a button of the standard (lg), lit by aria-pressed */
 
 .poll-deck {
   display: grid;
@@ -328,9 +313,6 @@
   color: var(--text);
 }
 
-/* ---- starting one */
-
-/* the kind: the standard's segmented control, across the card */
 .poll-kinds {
   display: grid;
 }
@@ -352,8 +334,6 @@
   font-weight: 600;
   color: var(--text-3);
 }
-
-/* the question, the options and the picker are the standard's fields (.input) */
 
 .poll-choices {
   display: flex;
@@ -383,14 +363,13 @@
 }
 
 .poll-optlist__remove {
-  flex: none; /* the standard's quiet icon button */
+  flex: none;
 }
 
 .poll-add {
   align-self: flex-start;
 }
 
-/* Hide who voted: the standard's check in its row, the hint under the words */
 .poll-anon {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -404,8 +383,6 @@
   font-size: 11px;
   color: var(--text-4);
 }
-
-/* ---- what a closed poll left */
 
 .poll-result {
   gap: 8px;
@@ -426,7 +403,6 @@
   font-size: 14px;
 }
 
-/* in a call's notes: the cards sit in a column the page can read */
 .notes-polls {
   display: flex;
   flex-direction: column;
@@ -455,8 +431,6 @@
   outline: none;
 }
 
-/* the tab's content may be taller than the panel: the scrollbar's room is kept, so a card never
-   gets narrower when one is needed (a poll that closes brings the composer back under it) */
 .call-ins--polls {
   scrollbar-gutter: stable;
 }

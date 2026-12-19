@@ -35,7 +35,6 @@ async function bruno(h) {
 }
 
 async function blocksAsSent(h) {
-  // Every block and inline code exactly as sent
   const blocks = await h.js(() => window.blocks())
   const js = blocks.find((block) => block.lang === 'js')
   h.check(js && js.code === JS, 'the js block exactly, its tab kept')
@@ -70,7 +69,6 @@ async function blocksAsSent(h) {
   h.check(inline.font?.includes('JetBrains Mono'), 'in JetBrains Mono')
   h.check(!inline.wide, 'a bubble with inline code only keeps to its words')
 
-  // A long line scrolls sideways; a bubble with a block takes its column
   const long = await h.js((code) => {
     const pre = [...document.querySelectorAll('#pane-chat .code-block__pre')].find(
       (el) => el.textContent === code
@@ -96,7 +94,6 @@ async function blocksAsSent(h) {
 }
 
 async function tallBlock(h) {
-  // A block of 48 lines shows 12 and says the rest; Show all opens it, Show less closes it
   const tall = await h.js((code) => {
     const pre = [...document.querySelectorAll('#pane-chat .code-block__pre')].find(
       (el) => el.textContent === code
@@ -149,8 +146,6 @@ async function tallBlock(h) {
 }
 
 async function copying(h) {
-  // Copy: exactly the code. The clipboard is the front window's, as it is for a person
-  // clicking Copy, even when another app on this busy machine keeps the front (h.asFront)
   await h.asFront(async () => {
     await clipboard.writeText('')
     await h.js((code) => {
@@ -160,8 +155,6 @@ async function copying(h) {
       const box = pre.closest('.code-block')
       const copy = box.querySelector('.code-block__copy')
       const said = box.querySelector('[aria-live]')
-      // What Copy shows lasts 1.6 s (copy.js): it is noted here as it happens, so a check that
-      // comes late on a busy machine still reads it
       window.copySaid = false
       const watch = new window.MutationObserver(() => {
         if (!copy.classList.contains('is-copied') || said.textContent !== 'Copied') return
@@ -187,7 +180,6 @@ async function copying(h) {
       'its glyph turns into the check, and "Copied" is said'
     )
 
-    // The More menu: Copy code, on a message with one block
     await clipboard.writeText('')
     await openMore(h, 'hi() {')
     const labels = await h.js(() =>
@@ -208,7 +200,6 @@ async function copying(h) {
 }
 
 async function codeInMention(h, roomId) {
-  // The mention and the link in code are code; the ones outside are lit and a link; no card
   const trap = await h.js((out) => {
     const bubble = window.bubbleWith('example.com/in-code')
     return {
@@ -238,7 +229,6 @@ async function codeInMention(h, roomId) {
 }
 
 async function listAndReply(h) {
-  // The room list says it without backticks, its code a chip (once "… is typing" is over)
   const preview = await h.until(
     (room) => {
       const row = [...document.querySelectorAll('.room-row')].find((el) =>
@@ -258,7 +248,6 @@ async function listAndReply(h) {
     `the room list: ${preview.text}, its code a chip`
   )
 
-  // A reply quotes code as a chip, short
   await h.js((code) => {
     const bubble = window.bubbleWith(code)
     bubble.focus()
@@ -295,7 +284,6 @@ async function listAndReply(h) {
 }
 
 async function arabic(h) {
-  // Arabic: the window right to left, the blocks left to right
   await h.js(() => {
     const settings = JSON.parse(localStorage.getItem('capy:settings') || '{}')
     localStorage.setItem(
@@ -333,9 +321,6 @@ async function arabic(h) {
   h.check(ar.labelLeft && ar.textLeft, 'its language on the left, its code from the left')
   await h.shot('arabic')
 
-  // His composer, in a block: the Arabic line from the right, the code from the left. Each
-  // line is measured from the edges the field's text runs between: inside the textarea's
-  // padding (8px on each side), which the mirror takes too (codeinput.js)
   await draft(h, DRAFT_AR)
   const lines = await h.js((form) => {
     const rows = [...document.querySelectorAll(`${form} .composer__mirror > div`)]
@@ -347,7 +332,6 @@ async function arabic(h) {
       left: left + parseFloat(style.paddingLeft),
       right: left + input.clientWidth - parseFloat(style.paddingRight)
     }
-    // an empty line has no text to place
     return rows
       .filter((row) => row.textContent !== '')
       .map((row) => {

@@ -1,26 +1,18 @@
-// The error log: what went wrong on this device, for a bug report. It keeps the newest 30 errors of this version, redacted as they come in,
-// in this window's localStorage only; an update clears the older ones at boot. Nothing leaves until someone sends a report, and the worker redacts it
-// again then, with what it knows (the 24 words, names, rooms).
-// It hears the window's errors and unhandled rejections, a worker that exits on its own (with the tail of its stderr), an error a worker survived,
-// the main process's uncaught errors, and a peer the worker couldn't reach ('network-trouble' from workers/lib/network.js, at most one every few minutes).
-// While a secure room is open it hears nothing.
 import * as bus from './bus.js'
 
 const bridge = window.bridge
 const KEY = 'capy:errors'
 const MAX = 30
-const APP = String(bridge.pkg?.()?.version || '') // the version these errors belong to
-const TAIL = 4000 // characters of a worker's stderr kept
+const APP = String(bridge.pkg?.()?.version || '')
+const TAIL = 4000
 const WORKERS = { '/workers/main.js': 'worker', '/workers/qvac.js': 'ai-worker' }
 const decoder = new TextDecoder('utf-8')
 
 let entries = load()
 const listeners = new Set()
-const tails = new Map() // worker -> the end of its stderr
+const tails = new Map()
 let closing = false
 
-// The patterns the worker's redact.js uses that need nothing from it: links, e-mail
-// addresses, paths outside the app's code, keys and base64
 const APP_DIRS = ['renderer', 'workers', 'electron', 'node_modules', 'spec', 'scripts']
 function redact(text) {
   return String(text ?? '')
@@ -47,7 +39,6 @@ function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '[]')
     if (!Array.isArray(saved)) return []
-    // After an update the log starts over: an error of an older version (or an entry with no version) must not head the next report
     return saved.filter((entry) => entry && entry.app === APP).slice(-MAX)
   } catch {
     return []
@@ -60,13 +51,10 @@ function save() {
   } catch {}
 }
 
-// A secure room is on screen (chat/secure.js marks the page)
 export function secureOpen() {
   return document.documentElement.classList.contains('is-secure')
 }
 
-// One thing that went wrong: { source, message, stack?, code?, stderr? }. The same message
-// again soon after counts up instead of filling the log
 export function capture(entry) {
   if (closing || secureOpen()) return
   const clean = {
@@ -119,7 +107,6 @@ export function onError(fn) {
   return () => listeners.delete(fn)
 }
 
-// app.js calls it once at boot
 export function start() {
   window.addEventListener('error', (event) => {
     capture({
@@ -155,7 +142,6 @@ export function start() {
     })
   }
   bridge.onMainError?.((entry) => capture(entry))
-  // An error nobody caught in a worker, which no longer ends it: the main one says it on the bus, the AI one on its own pipe ({ t: 'worker-error' })
   bus.on('worker-error', (e) => capture(workerError('worker', e)))
   bridge.onWorkerIPC('/workers/qvac.js', (data) => {
     if (data.length > 8000) return
@@ -168,7 +154,6 @@ export function start() {
   bus.on('network-trouble', (trouble) => {
     capture({ source: 'network', at: trouble.at, message: trouble.message })
   })
-  // An update's download that stopped: one entry per stall, numbers only
   bus.on('update-stall', (s) => {
     const n = (v) => (Number.isFinite(v) ? Math.round(v) : 0)
     const steps = (Array.isArray(s.steps) ? s.steps : []).filter((x) => /^[a-z]+$/.test(x))
@@ -181,7 +166,6 @@ export function start() {
         `worked ${/^[a-z]+$/.test(s.worked || '') ? s.worked : 'not yet'}`
     })
   })
-  // What the main process caught before this window was listening
   bridge.mainErrors?.().then((early) => {
     for (const entry of early || []) {
       if (!entries.some((known) => known.at === entry.at && known.source === 'main')) capture(entry)

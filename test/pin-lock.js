@@ -5,10 +5,6 @@ const crypto = require('crypto')
 const b4a = require('b4a')
 const pin = require('../electron/pin')
 
-// The PIN lock: electron/pin.js keeps the record in the main process (a slow hash, the tries and
-// the wait, sealed by the keychain where there is one), and renderer/js/lock.js says which lock
-// this computer has. A fast stand-in hash keeps the tests quick (and lets them run in Bare, which
-// has no scrypt); one test runs the real scrypt in Node
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const isWindows = !isBare && process.platform === 'win32'
 
@@ -23,7 +19,6 @@ const PARAMS = { N: 16, r: 1, p: 1, keylen: 32 }
 const RIGHT = '482915'
 const WRONG = '111111'
 
-// A hash that counts its calls, and can be held (to see what is on disk while it works)
 function fakeKdf() {
   const kdf = async (value, salt, { keylen }) => {
     kdf.calls++
@@ -35,7 +30,6 @@ function fakeKdf() {
   return kdf
 }
 
-// The wall clock and the monotonic one, moved by hand
 function clocks(start = 1_700_000_000_000) {
   const c = { wall: start, steady: 1000 }
   c.now = () => c.wall
@@ -47,7 +41,6 @@ function clocks(start = 1_700_000_000_000) {
   return c
 }
 
-// The keychain, in memory: a seal only it opens
 function fakeSeal() {
   const key = crypto.randomBytes(32)
   const seal = {
@@ -131,7 +124,6 @@ test('set, then only the right PIN opens; nothing of it is on the disk in the cl
   t.is(status.set, true)
   t.is(status.left, 5)
 
-  // Another PIN gets another salt
   const again = await setup(t)
   await again.lock.set(RIGHT)
   t.not(JSON.parse(raw(again.file)).record.salt, record.salt, 'a new salt every time')
@@ -212,7 +204,7 @@ test('the count and the wait survive a restart', async (t) => {
   await store.set(RIGHT)
   for (let i = 0; i < 5; i++) await store.verify(WRONG)
   c.pass(5e3)
-  const after = make() // Capy quit and opened again
+  const after = make()
   t.alike(await after.verify(RIGHT), { ok: false, waitMs: 25e3, left: 0 }, 'still waiting')
   c.pass(25e3)
   t.alike(await after.verify(WRONG), { ok: false, waitMs: 60e3, left: 0 }, 'the next wait grows')
@@ -228,7 +220,6 @@ test('a try is written down as wrong before its hash is worked out', async (t) =
   kdf.hold = new Promise((resolve) => (release = resolve))
   const pending = store.verify(RIGHT)
   await new Promise((resolve) => setTimeout(resolve, 20))
-  // Capy killed now: what the next start reads
   kdf.hold = null
   const seen = await make().status()
   t.is(seen.waitMs, 30e3, 'the fifth try already counts, and its wait is on the disk')
@@ -252,7 +243,7 @@ test('a clock set back never makes a wait longer than itself', async (t) => {
   for (let i = 0; i < 5; i++) await store.verify(WRONG)
   c.pass(30e3)
   t.is((await store.verify(WRONG)).waitMs, 60e3, 'a wait of 1 min')
-  c.wall -= 24 * 3600e3 // a day back
+  c.wall -= 24 * 3600e3
   const after = make()
   t.is((await after.status()).waitMs, 60e3, 'counted from now: the whole minute, not a day')
   c.pass(60e3)
@@ -264,7 +255,7 @@ test('a clock set forward doesn’t end a wait in the same run', async (t) => {
   const { c, make, lock: store } = await setup(t)
   await store.set(RIGHT)
   for (let i = 0; i < 5; i++) await store.verify(WRONG)
-  c.wall += 2 * 3600e3 // the wall clock jumps, this process's own clock doesn't
+  c.wall += 2 * 3600e3
   t.is((await store.verify(RIGHT)).waitMs, 30e3, 'still 30 s by the monotonic clock')
   c.steady += 30e3
   t.is((await store.verify(RIGHT)).ok, true)
@@ -281,7 +272,6 @@ test('the record is written whole, readable by this user only', async (t) => {
     [],
     'no temporary file left behind'
   )
-  // A write that fails half way leaves the old record as it was
   const before = raw(file)
   const rename = fs.renameSync
   fs.renameSync = () => {
@@ -346,7 +336,6 @@ test('a damaged, cut short or swapped record locks, and only forgetting it opens
     t.is(await store.forget(), true)
     t.is((await store.status()).set, false, `${what}: forgotten`)
   }
-  // A record that is a folder, or can't be read at all
   const { file, lock: store } = await setup(t)
   fs.mkdirSync(file)
   t.is((await store.status()).broken, true)
@@ -381,7 +370,6 @@ test('sealed by the keychain where there is one, and locked when it refuses', as
   t.is((await store.verify(WRONG)).left, 4)
   t.is((await make().verify(RIGHT)).ok, true, 'opened again after a restart')
 
-  // Sealed bytes changed: the seal doesn't open
   const tampered = JSON.parse(raw(file))
   const bytes = b4a.from(tampered.data, 'base64')
   bytes[bytes.byteLength - 1] ^= 1
@@ -391,10 +379,10 @@ test('sealed by the keychain where there is one, and locked when it refuses', as
   await store.forget()
   await store.set(RIGHT)
 
-  seal.broken = true // the keychain was reset, or this is another user
+  seal.broken = true
   t.is((await store.status()).broken, true)
   seal.broken = false
-  seal.on = false // no keychain now (a Linux desktop without its secret service)
+  seal.on = false
   t.is((await store.status()).broken, true, 'a sealed record needs its keychain')
   t.is((await store.verify(RIGHT)).broken, true)
 })
@@ -407,7 +395,6 @@ test('no keychain: a plain record only this user reads, and Settings knows', asy
   await store.set(RIGHT)
   t.is(JSON.parse(raw(file)).sealed, false)
   t.is((await store.status()).keychain, false)
-  // A keychain whose own check throws is no keychain
   const throwing = await setup(t, {
     platform: 'linux',
     seal: {
@@ -419,7 +406,6 @@ test('no keychain: a plain record only this user reads, and Settings knows', asy
   t.is((await throwing.lock.status()).keychain, false)
   await throwing.lock.set(RIGHT)
   t.is(JSON.parse(raw(throwing.file)).sealed, false)
-  // A keychain that comes later seals it at the next write
   seal.on = true
   t.is((await store.verify(RIGHT)).ok, true)
   t.is(JSON.parse(raw(file)).sealed, true)
@@ -436,7 +422,7 @@ test('no PIN: the keychain is not asked at all on a Mac or on Windows, only on L
       return available()
     }
     const { make, lock: store } = await setup(t, { seal, platform })
-    for (let i = 0; i < 3; i++) await make().status() // a window that loads again and again
+    for (let i = 0; i < 3; i++) await make().status()
     t.is(
       (await store.status()).keychain,
       true,
@@ -446,7 +432,6 @@ test('no PIN: the keychain is not asked at all on a Mac or on Windows, only on L
     await store.set(RIGHT)
     t.ok(asked > (platform === 'linux' ? 4 : 0), `${platform}: asked once a PIN is set`)
   }
-  // A damaged record on a Mac doesn't ask it either, to say so
   const seal = fakeSeal()
   let asked = 0
   seal.available = () => ++asked > 0
@@ -457,7 +442,6 @@ test('no PIN: the keychain is not asked at all on a Mac or on Windows, only on L
 })
 
 test("Electron's safeStorage: a real keychain only, never Linux's basic_text", async (t) => {
-  // Electron 45's asynchronous calls alone; the synchronous ones are deprecated there
   const made = (backend, available = true, more = {}) => ({
     isAsyncEncryptionAvailable: () => Promise.resolve(available),
     getSelectedStorageBackend: () => backend,
@@ -496,7 +480,6 @@ test("Electron's safeStorage: a real keychain only, never Linux's basic_text", a
 
 test('which lock this computer has: a PIN first, Touch ID as it always was', (t) => {
   t.is(lock.PIN_LENGTH, 6)
-  // The setting: `lock` once picked; before that, the Touch ID switch
   t.is(lock.lockSetting(), 'off')
   t.is(lock.lockSetting({ touchIdLock: true }), 'touchid', 'an old Touch ID lock is kept')
   t.is(lock.lockSetting({ lock: null, touchIdLock: true }), 'touchid')
@@ -508,7 +491,6 @@ test('which lock this computer has: a PIN first, Touch ID as it always was', (t)
   t.is(lock.lockSetting({ lock: 'pin' }), 'pin')
   t.is(lock.lockSetting({ lock: 'face', touchIdLock: false }), 'off', 'nothing else')
   t.is(lock.lockSetting({ touchIdLock: 'yes' }), 'off')
-  // What applies: a PIN that main keeps, whatever the setting says; Touch ID only where it answers
   t.is(lock.lockMethod(), 'off')
   t.is(lock.lockMethod({ pin: true }), 'pin')
   t.is(lock.lockMethod({ pin: true, lock: 'off' }), 'pin', 'clearing the window’s storage can’t')

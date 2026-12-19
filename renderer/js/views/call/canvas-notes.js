@@ -1,4 +1,3 @@
-// The call's canvas and shared notes, started as soon as the call's id is known
 import { getMe } from '../../me.js'
 import { toast } from '../../ui/toast.js'
 import { openCanvas } from './canvas/session.js'
@@ -15,11 +14,11 @@ import { who, calls, members, callIds, nameOf } from './people.js'
 import { panelOpen, panelTab, paintDots, shutOverCanvas } from './side-panel.js'
 import { live } from './transcript.js'
 
-export let canvas = null // { callId, element, show, hide, close }
-export let canvasOpen = false // on the stage
-export let canvasActivity = false // someone drew while it was out of sight
-export let notes = null // { callId, view }
-export let notesActivity = false // someone wrote in them while the tab was out of sight
+export let canvas = null
+export let canvasOpen = false
+export let canvasActivity = false
+export let notes = null
+export let notesActivity = false
 
 export function startCanvas(id, callId) {
   if (canvas?.callId === callId || secureOf(id)) return
@@ -35,7 +34,6 @@ export function startCanvas(id, callId) {
       ...(me ? [{ key: me.key, name: me.name }] : []),
       ...(members.get(id) || []).filter((person) => person.key !== me?.key && !person.left)
     ],
-    // for a mind map made by the model here
     transcript: () =>
       live.callId === callId
         ? live.segments.map((segment) => ({
@@ -84,7 +82,6 @@ export function closeNotes() {
   notesActivity = false
 }
 
-// The same element across draws, so the caret stays
 export function renderNotes(content) {
   notesActivity = false
   const head = el('header', 'call-ins__head')
@@ -121,7 +118,6 @@ export function toggleCanvas(open = !canvasOpen) {
   else canvas?.hide()
   render()
   if (open) return
-  // someone still leads it: it folded into the header's chip, where the keyboard goes
   const leader = canvasLeader()
   const chip = leader ? chipOf('canvas') : null
   if (!chip) {

@@ -1,8 +1,3 @@
-// Invisible, the fourth status. The picker offers it with the line that says what it does and how
-// long it lasts; your own avatar wears its hollow dot; Settings → Privacy's Online status is its
-// lasting form and follows it; and a device whose old Online status switch was off takes Invisible
-// once, the switch going back on only after the worker says Invisible is on. The whole renderer,
-// booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -12,7 +7,7 @@ const LINE =
   'Others see you as not connected, with no typing or Seen. Your messages still go, and joining a call shows you in it'
 
 async function start(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -79,7 +74,6 @@ test(
       'picked, until you change it'
     )
 
-    // The worker says Invisible is on: checked, with Lasts in its block
     status('invisible')
     await app.settle(20)
     t.is(rows()[3].getAttribute('aria-checked'), 'true', 'checked once the worker says so')
@@ -96,7 +90,6 @@ test(
     t.is(hour.status, 'invisible')
     t.ok(Math.abs(hour.until - (Date.now() + HOUR)) < 5000, 'for an hour')
 
-    // Your own avatar wears it, named, for the eye and the screen reader
     const dot = document.querySelector('.side__me-status .avatar__online')
     t.ok(dot.classList.contains('avatar__online--invisible'), 'the hollow dot on your avatar')
     t.is(dot.getAttribute('aria-label'), 'Invisible')
@@ -135,7 +128,6 @@ test('should keep Online status and Invisible as one truth', { skip: isBare }, a
   )
   t.is(toggle.getAttribute('aria-checked'), 'true', 'nothing changes before the worker says so')
 
-  // An Invisible picked in the picker, for a while, shows here as off too
   status('invisible', Date.now() + HOUR)
   await app.settle(20)
   t.is(toggle.getAttribute('aria-checked'), 'false')
@@ -150,7 +142,6 @@ test('should keep Online status and Invisible as one truth', { skip: isBare }, a
     'on is Active'
   )
 
-  // Busy is shown: the switch is on
   status('busy')
   await app.settle(20)
   t.is(toggle.getAttribute('aria-checked'), 'true')
@@ -163,11 +154,11 @@ test(
   async (t) => {
     const { app, sent, status, signIn } = await start(t)
     const settings = await app.load('js/settings.js')
-    settings.set('online', false) // as an older device kept it
+    settings.set('online', false)
     await app.settle(20)
     t.is(sent('privacy').at(-1).online, false, 'the worker keeps this device hidden meanwhile')
 
-    status('active') // the account opened, its status said, nobody signed in yet
+    status('active')
     await app.settle(20)
     t.alike(sent('set-status'), [], 'nothing picked before the account is open')
 
@@ -178,7 +169,7 @@ test(
       [{ status: 'invisible', until: 0 }],
       'Invisible, until you change it'
     )
-    status('active') // said again (a window that reloads): asked once
+    status('active')
     await app.settle(20)
     t.is(sent('set-status').length, 1, 'asked once')
     t.is(settings.get('online'), false, 'the old switch stays off until Invisible is on')

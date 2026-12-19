@@ -34,10 +34,8 @@ const { name, productName, version, upgrade } = pkg
 const protocol = name
 const mainWorkerSpecifier = '/workers/main.js'
 const WORKERS = new Set([mainWorkerSpecifier, '/workers/qvac.js', '/workers/pdf.js'])
-// the only one a window may stop: one stuck on a hostile page is killed (call/pdf-worker.js)
 const STOPPABLE = new Set(['/workers/pdf.js'])
-const STOP_WAIT = 5 * 1000 // ms a stopped worker has to exit before the window hears it didn't
-// Messages only main writes to the main worker; 'pin-reset' only the worker writes to main
+const STOP_WAIT = 5 * 1000
 const MAIN_ONLY = new Set([
   'blind-peers',
   'blind-relays',
@@ -47,15 +45,13 @@ const MAIN_ONLY = new Set([
   'pin-reset',
   'window-closed'
 ])
-// The dev switch: the view's console shows whole worker messages, never the words (bus.js)
 const logIpc = process.env.CAPY_LOG_IPC === '1'
 
 const workers = new Map()
 const workerExits = new Map()
 let closing = false
-let quitting = false // a quit is under way, whichever pass: the window may close now
-let mainWindow = null // the chat window; the menu-bar popover is a window too
-// The main worker comes back by itself after a crash (electron/revive.js), never during an update's apply
+let quitting = false
+let mainWindow = null
 const reviver = createReviver()
 let reviveTimer = null
 let respawning = false
@@ -75,35 +71,29 @@ const cmd = command(
   flag('--blind-peer-key|-b <blindPeerKey>', 'blind peer key').multiple(),
   flag('--blind-relay-key <blindRelayKey>', 'blind relay key').multiple(),
   flag('--feedback-key <feedbackKey>', 'feedback inbox key'),
-  // the link Windows and Linux open Capy with: undeclared, it failed the parse and Capy quit at launch
   arg('[link]', 'a capy:// link the system opens Capy with')
 )
 
 cmd.parse(app.isPackaged ? process.argv.slice(1) : process.argv.slice(2))
 
 const pearStore = cmd.flags.storage
-// a snap or a flatpak is a read-only install its store updates: its worker never looks for an update
 const storeInstall =
   isLinux &&
   app.isPackaged &&
   !process.env.APPIMAGE &&
   (!!process.env.SNAP || !!process.env.FLATPAK_ID || fs.existsSync('/.flatpak-info'))
 const updates = cmd.flags.updates && !storeInstall
-// They reach the main worker over its pipe, never in the spawn args
 const blindPeers = [...(pkg.capy?.blindPeers || []), ...(cmd.flags.blindPeerKey || [])]
-// the worker asks only these for a push, since one without a gateway drops it; null: any of them
 const pushPeers = pkg.capy?.pushPeers || null
 const blindRelays = [...(pkg.capy?.blindRelays || []), ...(cmd.flags.blindRelayKey || [])]
 const feedbackKey = cmd.flags.feedbackKey || pkg.capy?.feedbackKey || ''
-// set by e2e/lib/harness.js only
 const e2eCallLimit = Number(process.env.CAPY_E2E_CALL_LIMIT) || 0
-const e2eForceCall = process.env.CAPY_E2E_FORCE_CALL === '1' // and an app that ignores it
+const e2eForceCall = process.env.CAPY_E2E_FORCE_CALL === '1'
 
 process.on('uncaughtException', report.onError)
 process.on('unhandledRejection', report.onError)
 
 if (pearStore) app.setPath('userData', pearStore)
-// what a tester whose Capy won't start can find and send
 const log = diskLog.createLog(path.join(app.getPath('userData'), 'logs'))
 report.useLog(log.write)
 log.write(
@@ -126,9 +116,7 @@ function diagnosticsText() {
     log.tail()
   )
 }
-// the windows belong to the desktop entry Capy writes, so the menu and the dock group them under it
 if (isLinux && app.isPackaged && process.env.APPIMAGE) app.setDesktopName(installer.DESKTOP_FILE)
-// a flatpak's and a snap's windows belong to the desktop entry the store installed
 else if (isLinux && app.isPackaged && process.env.FLATPAK_ID) {
   app.setDesktopName(process.env.FLATPAK_ID + '.desktop')
 } else if (isLinux && app.isPackaged && process.env.SNAP_INSTANCE_NAME) {
@@ -136,7 +124,6 @@ else if (isLinux && app.isPackaged && process.env.FLATPAK_ID) {
     process.env.SNAP_INSTANCE_NAME + '_' + process.env.SNAP_INSTANCE_NAME + '.desktop'
   )
 }
-// Chromium's disk cache kept the blob server's responses in the clear, past their keys: Capy has no HTTP cache
 app.commandLine.appendSwitch('disable-http-cache')
 
 ipcMain.on('pkg', (evt) => {
@@ -152,7 +139,6 @@ function getAppPath() {
 
 function sendToAll(name, data) {
   for (const win of BrowserWindow.getAllWindows()) {
-    // not the PDF window: a document's viewer is no part of the app and listens to nothing
     if (!win.isDestroyed() && !win.capyPdf) win.webContents.send(name, data)
   }
 }
@@ -200,8 +186,7 @@ function getWorker(specifier) {
     if (secure.isForMain(data) || lockstate.isForMain(data)) return
     sendToAll('pear:worker:ipc:' + specifier, data)
   }
-  // While the app quits, a frame the renderer still sends is dropped instead of written after the end
-  ipcMain.removeHandler('pear:worker:writeIPC:' + specifier) // the one its exit left (below)
+  ipcMain.removeHandler('pear:worker:writeIPC:' + specifier)
   ipcMain.handle('pear:worker:writeIPC:' + specifier, (evt, data) => {
     if (closing || pipe.destroyed || !guard.fromApp(evt) || isMainOnly(data)) return false
     return pipe.write(data)
@@ -232,19 +217,16 @@ function getWorker(specifier) {
   if (specifier === mainWorkerSpecifier && e2eCallLimit) {
     pipe.write(JSON.stringify({ type: 'call-limit', limit: e2eCallLimit, force: e2eForceCall }))
   }
-  // the only HTTP a window may load
   if (specifier === mainWorkerSpecifier) pipe.on('data', onBlobServer)
   const reply = (message) => !pipe.destroyed && pipe.write(JSON.stringify(message))
   if (specifier === mainWorkerSpecifier) {
     pipe.on('data', (data) => secure.onWorkerData(data, { root: dir, reply }))
   }
-  // Only each frame's first bytes are read, and nothing of them is logged
   if (specifier === mainWorkerSpecifier) {
     shell.workerSpawned()
     pipe.on('data', shell.onWorkerData)
   }
   if (specifier === mainWorkerSpecifier) guardian.watchBoot({ pipe, worker })
-  // a worker started again that booted tells the window, which attaches to it again
   if (specifier === mainWorkerSpecifier) {
     clearTimeout(reviveTimer)
     reviveTimer = null
@@ -267,7 +249,6 @@ function getWorker(specifier) {
   worker.stdout.on('data', sendWorkerStdout)
   worker.stderr.on('data', sendWorkerStderr)
   worker.once('exit', (code) => {
-    // a worker started again before this one's exit was heard keeps its own handler
     const current = workers.get(specifier) === pipe
     if (current) {
       ipcMain.removeHandler('pear:worker:writeIPC:' + specifier)
@@ -302,7 +283,7 @@ function onBootFailed(data) {
   } catch {}
 }
 
-// the old process is gone by now, so the new one never opens the corestore while the old one holds it
+// respawn only after the old process exits, so two workers never hold the same corestore
 function revive(code) {
   const next = reviver.exited(code, { quitting: closing || quitting, updating: applying })
   if (next.action === 'none') return
@@ -327,14 +308,12 @@ function respawn() {
   }
 }
 
-// Quit in two passes: every worker runs its goodbye handlers first; a stuck one is cut off after 5s
 app.on('before-quit', (evt) => {
   quitting = true
   if (closing || workers.size === 0) return
   evt.preventDefault()
   closing = true
   guardian.quitting()
-  // nobody sees the closing screen, so the icon goes at once, which says the quit took
   if (!isMac && (!mainWindow || !mainWindow.isVisible())) shell.destroy()
   sendToAll('app:closing')
   const exits = Promise.all([...workerExits.values(), sleep(1500)])
@@ -352,7 +331,6 @@ function isMainOnly(data) {
       : ArrayBuffer.isView(data)
         ? Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString()
         : ''
-  // A quick look first: audio comes 50 times a second
   const main = ['blind-', 'feedback-key', 'sealed', 'call-limit', 'pin-reset', 'window-closed']
   if (!main.some((word) => text.includes(word))) {
     return false
@@ -377,7 +355,6 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-// `inactive` shows it without taking the keyboard
 function showWindow({ inactive = false } = {}) {
   if (!mainWindow) {
     createWindow().catch((err) => console.error('Failed to create window:', err))
@@ -393,10 +370,8 @@ function showWindow({ inactive = false } = {}) {
 }
 
 const sight = throttle.init({ getWindow: () => mainWindow })
-// never under Do not disturb
 attention.init({ getWindow: () => mainWindow, dnd: () => shell.isDnd() })
 
-// on macOS this does nothing: the Mac keeps the app when its window closes
 const keeper = keep.create({
   enabled: () => shell.keepInTray(),
   tray: () => shell.hasTray(),
@@ -446,10 +421,8 @@ async function createWindow() {
   win.webContents.on('did-finish-load', () => log.write('window loaded'))
   win.on('closed', () => {
     mainWindow = null
-    // Its page never said Stop: the worker ends a call recording it held
     const pipe = workers.get(mainWorkerSpecifier)
     if (pipe && !pipe.destroyed) pipe.write(JSON.stringify({ type: 'window-closed' }))
-    // The hidden popover keeps 'window-all-closed' from firing
     if (!isMac) app.quit()
   })
 
@@ -478,13 +451,11 @@ async function askHung(win) {
   return response === 1
 }
 
-// The window never waits on a promise that doesn't settle
-const APPLY_WAIT = 6 * 60 * 1000 // longer than the worker's own limit (an MSIX install)
+const APPLY_WAIT = 6 * 60 * 1000
 ipcMain.handle('pear:applyUpdate', (evt) => {
   if (!guard.fromApp(evt)) return false
   return applyUpdate()
 })
-// The one apply, for Restart now and for the update that restarts by itself
 let applyRun = null
 function applyUpdate() {
   if (applyRun) return applyRun
@@ -498,7 +469,7 @@ function applyUpdate() {
 }
 function askApply() {
   const pipe = getWorker(mainWorkerSpecifier)
-  applying = true // an exit is no crash to come back from
+  applying = true
 
   return new Promise((resolve) => {
     const timer = setTimeout(() => done({ ok: false, reason: 'timeout' }), APPLY_WAIT)
@@ -527,7 +498,6 @@ function askApply() {
     pipe.write('pear:applyUpdate')
   })
 }
-// a window opened again finds the worker running: 'running' tells it to ask for what it said at boot
 ipcMain.handle('pear:startWorker', (evt, filename) => {
   if (!guard.fromApp(evt) || !WORKERS.has(filename)) return false
   const running = workers.has(filename)
@@ -537,7 +507,6 @@ ipcMain.handle('pear:startWorker', (evt, filename) => {
   }
   return running ? 'running' : true
 })
-// its process is ended, not asked to stop, since one stuck on a hostile page can't answer
 ipcMain.handle('pear:stopWorker', (evt, filename) => {
   if (!guard.fromApp(evt) || !STOPPABLE.has(filename)) return false
   const pipe = workers.get(filename)
@@ -547,7 +516,6 @@ ipcMain.handle('pear:stopWorker', (evt, filename) => {
   log.write('worker ' + filename + ' stopped by the window')
   return Promise.race([exit.then(() => true), sleep(STOP_WAIT).then(() => false)])
 })
-// One that booted is left as it is; one that never did is stopped, and a new one starts once it is gone
 ipcMain.handle('pear:restartWorker', async (evt) => {
   if (!guard.fromApp(evt) || closing || quitting || retrying) return false
   reviver.reset()
@@ -569,7 +537,7 @@ ipcMain.handle('pear:restartWorker', async (evt) => {
     retrying = false
   }
 })
-const RETRY_WAIT = 15 * 1000 // ms a stopped worker gets to let go of the store
+const RETRY_WAIT = 15 * 1000
 ipcMain.handle('app:keep-info', (evt) =>
   guard.fromApp(evt) ? { keeps: keeper.keeps, tray: keeper.trayUsable() } : null
 )
@@ -580,7 +548,6 @@ ipcMain.handle('app:afterUpdate', (evt) => {
   if (!guard.fromApp(evt)) return
   afterUpdate()
 })
-// Windows: the MSIX registers once the app has quit, so nothing relaunches it
 function afterUpdate() {
   if (!isWindows) relaunch()
   app.quit()
@@ -605,7 +572,7 @@ function relaunch() {
   }
 }
 
-// Never written to the log: an invite is a way into its room, or an account
+// never logged: an invite is a way into its room, or an account
 const linkInbox = links.createInbox(protocol)
 function handleDeepLink(url) {
   const link = links.linkOf(url, protocol)
@@ -616,7 +583,6 @@ function handleDeepLink(url) {
   showWindow()
   tellWindow({ type: 'invite-link' })
 }
-// While locked nothing is handed over: the link waits for the unlock
 ipcMain.handle('app:take-link', (evt, kind) => {
   if (!guard.fromApp(evt) || shell.isLocked()) return null
   return linkInbox.take(kind)
@@ -653,7 +619,6 @@ if (!lock) {
       closing: () => closing
     }
     if (await guardian.launch(guardContext).catch(report.onError)) return
-    // not with --no-updates or --storage: tests and second instances run so
     if (updates && !pearStore && (await installer.launch(guardContext).catch(report.onError))) {
       app.quit()
       return
@@ -671,7 +636,6 @@ if (!lock) {
       console.error('Failed to create window:', err)
       app.quit()
     })
-    // one that throws is in the error log, never the end of the ones after it
     const start = (fn) => {
       try {
         fn()

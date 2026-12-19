@@ -1,6 +1,3 @@
-// Audio & video: the microphone, camera and speaker calls use, each with a way to try it here: a level meter for the
-// mic, a live preview for the camera, a test sound for the speaker. The choices live in the device's settings
-// (media/devices.js). Everything this tab opens closes when it's left: no microphone, camera or audio stays on.
 import { guardPane } from './dialog.js'
 import { startMic } from '../../media/mic.js'
 import { startMonitor } from '../../media/monitor.js'
@@ -66,8 +63,6 @@ function build(root) {
   const speaker = picker('audiooutput', t('Speaker'), 'volume')
   const pickers = [mic, camera, speaker]
 
-  // Microphone: open it, watch its level, and hear it. The buttons keep the width of their longest label, so nothing
-  // beside them moves
   const testMicLabel = fitLabel([t('Test your mic'), t('Stop')])
   const testMic = button('', 'btn av-test')
   testMic.append(icon('mic'), testMicLabel.element)
@@ -76,7 +71,6 @@ function build(root) {
   hearMic.append(icon('volume'), hearMicLabel.element)
   hearMic.setAttribute('aria-pressed', 'false')
 
-  // The meter: one bar, the microphone's level as mic.js reads it
   const track = el('span', 'av-level__track')
   track.setAttribute('role', 'meter')
   track.setAttribute('aria-label', t('Microphone level'))
@@ -88,16 +82,12 @@ function build(root) {
   const meter = el('div', 'av-meter')
   meter.append(levelRow)
   const micHint = el('p', 'set-hint av-hint', t('Speak, and the bar moves with your voice.'))
-  // The hearing hint's line is kept empty until there is one
   const hearingHint = el('p', 'set-hint av-hint av-hearing-hint fit-line')
   const micTest = el('div', 'av-row av-mic')
   micTest.append(testMic, hearMic, meter)
-  // a snap whose microphone or camera plug isn't connected says how to turn it on, in the panel where it failed (its
-  // line where the error would be)
   const micSnap = snapSlot('av-snap', { title: false })
   const cameraSnap = snapSlot('av-snap', { title: false })
 
-  // Camera: a live preview while the tab is open
   const video = el('video', 'av-preview__video')
   video.muted = true
   video.playsInline = true
@@ -109,12 +99,10 @@ function build(root) {
   const shadeText = el('p', 'av-preview__text', t('Starting the camera…'))
   shade.append(shadeIcon, shadeTitle, shadeText)
   const badge = el('span', 'av-preview__badge', t('Only you see this'))
-  // the background effect's state on the preview (getting ready, checking, too slow)
   const chipSlot = el('div', 'av-preview__chip')
   const preview = el('div', 'av-preview')
   preview.append(video, shade, chipSlot, badge)
-  let stream = null // the camera preview's, read by the picker as it draws
-  // Background in calls: the picker inline, the preview above showing the pick (it opens the camera as a call does)
+  let stream = null
   const backdropPicker = createPicker({
     inline: true,
     cameraOn: () => !!stream,
@@ -133,8 +121,6 @@ function build(root) {
     backdropPicker.element,
     el('p', 'set-hint', t('Calls only: photos and video messages go as the camera sees them.'))
   )
-  // The camera panel's photos and videos as you see them, a mirror; off, as the camera sees them, for whoever needs a
-  // sign or a page to read the right way round
   const mirror = switchRow({
     key: 'sendAsSeen',
     title: t('Send photos and videos as you see them'),
@@ -143,7 +129,6 @@ function build(root) {
     tone: 2
   })
 
-  // Speaker: two short notes through the chosen one
   const testSpeaker = button('', 'btn av-test')
   testSpeaker.append(icon('volume'), t('Play a test sound'))
   const speakerHint = el('p', 'set-hint av-hint', t('Two short notes, through the speaker above.'))
@@ -183,19 +168,18 @@ function build(root) {
   )
 
   let shown = false
-  let micHandle = null // the mic while it's being tested
+  let micHandle = null
   let micOpening = false
-  let monitor = null // "Hear my mic", while the mic is open
-  let monitorTurn = 0 // a newer monitor (or a close) makes an older one throw itself away
-  let hearing = false // "Hear my mic" is on
-  let cameraTurn = 0 // a newer open (or a hide) makes an older one throw its stream away
-  let context = null // the test sound's AudioContext
+  let monitor = null
+  let monitorTurn = 0
+  let hearing = false
+  let cameraTurn = 0
+  let context = null
   let offDevices = null
 
   paintMic()
   paintHear()
 
-  // The lists, with the choices selected; labels come once the app may use the devices
   async function refresh() {
     let lists
     try {
@@ -203,7 +187,6 @@ function build(root) {
     } catch {
       return
     }
-    // The camera picker shows the camera the preview really opened
     for (const item of pickers) {
       item.fill(lists[item.kind], item.kind === 'videoinput' ? cameraOf(stream) : '')
     }
@@ -217,7 +200,6 @@ function build(root) {
     if (!micHandle) setLevel(0)
   }
 
-  // mic.js's level, 0..1
   function setLevel(value) {
     const level = Math.min(1, Math.max(0, value || 0))
     track.style.setProperty('--level', level.toFixed(3))
@@ -233,7 +215,6 @@ function build(root) {
       : ''
   }
 
-  // "Hear my mic": the microphone played back as it is (media/monitor.js)
   async function startMonitorFor(handle) {
     const turn = ++monitorTurn
     if (monitor) monitor.stop()
@@ -241,7 +222,7 @@ function build(root) {
     try {
       const next = await startMonitor(handle.stream, { playing: hearing })
       if (turn !== monitorTurn || micHandle !== handle || !shown) return next.stop()
-      next.setPlaying(hearing) // the switch may have changed while it was opening
+      next.setPlaying(hearing)
       monitor = next
     } catch (err) {
       console.error('monitor:', err.message)
@@ -262,7 +243,6 @@ function build(root) {
     micSnap.clear()
     try {
       const handle = await startMic(setLevel, { onEnded: () => closeMic() })
-      // Left the tab while macOS was asking: let it go at once
       if (shown) micHandle = handle
       else handle.stop()
       if (micHandle === handle) startMonitorFor(handle)
@@ -270,7 +250,6 @@ function build(root) {
     } catch (err) {
       micHint.className = 'set-hint av-hint is-invalid'
       micHint.textContent = MIC_ERRORS[err.name] || t("Couldn't open the microphone.")
-      // a snap without its microphone plug: its line, calm, and the note under it
       if (unavailable(err) && (await micSnap.check(['microphone']))) {
         micHint.className = 'set-hint av-hint'
         micHint.textContent = snapLine(['microphone'])
@@ -298,7 +277,6 @@ function build(root) {
     else openMic()
   })
 
-  // Play the voice back, opening the mic first if it isn't open
   hearMic.addEventListener('click', async () => {
     if (!micHandle) {
       await openMic()
@@ -312,7 +290,7 @@ function build(root) {
   mic.onPick(() => {
     if (!micHandle) return
     closeMic()
-    openMic() // the one just picked
+    openMic()
   })
 
   async function openCamera() {
@@ -344,7 +322,6 @@ function build(root) {
     } catch (err) {
       if (turn !== cameraTurn) return
       cameraOff(CAMERA_ERRORS[err.name] || t("Couldn't open the camera."))
-      // a snap without its camera plug: its line on the preview, and the note under it
       if (unavailable(err) && (await cameraSnap.check(['camera'])) && turn === cameraTurn) {
         cameraOff(snapLine(['camera']))
       }
@@ -357,7 +334,6 @@ function build(root) {
     shadeText.textContent = reason
   }
 
-  // Stops every track: what turns macOS's green camera light off
   function closeStream() {
     if (stream) for (const track of stream.getTracks()) track.stop()
     stream = null
@@ -370,7 +346,6 @@ function build(root) {
     chipSlot.replaceChildren(...[statusChip(backdrop.statusOf(stream))].filter(Boolean))
   }
 
-  // the effect's state; too slow puts Background back to Off (nothing is sent from here)
   backdrop.onStatus((from, status) => {
     if (from !== stream || !shown) return
     showChip()
@@ -380,7 +355,6 @@ function build(root) {
       cameraOff(t('Your camera went off: the background effect couldn’t keep up.'))
     }
   })
-  // A new pick: the preview takes it live, or opens the camera again
   backdrop.onChange(() => {
     if (!shown || !stream) return
     const was = stream
@@ -423,7 +397,7 @@ function build(root) {
     hide() {
       if (!shown) return
       shown = false
-      cameraTurn++ // an open still on its way stops its own stream
+      cameraTurn++
       closeStream()
       closeMic()
       micSnap.clear()
@@ -436,15 +410,11 @@ function build(root) {
   }
 }
 
-// A device select with its icon, kept on the remembered choice. onPick(fn) runs after the
-// user picks one (it's saved first)
 function picker(kind, name, iconName) {
-  // the box is the standard's input (lg, for its tile) and Capy's select its control
   const field = el('div', 'input input--lg av-select')
   const select = uiSelect({ label: name, className: 'input__control av-select__control' })
   field.append(tile(iconName, 0, 'set-tile av-select__tile'), select)
 
-  // The device is missing: the line under the select is kept empty until it is needed
   const missing = el('p', 'input-hint av-hint av-missing')
 
   let pickFn = () => {}
@@ -461,23 +431,20 @@ function picker(kind, name, iconName) {
     onPick(fn) {
       pickFn = fn
     },
-    // inUse: the device actually open, when nothing was picked
     fill(list, inUse = '') {
       const want = chosen(kind) || inUse
       const options = list.map((device) => ({ value: device.id, label: device.label }))
       if (options.length === 0) options.push({ value: '', label: EMPTY[kind] })
       select.setOptions(options)
       select.disabled = list.length === 0
-      field.classList.toggle('is-off', list.length === 0) // the box says it too, recoloured
+      field.classList.toggle('is-off', list.length === 0)
       const present = list.some((device) => device.id === want)
-      // The system default, or the first camera (cameras have no default of their own)
       select.value = present ? want : list[0]?.id || ''
       missing.textContent = !chosen(kind) || present || list.length === 0 ? '' : MISSING[kind]
     }
   }
 }
 
-// Two short soft notes, C5 then G5, like the call's join chime
 function playNotes(context) {
   const at = context.currentTime + 0.03
   for (const [offset, freq] of [

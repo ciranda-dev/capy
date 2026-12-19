@@ -1,4 +1,3 @@
-// The call's side panel: its tabs, their dots, the raised hands and the Insights' connections
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { getMe, tagOf } from '../../me.js'
@@ -34,20 +33,17 @@ import {
 import { renderTranscript, onPanelScroll, scrollFor } from './transcript.js'
 import { stageView, endFullScreen } from './zoom-tools.js'
 
-// The side panel's tabs a secure room's call has: nothing it shows is kept
 const SECURE_TABS = new Set(['insights', 'messages'])
-export const panels = { insights: null } // where the insights go while the panel is open
-const connection = link.createSection() // the Insights tab's Connection section
-let netReading = null // the worker's test of the network, while you're alone in the call
-let netTimer = null // asks for it every NET_EVERY ms
+export const panels = { insights: null }
+const connection = link.createSection()
+let netReading = null
+let netTimer = null
 const NET_EVERY = 10000
 export let panelTab = 'insights'
-let panelButton = null // the header's panel button: { button, label, icon }
-let insightsOverCanvas = false // the insights beside the open canvas: only when you ask
-let pollsActivity = false // a poll started or closed while the Polls tab was out of sight
+let panelButton = null
+let insightsOverCanvas = false
+let pollsActivity = false
 
-// This device's own reading of its link to each person; yours is the worst of your links, or the
-// worker's test of the network while you are alone
 function connectionPeople() {
   const list = calls.get(roomId) || []
   const alone = !list.some((person) => !person.me)
@@ -87,7 +83,6 @@ export function trackConnections() {
   connection.update(connectionPeople())
 }
 
-// The worker answers with its last test while it is under a minute old: a burst a minute at most
 function askNetwork() {
   if (!roomId) return
   const alone = !(calls.get(roomId) || []).some((person) => !person.me)
@@ -121,7 +116,6 @@ export function stopConnections() {
 export function mountPanel() {
   addPanelTab({
     id: 'agenda',
-    // a getter: the label is in the language of the moment it is read
     get label() {
       return t('Agenda')
     },
@@ -129,7 +123,6 @@ export function mountPanel() {
     primary: true,
     render: (content, panel) =>
       renderAgenda(content, { roomId: panel.roomId, callId: panel.callId, who: panel.who }),
-    // the AI noticed the talk is on another item (a suggestion, nothing moved)
     dot: (panel) =>
       !!panel.callId && !!found.followHint(panel.callId, agendaOf(panel.callId)?.agenda)
   })
@@ -174,7 +167,6 @@ export function mountPanel() {
     order: 20,
     primary: true,
     render: renderTranscript,
-    // something the AI heard is waiting in the Found view
     dot: (panel) => !!panel.callId && found.waiting(panel.callId, foundContext()) > 0,
     opened: (panel) => {
       if (panel.callId) bus.send('get-notes', { roomId: panel.roomId, callId: panel.callId })
@@ -183,7 +175,6 @@ export function mountPanel() {
   addPanelTab(askPast)
   addPanelTab(messages)
 
-  // A poll started or was closed in your call: the tab lights up unless it is the one on screen
   onPoll(({ roomId: id, poll }) => {
     if (id !== roomId || !poll) return
     if (poll.done || poll.mine === null) {
@@ -194,7 +185,6 @@ export function mountPanel() {
   })
 }
 
-// The tabs on screen follow the agenda, what the AI found and the check-ins
 export function watchPanel() {
   onAgenda((callId) => {
     if (!roomId || callId !== callIds.get(roomId)) return
@@ -203,7 +193,6 @@ export function watchPanel() {
     const meeting = meetingOfCall(callId)
     if (meeting && !room && meeting.title !== rooms.get(roomId)?.name) render()
   })
-  // What the AI found in your call: the Found view and the agenda's strip draw it
   found.onChange((callId) => {
     if (!roomId || callId !== callIds.get(roomId)) return
     if (panelTab === 'agenda' || (panelTab === 'transcript' && follow.mode() === 'found')) {
@@ -211,7 +200,6 @@ export function watchPanel() {
     }
     paintDots()
   })
-  // The daily check-ins of the meeting this call is
   onCheckins(() => {
     if (
       roomId &&
@@ -231,7 +219,6 @@ export function resetPolls() {
   pollsActivity = false
 }
 
-// The canvas opens with the panel over it shut, until you ask
 export function shutOverCanvas() {
   insightsOverCanvas = false
 }
@@ -250,7 +237,6 @@ export function panelContext() {
 export function renderPanel() {
   const content = panels.insights
   if (!content) return
-  // a tab that throws must not take the call's screen with it
   try {
     panelTabOf(panelTab).render(content, panelContext())
   } catch (err) {
@@ -260,12 +246,11 @@ export function renderPanel() {
   syncFollow()
 }
 
-// The "so far" is written only while it is on screen, and never in a secure room
 export function syncFollow() {
   follow.setVisible(
     !!roomId &&
       !secureOf(roomId) &&
-      !stageView.expanded && // full screen, the panel isn't drawn
+      !stageView.expanded &&
       panelOpen() &&
       panelTab === 'transcript' &&
       follow.mode() === 'sofar'
@@ -278,7 +263,6 @@ function hasDot(id) {
   return !!tab.dot(panelContext()) && !(panelOpen() && tab.id === panelTab)
 }
 
-// The panel button's dot: a message or a poll while the panel shows something else or is shut
 export function paintDots() {
   if (!roomId) return
   const open = panelOpen()
@@ -297,7 +281,6 @@ export function paintDots() {
   paintPanelButton()
 }
 
-// Messages while the panel is shut and a message is waiting, so its label is what a click shows
 function paintPanelButton() {
   if (!panelButton) return
   const open = panelOpen()
@@ -323,7 +306,6 @@ function setPanelOpen(open) {
   else settings.set('callInsights', open)
 }
 
-// A secure room's call keeps nothing: no transcript, and no meeting to follow
 export function visibleTabs() {
   return panelTabs().filter((item) => !secureOf(roomId) || SECURE_TABS.has(item.id))
 }
@@ -339,7 +321,7 @@ export function panelToggle(shownTabs) {
   paintPanelButton()
   toggle.addEventListener('click', () => {
     if (stageView.expanded) {
-      endFullScreen() // the panel comes back with the rest of the call
+      endFullScreen()
       showTab(panelButton?.next || panelTab)
       root.querySelector('.call__panel-btn')?.focus()
       return
@@ -364,7 +346,6 @@ export function panelView(shown, shownTabs) {
     'scroll',
     safely(() => onPanelScroll(panel))
   )
-  // the panel open is who waits looked at
   const asking = hostIn(roomId) ? attempt(() => asksCard(roomId), null) : null
   if (asking) {
     panel.append(asking)
@@ -375,7 +356,6 @@ export function panelView(shown, shownTabs) {
   const tabs = el('div', 'call-ins__tabs')
   tabs.setAttribute('role', 'tablist')
   const current = (shownTabs.find((item) => item.id === panelTab) || shownTabs[0]).id
-  // More's slot is lit while one of its tabs shows, so the row never grows
   const row = shownTabs.length <= 5 ? shownTabs : primaryTabs(shownTabs)
   const rest = shownTabs.length <= 5 ? [] : overflowTabs(shownTabs)
   tabs.style.setProperty('--tab-cols', String(row.length))
@@ -396,7 +376,6 @@ export function panelView(shown, shownTabs) {
     const inMore = rest.find((item) => item.id === current)
     const more = el('button', 'call-ins__more' + (inMore ? ' is-on' : ''))
     more.type = 'button'
-    // while one of its tabs shows, the slot is that tab, so it reads as the open one
     more.dataset.panelTab = inMore ? inMore.id : 'more'
     more.setAttribute('role', 'tab')
     more.setAttribute('aria-selected', String(!!inMore))
@@ -430,7 +409,6 @@ export function panelView(shown, shownTabs) {
 }
 
 export function showTab(id) {
-  // another tab starts at its top; the transcript at its newest line
   if (id !== panelTab) scrollFor(id)
   panelTab = id
   setPanelOpen(true)
@@ -438,7 +416,6 @@ export function showTab(id) {
   panelTabOf(id).opened?.(panelContext())
 }
 
-// The raised hands on top of the side panel, first raised first
 function handsList() {
   const list = hands()
   if (list.length === 0) return null

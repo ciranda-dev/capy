@@ -1,35 +1,29 @@
-// A room's Files, the state the panel (filespanel.js) and the page (filespage.js) share: the
-// worker's tree and downloads per room, cleaned, and what an upload asks first.
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
-// still loaded here, so every module loads in the order it did
 import '../../ui/ring.js'
 import '../../ui/select.js'
 import { h } from './dom.js'
-// still loaded here, so every module loads in the order it did
 import './popups.js'
 import { Modal, modalHead, modalActions } from './modal.js'
-// still loaded here, so every module loads in the order it did
 import './format.js'
 import './state.js'
 import './incoming.js'
 import { attempt, each, listOf, numberOf, report, safely, settle, textOf } from '../../safe.js'
-// still loaded here, so every module loads in the order it did
 import '../../ui/broken.js'
 import '../../limits.js'
 import '../../ui/limit.js'
 
-const found = new Map() // room id -> { tree, kept, transfers, runs }
-export const uploads = new Map() // room id -> the upload going in: { bytes, total, items, … }
-export const saved = new Map() // file id -> where this run saved it (for Show in folder)
+const found = new Map()
+export const uploads = new Map()
+export const saved = new Map()
 const listeners = new Set()
-const CLEAN = Symbol('clean') // marks a room's files that went through cleanData
-export const MAX_DEPTH = 40 // folders in folders: a peer's tree deeper than this is cut
-const LATE = 20000 // a room's Files that has not come after this long is said to be late
+const CLEAN = Symbol('clean')
+export const MAX_DEPTH = 40
+const LATE = 20000
 export let room = null
 let refs = 0
 let mounted = false
-const checking = new Map() // ref -> { roomId, parent, paths }
+const checking = new Map()
 
 export function subscribe(fn) {
   listeners.add(fn)
@@ -39,9 +33,6 @@ export function subscribe(fn) {
 function notify(roomId) {
   if (room?.id === roomId) for (const fn of [...listeners]) attempt(fn)
 }
-
-// ---- what a peer's records may look like: every field is read as the type it should be, and a
-// node that isn't a node is left out (reported), so the views draw a tree they can trust
 
 function nodeOf(raw, kind, depth) {
   if (!raw || typeof raw !== 'object') throw new TypeError('a file node is not an object')
@@ -79,7 +70,6 @@ function cleanFolder(raw, depth) {
   return folder
 }
 
-// The tree as the worker sent it, or null when its top isn't a folder at all
 function cleanTree(raw) {
   if (!raw || typeof raw !== 'object') return null
   try {
@@ -110,13 +100,12 @@ function cleanTransfers(raw) {
       total: Math.max(0, numberOf(one.total, 0)),
       from: textOf(one.from, 300),
       relayed: !!one.relayed,
-      needsKey: !!one.needsKey, // all here, its key not yet
+      needsKey: !!one.needsKey,
       error: textOf(one.error, 200)
     }
   })
 }
 
-// Files someone removed from Files whose bytes are still here: { id, name, size } each
 function cleanKept(raw) {
   return each(listOf(raw), (one) => {
     if (!one || typeof one !== 'object') throw new TypeError('a kept file is not an object')
@@ -131,21 +120,19 @@ function cleanData(raw) {
   return {
     tree,
     broken: !tree && raw?.tree !== undefined && raw?.tree !== null,
-    kept: cleanKept(raw?.kept), // removed from Files, still on this computer
+    kept: cleanKept(raw?.kept),
     transfers: cleanTransfers(raw?.transfers),
     runs: !!raw?.runs,
-    keep: keepOf(raw?.keep), // the versions this computer keeps the bytes of (0: all)
+    keep: keepOf(raw?.keep),
     [CLEAN]: true
   }
 }
 
-// The versions kept on this computer: one the view offers, else all of them
 export const KEEPS = [0, 1, 3, 5]
 function keepOf(value) {
   return KEEPS.includes(value) ? value : 0
 }
 
-// A room's Files, always cleaned (whoever put it in `found`); null when the room has none yet
 export function readData(roomId) {
   const data = found.get(roomId)
   if (!data) return null
@@ -155,8 +142,6 @@ export function readData(roomId) {
   return clean
 }
 
-// The error state of a room's Files that did not come, or could not be read: a line and a button
-// that asks for it again
 export function failedBox(retry) {
   const again = h('button', { type: 'button', class: 'btn btn--sm' }, t('Try again'))
   again.addEventListener('click', safely(retry))
@@ -168,8 +153,6 @@ export function failedBox(retry) {
   )
 }
 
-// After a while with no Files for the room on screen, onLate() runs: the worker did not answer.
-// Returns the timer to cancel
 export function whenLate(onLate) {
   return setTimeout(
     safely(() => {
@@ -183,7 +166,6 @@ export function setRoom(next) {
   room = next
 }
 
-// The bus messages the views live on, listened to once
 export function mountFilesState() {
   if (mounted) return
   mounted = true
@@ -214,7 +196,7 @@ export function mountFilesState() {
       )
       data.transfers = next
       notify(roomId)
-      if (done) ask() // a file now on this computer
+      if (done) ask()
     })
   )
   bus.on(
@@ -230,7 +212,6 @@ export function mountFilesState() {
     'room-file-saved',
     safely(({ id, path }) => saved.set(id, path))
   )
-  // what an upload holds that has a name already in its folder, asked first
   bus.on(
     'room-files-check',
     safely(({ roomId, ref, same }) => {
@@ -242,7 +223,6 @@ export function mountFilesState() {
       else askSame(check, list)
     })
   )
-  // a file already here byte for byte isn't stored again: the line says so, with a link
   bus.on(
     'room-files-added',
     safely(({ roomId, identical }) => {
@@ -257,8 +237,6 @@ export function mountFilesState() {
       })
     })
   )
-  // what a removal cleared here leaves the disk once the store compacts: until then the
-  // line says it's being freed, then what the disk got back, measured
   const removed = safely(({ roomId, bytes }) => {
     if (numberOf(bytes, 0) > 0) {
       say(roomId, { text: t('Freeing space on this computer…'), freeing: true })
@@ -277,7 +255,6 @@ export function mountFilesState() {
           size > 0
             ? t('Removed from this computer · {size} freed', { size: bytesText(size) })
             : t('Removed from this computer')
-        // the worker keeps what it couldn't free yet, and frees it later (reclaim.js)
         const rest = failed
           ? ' ' + t('Its space is freed at the next start.')
           : complete === false
@@ -289,11 +266,9 @@ export function mountFilesState() {
   )
 }
 
-// One quiet line in the place of the panel's note: what a removal freed on this computer, a file
-// that was already here. It takes the note's place, so nothing moves
-const notes = new Map() // room id -> { text, show (a file id to go to), freeing }
+const notes = new Map()
 const noteTimers = new Map()
-const SAY_FOR = 12000 // ms a line stays, once it says how it ended
+const SAY_FOR = 12000
 
 function say(roomId, line) {
   notes.set(roomId, line)
@@ -322,7 +297,6 @@ export function forgetFiles(roomId) {
   uploads.delete(roomId)
   notes.delete(roomId)
   clearTimeout(noteTimers.get(roomId))
-  // which folders were closed in it goes from the window's storage too
   try {
     window.localStorage.removeItem(closedKey(roomId))
   } catch {}
@@ -338,7 +312,6 @@ export function resetFilesState() {
   noteTimers.clear()
 }
 
-// Where the window keeps the folders closed in a room's tree (one device's view only)
 export function closedKey(roomId) {
   return 'capy:files-closed:' + roomId
 }
@@ -356,7 +329,6 @@ export function nextRef(kind) {
 }
 
 export function bytesText(size) {
-  // NaN, a negative or something that isn't a number is no size
   const bytes = numberOf(size, 0) > 0 ? numberOf(size, 0) : 0
   if (bytes < 1024) return Math.round(bytes) + ' B'
   const units = ['KB', 'MB', 'GB', 'TB']
@@ -374,28 +346,21 @@ export async function upload(parent, { folder = false } = {}) {
   if (Array.isArray(paths) && paths.length) adding(parent, paths)
 }
 
-// Paths a drop gave (files or folders), into a folder of Files
 export function addPaths(parent, files) {
   const paths = [...files].map((file) => window.bridge.pathForFile?.(file)).filter(Boolean)
   if (paths.length) adding(parent, paths)
 }
 
-// The worker says first which files have a name already in their folder: none, and they go in,
-// else the person picks what happens to them (askSame)
 function adding(parent, paths) {
   const ref = nextRef('check')
   checking.set(ref, { roomId: room.id, parent, paths })
   send('check-room-files', { parent, paths, ref })
 }
 
-// same: 'version' (each a new version of the file of its name), 'both' (kept beside it) or
-// 'replace' (it takes the place of the file of its name, which leaves Files)
 function addNow({ roomId, parent, paths }, same) {
   bus.send('add-room-files', { roomId, parent, paths, same, ref: nextRef('up') })
 }
 
-// "You already have a file with this name here": a 10 GB file makes the question matter. Replace
-// is offered only when this person may take every one of those files out of Files
 function askSame(check, same) {
   const one = same.length === 1
   const modal = new Modal({ label: t('A file with this name is here') })
@@ -410,7 +375,6 @@ function askSame(check, same) {
     )
     return element
   }
-  // Cancel is first, so it has the focus: Replace is one of the choices
   const cancel = button(t('Cancel'), 'btn--quiet', () => {})
   const both = button(t('Keep both'), '', () => addNow(check, 'both'))
   const replaces = same.every((file) => file.mayReplace === true)

@@ -2,10 +2,6 @@ const test = require('brittle')
 const b4a = require('b4a')
 const lockstate = require('../electron/lockstate')
 
-// While Capy is locked nothing outside the lock screen works or shows, and main's lock
-// moves only on the main worker's word (who is signed in, a PIN reset), never on the window's.
-// electron/lockstate.js holds the rules; electron/shell.js applies them to the popover, the
-// menus, the badge and the commands
 const frame = (message) => b4a.from(JSON.stringify(message))
 
 test('the lock counts while someone is signed in, or before the worker said who', (t) => {
@@ -33,7 +29,7 @@ test('a sign-in during the worker’s life opens the lock; its first frame never
 
   const fresh = lockstate.createLock()
   fresh.lock()
-  fresh.identity('none') // the page loaded with nobody signed in, and a PIN set before a log out
+  fresh.identity('none')
   t.ok(fresh.held)
   t.ok(fresh.identity('ready'), 'signed in with the 24 words: the lock opens')
   t.absent(fresh.held)
@@ -65,7 +61,7 @@ test('a worker started again that is signed in from its first frame keeps the lo
   const lock = lockstate.createLock()
   lock.lock()
   lock.identity('none')
-  lock.spawned() // the worker crashed and came back (electron/revive.js), or Try again
+  lock.spawned()
   t.absent(lock.identity('ready'), 'its first frame says how things are, and opens nothing')
   t.ok(lock.held)
   t.ok(lock.locked)
@@ -76,7 +72,7 @@ test('a worker started again that is signed in from its first frame keeps the lo
   again.lock()
   again.identity('ready')
   again.spawned()
-  again.identity('none') // its first frame
+  again.identity('none')
   t.ok(again.identity('ready'), 'a sign-in after that, in the same worker’s life, opens it')
   t.absent(again.held)
 })
@@ -89,13 +85,13 @@ test('a sign-in with nothing held opens nothing, and a lock after it holds', (t)
   t.ok(lock.locked)
   t.absent(lock.identity('ready'))
   t.ok(lock.locked, 'still signed in: the lock stays')
-  lock.identity('none') // logged out, or removed by another device of the account
+  lock.identity('none')
   t.absent(lock.locked, 'nobody signed in any more')
 })
 
 test('identity frames: their state from the first bytes only', (t) => {
   t.is(lockstate.identityOf(frame({ type: 'identity', state: 'none' })), 'none')
-  const photo = 'x'.repeat(200000) // a profile photo after the state is never read
+  const photo = 'x'.repeat(200000)
   t.is(
     lockstate.identityOf(
       frame({ type: 'identity', state: 'ready', me: { name: 'Ana', photo, words: 'never' } })
@@ -131,7 +127,6 @@ test('PIN reset frames are main’s alone, and only exactly the worker’s word 
     t.is(lockstate.pinResetOf(wrong), null, label)
     t.ok(lockstate.isForMain(wrong), `${label}: still kept from the window`)
   }
-  // The window's own frames of the PIN reset's flow go to it: the next character differs
   for (const type of ['pin-reset-status', 'pin-reset-request', 'pin-reset-ask']) {
     t.absent(lockstate.isForMain(frame({ type, why: 'proof' })), `${type} goes to the window`)
     t.is(lockstate.pinResetOf(frame({ type, why: 'proof' })), null)

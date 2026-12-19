@@ -1,4 +1,3 @@
-// About: the version and update state (updates arrive peer to peer on their own), help cards including the tour again, and the keyboard shortcuts.
 import * as events from '../../events.js'
 import * as router from '../../router.js'
 import { icon, CAPY_MARK } from '../../ui/icons.js'
@@ -30,7 +29,6 @@ export const tone = 0
 
 export const render = guardPane(build)
 
-// Help → Open-source licenses in the menu bar opens this tab, then the list
 events.on('open-settings', (command) => {
   if (!command?.licenses) return
   setTimeout(
@@ -46,10 +44,10 @@ function build(root, { open } = {}) {
     bridge.platform === 'darwin' || (navigator.platform || '').toLowerCase().startsWith('mac')
   const mod = mac ? '⌘' : 'Ctrl'
   let update = { state: 'current' }
-  let auto = null // the restart by itself, as main schedules it
+  let auto = null
 
   const logo = el('span', 'about-logo')
-  logo.innerHTML = CAPY_MARK // static art
+  logo.innerHTML = CAPY_MARK
   const top = hero({
     eyebrow: t('About'),
     title: 'Capy',
@@ -74,7 +72,6 @@ function build(root, { open } = {}) {
   const updateSub = el('div', 'set-item__sub')
   updateRow.querySelector('.set-item__info').append(updateSub)
 
-  // What the update is doing, from the worker: every line keeps its box, so nothing moves when a value arrives
   let status = null
   let inCall = false
   const fact = (label, name) => {
@@ -88,7 +85,7 @@ function build(root, { open } = {}) {
   const facts = {
     version: fact(t('This version'), 'version'),
     place: fact(t('Where it is'), 'place'),
-    auto: fact(t('Restarts by itself'), 'auto'), // the restart by itself
+    auto: fact(t('Restarts by itself'), 'auto'),
     check: fact(t('Last check'), 'check'),
     peers: fact(t('Update’s peers'), 'peers'),
     progress: fact(t('Progress'), 'progress'),
@@ -113,15 +110,12 @@ function build(root, { open } = {}) {
     if (!result?.ok) placeSay.textContent = t('Capy couldn’t move itself. Try again in a moment.')
   })
   facts.place.value.append(placePath, append(el('span', 'update-facts__line'), placeSay, move))
-  // the plan of the restart by itself, and under it when it may happen at all
   const autoSay = el('span', 'update-facts__auto')
   facts.auto.value.append(
     autoSay,
     el(
       'span',
       'update-facts__hint',
-      // main's "away" (electron/autoupdate.js): the system idle 3 minutes, or Capy's window
-      // hidden or minimized
       t(
         'Only while the computer is idle or Capy’s window is hidden, never in a call, a transfer, a recording or a secure room.'
       )
@@ -161,7 +155,6 @@ function build(root, { open } = {}) {
       sub: t('Where this identity is logged in.'),
       run: () => open('devices')
     },
-    // On the website, in the browser (legal.js)
     ...(hasLegal
       ? [
           {
@@ -180,7 +173,6 @@ function build(root, { open } = {}) {
           }
         ]
       : []),
-    // what Capy includes and the licenses it comes under, from the app's own files
     {
       icon: 'document',
       tone: 0,
@@ -214,7 +206,6 @@ function build(root, { open } = {}) {
     shortcut(t('Search rooms'), t('Jump to a room by its name'), [mod, 'K']),
     shortcut(t('Settings'), t('Open this page from anywhere'), [mod, ',']),
     shortcut(t('Back to rooms'), t('Close settings'), ['Esc']),
-    // the call bar's Decision and Task, also from the keyboard
     shortcut(t('Mark a decision'), t('In a call, at this moment'), [mod, '⇧', 'D']),
     shortcut(t('Mark a task'), t('In a call, at this moment'), [mod, '⇧', 'T'])
   )
@@ -225,7 +216,6 @@ function build(root, { open } = {}) {
     panel({ title: t('Get help') }, help),
     panel({ title: t('Keyboard shortcuts') }, shortcuts),
     el('p', 'set-hint about-made', t('Made by Ciranda')),
-    // whose Capy is, and the line FFmpeg's license asks for in an About box
     el(
       'p',
       'set-hint about-legal',
@@ -264,8 +254,6 @@ function build(root, { open } = {}) {
   attempt(paintFacts, null)
   attempt(paintAuto, null)
 
-  // The Updates box is drawn in two goes (the facts and the line): the facts that throw are
-  // reported and leave what was there, and the line still draws
   function paintFacts() {
     try {
       drawFacts()
@@ -278,9 +266,7 @@ function build(root, { open } = {}) {
   function drawFacts() {
     const s = status
     facts.version.value.textContent = 'v' + version
-    // Where it is, and whether it can update itself there
     const where = s?.place
-    // Marked left-to-right inside the right-to-left box that keeps a long path's end in sight
     placePath.textContent = where?.path
       ? '\u200E' + where.path + '\u200E'
       : where?.kind === 'dev'
@@ -288,7 +274,6 @@ function build(root, { open } = {}) {
         : '…'
     placePath.title = where?.path || ''
     const fix = where && !where.writable ? moveFor(where.reason, where) : null
-    // How this copy updates: an AppImage over the air, as a Mac app does; a snap or a flatpak through its store (reasonText's 'store')
     placeSay.textContent = !where
       ? ''
       : where.writable
@@ -296,11 +281,9 @@ function build(root, { open } = {}) {
           ? t('This AppImage updates itself here, over the air.')
           : t('Can update itself here')
         : [reasonText(where.reason, { place: where }), fix?.text].filter(Boolean).join(' ')
-    // A snap or a flatpak updates through its store, which is how it should be: no warning
     const store = where?.reason === 'store'
     placeSay.classList.toggle('update-facts__say--ok', !!where?.writable || store)
     placeSay.classList.toggle('update-facts__say--warn', !!where && !where.writable && !store)
-    // ...and its worker never looks for an over-the-air update, so these rows have nothing to say
     for (const fact of [facts.check, facts.peers, facts.progress, facts.stall, facts.auto]) {
       if (store) fact.row.hidden = true
     }
@@ -308,7 +291,6 @@ function build(root, { open } = {}) {
     move.textContent = moving ? t('Moving…') : fix?.button || ''
     move.disabled = moving || inCall
     move.title = inCall ? t('After your call') : ''
-    // When it last looked for a new version, and when it looks again
     facts.check.value.textContent = !s?.checkedAt
       ? t('Not yet')
       : s.nextCheckAt && s.nextCheckAt > Date.now()
@@ -324,7 +306,6 @@ function build(root, { open } = {}) {
             ? t('None now · last seen at {time}', { time: clock(s.peersAt) })
             : t('Not found yet')
     facts.progress.value.textContent = progressText(s)
-    // A download that stopped: what is being done now, or the last one and what worked
     facts.stall.value.textContent = !s ? '…' : stallText(s.stall) || stallLast(s.stall?.last)
     facts.stall.value.classList.toggle('update-facts__value--warn', !!s?.stall?.stalled)
     facts.error.value.textContent = s?.error
@@ -335,7 +316,6 @@ function build(root, { open } = {}) {
     facts.error.value.classList.toggle('update-facts__value--warn', !!s?.error)
   }
 
-  // Restarts by itself, the plan as main has it. Windows has none: the row goes
   function paintAuto() {
     const a = auto
     facts.auto.row.hidden = a?.why === 'windows' || status?.place?.reason === 'store'
@@ -386,9 +366,6 @@ function build(root, { open } = {}) {
   }
 
   function paint() {
-    // With nothing under way in the window, what the worker says counts: a failure it will try
-    // again, or an update it holds where the app is
-    // A snap or a flatpak: its store installs the updates (workers/lib/updates.js, place 'store')
     if (status?.place?.reason === 'store' && update.state === 'current') {
       updateSub.textContent = reasonText('store', { place: status.place })
       updateSub.classList.remove('set-item__sub--error')
@@ -404,7 +381,6 @@ function build(root, { open } = {}) {
           : status?.held
             ? { state: 'held', ...status.held }
             : update
-    // "Up to date" is a fact only once the version at the update drive's newest length was read: before that, with no peer found, or with updates off in this copy (dev), it says which, and a newer version read there is named
     const known = upToDate(status)
     const line = {
       current: currentLine(status),
@@ -421,7 +397,6 @@ function build(root, { open } = {}) {
         .join(' '),
       held: reasonText(shown.reason, { place: status?.place, ...shown })
     }[shown.state]
-    // ready, and left alone it restarts by itself after a concrete time
     if (shown.state === 'ready' && auto?.phase === 'waiting' && auto.dueAt) {
       updateSub.replaceChildren(
         ...sentence(
@@ -456,7 +431,6 @@ function build(root, { open } = {}) {
   }
 }
 
-// Whether the worker's status says this copy is up to date: updates on, and the version read at the update drive's newest length, once its peers said what that is, is none newer than this one (workers/lib/updates.js#_sync). A check that found peers isn't enough: the drive it read may have been the length this computer kept from before
 export function upToDate(status) {
   return (
     !!status &&
@@ -467,12 +441,10 @@ export function upToDate(status) {
   )
 }
 
-// A newer version read on the drive that nothing downloads yet (the updater's next check does)
 function newerOut(status) {
   return !!status && status.enabled !== false && status.latest?.newer === true
 }
 
-// What the Updates box says when nothing is under way
 function currentLine(status) {
   if (status?.enabled === false) return t('Updates are off in this copy of Capy.')
   if (upToDate(status)) return t('Up to date. New versions arrive by themselves.')
@@ -488,8 +460,6 @@ function currentLine(status) {
 function shortcut(name, sub, combo) {
   return row({ title: name, description: sub, actions: [keys(...combo)] })
 }
-
-// What the window hears from the worker, every field as the type it should be: a time is a valid date or nothing (never "Invalid Date" or 1 January 1970), a count a finite number, a word a short string and an object an object. Anything else is left out, so the Updates box shows its dash or its "None", never NaN, undefined or [object Object].
 
 const STATES = new Set(['current', 'updating', 'ready', 'applying', 'installed', 'failed', 'held'])
 
@@ -513,7 +483,6 @@ function cleanPlace(raw) {
   }
 }
 
-// The 'update' event: the window's own view of the download and the install
 export function cleanUpdate(raw) {
   const next = objectOf(raw)
   if (!next) return { state: 'current' }
@@ -529,7 +498,6 @@ export function cleanUpdate(raw) {
   }
 }
 
-// The worker's 'update-status' (workers/lib/updates.js status())
 export function cleanStatus(raw) {
   const status = objectOf(raw)
   if (!status) return null
@@ -545,7 +513,6 @@ export function cleanStatus(raw) {
     state: textOf(status.state, 20),
     version: textOf(status.version, 40),
     next: textOf(status.next, 40),
-    // the version read at the update drive's newest length, when, and whether it is newer than this one ("Up to date" only with it), and a launch after an update going on to the newest (views/update-chain.js)
     latest:
       latest && timeOf(latest.at)
         ? {
@@ -574,7 +541,7 @@ export function cleanStatus(raw) {
           reason: textOf(held.reason, 40),
           version: textOf(held.version, 40),
           from: textOf(held.from, 40),
-          min: textOf(held.min, 20) // the macOS a version needs ('os-too-old')
+          min: textOf(held.min, 20)
         }
       : null,
     stall: stall
@@ -582,7 +549,6 @@ export function cleanStatus(raw) {
           stalled: stall.stalled === true,
           retryAt: timeOf(stall.retryAt),
           step: textOf(stall.step, 20),
-          // a last stall with no time to say is no last stall
           last:
             last && timeOf(last.since)
               ? {

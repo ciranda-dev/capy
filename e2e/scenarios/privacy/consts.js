@@ -1,4 +1,3 @@
-// The words and selectors of the privacy scenario
 const ROOM = (h) => `Privacy ${h.tag}`
 const SECRET = 'the secret'
 const SECOND = 'we can talk about the budget after lunch'

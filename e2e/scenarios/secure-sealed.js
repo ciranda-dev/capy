@@ -1,9 +1,3 @@
-// A secure room's file sealed with the system's keychain, and its directory out of the system's
-// backup. ana creates a secure room and sends a message: its room.json on disk is the sealed form
-// (Electron's safeStorage, the Keychain on this Mac), with no key of the room in it in the clear,
-// and its directory carries Time Machine's exclusion. Capy quits and starts again on the same
-// storage: the room opens again from the sealed file, its message is there, a new one lands, and
-// the file is still sealed
 const fs = require('fs')
 const path = require('path')
 const { execFileSync } = require('child_process')
@@ -58,7 +52,6 @@ function dirOf(h, roomId) {
   return path.join(h.storage, 'app-storage', 'secure-rooms', roomId)
 }
 
-// room.json is the sealed form: whose room and when it's erased, and the rest sealed
 function sealed(h, roomId) {
   const text = fs.readFileSync(path.join(dirOf(h, roomId), 'room.json'), 'utf8')
   const saved = JSON.parse(text)
@@ -69,8 +62,6 @@ function sealed(h, roomId) {
   )
 }
 
-// The directory carries Time Machine's exclusion (a Mac). This run's storage is under the
-// system's temporary folder, which Time Machine skips anyway, so it's the mark that is checked
 async function outOfBackups(h, roomId) {
   if (process.platform !== 'darwin') return h.check(true, 'no backup mark off a Mac')
   const dir = dirOf(h, roomId)

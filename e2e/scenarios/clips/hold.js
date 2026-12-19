@@ -2,9 +2,6 @@ const { BUTTON, PANEL, MINE, MINE_CLIP } = require('./consts')
 const { recordingNowHeld, wholeClip } = require('./page')
 const { started, count, ready, reviewing, closed } = require('./panel')
 
-// Press and hold the camera button: Escape before it records closes it with nothing sent; a hold
-// let go after a few seconds, the pointer dragged far away meanwhile, stops it into the
-// review with nothing sent, and Send sends it
 async function held(h, firstClip) {
   const before = started(h)
 
@@ -32,7 +29,6 @@ async function held(h, firstClip) {
     )
   })
 
-  // Held, then let go: into the review, then Send
   const mine = await count(h, MINE)
   await holdAgainIfLost(h, before, mine, async (hold) => {
     await hold.press(BUTTON)
@@ -54,7 +50,6 @@ async function held(h, firstClip) {
       started(h) === before && (await count(h, MINE)) === mine,
       'while held, nothing is sent yet'
     )
-    // The pointer strays far past the button: the hold goes on
     const far = { x: hold.point.x - 300, y: hold.point.y - 300 }
     h.win.webContents.sendInputEvent({ type: 'mouseMove', ...far, modifiers: ['leftButtonDown'] })
     hold.point = far
@@ -94,8 +89,6 @@ async function held(h, firstClip) {
   return sent.clipId
 }
 
-// On Photo, hold the shutter: the panel goes to Video and records while it's held, and letting
-// go shows it to check, Send sending it; Video is what the panel then remembers
 async function shutterHold(h, known) {
   const SHUTTER = PANEL + ' .recorder__record'
   const before = started(h)
@@ -151,10 +144,6 @@ async function shutterHold(h, known) {
   h.signal('shutter', sent.clipId)
 }
 
-// A hold let go: the recording stops into the review, Discard, Record again and Send,
-// with nothing sent; and the release isn't a click, so the review stays. Checked with the hold's
-// own expect and check (holdAgainIfLost), as a hold taken before the release reached the page
-// rightly throws the take away
 async function letGo(h, hold, before, mine, what) {
   const review = await reviewing(h, `letting go stops ${what} into the review`, hold)
   await hold.check(
@@ -181,12 +170,6 @@ async function letGo(h, hold, before, mine, what) {
   await hold.check(started(h) === before, 'and still nothing sent')
 }
 
-// A hold the window or the system takes away before its release is rightly thrown away
-// (press.js), and on a busy machine another app taking the front does that mid-hold. So
-// `attempt(hold)` presses with hold.press, lets go with hold.release and checks with hold.expect
-// and hold.check, which give up on a hold the page heard taken; that one is let go and checked to
-// have sent nothing, then pressed again (at most HOLDS times) with the page kept from hearing the
-// window lose the front. What `attempt` returns is returned
 const HOLDS = 6
 
 class TakenHold extends Error {}
@@ -196,7 +179,6 @@ async function holdAgainIfLost(h, before, mine, attempt) {
   for (let tries = 1; ; tries++) {
     const hold = {
       point: null,
-      // why the page heard the hold end before its release, or ''
       taken: () => h.js(() => window.e2eHold?.taken || ''),
       async press(selector) {
         await h.js((sel) => {
@@ -220,7 +202,7 @@ async function holdAgainIfLost(h, before, mine, attempt) {
       },
       release() {
         if (hold.point) release(h, hold.point)
-        hold.point = null // let go once
+        hold.point = null
       },
       async expect(code, what, { ms = 30000, args = [] } = {}) {
         const got = await h.poll(
@@ -254,8 +236,6 @@ async function holdAgainIfLost(h, before, mine, attempt) {
       await h.js(() => window.e2eHold?.stop.abort())
       if (shielded) await h.js(() => window.removeEventListener('blur', window.e2eShield, true))
     }
-    // Escape, for a hold the blur came too early to end; then let go, and close the panel a
-    // click on the button may have opened (that press was over, so its release is a click)
     h.win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' })
     h.win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' })
     hold.release()
@@ -277,7 +257,6 @@ async function holdAgainIfLost(h, before, mine, attempt) {
       err.e2e = true
       throw err
     }
-    // The blur stopped at the window, before the app's own listener (capture runs first there)
     shielded = true
     await h.js(() => {
       window.e2eShield = (event) => event.stopImmediatePropagation()
@@ -287,11 +266,6 @@ async function holdAgainIfLost(h, before, mine, attempt) {
   }
 }
 
-// The mouse pressed down on an element, as a person holds it; release(h, point) lets go. Until
-// then the window takes no event from the computer's own mouse: the press is sent to the page,
-// not the OS, so the OS's pointer still says no button is down, and the least move of it over the
-// window (someone at the machine, another app driving it) tells Chromium the press is over: the
-// button loses its pointer capture with no release, a hold the person would still be making
 async function pressDown(h, selector) {
   const box = await h.until(
     (sel) => {
@@ -302,7 +276,7 @@ async function pressDown(h, selector) {
     { args: [selector] }
   )
   const point = { x: Math.round(box.x), y: Math.round(box.y) }
-  await h.focus() // a real pointer needs the front window (macOS)
+  await h.focus()
   const contents = h.win.webContents
   h.win.setIgnoreMouseEvents(true)
   contents.sendInputEvent({ type: 'mouseMove', ...point })

@@ -1,13 +1,3 @@
-// The call's Polls tab: a quick poll, a planning poker round or a fist of five. Anyone in
-// the call starts one and nobody hosts it. The worker keeps the live state in the call's presence
-// (workers/lib/poll.js) and sends it here as `poll` messages; what a closed poll leaves is a
-// signed record under the call, sent as `polls`, which this tab lists under the live card and the
-// call's notes show afterwards (pollResultCard). The live card is poll-live.js, starting one
-// poll-composer.js and a result's card poll-result.js.
-//
-//   poll    counts live, with who voted what unless the poll hides it
-//   poker   a deck of cards; the votes are hidden until everyone voted or anyone reveals, and
-//           then shown together with their spread
 import * as bus from '../../bus.js'
 import { toast } from '../../ui/toast.js'
 import { t } from '../../i18n.js'
@@ -29,26 +19,23 @@ import { liveCard } from './poll-live.js'
 import { composer } from './poll-composer.js'
 
 const CONSENSUS = ['strong', 'agree', 'concerns', 'not-yet']
-const MAX_CHOICES = 64 // cards in a deck: no real poll has more
-const MAX_KEPT = 200 // results listed under the live poll
-const MAX_MS = 359999000 // a call's clock stops at 99:59:59
+const MAX_CHOICES = 64
+const MAX_KEPT = 200
+const MAX_MS = 359999000
 
-const lives = new Map() // room id -> the live poll as the worker sent it, or none
-const results = new Map() // call id -> the call's kept results
-const tasks = new Map() // room id -> the room's tasks, to estimate one
-const boards = new Map() // call id -> the elements of the call's board, to estimate a card
-const views = new Map() // room id -> the tab's view: { element, update, ctx }
+const lives = new Map()
+const results = new Map()
+const tasks = new Map()
+const boards = new Map()
+const views = new Map()
 const listeners = new Set()
 
-// What a peer's app sent is data of any shape: the live poll and the results are cleaned where
-// they come in (cleanPoll, cleanResult), so what is drawn from them is always the right shape
 bus.on(
   'poll',
   safely(({ roomId, poll }) => {
     const clean = cleanPoll(poll)
     if (clean) lives.set(roomId, clean)
     else lives.delete(roomId)
-    // a view that can't draw it says so in its place, and the listeners still hear of it
     attempt(() => views.get(roomId)?.update())
     for (const fn of listeners) attempt(() => fn({ roomId, poll: clean }))
   })
@@ -65,7 +52,7 @@ bus.on(
 bus.on(
   'tasks',
   safely((message) => {
-    if (message.open) return // someone's question for open ones only
+    if (message.open) return
     tasks.set(message.roomId, listOf(message.tasks).filter(isObject))
     attempt(() => views.get(message.roomId)?.update())
   })
@@ -88,9 +75,6 @@ bus.on(
   })
 )
 
-// The live poll as the worker sent it, in a shape that can be drawn whatever a peer's app put in
-// it: a kind this app doesn't know is a plain poll, counts and votes line up with the options,
-// numbers are finite and text is text. null when it isn't a poll at all
 function cleanPoll(raw) {
   if (!isObject(raw)) return null
   const options = cleanOptions(raw.options)
@@ -103,7 +87,6 @@ function cleanPoll(raw) {
     question: textOf(raw.question, 500),
     options,
     anon: raw.anon === true,
-    // A hidden poll's votes are sealed until it closes, so there are no counts yet
     sealed: raw.sealed === true,
     counted: Array.isArray(raw.counts),
     ref: typeof raw.ref === 'string' ? raw.ref.slice(0, 200) : '',
@@ -122,7 +105,6 @@ function cleanPoll(raw) {
   }
 }
 
-// A kept result of a closed poll, cleaned the same way; null when it isn't one
 function cleanResult(raw) {
   if (!isObject(raw)) return null
   const options = cleanOptions(raw.options)
@@ -149,13 +131,10 @@ function cleanOptions(options) {
     .map((option) => textOf(option, 200))
 }
 
-// An index into `size` options, or null
 function indexOf(value, size) {
   return Number.isInteger(value) && value >= 0 && value < size ? value : null
 }
 
-// Votes as [key, index] pairs (the live poll) or { key, v } objects (a result), the ones with a
-// person and one of the options kept
 function cleanVotes(votes, size) {
   return votes
     .slice(0, MAX_PEOPLE)
@@ -166,7 +145,6 @@ function cleanVotes(votes, size) {
     .map((vote) => ({ key: vote.key, v: vote.v }))
 }
 
-// The numbers of a closed round of poker or fist of five. min is null when no card was a number
 function cleanSpread(raw) {
   if (!isObject(raw)) return null
   const strings = (list) => listOf(list).filter((key) => typeof key === 'string')
@@ -177,13 +155,11 @@ function cleanSpread(raw) {
   return { ...spread, min, max, median: numberOf(raw.median, 0), mean: numberOf(raw.mean, 0) }
 }
 
-// fn({ roomId, poll }) whenever the live poll changes (null: it is gone)
 export function onPoll(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
 }
 
-// The call is over: its tab goes
 export function dropPolls(roomId) {
   const view = views.get(roomId)
   views.delete(roomId)
@@ -191,13 +167,10 @@ export function dropPolls(roomId) {
   view?.ctx.callId && results.delete(view.ctx.callId)
 }
 
-// Draws the tab into `content`. ctx: { roomId, callId, who(key) → { key, name, tag, look, photo,
-// me }, people() → the identity keys in the call }
 export function renderPolls(content, ctx) {
   try {
     drawPolls(content, ctx)
   } catch (err) {
-    // the tab never goes blank: it says so, and the next time it opens it is built again
     report(err)
     content.replaceChildren(brokenItem('div', 'polls'))
   }
@@ -220,8 +193,6 @@ function drawPolls(content, ctx) {
   attempt(() => view.update())
   content.replaceChildren(view.element)
 }
-
-// ---- The tab
 
 function build(roomId) {
   const ctx = { roomId, callId: null, who: null, people: () => [] }
@@ -270,7 +241,6 @@ function build(roomId) {
   return { element, update, ctx }
 }
 
-// What a poll is about: a task of the room or a card of the call's board
 function liveRef(ref, roomId, ctx) {
   const [type, id] = ref.split(':')
   let title = ''
@@ -280,7 +250,6 @@ function liveRef(ref, roomId, ctx) {
   return refChip(type, title)
 }
 
-// The cards of the call's board that can be estimated: shapes and notes with words on them
 function boardCards(callId) {
   const kinds = ['sticky', 'rect', 'ellipse', 'diamond', 'component']
   return (boards.get(callId) || [])
@@ -289,12 +258,6 @@ function boardCards(callId) {
     .filter((card) => card.text)
 }
 
-// ---- What a closed poll left
-
-// A kept poll as a call's notes save it (renderer/js/export.js): the question, its kind
-// in words, each option with its count (a planning poker round's or a fist of five's only the
-// cards somebody chose), who chose it only where the Polls tab shows who (a hidden poll keeps its
-// counts alone), and the spread and its reading as the card says them. Null when it isn't one
 export function pollExport(raw, who) {
   const poll = cleanResult(raw)
   if (!poll) return null
@@ -329,8 +292,6 @@ export function pollExport(raw, who) {
   }
 }
 
-// A kept result as a card, for the tab's list and the call's notes; who(key) → { key, name, tag,
-// look, photo }
 export function pollResultCard(raw, who) {
   try {
     const poll = cleanResult(raw)

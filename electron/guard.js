@@ -1,15 +1,9 @@
-// What the windows may do, after Electron's security checklist
-// (https://www.electronjs.org/docs/latest/tutorial/security): Capy's pages are its own files,
-// and peers only ever send them data, so a window never navigates, never opens another one
-// or a webview, gets only the permissions a call needs, and loads nothing from the network.
-// The one HTTP it talks to is this device's blob server on 127.0.0.1, at the port the worker says.
 const path = require('path')
 const { fileURLToPath } = require('url')
 const { app, session } = require('electron')
 const { isMac } = require('which-runtime')
 
 const ROOT = path.join(__dirname, '..', 'renderer')
-// What a call, its devices and the recovery words' Copy/Paste ask for; nothing else
 const PERMISSIONS = new Set([
   'media',
   'display-capture',
@@ -18,11 +12,10 @@ const PERMISSIONS = new Set([
   'clipboard-read',
   'clipboard-sanitized-write'
 ])
-// Schemes a page may load: its own files, what it makes in memory, and DevTools
 const LOCAL = new Set(['file:', 'data:', 'blob:', 'devtools:', 'chrome-extension:'])
 
-let blobOrigin = null // 'http://127.0.0.1:<port>' once the worker says it
-let devOrigin = null // PEAR_DEV_SERVER_URL's, in dev only
+let blobOrigin = null
+let devOrigin = null
 let windows = () => []
 
 function init({ getWindows, devServerUrl = null }) {
@@ -35,12 +28,9 @@ function init({ getWindows, devServerUrl = null }) {
   ses.setPermissionCheckHandler((contents, permission, origin) => {
     return PERMISSIONS.has(permission) && (isOwn(origin) || isOwn(contents?.getURL()))
   })
-  // Every request a page makes; anything else than its own files and the blob server is cut
   ses.webRequest.onBeforeRequest((details, callback) => {
     callback({ cancel: !isAllowed(details.url) })
   })
-  // Windows and Linux download spellcheck dictionaries from a Google CDN; macOS checks
-  // spelling with its own, offline
   if (!isMac) ses.setSpellCheckerEnabled(false)
   app.on('web-contents-created', (event, contents) => {
     contents.on('will-navigate', (evt, url) => {
@@ -97,7 +87,6 @@ function isOwn(href) {
   return within(ROOT, file) || isAppFile(file)
 }
 
-// The brand and fonts folders sit next to the renderer (the splash's logo)
 function isAppFile(file) {
   const root = path.join(__dirname, '..')
   return ['brand', 'assets'].some((dir) => within(path.join(root, dir), file))
@@ -122,8 +111,6 @@ function isSamePage(current, next) {
   }
 }
 
-// An IPC message from one of Capy's windows showing its own page (Electron's "validate the
-// sender of all IPC messages")
 function fromApp(evt) {
   const frame = evt.senderFrame
   if (!frame || !isOwn(frame.url)) return false

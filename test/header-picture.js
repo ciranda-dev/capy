@@ -1,7 +1,3 @@
-// The room's picture in the header is a button that opens it big. The header draws again on every
-// change of the room (someone online, a role, a call): the picture stays the same element unless
-// what it shows changed, so the keyboard's focus stays on it, and the viewer's way back to it works
-// once closed. The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -14,8 +10,7 @@ test(
   'should keep the room’s picture, and the focus on it, while the room changes around it',
   { skip: isBare },
   async (t) => {
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
-    // the app's own console lines stay out of the test's output
+    const { boot } = require('./helpers/boot-app.js')
     const quiet = console.log
     console.log = (...args) => {
       if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -49,14 +44,12 @@ test(
     t.ok(first, 'the header has the room’s picture, a button')
     first.focus()
 
-    // Bo comes online and is made an admin: the header draws again, the picture stays
     app.frame(members({ key: BO, name: 'Bo', tag: 'bbbb', look: 2, online: true, role: 'admin' }))
     app.frame(rooms({ call: [{ key: BO, ms: 1 }] }))
     await app.settle(20)
     t.is(picture(), first, 'the same picture after the members and a call changed')
     t.is(document.activeElement, first, 'the focus is still on it')
 
-    // A new picture: a new button, and the focus goes with it
     app.frame(rooms({ photo: PHOTO }))
     await app.settle(20)
     const second = picture()
@@ -64,7 +57,6 @@ test(
     t.ok(second.querySelector('img.avatar__photo'), 'showing the picture')
     t.is(document.activeElement, second, 'the focus moved to it')
 
-    // Renamed: made again, with its new name, the focus elsewhere staying where it is
     document.body.focus()
     app.frame(rooms({ photo: PHOTO, name: 'Renamed' }))
     await app.settle(20)

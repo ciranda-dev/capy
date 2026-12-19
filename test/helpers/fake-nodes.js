@@ -1,5 +1,3 @@
-// The fake DOM's nodes (test/helpers/fake-dom.js): Node, Text, DocumentFragment and Element with
-// the attributes, tree edits, selectors and no-op browser methods the views use.
 const { parseChain, matchesChain } = require('./fake-selectors.js')
 
 const SVG_TAG = /^<\s*([a-zA-Z][\w-]*)/
@@ -55,8 +53,6 @@ class FakeNode {
     this._listeners.get(type)?.delete(fn)
   }
 
-  // Runs the listeners as the browser does: one that throws doesn't stop the others, and what
-  // it threw is an uncaught error (the test counts those)
   dispatchEvent(event) {
     if (!event.target) {
       try {
@@ -406,7 +402,6 @@ class FakeElement extends FakeNode {
     return this._html || ''
   }
 
-  // Markup from the app's own constants (icons, an SVG): one element of its first tag stands in
   set innerHTML(value) {
     this._html = String(value)
     this.replaceChildren()

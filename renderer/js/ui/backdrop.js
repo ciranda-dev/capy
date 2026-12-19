@@ -1,17 +1,8 @@
-// The Background picker: Off, Light blur, Strong blur, then the pictures (the four bundled and
-// up to three of your own, with Add your picture…), and a note. One component for the lobby's
-// popover, the call's (from the Camera caret's Choose a picture…) and Settings → Audio & video,
-// inline. A pick applies at once: the setting is written (media/backdrop.js) and the place that
-// has a self view shows it. The blur rows carry a swatch drawn in CSS, never your camera.
 import { t } from '../i18n.js'
 import { icon } from './icons.js'
 import { report } from '../safe.js'
 import * as backdrop from '../media/backdrop.js'
 
-// createPicker({ secure, cameraOn, osBlur }) → { element, refresh(), destroy() }. secure: a secure
-// room's lobby or call (no Add tile: add it in Settings); cameraOn(): whether the camera is on
-// where the picker is (off, the note says the pick shows when it is); osBlur(): whether the
-// system already blurs this camera (Windows: the rows are off)
 export function createPicker({
   secure = false,
   cameraOn = () => true,
@@ -134,7 +125,6 @@ export function createPicker({
       grid.append(add)
     }
     group.append(grid)
-    // nothing is picked by a click on the group's empty space: the checked radio takes the focus
     if (!rows.some((row) => row.tabIndex === 0) && rows[0]) rows[0].tabIndex = 0
     group.onkeydown = (event) => move(event, rows)
     note.textContent = missing
@@ -207,9 +197,6 @@ export function createPicker({
   }
 }
 
-// The picker as a popover over an anchor (the lobby's Background button, the call's Camera
-// control): a dialog above it, closed by Esc, a click outside or the anchor again; focus goes back
-// to the anchor. → { close() }
 export function openPopover(anchor, options = {}) {
   const dialog = el('div', 'menu bd-popover')
   dialog.setAttribute('role', 'dialog')
@@ -263,7 +250,6 @@ export function openPopover(anchor, options = {}) {
   }
 }
 
-// The small chip over your preview or your tile: what the effect is doing now, or null
 export function statusChip(status) {
   if (!status) return null
   const chip = el('span', 'bd-chip')
@@ -304,7 +290,6 @@ export function statusChip(status) {
   }
 }
 
-// A translated line with its number kept left to right in mono, isolated from the text around it
 const MARK = '\uE000'
 function withNumber(text, value) {
   const [before, after = ''] = text.split(MARK)

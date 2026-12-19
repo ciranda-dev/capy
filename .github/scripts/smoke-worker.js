@@ -1,6 +1,3 @@
-// Spawns workers/main.js the way getWorker() in electron/main.js does (six args,
-// updates off) and checks that it answers over the FramedStream pipe.
-// usage: node smoke-worker.js <appDir> [jsonMessage] [expectedType]
 const fs = require('fs')
 const os = require('os')
 const path = require('path')

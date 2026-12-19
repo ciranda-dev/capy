@@ -5,12 +5,10 @@ const { MEMBERS, HIS_ROW, CARD, STATUS } = require('./consts')
 const { cardOf, profileOf, tilesOf } = require('./page')
 const { hover, press, backInRoom } = require('./steps')
 
-// With the screen on: bruno's card, Settings → Profile, the mention list by keyboard and a live call
 async function leftovers(h, NAME) {
   const BRUNO = `Bruno ${h.tag}`
   const call = calls(h)
 
-  // 1 · bruno's card, opened from the member list with a real click
   await h.click('Members', { within: MEMBERS })
   await h.expect((sel) => !!document.querySelector(sel), "bruno's row in the member list", {
     args: [HIS_ROW]
@@ -48,7 +46,6 @@ async function leftovers(h, NAME) {
     { args: [CARD] }
   )
 
-  // the keyboard: a focus Capy puts on his face shows nothing; Shift+Tab onto it does
   await h.js((sel) => document.querySelector(sel + ' .trust-person__head .avatar')?.focus(), CARD)
   await h.sleep(600)
   h.check(
@@ -88,7 +85,6 @@ async function leftovers(h, NAME) {
     'the member list to close'
   )
 
-  // 2 · Settings → Profile, the pointer away from the header
   await flows.openSettings(h, 'Profile')
   await hover(h, '.set-nav')
   await h.sleep(500)
@@ -118,7 +114,6 @@ async function leftovers(h, NAME) {
   h.check(!profile.leak, 'her name is nowhere in the header or the samples')
   await h.shot('privacy-profile')
 
-  // a status typed there is hers: the header hides it as it comes, and Capy's words come back
   await h.type('#profile-status', STATUS)
   await h.expect(
     (status) => {
@@ -173,7 +168,6 @@ async function leftovers(h, NAME) {
   await flows.backToRooms(h)
   await backInRoom(h)
 
-  // 3 · the mention list, by the keyboard: the composer keeps the focus
   const INPUT = '#pane-chat form.composer textarea.composer__input'
   await h.focus()
   await h.js((sel) => document.querySelector(sel).focus(), INPUT)
@@ -220,7 +214,6 @@ async function leftovers(h, NAME) {
   )
   await h.type(INPUT, '')
 
-  // 4 · a live call, bruno talking: she starts it, he joins, she mutes her mic
   await call.start()
   h.signal('call-on')
   await h.untilFile('b-in-call', 180000)
@@ -292,7 +285,6 @@ async function leftovers(h, NAME) {
     'the pointer leaving hides it again'
   )
 
-  // the Insights rows and the raised hands, as the tiles
   await call.tab('insights')
   await h.expect(
     () => {
@@ -302,7 +294,6 @@ async function leftovers(h, NAME) {
     'the Insights rows’ names are decoys',
     60000
   )
-  // the Connection cards too: a name, a letter and a label each
   const insights = await h.js(
     (names) => {
       const panel = document.querySelector('#pane .call-ins')
@@ -335,7 +326,6 @@ async function leftovers(h, NAME) {
     insights.cards > 0 && insights.hidden,
     `the Connection cards’ names are decoys (${insights.cards})`
   )
-  // his card (hers, first, says You)
   await hover(h, '#pane .conn-list > .conn-card:nth-child(2)')
   await h.expect(
     (name) =>
@@ -377,7 +367,6 @@ async function leftovers(h, NAME) {
   await h.clickSelector('#pane .call-hands__row .call-hands__lower')
   await h.until(() => !document.querySelector('#pane .call-hands'), 'her hand to come down')
   await hover(h, '#pane .call__controls')
-  // the owner's hang-up menu, while bruno is in the call
   await h.clickSelector('#pane .call__leave')
   await h.click('Leave call', { within: '.menu' })
   await h.expect(

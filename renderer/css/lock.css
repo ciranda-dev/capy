@@ -1,12 +1,3 @@
-/* The PIN's six cells (the lock screen, the dialogs, the recovery words' gate), the lock screen over the
-   splash and "Forgot your PIN?" (Lock Capy's Off · Touch ID · PIN in Settings is the standard's .seg,
-   settings-profile.css its line). Nothing here moves: every line's height is reserved, the cells keep their size
-   in every state, and a state changes colours only */
-
-/* The PIN: six cells over one real input. Digits never show: a filled cell is a dot, the cell
-   that takes the next digit has the focused field's line. Always left to right. The cells are drawn
-   with the standard's input tokens: an opaque fill, a 1px line that a 1px shadow of its own
-   colour thickens, never a wider border */
 .pin {
   display: grid;
   justify-items: center;
@@ -73,7 +64,6 @@
   background: var(--success);
 }
 
-/* off (a wait, a record that can't be read): the off colours, never faded */
 .pin.is-off .pin__cell {
   background: var(--input-bg-off);
   border-color: var(--btn-2-line-off);
@@ -83,7 +73,6 @@
   background: var(--input-ink-off);
 }
 
-/* The real input lies over the cells: typing, paste, Backspace and screen readers all work */
 .pin__input {
   position: absolute;
   inset: 0;
@@ -142,7 +131,6 @@
   height: 10px;
 }
 
-/* Set a PIN, Change PIN, Remove PIN: the step over the cells, the cells, the line */
 .pin-step {
   margin: 18px 0 10px;
   font: 600 11px/1 var(--font-mono);
@@ -177,8 +165,6 @@
   color: var(--text-3);
 }
 
-/* What the keychain may ask, before it asks (Set a PIN, Change PIN): three lines reserved, so the
-   dialog keeps its height on every system and in every language */
 .pin-keeper {
   height: calc(1.5em * 3);
   margin: 14px 0 0;
@@ -193,8 +179,6 @@
   display: none;
 }
 
-/* The lock screen: the splash's capybara at rest in its pool, a title, the PIN and the other
-   ways in. The column's height is the same in every state */
 .lock {
   position: fixed;
   inset: 0;
@@ -284,7 +268,6 @@
   color: var(--text-4);
 }
 
-/* Forgot your PIN?: what the PIN is and isn't, and the two steps back in */
 .forgot-steps {
   margin: 0;
   padding: 0;
@@ -322,7 +305,6 @@
   color: var(--text);
 }
 
-/* The recovery words' gate: the cover holds the PIN (small cells) before the hold */
 .words-gate {
   display: grid;
   justify-items: center;
@@ -361,9 +343,6 @@
   }
 }
 
-/* The way in. The PIN's six cells or the finger's box take one box of the same size, and the line
-   under it is the PIN's line, reserved in both: nothing moves when the PIN takes Touch ID's place.
-   The finger's box is as wide as the six cells, drawn as they are */
 .lock__way {
   display: grid;
   justify-items: center;
@@ -411,8 +390,6 @@
   color: var(--danger);
 }
 
-/* Reset your PIN: the dialog over the lock keeps the lock's width rules; its stage and
-   rows are the device flow's (devices.css), its 24 boxes the standard's fields */
 .reset-dialog .stage {
   margin-top: 4px;
 }

@@ -1,9 +1,3 @@
-// Reactions on messages: chips under a bubble (the emoji or Capy face, how many; yours
-// lit, a click takes it back or adds yours; who reacted shows in a card when one is hovered or
-// focused, who.js) and React, a small panel of quick emoji with the whole set behind +.
-// Capy's own emoji are reactions too (`capy:<id>`), a section of the panel and art on a chip.
-// Each is a signed record in the room; the worker pushes the room's reactions as 'reactions'
-// { messageId: [{ emoji, count, keys, mine }] }.
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { icon } from '../../ui/icons.js'
@@ -21,12 +15,11 @@ import { COUNT } from '../../limits.js'
 import { toast } from '../../ui/toast.js'
 
 const QUICK = ['👍', '❤️', '😂', '🎉', '🔥', '👀', '😮', '🙏']
-const NAMED = 10 // people a chip names before "and N more"
+const NAMED = 10
 const RECENT_MAX = 16
 
-let pop = null // the React panel on screen: { element, close }
+let pop = null
 
-// The reactions of a message: a list of records with an emoji, whatever the room holds
 export function reactionsOf(room, id) {
   return listOf(room?.reactions?.[id]).filter(
     (reaction) => reaction && typeof reaction === 'object' && typeof reaction.emoji === 'string'
@@ -36,8 +29,6 @@ export function reactionsOf(room, id) {
 export function toggleReaction(room, id, emoji) {
   const all = reactionsOf(room, id)
   const mine = all.some((reaction) => reaction.emoji === emoji && reaction.mine)
-  // a message takes 20 different emoji of yours, as every device's apply counts them: the
-  // 21st says so instead of going to be refused
   if (!mine && all.filter((reaction) => reaction.mine).length >= COUNT.reactionsPerMessage) {
     toast(
       t('A message takes up to {count} of your reactions', { count: COUNT.reactionsPerMessage })
@@ -60,7 +51,6 @@ export function reactionRow(room, message) {
 function drawRow(room, message) {
   const list = reactionsOf(room, message.id)
   if (list.length === 0) return null
-  // who.js finds a chip again by its message and emoji after each redraw
   const row = h('div', {
     class: 'reactions',
     role: 'group',
@@ -121,7 +111,6 @@ export function isMe(room, key) {
   return key === getMe()?.key || attempt(() => !!room.members.get(key)?.me, false)
 }
 
-// Who reacted with one emoji: you first, then the others, the first to react first
 export function peopleOf(room, reaction) {
   const keys = listOf(reaction?.keys).filter((key) => typeof key === 'string')
   return [...keys.filter((key) => isMe(room, key)), ...keys.filter((key) => !isMe(room, key))]
@@ -136,7 +125,6 @@ function labelOf(room, reaction) {
     : t('{names} reacted with {emoji}', { names: whoOf(room, people), emoji })
 }
 
-// "You, lia and 3 more"
 function whoOf(room, people) {
   const names = people.map((key) => (isMe(room, key) ? t('You') : nameOf(room, key)))
   if (names.length > NAMED) {
@@ -149,7 +137,6 @@ function whoOf(room, people) {
   return t('{first} and {second}', { first: names.slice(0, -1).join(', '), second: names.at(-1) })
 }
 
-// The React panel, by `anchor`: quick emoji, and + for any emoji, searchable
 export function openReactions(anchor, room, id) {
   try {
     openPanel(anchor, room, id)
@@ -229,7 +216,6 @@ function openPanel(anchor, room, id) {
   const fill = () => {
     const query = search.value.trim()
     if (query) {
-      // Capy first, then the emoji: a query in either language finds either
       const found = [
         ...searchCapy(query).map((item) => 'capy:' + item.id),
         ...searchEmoji(query)
@@ -314,10 +300,6 @@ export function closeReactions() {
   pop = null
 }
 
-// Above the anchor (below it when there's no room), inside the window. The anchor's place is
-// remembered when the panel opens: the button that opens it lives in the bubble's hover
-// toolbar, which goes away when the pointer moves to the panel, and a button that is gone has
-// no place (the panel would jump to the corner)
 function place(element, box) {
   const width = element.offsetWidth
   const height = element.offsetHeight

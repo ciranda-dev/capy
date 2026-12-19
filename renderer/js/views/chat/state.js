@@ -1,7 +1,3 @@
-// What the chat knows about each room: its name and invite (the worker's 'rooms' list),
-// its members, who is typing, who read what, and the messages this window holds, sorted by
-// id (ids start with the send time). Messages and signals can arrive before the room is on
-// the list, so every room is created on first sight.
 import * as settings from '../../settings.js'
 import * as bus from '../../bus.js'
 import { getMe, tagOf } from '../../me.js'
@@ -11,18 +7,15 @@ import { forget as forgetDraft } from './drafts.js'
 export const MAX_HISTORY = 10000
 export const MAX_RENDERED = 500
 export const PAGE = 100
-const GROUP_GAP = 5 * 60 * 1000 // a pause this long starts a new group of bubbles
+const GROUP_GAP = 5 * 60 * 1000
 
 export const rooms = new Map()
 
-// The chat's own state: the room on screen, and a create or join on its way
 export const chat = {
   current: null,
-  creating: false, // a room is being created
-  // { invite } while a join waits for someone to let this device in; once its dialog is put
-  // away, also { from (the room open then), touched (you used the app since) } (newroom.js)
+  creating: false,
   joining: null,
-  autoOpen: true // open a room by itself once, when the list first arrives
+  autoOpen: true
 }
 
 export function roomFor(id) {
@@ -30,45 +23,43 @@ export function roomFor(id) {
   if (!room) {
     room = {
       id,
-      name: null, // set once the room is on the list
+      name: null,
       invite: null,
-      photo: null, // its picture, a WebP data URL the worker checked, or null for its letter
+      photo: null,
       at: 0,
       history: [],
-      known: new Set(), // ids in history
-      first: 0, // history index of the top rendered message, while on screen
-      askedOlder: false, // a page of older messages is on its way
-      reachedStart: false, // the worker has nothing older
-      loaded: false, // the first batch arrived (it's history, not news)
-      newFrom: null, // id of the first unread message when the room was opened
-      readAtOpen: null, // the room's last read id when it was opened, for its threads
-      members: new Map(), // identity key -> { key, tag, name, look, status, online, me }
+      known: new Set(),
+      first: 0,
+      askedOlder: false,
+      reachedStart: false,
+      loaded: false,
+      newFrom: null,
+      readAtOpen: null,
+      members: new Map(),
       peers: 0,
-      typing: [], // identity keys typing now
-      receipts: {}, // identity key -> id of the newest message they read
-      delivered: {}, // identity key -> id of the newest message they have
-      pins: [], // pinned messages, most recently pinned first: { id, text, from, at, by }
-      pinIndex: 0, // the pin the pinned bar shows
-      reactions: {}, // message id -> [{ emoji, count, keys, mine }]
-      joined: null, // when this device joined the room, for the "You joined" line
-      syncing: false, // it came from another device of yours and isn't open here yet
-      refused: false, // it came from another device of yours and said no to this one
-      waiting: false, // open here, and a member has to let this device in again to write
-      chatMuted: false, // the room's owner or an admin muted you in its chat
-      call: [], // who is in the room's call: { key, ms, speaking, me }
-      calls: [], // the room's calls, newest first: { id, startedAt, endedAt, people, segments, minutes }
-      tasks: [], // the room's tasks, open first: { id, title, owner, due, dueAt, done, callId, by }
-      secure: null // a secure room's { capacity, eraseAt }
+      typing: [],
+      receipts: {},
+      delivered: {},
+      pins: [],
+      pinIndex: 0,
+      reactions: {},
+      joined: null,
+      syncing: false,
+      refused: false,
+      waiting: false,
+      chatMuted: false,
+      call: [],
+      calls: [],
+      tasks: [],
+      secure: null
     }
     rooms.set(id, room)
   }
   return room
 }
 
-// A secure room was erased, or you left a room: nothing of it stays in the window,
-// nor in its settings
 export function forgetRoom(id) {
-  forgetDraft({ id }) // what was being written in it and its threads
+  forgetDraft({ id })
   rooms.delete(id)
   if (settings.get('lastRoom') === id) settings.set('lastRoom', null)
   const lastRead = { ...(settings.get('lastRead') || {}) }
@@ -85,10 +76,6 @@ export function forgetRoom(id) {
   }
 }
 
-// Log out and erase: what the window kept of this identity's rooms goes as well (what
-// forgetRoom drops, the canvas's drafts, what the AI found in their calls) and what it kept of
-// the identity (its recent GIFs, when it last checked or saw its words, its reminders). The
-// app's own settings stay
 export function forgetIdentity(key) {
   const ids = new Set(rooms.keys())
   for (const id of ids) forgetRoom(id)
@@ -100,7 +87,6 @@ export function forgetIdentity(key) {
   try {
     const names = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
     for (const name of names) {
-      // the canvas's drafts, and the folders closed in a room's Files
       const prefixed = ['capy:canvas-drafts:', 'capy:files-closed:'].some((one) =>
         name.startsWith(one)
       )
@@ -127,14 +113,10 @@ export function listedRooms() {
   return [...rooms.values()].filter((room) => room.name !== null).sort((a, b) => at(a) - at(b))
 }
 
-// A room's colour comes from its name, which every member sees, so it's the same on every
-// device and the Create dialog can show it before the room exists
 export function roomLook(room) {
   return lookOf(room.name || room.id)
 }
 
-// Who wrote a message, from the room's members. Older messages carry the device
-// key instead of an identity, so they show the start of that key.
 export function authorOf(room, message) {
   const member = room.members.get(message.from)
   if (member) return { ...member, legacy: false }
@@ -163,30 +145,23 @@ export function setMuted(room, muted) {
   if (muted) list.push(room.id)
   settings.set('mutedRooms', list)
   ask(room.id, 'muted', muted)
-  bus.send('set-room-muted', { roomId: room.id, muted }) // on every device of yours
+  bus.send('set-room-muted', { roomId: room.id, muted })
 }
 
 export function isPinnedRoom(room) {
   return (settings.get('pinnedRooms') || []).includes(room.id)
 }
 
-// A room pinned now goes on top of the ones pinned before
 export function setPinnedRoom(room, pinned) {
   const list = (settings.get('pinnedRooms') || []).filter((id) => id !== room.id)
   if (pinned) list.unshift(room.id)
   settings.set('pinnedRooms', list)
   ask(room.id, 'pinned', pinned)
-  bus.send('set-room-pinned', { roomId: room.id, pinned }) // on every device of yours
+  bus.send('set-room-pinned', { roomId: room.id, pinned })
 }
 
-// Pinned, muted and read follow the account, so every device of yours says the same. The
-// rooms list brings the account's word on each room (`prefs`: pinned and muted true, false or null
-// where it has none yet, `pinnedAt`, `read`; null for a room on no list, a secure room) and the
-// settings keep it, the cache the sidebar paints from at once. Where the list has no word, or
-// this window just asked for something the list doesn't say yet (for ASKED_FOR at most), the
-// settings keep theirs. Read only goes forward
 const ASKED_FOR = 10000
-const asked = new Map() // `${room id}\n${'pinned' | 'muted'}` -> { value, until }
+const asked = new Map()
 
 function ask(id, name, value) {
   asked.set(id + '\n' + name, { value, until: Date.now() + ASKED_FOR })
@@ -198,7 +173,6 @@ export function followAccount(list) {
     const prefs = item?.prefs
     if (typeof item?.id === 'string' && prefs && typeof prefs === 'object') said.set(item.id, prefs)
   }
-  // The list's true or false for a room, or null to keep what the settings say
   const word = (id, name) => {
     const value = said.get(id)?.[name]
     const key = id + '\n' + name
@@ -244,8 +218,6 @@ export function followAccount(list) {
   if (moved) settings.set('lastRead', read)
 }
 
-// The first start after pinned, muted and read began following the account: what this window kept goes to
-// the account, which adds it only where its list has no word yet. Once per identity, when the worker says it's done
 let migrating = false
 
 export function migrateRoomPrefs() {
@@ -254,7 +226,7 @@ export function migrateRoomPrefs() {
   migrating = true
   bus.once('room-prefs-migrated').then(({ done }) => {
     migrating = false
-    if (done !== true) return // this device can't write in the account yet: next time
+    if (done !== true) return
     settings.set('roomPrefsMigrated', {
       ...(settings.get('roomPrefsMigrated') || {}),
       [me.key]: true
@@ -267,21 +239,16 @@ export function migrateRoomPrefs() {
   })
 }
 
-// When something last happened in a room: its newest message (the one the list shows), or when
-// you joined it or made it, if that's later. A room with no messages yet goes by when it came
 export function activityOf(room) {
   return Math.max(lastMessage(room)?.at || 0, room.joined || room.at || 0)
 }
 
-// The sidebar's order: the rooms pinned on this device first, in their pin order, then the
-// others by their latest activity, newest first
 export function roomOrder(list) {
   const pinned = settings.get('pinnedRooms') || []
   const rank = (room) => {
     const at = pinned.indexOf(room.id)
     return at === -1 ? pinned.length : at
   }
-  // every key a number or a string, so the sort never throws on a room of an odd shape
   const number = (value) => (Number.isFinite(value) ? value : 0)
   const idOf = (room) => (typeof room.id === 'string' ? room.id : '')
   const activity = new Map(list.map((room) => [room.id, number(activityOf(room))]))
@@ -306,7 +273,6 @@ export function setLastRead(room, id) {
   return true
 }
 
-// Messages from others newer than the last one read here
 export function unreadCount(room) {
   const lastRead = lastReadOf(room)
   let count = 0
@@ -318,7 +284,6 @@ export function unreadCount(room) {
   return count
 }
 
-// Messages newer than the last one read here that mention me
 export function unreadMentions(room) {
   const lastRead = lastReadOf(room)
   let count = 0
@@ -330,7 +295,6 @@ export function unreadMentions(room) {
   return count
 }
 
-// The newest message the room shows: none from someone you blocked
 export function lastMessage(room) {
   for (let i = room.history.length - 1; i >= 0; i--) {
     if (!isBlocked(room, room.history[i])) return room.history[i]
@@ -338,9 +302,6 @@ export function lastMessage(room) {
   return null
 }
 
-// A line of the history that only the worker writes: someone left, the room renamed,
-// its picture changed, Ask to join turned on or off, who can record
-// calls changed. Not a message to read, nor news
 export function isLine(message) {
   return (
     !!message.left ||
@@ -351,20 +312,10 @@ export function isLine(message) {
   )
 }
 
-// Threads ---------------------------------------------------------------------------
-// A reply in a thread is a message of the room that names the thread's first message (`thread`);
-// the room's chat shows it only when it was also sent there (`also`). Every reply is after its
-// thread's first message, and the history holds everything from the newest back, so a thread
-// whose first message is loaded has all its replies here
-
-// Whether the room's chat (the list of messages) shows this message
 export function inMainChat(message) {
   return !message.thread || message.also === true
 }
 
-// The replies of every thread in the history, by the id of its first message: { replies (oldest
-// first, deleted ones left out), last (the newest reply's message), people (identity keys of who
-// replied, the newest first) }. Messages from someone you blocked don't count
 export function threadsOf(room) {
   const threads = new Map()
   for (const message of room.history) {
@@ -383,8 +334,6 @@ export function threadsOf(room) {
   return threads
 }
 
-// Where a thread was read to on this device: the id of the newest reply seen in it. A thread
-// never opened here counts as read up to where the room was when it was opened this time
 export function threadReadOf(room, rootId) {
   const own = ((settings.get('threadRead') || {})[room.id] || {})[rootId]
   return own || (room.readAtOpen !== null ? room.readAtOpen : lastReadOf(room))
@@ -400,26 +349,21 @@ export function setThreadRead(room, rootId, id) {
   return true
 }
 
-// Replies in a thread from others that this device hasn't seen
 export function threadUnread(room, thread, rootId) {
   const read = threadReadOf(room, rootId)
   return thread.replies.filter((reply) => !reply.mine && reply.id > read).length
 }
 
-// A message from someone you blocked: kept, unseen, until you unblock them
 export function isBlocked(room, message) {
   return !!room.members.get(message.from)?.blocked
 }
 
-// Whether you run the room (its owner or an admin), as the worker's members list says it:
-// whose devices alone open its reports
 export function runsRoom(room) {
   const members = room?.members instanceof Map ? [...room.members.values()] : []
   const me = members.find((member) => member?.me)
   return !!me && (me.owner === true || me.role === 'owner' || me.role === 'admin')
 }
 
-// The people in a room: the list keeps the ones who left to name what they wrote
 export function presentMembers(room) {
   return [...room.members.values()].filter((member) => !member.left)
 }
@@ -428,11 +372,6 @@ export function onlineMembers(room) {
   return [...room.members.values()].filter((member) => member.online)
 }
 
-// The room's avatar in the list: only a room of two, you and one other, has a dot,
-// lit while the other is online (with the status they picked); a group has none, as chat apps do,
-// and the row says how many of the others are online in its tooltip. `others` counts the people
-// in it but you (not the ones who left or were removed), `online` those of them connected to this
-// device now and showing it: never "recently active"
 export function roomPresence(room) {
   const others = presentMembers(room).filter((member) => !member.me && !member.banned)
   const online = others.filter((member) => member.online)
@@ -445,7 +384,6 @@ export function roomPresence(room) {
   }
 }
 
-// Distinct people online in any room, not counting me
 export function peersOnline() {
   const keys = new Set()
   for (const room of rooms.values()) {
@@ -456,7 +394,6 @@ export function peersOnline() {
   return keys.size
 }
 
-// Put a message in its place by id. Returns its index, or -1 if it was already there.
 export function insertMessage(room, message) {
   if (room.known.has(message.id)) return -1
   room.known.add(message.id)
@@ -467,13 +404,11 @@ export function insertMessage(room, message) {
   if (room.history.length > MAX_HISTORY) {
     room.known.delete(room.history.shift().id)
     if (room.first > 0) room.first--
-    room.reachedStart = false // the worker has the one just dropped
+    room.reachedStart = false
   }
   return i
 }
 
-// A message the room already has, as it reads now (deleted, or its key came). Returns
-// whether it was there
 export function replaceMessage(room, message) {
   const index = room.history.findIndex((other) => other.id === message.id)
   if (index === -1) return false
@@ -481,7 +416,6 @@ export function replaceMessage(room, message) {
   return true
 }
 
-// Bubbles from one person in a row, within a few minutes, form a group
 export function startsGroup(previous, message) {
   return (
     !previous ||

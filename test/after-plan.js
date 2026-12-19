@@ -2,10 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/views/call/after-plan.js: what each device prepares by itself once a call is over for
-// it (js/after-call.js). It is an ES module with no imports, so it is read and evaluated here, as
-// test/follow-plan.js does
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'after-plan.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const names = [...SOURCE.matchAll(/^(?:async function|function|const) (\w+)/gm)].map((m) => m[1])
@@ -33,12 +29,9 @@ test('should run every helper, one after the other, unless its switch is off', (
 })
 
 test('both leave at once: each device writes its own minutes, with no election', (t) => {
-  // what each device runs depends on its own switches only, never on who else was in the call or
-  // who left last: two people hanging up together both get theirs
   const ana = plan.stepsOf({ minutes: true })
   const bruno = plan.stepsOf({ minutes: true })
   t.ok(ana.includes('minutes') && bruno.includes('minutes'))
-  // and each sees their own first, whatever the room's are
   const mine = { minutes: MINUTES, model: 'QWEN', at: 5 }
   const shared = { ...MINUTES, title: 'Other', by: BRUNO, at: 4 }
   const shown = plan.minutesShown(mine, shared, ANA)
@@ -71,11 +64,11 @@ test('should prepare at a start the calls this device was in and never got its n
     [
       'r1',
       [
-        { id: 'c1', endedAt: now - 60000, segments: 12 }, // missed: prepared now
-        { id: 'c2', endedAt: now - 60000, segments: 0 }, // nothing said
-        { id: 'c3', endedAt: null, segments: 5 }, // still going
-        { id: 'c4', endedAt: now - 3 * 24 * 3600000, segments: 5 }, // too old: a click
-        { id: 'c5', endedAt: now - 1000, segments: 5 } // prepared already
+        { id: 'c1', endedAt: now - 60000, segments: 12 },
+        { id: 'c2', endedAt: now - 60000, segments: 0 },
+        { id: 'c3', endedAt: null, segments: 5 },
+        { id: 'c4', endedAt: now - 3 * 24 * 3600000, segments: 5 },
+        { id: 'c5', endedAt: now - 1000, segments: 5 }
       ]
     ]
   ])
@@ -85,14 +78,13 @@ test('should prepare at a start the calls this device was in and never got its n
     { roomId: 'r1', callId: 'c3' },
     { roomId: 'r1', callId: 'c4' },
     { roomId: 'r1', callId: 'c5' },
-    { roomId: 'r2', callId: 'c6' }, // the room's calls aren't here yet
+    { roomId: 'r2', callId: 'c6' },
     null
   ]
   t.alike(plan.missedOf(joined, ['c5'], calls, now), [{ roomId: 'r1', callId: 'c1' }])
   t.alike(plan.missedOf(null, null, calls, now), [])
 })
 
-// 16g: a row per helper, as it truly runs, and a bar only for what the worker counted
 test('should keep a row per helper, waiting, running, done or off by its switch', (t) => {
   t.alike(plan.ROWS, ['minutes', 'findings', 'questions', 'chapters'])
   const rows = plan.rowsFor({ minutes: false })
@@ -101,7 +93,6 @@ test('should keep a row per helper, waiting, running, done or off by its switch'
   t.is(rows.chapters.state, 'waiting', 'the chapters have no switch')
   t.alike(plan.stepsLeft(rows, plan.stepsOf({ minutes: false })), ['found', 'chapters'])
 
-  // one ran and one failed: a new run does only what is not done
   const ran = {
     minutes: { state: 'done' },
     findings: { state: 'done', decisions: 1, tasks: 2 },
@@ -114,11 +105,9 @@ test('should keep a row per helper, waiting, running, done or off by its switch'
   t.is(again.findings.state, 'done')
   t.is(again.questions.state, 'waiting', 'what failed waits for its turn again')
   t.is(again.chapters.state, 'waiting')
-  // one step asked for again (its Retry): only its rows wait again
   const one = plan.rowsAgain(ran, {}, ['minutes'])
   t.is(one.minutes.state, 'waiting')
   t.is(one.questions.state, 'failed', 'the others keep what they had')
-  // the switches decide as they are now
   t.is(plan.rowsAgain(ran, { findings: false }, []).findings.state, 'off')
   t.is(plan.rowsAgain(rows, {}, []).minutes.state, 'waiting', 'turned on again: it waits')
   t.ok(plan.rowsAgain(null, {}, []).chapters.state === 'waiting', 'nothing before: all wait')

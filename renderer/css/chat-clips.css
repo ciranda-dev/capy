@@ -1,6 +1,3 @@
-/* Chat: video messages, secure rooms and the call rules in the room dialog */
-
-/* A video message: its width is a length, since a percentage lets the bubble grow to the video's width */
 .bubble--clip {
   padding: 4px;
 }
@@ -31,7 +28,6 @@
   visibility: hidden;
 }
 
-/* A frame from the clip until it plays */
 .clip__poster {
   position: absolute;
   inset: 0;
@@ -66,14 +62,12 @@
   display: none;
 }
 
-/* The recording dot's blink, as the camera panel's */
 @keyframes clip-live {
   50% {
     opacity: 0.35;
   }
 }
 
-/* Play: the stage round centred over the video, its triangle nudged to look centred */
 .clip__play {
   position: absolute;
   inset: 0;
@@ -97,7 +91,6 @@
   color: var(--text-3);
 }
 
-/* Secure rooms: a shield in their row and header, and nothing selectable but text fields */
 .secure-badge {
   display: inline-flex;
   align-items: center;
@@ -156,7 +149,6 @@ html.is-secure body :not(input):not(textarea) {
   width: 100%;
 }
 
-/* Ask to join calls: the switch's row as Settings draws one, on a card in the dialog */
 .ask-join__row {
   margin-top: 18px;
   padding: 14px;
@@ -179,7 +171,6 @@ html.is-secure body :not(input):not(textarea) {
   margin: 0;
 }
 
-/* Who can record calls: the same card, its pick or its words at the row's end */
 .record-rule__value {
   margin-inline-start: auto;
 }

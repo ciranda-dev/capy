@@ -1,7 +1,3 @@
-// A room's Files as a page, for work on many files at once: "Open as a page" in the panel's head swaps the
-// messages and the panel for it. Folders on one side, the open folder's folders and files in a table on the other,
-// with checkboxes (a click on a row ticks it, Shift a range, Cmd/Ctrl+A all) and a selection bar at the bottom.
-// The same state, rows and actions as the panel (filesstate.js): nothing exists only here.
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { ring } from '../../ui/ring.js'
@@ -18,14 +14,13 @@ import * as fileActions from './filesactions.js'
 
 let ui = null
 let room = null
-let folder = '' // the folder the table shows ('' for the top)
+let folder = ''
 let query = ''
 let selected = new Set()
-let anchor = null // the row a Shift range starts from
-let late = false // the worker has not answered with this room's Files in time
+let anchor = null
+let late = false
 let lateTimer = null
 
-// callbacks: { back() }, back to the room (the panel stays open)
 export function mountFilesPage(element, { back }) {
   files.mountFilesState()
   const backButton = h(
@@ -39,11 +34,10 @@ export function mountFilesPage(element, { back }) {
   const input = h('input', {
     class: 'input__control',
     type: 'search',
-    maxlength: String(TEXT.filter.max), // A filter, never sent: a plain cap
+    maxlength: String(TEXT.filter.max),
     placeholder: t('Find in Files'),
     'aria-label': t('Find in Files')
   })
-  // The standard's search field, a wrapper with the magnifier
   const glass = icon('search')
   glass.classList.add('input__icon')
   const find = h('label', { class: 'input input--search files-page__find' }, glass, input)
@@ -57,8 +51,6 @@ export function mountFilesPage(element, { back }) {
   const folders = h('ul', { class: 'folders ftree', role: 'tree', 'aria-label': t('Folders') })
   const table = h('div', { class: 'ftable' })
   const selbar = h('div', { class: 'selbar', hidden: true, role: 'toolbar' })
-  // The note, and in its place for a while what a removal freed or a file already here
-  // (filesstate.noteOf): both in one cell, so the line never moves anything
   const hint = h(
     'span',
     { class: 'files-panel__hint' },
@@ -117,7 +109,6 @@ export function mountFilesPage(element, { back }) {
   moves(element)
 }
 
-// Asks the worker for the room's Files, and says so if nothing comes
 function load() {
   clearTimeout(lateTimer)
   late = false
@@ -151,7 +142,6 @@ function data() {
   return files.readData(room?.id)
 }
 
-// The rows the table shows: the open folder's folders and files, or every file that matches
 function shown() {
   const tree = data()?.tree
   if (!tree) return []
@@ -176,10 +166,7 @@ function shown() {
   return [...listOf(here.folders), ...listOf(here.files)]
 }
 
-// Whatever a peer's records hold, the page shows something: its table, or a line saying a part
-// couldn't be shown
 function draw() {
-  // a drag of rows holds the page as it is: a row drawn again under it would end the drag
   if (dragging) {
     later = true
     return
@@ -197,7 +184,6 @@ function drawNow() {
   const info = data()
   const tree = info?.tree
   if (!tree) {
-    // what came can't be read, or nothing came in time
     if (info?.broken) ui.table.replaceChildren(brokenItem('div', 'ftable__empty'))
     else if (late && !info) {
       ui.table.replaceChildren(
@@ -219,7 +205,6 @@ function drawNow() {
   drawNote()
 }
 
-// The note, or what happened in its place (filesstate.noteOf): a file already here has a link
 function drawNote() {
   const line = files.noteOf(room.id)
   ui.hint.style.visibility = line ? 'hidden' : ''
@@ -318,7 +303,6 @@ function drawFolders(tree) {
     const li = h('li', { role: 'treeitem' }, element)
     const children = listOf((node || tree).folders)
     if (opened && children.length) {
-      // a folder that can't be drawn costs only itself and what is in it
       li.append(
         h(
           'ul',
@@ -350,7 +334,6 @@ function drawTable(rows) {
     h('th', { class: 'c-ver' }, t('Version')),
     h('th', { class: 'c-side' })
   )
-  // a row that can't be drawn is a line saying so, in its place
   const body = each(
     rows,
     (node, i) => (node.kind === 'folder' ? folderTr(node, i, info) : fileTr(node, i, info)),
@@ -412,7 +395,7 @@ function folderTr(node, index, info) {
     'tr',
     {
       class: selected.has(node.id) ? 'is-selected' : '',
-      draggable: 'true', // moved by a drag, with the rows ticked
+      draggable: 'true',
       dataset: { id: node.id, kind: 'folder', drop: node.id }
     },
     check(node),
@@ -511,7 +494,6 @@ function fileTr(node, index, info) {
   return tr
 }
 
-// The page renames in the panel's way, but in a small dialog: its rows are a table's
 function renameDialog(id) {
   const node = fileRows.findIn(data()?.tree, id)
   if (node) fileDialogs.renameInDialog(node)
@@ -573,12 +555,8 @@ function drawSelbar(rows) {
   ui.selbar.hidden = false
 }
 
-// Moving rows by dragging them, as Finder and Drive do: the row dragged (and the others ticked with it) onto a
-// folder of the table, a folder at the side ("All files" is the top) or a crumb of the path, to go up. The move is
-// the signed move record "Move to…" sends; a folder never goes into itself or a folder inside it. The target
-// lights (an inset ring, nothing that takes room); Escape or a drop elsewhere cancels it
-let dragging = null // the ids of the rows going, while a drag of rows is on
-let later = false // the page changed meanwhile: drawn once the drag is over
+let dragging = null
+let later = false
 let lit = null
 
 function dragOver() {
@@ -632,7 +610,6 @@ function moves(element) {
   })
 }
 
-// Where the rows would go: { id: the folder ('' for the top), element: what lights }, or null
 function moveTarget(event) {
   const over = event.target instanceof window.Element ? event.target : null
   const place = over?.closest('[data-drop]')

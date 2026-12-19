@@ -1,15 +1,14 @@
-// What the notes pane knows of each room, and what its tabs draw with
 import { getMe, tagOf } from '../../me.js'
 import { t, lang, clockLocale, capital } from '../../i18n.js'
 import { lengthOf } from '../../ui/duration.js'
 import { minutesShown } from '../call/after-plan.js'
 import { sourceOf } from '../call/approve.js'
 
-export const members = new Map() // room id -> [{ key, tag, name, look, me }]
+export const members = new Map()
 
-export const rooms = new Map() // room id -> { name }
+export const rooms = new Map()
 
-export const tasks = new Map() // room id -> the room's tasks, as the worker pushes them
+export const tasks = new Map()
 
 export function who(roomId, key) {
   const me = getMe()
@@ -23,7 +22,6 @@ export function nameOf(roomId, key) {
   return person.name || '#' + person.tag
 }
 
-// Who a task is for, by name: a member (you too), or the name as said in the call
 export function ownerName(roomId, owner) {
   if (typeof owner !== 'string' || owner === '') return ''
   const me = getMe()
@@ -39,7 +37,6 @@ export function el(tag, className, text) {
   return element
 }
 
-// { long: true }: the day in full, with its year and never "Today" (a saved file)
 export function whenOf(notes, { long = false } = {}) {
   const start = new Date(notes.startedAt)
   const day =
@@ -69,7 +66,6 @@ export function whenOf(notes, { long = false } = {}) {
   )
 }
 
-// Yours first, else the room's; the room's when the two differ and the switch says so
 export function shownMinutes(open, notes) {
   const shared = notes?.minutes || null
   if (open?.source === 'room' && shared && sourceOf(shared, open.mine, 'room').roomShown) {
@@ -82,7 +78,6 @@ export function sourceNow(open, notes) {
   return sourceOf(notes?.minutes || null, open?.mine, open?.source)
 }
 
-// notes: null while they're being read
 export function titleOf(open, notes, roomId) {
   const room = rooms.get(roomId)
   return (

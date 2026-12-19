@@ -1,5 +1,3 @@
-// A message's photos, videos and files in the room: photos inline (the worker's preview at once,
-// then the photo), videos playing in place, sounds with a player, the rest as cards to save.
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { t } from '../../i18n.js'
@@ -22,13 +20,12 @@ import { AUDIO, GIF, PHOTO, VIDEO, fileIcon, gridCount, kindOf, moreBadge } from
 import { bigCard } from './bigfiles.js'
 import { fetchedAgain, removedNote } from './filesremoved.js'
 
-const views = new Map() // room id + message id -> { element, files, cells, links, ready }
+const views = new Map()
 
 bus.on('files', ({ roomId, messageId, files }) => {
   const key = roomId + '/' + messageId
   const view = views.get(key)
   if (!view || !Array.isArray(files)) return
-  // no links to what this device doesn't fetch by itself: its line has Download
   view.manual = files.some((file) => file?.manual)
   const again = fetchedAgain.has(key) ? '&again=' + fetchedAgain.get(key) : ''
   view.links = view.files.map((file, index) =>
@@ -38,8 +35,6 @@ bus.on('files', ({ roomId, messageId, files }) => {
   watchOnScreen(view.element, view.roomId, view.messageId)
 })
 
-// What this device has of a message's files while they're on screen ({ state, bytes, size,
-// sources }): its photos load once they're all here
 bus.on('file-progress', ({ roomId, messageId, ...status }) => {
   const view = views.get(roomId + '/' + messageId)
   if (!view) return
@@ -49,7 +44,6 @@ bus.on('file-progress', ({ roomId, messageId, ...status }) => {
   drawStatus(view)
 })
 
-// Download was pressed and the worker takes it now: its links are asked for again
 bus.on('files-asked', ({ roomId, messageId }) => askAgain(views.get(roomId + '/' + messageId)))
 
 function askAgain(view) {
@@ -61,8 +55,6 @@ function askAgain(view) {
   bus.send('get-files', { roomId: view.roomId, messageId: view.messageId })
 }
 
-// Download automatically changed: every message on screen is asked again, once app.js has told
-// the worker (after this key's own listeners ran)
 settings.onChange('downloads', () =>
   setTimeout(() => {
     for (const view of views.values()) {
@@ -73,15 +65,12 @@ settings.onChange('downloads', () =>
   })
 )
 
-// The room's views still waiting are asked again the next time it draws (errors don't say
-// which message failed)
+// errors don't say which message failed, so every waiting view of the room asks again
 bus.on('error', ({ request, roomId }) => {
   if (request !== 'get-files') return
   for (const view of views.values()) if (view.roomId === roomId && !view.links) view.asked = false
 })
 
-// A message's files, made once per message so photos and players keep their state while the
-// list draws again. author: the name of who sent it, for a big file's card
 export function filesView(roomId, message, author = '') {
   const key = roomId + '/' + message.id
   if (message.files[0]?.big) return bigCard(roomId, message, author)
@@ -89,7 +78,7 @@ export function filesView(roomId, message, author = '') {
   let view = views.get(key)
   if (view && view.removed !== removed) {
     unwatch(view.element)
-    view = null // freed up here, or back
+    view = null
   }
   if (view) view.author = author
   if (!view) {
@@ -137,7 +126,6 @@ function makeView(roomId, message, author) {
   return view
 }
 
-// How a message's files are coming, over its photos (or under its file cards), with Try again
 function makeLine(view, grid) {
   const line = statusLine({
     over: !!grid,
@@ -164,8 +152,6 @@ function drawStatus(view) {
   drawLine(view.line, { state, status, what: whatOf(view.files) })
 }
 
-// What a message's attachments are, for its Download line: "Photo", "3 photos", "Video",
-// "PDF", "4 files"
 function whatOf(files) {
   const count = files.length
   if (files.every((file) => PHOTO.test(file.type))) {
@@ -202,11 +188,9 @@ function mediaCell(view, entry, media) {
       cell.append(h('span', { class: 'files-cell__badge mono' }, clockOf(file.duration)))
     }
   }
-  // what the privacy screen says over it while it hides it
   cell.append(veil(file.type === GIF ? 'gif' : video ? 'video' : 'photo'))
   cell.addEventListener('click', (event) => {
     event.stopPropagation()
-    // with the privacy screen on, nothing opens: the pointer on it shows it where it is
     if (privacy.on()) {
       privacy.reveal(cell)
       return
@@ -218,7 +202,6 @@ function mediaCell(view, entry, media) {
   return cell
 }
 
-// A video plays where its poster was, from the blob server, which answers range requests
 function playInPlace(view, cell, entry) {
   const link = view.links?.[entry.index]
   if (!link) return
@@ -239,14 +222,11 @@ function playInPlace(view, cell, entry) {
   player.focus()
 }
 
-// Photos wait until all their bytes are here: a request that hangs holds one of the page's few
-// connections to the blob server, and other photos would wait behind it
 function fill(view) {
   if (view.status?.state === 'done') loadPhotos(view)
   for (const fn of view.ready.splice(0)) fn()
 }
 
-// Photos load in full behind their previews; one that doesn't load says so, with Try again
 function loadPhotos(view) {
   if (view.loaded || !view.links) return
   view.loaded = true
@@ -314,7 +294,6 @@ function fileCard(view, { file, index }, note = '') {
   return card
 }
 
-// A download Electron hands to the system's save dialog (no will-download handler sets a path)
 async function saveFile(view, index, name, button) {
   const link = view.links?.[index]
   if (!link || button.disabled) return
@@ -342,7 +321,6 @@ async function saveFile(view, index, name, button) {
   }
 }
 
-// A message's photos full size in the shared viewer (ui/viewer.js), with Save
 function openPhotoViewer(view, media, entry) {
   const photos = media.filter((other) => PHOTO.test(other.file.type))
   openViewer({

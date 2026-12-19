@@ -1,6 +1,3 @@
-// Stickers: the picker's Stickers tab has four packs (Everyday, Work and calls, Feelings), every
-// sticker draws with its word under it, and a search reaches across the packs: ana searches "mute"
-// and sends "you're on mute". Bruno sees the same art.
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Stickers ${h.tag}`
@@ -40,7 +37,6 @@ module.exports = {
         `the packs, in order (${tabs.join(', ')})`
       )
 
-      // Each pack: every sticker is a drawing with its word under it
       let total = 0
       for (const [index, [name, count]] of PACKS.entries()) {
         await h.clickSelector(`${PICKER} .picker__pack:nth-of-type(${index + 1})`)
@@ -64,7 +60,6 @@ module.exports = {
       }
       h.check(total === 45, `every sticker of the three packs draws (${total})`)
 
-      // Search reaches across the packs; the first result goes as it's picked
       await h.type(SEARCH, 'mute')
       await h.until(
         (picker, text) => {

@@ -1,10 +1,3 @@
-// Emoji: the picker offers Unicode's whole list, the shelf of the others comes last after Recent, a
-// skin tone picked here is remembered and applied, and Portuguese finds what English does: ana
-// searches "beijo", sends 💋, then searches "polegar" with a medium tone and sends 👍🏽. Bruno sees
-// both as they were sent. Then the composer's panels, one open at a time: the picker and then the
-// camera button leave only the camera panel open, and the emoji button, Attach and the mic each
-// close the camera panel and stop its camera; a video message being recorded keeps its panel, so
-// the picker doesn't open over it and the camera button doesn't throw it away.
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Emoji ${h.tag}`
@@ -29,7 +22,6 @@ module.exports = {
       await pair.host(h, ROOM(h))
       await h.focus()
 
-      // The picker: every emoji, Unicode's groups first and the others last, and the six tone buttons
       await h.clickSelector('#pane-chat form.composer .composer__emoji')
       const shelves = await h.until(
         (picker) => {
@@ -68,7 +60,6 @@ module.exports = {
         `the six tones are there (${tones.join(', ')})`
       )
 
-      // A medium tone, then "beijo" finds 💋 in Portuguese
       await h.click('Medium skin tone', { within: PICKER })
       await h.expect(
         (picker) =>
@@ -98,7 +89,6 @@ module.exports = {
       await h.js((composer) => document.querySelector(composer).requestSubmit(), COMPOSER)
       await h.expectMessage('💋', 60000)
 
-      // The tone applies to the next pick: "polegar" finds 👍, sent as 👍🏽
       await h.clickSelector('#pane-chat form.composer .composer__emoji')
       await h.type(SEARCH, 'polegar')
       await h.until(
@@ -134,9 +124,7 @@ module.exports = {
   }
 }
 
-// The picker and the camera panel are never open together (panels.js)
 async function oneAtATime(h) {
-  // The maintainer's report: the picker open, then the camera button
   await h.clickSelector(EMOJI)
   await h.expect((sel) => !document.querySelector(sel).hidden, 'the picker opens again', {
     args: [PICKER]
@@ -144,7 +132,6 @@ async function oneAtATime(h) {
   await h.clickSelector(CAMERA)
   await cameraReady(h, 'the camera button closes the picker: only the camera panel is open')
 
-  // The camera panel open, then the emoji button: the panel closes as its Cancel does
   await keepStream(h)
   await h.clickSelector(EMOJI)
   const shown = await h.expect(
@@ -164,7 +151,6 @@ async function oneAtATime(h) {
   )
   await streamStopped(h, 'the camera panel closed by the picker let its camera go')
 
-  // Attach's menu closes the camera panel too
   await h.clickSelector(CAMERA)
   await cameraReady(h, 'the camera button closes the picker again')
   await keepStream(h)
@@ -178,7 +164,6 @@ async function oneAtATime(h) {
   await h.key('.menu', 'Escape')
   await h.expect(() => !document.querySelector('.menu'), 'Escape closes the menu')
 
-  // And the mic: a voice message starts, the camera panel closed
   await h.clickSelector(CAMERA)
   await cameraReady(h, 'the camera panel opens again')
   await keepStream(h)
@@ -198,8 +183,6 @@ async function oneAtATime(h) {
     { args: [COMPOSER] }
   )
 
-  // A video message being recorded keeps its panel: the picker doesn't open over it, and the
-  // camera button doesn't close it; each says why
   await h.clickSelector(CAMERA)
   await cameraReady(h, 'the camera panel opens to record')
   await h.clickSelector(PANEL + ' .recorder__record')
@@ -213,7 +196,7 @@ async function oneAtATime(h) {
     [CAMERA, 'the camera button'],
     [ATTACH, 'Attach']
   ]) {
-    await h.js(() => document.querySelector('.tip')?.remove()) // the one before says nothing here
+    await h.js(() => document.querySelector('.tip')?.remove())
     await h.clickSelector(button)
     const tip = await h.expect(
       (text) => document.querySelector('.tip')?.textContent === text && text,
@@ -259,7 +242,6 @@ function cameraReady(h, what) {
   )
 }
 
-// The camera panel's stream, kept to see it stopped once the panel closes
 function keepStream(h) {
   return h.until(
     (panel) => {

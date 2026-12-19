@@ -1,7 +1,4 @@
 name: Integrate
-# Holepunch's module CI (bare-ffmpeg's integrate.yml): Security, Lint and Test, on Linux only (macOS
-# and Windows run on the maintainer's machine). The e2e scenarios stay local (public DHT, heavy), and
-# the packages are Build Release's and Linux Stores'
 on:
   push:
     branches: [main, 'release/**']
@@ -20,8 +17,6 @@ jobs:
     steps:
       - uses: holepunchto/actions/checkout@v1
       - uses: holepunchto/actions/setup-node@v1
-      # What the app ships: the dependencies only (capy-worker and what it brings), read from the
-      # lockfile with nothing installed
       - run: npm audit --omit=dev --audit-level=high
   lint:
     runs-on: ubuntu-latest
@@ -39,13 +34,12 @@ jobs:
       - uses: holepunchto/actions/bare-base@v1
         with:
           allow-git: all
-      # The install runs with --ignore-scripts, so Electron's binary isn't there: the notices test
-      # reads its LICENSE files (Build Release runs the same script)
+      # the install ran with --ignore-scripts: this fetches Electron's binary, whose LICENSE files the notices test reads
       - uses: holepunchto/actions/run-npm-script@v1
         with:
           script: postinstall:all
       - run: npm run test:node
         env:
-          # the whole suite runs in one process with coverage; past 2 GB since 1.0.21's tests
+          # the whole suite runs in one process with coverage, past 2 GB
           NODE_OPTIONS: --max-old-space-size=6144
       - run: npm run test:bare

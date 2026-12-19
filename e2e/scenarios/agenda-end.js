@@ -1,16 +1,3 @@
-// The end of a meeting and the start of the next, with two apps. Ana schedules a daily "Weekly
-// sync" and both open a call that is yesterday's occurrence: the lobby has a "Last time" card (the
-// first, so nothing before it) of one size before and after its answer. In the call the item on
-// counts down; ana makes it run over and both devices say "Roadmap review: 1 min over" in a box
-// that was already there (nothing moves), with a Move on vote that needs both: ana votes (1 of 2),
-// bruno votes and the agenda moves on for both, the item checked off. Ana adds an item on the fly
-// and ends the agenda; the ones nobody got to are listed on both, ana (the organizer) puts them on
-// the next meeting and bruno is told they wait under Last time. The call has a decision, a task and
-// a note's checkbox. Bruno leaves first and ana last: both rooms get one recap card with what the
-// call has (and nothing else), and "Schedule the next one" opens the dialog with the agenda and the
-// people who came. Then the call after the next one (tomorrow's, or the day after's late in this
-// computer's day): the lobby's Last time shows yesterday's decision, open task, notes and what it
-// left out, and in the call the one item its agenda lacks is offered with a click.
 const { ask, latest, roomIdOf } = require('../lib/kit')
 
 const ROOM = (h) => `Sync ${h.tag}`
@@ -18,9 +5,6 @@ const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
 const DAY = 86400000
 const iso = (at) => new Date(at).toISOString().slice(0, 10)
-// A daily UTC meeting at `time` for `minutes`: the first occurrence after `after` that hasn't
-// ended before the start of this computer's day (what Upcoming lists, so what the app takes for
-// the next meeting), and the one after it
 function nextOccurrences(after, time, minutes) {
   const startOfDay = new Date()
   startOfDay.setHours(0, 0, 0, 0)
@@ -49,7 +33,6 @@ module.exports = {
       await h.untilFile('b-joined', 300000)
       const roomId = await roomIdOf(h, ROOM(h))
 
-      // A daily meeting that began two days ago
       const at = Date.now() - 3 * 3600000
       const time = new Date(at).toISOString().slice(11, 16)
       const ref = 'sched-' + h.tag
@@ -75,13 +58,9 @@ module.exports = {
         (m) => m.ref === ref
       )
       const yesterday = iso(Date.now() - DAY)
-      // The occurrence "Put on the next meeting" edits, and the one after it for the second call:
-      // the first after yesterday's that Upcoming still lists, from the start of this computer's
-      // day (an occurrence 3 h ago may already be before it, then the next is tomorrow's)
       const { next: putOn, later } = nextOccurrences(yesterday, time, 30)
       h.signal('scheduled', JSON.stringify({ meetingId, yesterday, later }))
 
-      // The lobby of the first occurrence: a Last time card that says it is the first
       await openCall(h, roomId, meetingId, yesterday)
       await h.expect(
         () => /first/.test(document.querySelector('.lobby__last .last-time__body')?.textContent),
@@ -101,7 +80,6 @@ module.exports = {
         'the Agenda tab has the Last time card at its top, folded, saying nothing came before'
       )
 
-      // The item on counts down
       await h.click('Start the agenda', { within: '.agenda-now' })
       await h.expect(
         () => /^0:\d\d left$/.test(document.querySelector('.agenda-now__timer')?.textContent),
@@ -111,7 +89,6 @@ module.exports = {
       h.signal('a-started')
       await h.untilFile('b-calm')
 
-      // It runs over: the warning and the vote were in the box already
       await send(h, {
         type: 'set-agenda',
         roomId,
@@ -136,7 +113,6 @@ module.exports = {
       await h.shot('over')
       h.signal('a-over')
 
-      // Ana votes: 1 of 2, which is not more than half
       await h.click('Move on', { within: '.agenda-now__warn' })
       await h.expect(
         () => /^1 of 2 needed$/.test(document.querySelector('.agenda-now__count')?.textContent),
@@ -154,7 +130,6 @@ module.exports = {
       )
       h.signal('a-voted')
 
-      // Bruno's vote makes it more than half: the item is checked off and the next one is on
       await h.expect(
         () => /^NOW · 2 OF \d/.test(document.querySelector('.agenda-now__eyebrow')?.textContent),
         'both voted: on to the second item',
@@ -168,7 +143,6 @@ module.exports = {
       )
       h.signal('a-moved-on')
 
-      // An item on the fly, a decision, a task and a note; then the agenda ends with items left
       await h.type('.agenda-add__input', 'Security review')
       await h.clickSelector('.agenda-add__btn')
       await h.expect(
@@ -209,7 +183,6 @@ module.exports = {
       await h.shot('left')
       h.signal('a-ended')
 
-      // The organizer puts them on the next meeting (the ones it lacks)
       await h.click('Put on the next meeting', { within: '.agenda-left' })
       const next = await h.poll(
         () =>
@@ -228,7 +201,6 @@ module.exports = {
       )
       h.signal('a-put')
 
-      // Bruno leaves first, ana last: one recap each
       await h.untilFile('b-left')
       await h.leaveCall()
       await h.expect(
@@ -240,7 +212,6 @@ module.exports = {
       await h.shot('recap')
       h.signal('a-recap')
 
-      // Schedule the next one: the dialog opens with the agenda and the people who came
       await h.click('Schedule the next one', { within: '.recap-card' })
       await h.expect(
         () =>
@@ -257,7 +228,6 @@ module.exports = {
       await h.key('.sched-dialog', 'Escape')
       await h.until(() => !document.querySelector('.sched-dialog'), 'the dialog to close')
 
-      // The call after the next one: Last time is yesterday's
       await h.untilFile('b-recap')
       await openCall(h, roomId, meetingId, later)
       await lastTimeChecks(h, '.lobby__last .last-time')
@@ -272,7 +242,7 @@ module.exports = {
         () => document.querySelectorAll('.agenda-list__item').length === 3,
         'the later call’s agenda has its own three items'
       )
-      await h.clickSelector('.agenda .last-time .last-time__fold') // it comes folded
+      await h.clickSelector('.agenda .last-time .last-time__fold')
       await h.expect(
         () => !document.querySelector('.agenda .last-time.is-folded'),
         'Last time opens when asked'
@@ -396,7 +366,6 @@ module.exports = {
   }
 }
 
-// What the recap card says: what the call had and nothing else
 async function recapChecks(h) {
   const card = await h.js(() => {
     const box = document.querySelector('#pane-chat .recap-card__box')
@@ -426,7 +395,6 @@ async function recapChecks(h) {
   h.check(/came/.test(card.text), 'it says who came')
 }
 
-// Yesterday's call, as Last time shows it
 async function lastTimeChecks(h, root) {
   await h.expect(
     (selector) => {
@@ -445,7 +413,6 @@ async function lastTimeChecks(h, root) {
   h.check(body.includes('Security review'), 'and the item it left out')
 }
 
-// Opens the lobby of a call that is an occurrence of the meeting, as the schedule's Join does
 function openCall(h, roomId, meetingId, occurrence) {
   return h.js(
     async (room, ref) => {
@@ -470,7 +437,6 @@ function text(h, selector) {
   return h.js((sel) => document.querySelector(sel)?.textContent || '', selector)
 }
 
-// The boxes of the current card, the list under it and the box for the warning
 function layout(h) {
   return h.js(() => {
     const box = (el) => {

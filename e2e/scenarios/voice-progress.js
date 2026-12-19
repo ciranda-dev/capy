@@ -1,9 +1,3 @@
-// A voice message coming in says how it's coming, as a photo does (files-progress.js). Ana and
-// Bruno share a room; Bruno looks at another room while Ana records and sends a voice message, so
-// his device has the message and its key but none of its pieces. Ana quits. Bruno opens the room:
-// the voice message says "No device connected to you has it yet" under its waveform, its Play is
-// disabled with that reason as its title. Ana comes back: the pieces come, the line goes and Play
-// works.
 const fs = require('fs')
 const path = require('path')
 const kit = require('../lib/kit')
@@ -37,21 +31,20 @@ module.exports = {
         { args: [MIC] }
       )
       await h.sleep(5000)
-      await h.clickSelector(MIC) // Stop: into its review
+      await h.clickSelector(MIC)
       await h.until(
         (sel) => document.querySelector(sel)?.getAttribute('aria-label') === 'Send voice message',
         'its review',
         { args: [MIC] }
       )
-      await h.clickSelector(MIC) // Send
+      await h.clickSelector(MIC)
       await h.expect(
         (sel) => document.querySelectorAll(sel + '.is-ready').length === 1,
         'my voice message is in the room, with all its pieces here',
         { ms: 60000, args: [VOICE] }
       )
-      await h.sleep(3000) // its end reaches Bruno's log
+      await h.sleep(3000)
       h.signal('voice-sent')
-      // Bruno has the message and its key, then Ana goes
       await h.untilFile('b-has-it', 180000)
     },
 
@@ -59,7 +52,7 @@ module.exports = {
       await h.signUp(`Bruno ${h.tag}`, { look: 2 })
       await h.joinRoom(await h.untilFile('invite'), ROOM(h))
       const roomId = await kit.roomIdOf(h, ROOM(h))
-      await h.createRoom(ELSEWHERE(h)) // the voice message's room isn't on screen
+      await h.createRoom(ELSEWHERE(h))
       h.signal('b-elsewhere')
       await h.untilFile('voice-sent', 240000)
       await h.poll(
@@ -68,7 +61,7 @@ module.exports = {
         120000,
         500
       )
-      await h.sleep(4000) // and its end
+      await h.sleep(4000)
       h.check(true, 'the message and its key are here')
       h.signal('b-has-it')
       await h.poll(() => kit.othersOnline(h, roomId) === 0, 'ana to go offline', 120000)
@@ -123,7 +116,6 @@ module.exports = {
       )
       h.signal('b-waiting')
 
-      // Ana is back: the pieces come and it plays
       await h.expect(
         (sel) => {
           const voice = document.querySelector(sel)

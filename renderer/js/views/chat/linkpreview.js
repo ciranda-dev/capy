@@ -1,17 +1,9 @@
-// Link previews. A link typed in the composer gets a card over the field: this window only names
-// the link to the worker, which fetches the page (the window never does: guard.js still cuts every
-// request it makes but its own files and the blob server) and answers the card; the picture, whose
-// bytes it fetched, is made a small WebP here as a profile photo is (ui/photo.js), and the card
-// goes with the message, in its sealed box. × drops it for that link. The people in the room get it
-// with the message and fetch nothing. None in a secure room, none with Settings → Privacy → Link
-// previews off. The card a message shows is linkCard below.
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { icon } from '../../ui/icons.js'
 import { squareWebp } from '../../ui/photo.js'
 import { copyText, canCopy } from '../../copy.js'
 import { t } from '../../i18n.js'
-// As workers/lib/linkpreview.js reads a message's links: the worker sends only a card of one
 import { URL_IN_TEXT, TRAILING, linkOf } from '../../links.js'
 import { linkElement } from '../../ui/link.js'
 import { codeRanges, inCode } from '../../code.js'
@@ -19,23 +11,19 @@ import { attempt, report, safely, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import { h } from './dom.js'
 
-const WAIT = 600 // ms of no typing before a link is looked at
-// The picture: a square thumbnail, small (the worker takes at most 32 KB and 512 px)
+const WAIT = 600
 const THUMB_SIZES = [192, 144, 96]
 const MAX_THUMB = 24 * 1024
-// The picture of a card a message carries is the WebP its sender's device made, inline: nothing
-// else is drawn (a link here would be a request, which this window never makes)
+// only an inline data: picture, since any URL here would be a request this window never makes
 const INLINE_IMAGE = /^data:image\/(webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/
 const MAX_IMAGE = 200 * 1024
 
 let ui = null
-let current = null // { roomId, url, card | null } while the composer has a link's card coming or here
+let current = null
 let timer = null
-let dropped = new Set() // links whose card × dropped, while this room is open
-const settling = new Set() // what an edit waits on, told when the card comes or goes
+let dropped = new Set()
+const settling = new Set()
 
-// The bar over the composer's field: it keeps one height while the card loads and when it
-// comes, and opens and closes by animating that height, so the composer never jumps
 export function mountLinkBar(form, field) {
   const thumb = h('span', { class: 'link-card__thumb', 'aria-hidden': 'true' }, icon('link'))
   const site = h('span', { class: 'link-card__site' })
@@ -78,7 +66,6 @@ export function mountLinkBar(form, field) {
   )
 }
 
-// The composer's text changed: after a pause, its first link (if any) is asked for
 export function linkTyped(room, text) {
   clearTimeout(timer)
   timer = setTimeout(
@@ -89,7 +76,7 @@ export function linkTyped(room, text) {
 
 function look(room, text) {
   const url = firstLink(text)
-  const on = settings.get('linkPreviewsOn') === true // off until its person turns it on
+  const on = settings.get('linkPreviewsOn') === true
   if (!room || room.secure || !on || !url || dropped.has(url)) {
     if (current && current.url !== url) clearLinkPreview()
     return
@@ -118,10 +105,10 @@ async function onAnswer({ roomId, url, preview }) {
       card.image = made.base64
       thumbUrl = made.url
     } catch (err) {
-      report(err) // a card without its picture
+      report(err)
     }
   }
-  if (current?.url !== url) return // the link changed meanwhile
+  if (current?.url !== url) return
   current.card = card
   fill(ui, { ...card, host: hostOf(url), image: thumbUrl })
   show('ready')
@@ -132,9 +119,6 @@ function settled() {
   for (const fn of [...settling]) fn()
 }
 
-// an edit whose text has a link its message didn't goes as a send does, with the card the sender's
-// worker makes for it, so it waits for that card while it is on its way (the bar says "Getting a
-// preview…"), at most `ms`. Resolves with the card, or undefined when none comes
 export function settledPreview(room, text, ms = 6000) {
   const url = firstLink(text)
   const waiting = () =>
@@ -154,13 +138,11 @@ export function settledPreview(room, text, ms = 6000) {
   })
 }
 
-// What the message being sent carries: the card of the link still in its text, or nothing
 export function previewFor(room, text) {
   if (!current?.card || !room || current.roomId !== room.id) return undefined
   return firstLink(text) === current.url ? current.card : undefined
 }
 
-// After a send, or when the link goes
 export function clearLinkPreview() {
   clearTimeout(timer)
   current = null
@@ -168,7 +150,6 @@ export function clearLinkPreview() {
   settled()
 }
 
-// Another room: what × dropped is forgotten with what was typed
 export function setLinkRoom() {
   dropped = new Set()
   clearLinkPreview()
@@ -185,16 +166,10 @@ function show(state) {
   }
 }
 
-// The card a message shows under its text (preview from the worker's view: { url, host, title,
-// description?, siteName?, image? as a data: URL }). Text goes in as text; the picture is the WebP
-// the sender's device made, inline. With `open` (never in a secure room) its picture, site and
-// title open the link in the browser, as the link in the text does; Copy link puts it on the
-// clipboard
 export function linkCard(preview, options = {}) {
   try {
     return drawCard(preview, options)
   } catch (err) {
-    // a card of a shape this app doesn't expect is a line saying so, never a thrown message
     report(err)
     return brokenItem('div', 'link-card')
   }
@@ -250,7 +225,6 @@ function drawCard(preview, { open = false } = {}) {
 }
 
 function fill({ thumb, site, title, desc }, preview) {
-  // every field is text (or nothing), whatever a peer's app put in it
   const card = preview && typeof preview === 'object' ? preview : {}
   const host = textOf(card.host, 300) || hostOf(textOf(card.url, 2048))
   const siteName = textOf(card.siteName, 200)
@@ -274,8 +248,6 @@ function fill({ thumb, site, title, desc }, preview) {
   }
 }
 
-// The first link of a text, as the worker reads it (a sentence's last dot isn't part of it, and a
-// link in code is code: it gets no card)
 export function firstLink(text) {
   if (typeof text !== 'string') return null
   const code = codeRanges(text)

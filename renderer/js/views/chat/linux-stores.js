@@ -1,10 +1,3 @@
-// The AppImage stays and keeps updating itself over the air; the Snap Store has Capy too, on its beta channel (its
-// stable channel is closed). For someone running the AppImage (the worker's update-status says place.kind 'appimage'), a
-// quiet card in the sidebar says so once: the command that installs the snap, with Copy (copy.js: never while a secure
-// room is on screen), and Got it, kept on this device. Nothing in it moves anyone off the AppImage, it opens no web
-// page, and it names no store that doesn't list Capy (package.json#capy.flathub stays unused until Flathub does). An
-// earlier card ("Capy on Linux now comes from Flathub or the Snap Store") was remembered under another key: whoever put
-// that one away still sees this one, which says the AppImage goes on
 import { t } from '../../i18n.js'
 import * as events from '../../events.js'
 import { canCopy, copyButton } from '../../copy.js'

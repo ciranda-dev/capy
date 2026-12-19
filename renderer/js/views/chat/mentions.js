@@ -1,9 +1,3 @@
-// @mentions. In the composer, '@' at the start of a word opens a list of the room's people to pick from (arrows,
-// Enter or Tab, Esc); what you picked goes with the message as { key, start, end } ranges of its text, signed with
-// it. In a bubble, each mention is lit, and the ones of you more so. Ranges a peer wrote are checked against the
-// text here again, and the text only ever goes in as text. A `:capy-…:` name draws that capy at the size of an
-// emoji, and a message of capy names alone shows them big. With `links`, every link in the text opens in the
-// browser (ui/link.js); a secure room asks for none.
 import { getMe } from '../../me.js'
 import { linksIn } from '../../links.js'
 import { linkElement } from '../../ui/link.js'
@@ -15,14 +9,10 @@ import { t } from '../../i18n.js'
 import { COUNT } from '../../limits.js'
 import * as privacy from '../../privacy.js'
 
-const MAX_MENTIONS = COUNT.mentionsPerMessage // as every device's apply takes them
+const MAX_MENTIONS = COUNT.mentionsPerMessage
 const SHOWN = 6
-const TYPED = /(?:^|\s)@([^\s@]{0,24})$/ // an '@word' that ends at the caret
+const TYPED = /(?:^|\s)@([^\s@]{0,24})$/
 
-// The message's text, its mentions lit, its capy names drawn and, with `links`, its links opening in the browser:
-// a span.bubble__text. A mention a link covers is part of the link. Its code (code.js) is drawn as code, and
-// nothing in it is a mention, a link or a capy; with `copy`, each block has a Copy button (never in a secure
-// room). A text that ends on a block says so (bubble__text--block), for the time under it
 export function messageText(
   message,
   className = 'bubble__text',
@@ -45,13 +35,12 @@ export function messageText(
         !found.some((link) => mention.start < link.end && link.start < mention.end)
     )
   ].sort((a, b) => a.start - b.start)
-  const id = [message.from, message.id].join(':') // a long block's open state (codeblock.js)
+  const id = [message.from, message.id].join(':')
   parts.forEach((part, i) => {
     if (part.type !== 'text') {
       element.append(codeElement(part, { copy, key: id + ':' + i }))
       return
     }
-    // The line break next to a block is the block's own line: it isn't drawn again
     let from = part.start
     let to = part.end
     if (parts[i - 1]?.type === 'block' && text[from] === '\n') from++
@@ -77,7 +66,6 @@ export function messageText(
   return element
 }
 
-// A run of text, each known `:capy-…:` name in it drawn: an unknown one stays as text
 function appendText(element, text) {
   let at = 0
   for (const token of capyTokens(text)) {
@@ -87,7 +75,7 @@ function appendText(element, text) {
       element.append(token.token)
     } else {
       const template = document.createElement('template')
-      template.innerHTML = item.art // the app's own art, never a peer's
+      template.innerHTML = item.art
       element.append(
         h(
           'span',
@@ -95,7 +83,7 @@ function appendText(element, text) {
             class: 'capy-inline',
             role: 'img',
             'aria-label': capyName(token.id),
-            dataset: { text: token.token } // what a copy of the message gives (copytext.js)
+            dataset: { text: token.token }
           },
           template.content.firstElementChild
         )
@@ -106,7 +94,6 @@ function appendText(element, text) {
   if (at < text.length) element.append(text.slice(at))
 }
 
-// The mentions of a message that are really '@…' in its text, in order and apart
 function mentionsOf(message, text) {
   if (!Array.isArray(message.mentions)) return []
   const list = []
@@ -121,9 +108,6 @@ function mentionsOf(message, text) {
   return list
 }
 
-// The composer's list of people, above its field. Each composer has its own (a thread's too): `getRoom()` is the
-// room it writes to. While the privacy screen is on, the row the arrows are on is shown, as the pointer's would be
-// (the focus stays in the field, so no focus can show it), from its first paint, and only that one
 export function createMentions(form, input, getRoom) {
   const list = h('div', {
     class: 'mention-list',
@@ -132,22 +116,21 @@ export function createMentions(form, input, getRoom) {
     hidden: true
   })
   form.append(list)
-  let open = null // { start, items, index } while the list is on screen
-  const picked = [] // { key, token } chosen for the message being written
+  let open = null
+  const picked = []
   input.setAttribute('aria-autocomplete', 'list')
 
   function update() {
     const caret = input.selectionStart
     const typed = caret === input.selectionEnd ? TYPED.exec(input.value.slice(0, caret)) : null
     const room = getRoom()
-    // An '@' in code is code
     if (!room || !typed || inCodeAt(input.value, caret)) {
       close()
       return
     }
     const query = typed[1].toLowerCase()
     const items = [...room.members.values()]
-      .filter((member) => !member.me && !member.left) // nobody who left
+      .filter((member) => !member.me && !member.left)
       .filter((member) => {
         const name = (member.name || '').toLowerCase()
         return !query || name.includes(query) || member.tag.startsWith(query)
@@ -170,8 +153,6 @@ export function createMentions(form, input, getRoom) {
     paint()
   }
 
-  // Whether the message mentions as many people as one can: the list says so, and a pick
-  // goes in as plain text
   const full = () => rangesIn(input.value.trim()).length >= MAX_MENTIONS
 
   function paint() {
@@ -192,8 +173,6 @@ export function createMentions(form, input, getRoom) {
           'button',
           {
             type: 'button',
-            // A row of a floating list; the one the arrows are on is lit (is-active), and
-            // shown before it is drawn while the privacy screen is on, so no decoy flashes first
             class:
               'menu__item mention-list__item' +
               (lit ? ' is-active' : '') +
@@ -207,12 +186,11 @@ export function createMentions(form, input, getRoom) {
             look: member.look,
             size: 26,
             online: member.online,
-            status: member.presence // the dot says how they are
+            status: member.presence
           }),
           h('span', { class: 'mention-list__name' }, nameOf(member)),
           h('span', { class: 'mention-list__tag mono' }, '#' + member.tag)
         )
-        // mousedown, not click: the field keeps its focus and caret
         row.addEventListener('mousedown', (event) => {
           event.preventDefault()
           pick(member)
@@ -228,7 +206,7 @@ export function createMentions(form, input, getRoom) {
     open = null
     list.hidden = true
     input.setAttribute('aria-expanded', 'false')
-    privacy.light(null) // what it showed hides with it
+    privacy.light(null)
   }
 
   function pick(member) {
@@ -261,17 +239,13 @@ export function createMentions(form, input, getRoom) {
   input.addEventListener('input', update)
   input.addEventListener('click', update)
   input.addEventListener('blur', () => setTimeout(close, 120))
-  // Before the composer's own keys (Enter sends): the form hears them first, capturing
   form.addEventListener('keydown', onKey, true)
 
   return {
-    // The room changed: nothing picked stays
     reset() {
       picked.length = 0
       close()
     },
-    // An edit starts from the people its message named ({ key, token }, edit-rules.js
-    // mentionSeeds): they stay named while their '@name' is in the text
     seed(list) {
       picked.length = 0
       close()
@@ -283,8 +257,6 @@ export function createMentions(form, input, getRoom) {
     mentionsIn: (text) => rangesIn(text).slice(0, MAX_MENTIONS)
   }
 
-  // The ranges of what was picked, as they are in the text that goes (trimmed): each pick
-  // claims the first '@name' of it that starts a word, isn't in code and no other claimed
   function rangesIn(text) {
     const ranges = []
     const code = codeRanges(text)
@@ -306,7 +278,6 @@ function nameOf(member) {
   return member.name || member.tag
 }
 
-// The main composer's, as it was before threads
 let main = null
 let mainRoom = null
 

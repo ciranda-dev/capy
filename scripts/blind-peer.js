@@ -1,10 +1,3 @@
-// A blind peer to try 5.1 with, on this machine: `node scripts/blind-peer.js [storage dir]`.
-// It's the docs' blind-peer server library with its defaults, as blind-peer-cli runs it, and
-// it prints its key, for `npm start -- --blind-peer-key <key>`. It keeps encrypted copies of
-// the rooms that register with it until it's stopped (Ctrl+C), and the same storage dir gives
-// the same key again. The app's own blind peers (package.json#capy.blindPeers) run
-// blind-peer-cli or `pear blind-peer start` on a machine that stays on.
-// It logs counts only: never the keys of what it keeps.
 const os = require('os')
 const path = require('path')
 const goodbye = require('graceful-goodbye')

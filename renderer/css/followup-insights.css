@@ -1,6 +1,3 @@
-/* Follow up: tasks in a call's notes and the meetings' insights */
-
-/* ---- In a call's notes */
 .notes-section__hint {
   margin-inline-start: 10px;
   font-weight: 500;
@@ -31,7 +28,6 @@
   box-decoration-break: clone;
 }
 
-/* ---- Meetings' insights: the room's meetings one by one, and a repeating one over time */
 .insights > * {
   flex: none;
 }
@@ -104,7 +100,6 @@
   margin: 0;
 }
 
-/* The latest six, oldest first: a bar each for how long it ran, a line where it was to end */
 .ins-bars {
   position: relative;
   display: flex;

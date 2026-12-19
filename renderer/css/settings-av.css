@@ -1,12 +1,8 @@
-/* ---------- Audio & video: device pickers, the mic meter, the camera preview ---------- */
-
-/* A picker with its tile: the standard's .input--lg (48px, the room its 32px tile needs); here only placement */
 .av-select {
   position: relative;
   cursor: pointer;
 }
 
-/* the tile sits as far from the box's start as from its top and bottom (7px) */
 .av-select__tile {
   width: 32px;
   height: 32px;
@@ -14,7 +10,6 @@
   border-radius: var(--ctl-radius-sm);
 }
 
-/* The whole box opens the list: the button's corner is stretched to the box's edges */
 .av-select__control::before {
   position: absolute;
   inset: 0;
@@ -41,7 +36,6 @@
   color: var(--warning);
 }
 
-/* The mic's level: a row of segments that light up green, like a mixer's meter */
 .av-meter {
   display: grid;
   flex: 1;
@@ -79,7 +73,6 @@
   opacity: 0.55;
 }
 
-/* The camera, mirrored the way you see yourself in a mirror */
 .av-preview {
   position: relative;
   aspect-ratio: 16 / 9;

@@ -1,9 +1,6 @@
-// A short line at the bottom centre of the window, like Telegram's "Link copied to clipboard".
-// Used rarely: a control that can show its own result (Copy invite turns into "Copied") does
-// that instead. toast('Room created', { action: { label: 'Undo', run } })
 export function toast(text, { action = null, duration = 2600 } = {}) {
   const host = document.getElementById('toasts')
-  host.replaceChildren() // one at a time, the newest wins
+  host.replaceChildren()
   const element = document.createElement('div')
   element.className = 'toast'
   element.textContent = text

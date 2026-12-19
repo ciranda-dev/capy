@@ -1,22 +1,11 @@
-// A link in a message: a click (or Enter on it) opens it in the computer's default
-// browser through the main process (bridge.openLink, electron/links.js checks it again), and the
-// window itself never goes there (electron/guard.js still stops any navigation). The full address
-// is its tooltip, so people see where it goes before they click. It is a span with the link role,
-// not an <a href>: Chromium starts no text selection on an <a href> (nor on anything focusable,
-// so the span isn't while it is pressed), and a link's text must select and copy as the rest of
-// the message does; a drag that selects text over it opens nothing. Right-click offers Copy link
-// (js/contextmenu.js reads data-link). A secure room never gets one: its links stay text
-// (mentions.js and messages.js ask for none there). A click asks first (ui/link-ask.js).
+// a span, not <a href>: Chromium starts no text selection on a link, and its text must select and copy
 import { linkOf } from '../links.js'
 import { toast } from './toast.js'
 import { askToOpen } from './link-ask.js'
 import { t } from '../i18n.js'
 
-const MOVED = 4 // px the pointer may move between press and release for a click to be one
+const MOVED = 4
 
-// A link for `href` (from links.linksIn) showing `text`, or `children` in its place; `className`
-// for its look. Left to right whatever the text around it, unless `dir` says otherwise (null: the
-// page's, for a card around texts of their own)
 export function linkElement(
   href,
   text,
@@ -34,8 +23,6 @@ export function linkElement(
   let press = null
   link.addEventListener('pointerdown', (event) => {
     press = { x: event.clientX, y: event.clientY }
-    // Chromium starts no text selection on a focusable element: for the press, the link isn't
-    // one (Tab still reaches it), and it is again once the button is up
     link.removeAttribute('tabindex')
     const back = () => {
       link.tabIndex = 0
@@ -51,10 +38,10 @@ export function linkElement(
     if (event.button !== 0) return
     if (pressed && event.detail > 0) {
       const moved = Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y)
-      if (moved > MOVED) return // a drag
+      if (moved > MOVED) return
     }
     const selection = window.getSelection?.()
-    if (selection && !selection.isCollapsed && selection.containsNode(link, true)) return // selecting
+    if (selection && !selection.isCollapsed && selection.containsNode(link, true)) return
     event.stopPropagation()
     openLink(href)
   })
@@ -67,8 +54,6 @@ export function linkElement(
   return link
 }
 
-// Opens a link in the default browser once the person says so (ui/link-ask.js);
-// says so when it couldn't, or when it isn't a web address (only http and https ever open)
 export async function openLink(href) {
   const link = linkOf(href)
   if (!link) {

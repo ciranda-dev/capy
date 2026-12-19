@@ -1,25 +1,12 @@
-// Renders the menu-bar icons from the capybara in the design mockup. Run it again after
-// changing the art:
-//   env -u ELECTRON_RUN_AS_NODE npx electron build/tray/render-icons.js
-// macOS gets template images (black + alpha, names ending in Template), which it draws
-// white on a dark menu bar and black on a light one, like the icons next to it. Windows and
-// Linux get the colour capybara (11.27, where closing the window leaves it in the tray): Windows
-// draws a tray icon 16 pixels wide at 100% and wants a file for each scale it runs at (125%,
-// 150%, 200%), Linux panels draw 22. Electron picks the @2x, @1.5x and @1.25x files by itself.
 const { app, BrowserWindow } = require('electron')
 const fs = require('fs')
 const path = require('path')
 
-// The capybara face, viewBox 32
 const EARS_AND_HEAD =
   '<circle cx="9" cy="8" r="3.2"/><circle cx="23" cy="8" r="3.2"/>' +
   '<rect x="4" y="7" width="24" height="21" rx="10"/>'
 const CLOSED_EYES = 'M9.6 15.6q1.9-1.7 3.8 0M18.6 15.6q1.9-1.7 3.8 0'
 
-// Template: a silhouette with the eyes and the snout cut out and the nostrils left solid,
-// so it still reads small. The glyph is 16pt tall and about 16.5pt wide, centred on the
-// 22pt canvas like the system's menu-bar icons (17.2pt wide with the unread dot). Unread
-// adds a dot top right with a transparent gap around it (a template can't be coloured).
 const template = (unread) =>
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0.4 32 32" width="32" height="32">' +
   '<defs><mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="33">' +
@@ -33,7 +20,6 @@ const template = (unread) =>
   (unread ? '<circle cx="25.6" cy="7.4" r="3.4"/>' : '') +
   '</g></svg>'
 
-// Colour, for Windows and Linux trays
 const colour = (unread) =>
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">' +
   `<g fill="#c7a6ff">${EARS_AND_HEAD.replace(/<circle/g, '<circle fill="#a77ef0"')}</g>` +
@@ -62,7 +48,6 @@ app.whenReady().then(async () => {
   for (const icon of ICONS) {
     for (const scale of icon.scales) {
       const px = Math.round(icon.px * scale)
-      // Draw the SVG on a canvas so the PNG keeps its transparent background
       const dataUrl = await win.webContents.executeJavaScript(`new Promise((resolve) => {
         const image = new Image()
         image.onload = () => {

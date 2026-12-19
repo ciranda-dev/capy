@@ -1,13 +1,3 @@
-// Does a file moving between the same people hurt their call? Ana, Bruno and Cris are in a call,
-// cameras on. Each window keeps what its worker measures of each link in the call (quality.js: the
-// audio's and the camera's loss, the jitter, the round trip, the verdict): for 20 s before; while
-// Ana's big file (CAPY_E2E_TRANSFER_MB, 300 MB by default, made in the work dir and removed after)
-// goes to Bruno; 20 s between; while a file of the same size in the room's Files goes to him too;
-// and 20 s after. Bruno times both downloads. Each says it in a TRANSFER line, and checks that no
-// link of the call read poor while a file moved and that the voice lost under 2% (the line between
-// good and so-so). Cris is in the call and moves nothing. On one computer the files go over
-// loopback, with no uplink to share: a call on a slow link needs this run between two computers on
-// it
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -18,7 +8,7 @@ const { ask } = require('../lib/flows')
 const ROOM = (h) => `Transfer ${h.tag}`
 const NAMES = { a: 'Ana', b: 'Bruno', c: 'Cris' }
 const SIZE = Number(process.env.CAPY_E2E_TRANSFER_MB || 300) * 1e6
-const QUIET = 20000 // ms measured before and after
+const QUIET = 20000
 const CARD = '#pane-chat .big-file'
 
 module.exports = {
@@ -76,7 +66,6 @@ async function person(h, me) {
   const marks = { before: Date.now() }
   await h.sleep(QUIET)
   const speeds = {}
-  // A big file: Ana sends it, Bruno downloads it; the phase is his download
   const dir = path.join(h.work, 'transfer')
   if (me === 'a') {
     fs.mkdirSync(path.join(dir, 'files'), { recursive: true })
@@ -119,7 +108,6 @@ async function person(h, me) {
   ;[marks.big, marks.between] = JSON.parse(await h.untilFile('b-big', 900000))
   await h.sleep(QUIET)
 
-  // An ordinary room Files download of the same size, the same way
   const roomId = await kit.roomIdOf(h, ROOM(h))
   if (me === 'a') {
     await ask(
@@ -171,7 +159,6 @@ async function person(h, me) {
   }
   h.signal('done-' + me)
   for (const other of ['a', 'b', 'c']) await h.untilFile('done-' + other, 300000)
-  // back to the call from the dock (the two who moved the files are in the room), then out of it
   if (me !== 'c') await h.clickSelector('#call-dock .call-dock__back')
   await call.inCall(30000)
   await h.leaveCall()
@@ -181,7 +168,6 @@ function rate(started) {
   return Number((SIZE / 1e6 / ((Date.now() - started) / 1000)).toFixed(1))
 }
 
-// Every call message from now on, with what the worker measures of each link
 function keep(h) {
   return h.js(async () => {
     const bus = await import('./js/bus.js')
@@ -208,7 +194,6 @@ function keep(h) {
   })
 }
 
-// In the page: each phase's medians and worst, over every link this window has in the call
 function summary(marks) {
   const phases = {
     before: [marks.before, marks.big],
@@ -257,7 +242,6 @@ async function clickButton(h, label) {
   )
 }
 
-// A file of `size` bytes that don't repeat, written in pieces
 function makeFile(file, size) {
   const fd = fs.openSync(file, 'w')
   const piece = crypto.randomBytes(4 * 1024 * 1024)

@@ -1,19 +1,9 @@
-// Main's seal for the main worker's files (electron/seal.js): a secure room's room.json, a linked
-// device's device-identity.json and the 24 words. Sealed with the system's keychain where there is
-// a real one; 'unavailable' on Linux's basic_text or with no keychain at all, where the worker
-// keeps its plain file. Then the words the way the worker keeps them (capy-worker's words.js and
-// seal.js) answered by this main: sealed at the first start, an earlier plain file moved into the
-// seal and off the disk, and never plain where a keychain is
 const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 const b4a = require('b4a')
 const { sealAnswer, canSeal, keychain } = require('../electron/seal')
 
-// Electron 45's safeStorage, in memory, its asynchronous calls alone (the synchronous ones are
-// deprecated there and gone in 46, so none is given and none may be called): a seal only this
-// "install" opens (key), tagged as Chromium tags it ('v11' for Linux's secret service, 'v10' for
-// its fixed password and for the Keychain and DPAPI), and its checks
 function fakeSafeStorage({ available = true, backend = 'gnome_libsecret', tag = 'v11' } = {}) {
   const storage = { key: 7, available, backend, tag, throws: false }
   const flip = (bytes) => b4a.from(Uint8Array.from(bytes, (byte) => byte ^ storage.key))
@@ -46,11 +36,9 @@ test('should seal and open with a real keychain, on every system', async (t) => 
       text: 'orbit maple velvet'
     })
   }
-  // This computer's own system, by default
-  const storage = fakeSafeStorage() // 'v11', a seal every system takes
+  const storage = fakeSafeStorage()
   t.ok(await canSeal(storage))
   t.is((await sealAnswer({ op: 'seal', text: 'words' }, storage)).ok, true)
-  // An answer that is the opened text itself, as an older safeStorage gave it
   const bare = fakeSafeStorage()
   const open = bare.decryptStringAsync
   bare.decryptStringAsync = async (bytes) => (await open(bytes)).result
@@ -59,18 +47,14 @@ test('should seal and open with a real keychain, on every system', async (t) => 
 })
 
 test('should never seal with Linux’s fixed password, whatever the backend says', async (t) => {
-  // The secret service didn't answer: Chromium's asynchronous seal falls back to its fixed key,
-  // tagged 'v10', while the synchronous backend still says the secret service
   const fixed = fakeSafeStorage({ backend: 'gnome_libsecret', tag: 'v10' })
   t.absent(await canSeal(fixed, 'linux'), 'no keychain')
   t.alike(await sealAnswer({ op: 'seal', text: 'words' }, fixed, 'linux'), {
     ok: false,
     reason: 'unavailable'
   })
-  // The same seal on a Mac or Windows is the Keychain's or DPAPI's, whose tag is 'v10' too
   t.ok(await canSeal(fixed, 'darwin'))
   t.ok(await canSeal(fixed, 'win32'))
-  // A seal that turns fixed between the check and the write: refused, nothing plain sent back
   const turning = fakeSafeStorage()
   const seal = keychain(turning, 'linux')
   t.ok(await seal.available())
@@ -111,7 +95,6 @@ test('should say unavailable where there is no real keychain', async (t) => {
     (await sealAnswer({ op: 'seal', text: 'words' }, undefined, 'darwin')).reason,
     'unavailable'
   )
-  // Linux's probe seal itself refused: no keychain either
   const refusing = fakeSafeStorage()
   refusing.encryptStringAsync = () => Promise.reject(new Error('no secret service'))
   t.absent(await canSeal(refusing, 'linux'))
@@ -121,7 +104,7 @@ test('should say failed for a seal it can’t open, or a request it can’t read
   const storage = fakeSafeStorage()
   const { sealed } = await sealAnswer({ op: 'seal', text: 'words' }, storage, 'darwin')
   const other = fakeSafeStorage()
-  other.key = 9 // another install, a keychain reset, another user's
+  other.key = 9
   t.alike(await sealAnswer({ op: 'open', sealed }, other, 'darwin'), {
     ok: false,
     reason: 'failed'
@@ -135,7 +118,6 @@ test('should say failed for a seal it can’t open, or a request it can’t read
   t.alike((await sealAnswer(undefined, storage, 'darwin')).reason, 'failed')
 })
 
-// The worker's words file, answered by this main as electron/secure.js answers the pipe
 function wordsHere(dir, storage, platform) {
   const { Sealer } = require('capy-worker/lib/seal')
   const { WordsFile } = require('capy-worker/lib/words')
@@ -154,7 +136,6 @@ test('should keep the words sealed on a computer with a keychain (1.0.15)', asyn
   const plain = path.join(dir, 'identity-mnemonic.txt')
   const sealedFile = path.join(dir, 'identity-mnemonic.sealed')
   const storage = fakeSafeStorage()
-  // An earlier plain file, at the first start: sealed, then gone
   fs.writeFileSync(plain, WORDS, { mode: 0o600 })
   const words = wordsHere(dir, storage, 'darwin')
   t.is(await words.read(), WORDS)
@@ -162,14 +143,12 @@ test('should keep the words sealed on a computer with a keychain (1.0.15)', asyn
   t.ok(fs.existsSync(sealedFile))
   t.absent(fs.readFileSync(sealedFile, 'utf8').includes('worda'), 'no word in the sealed file')
   t.is(words.sealed, true)
-  // The next start opens them; another install's keychain doesn't, and says so (locked)
   t.is(await wordsHere(dir, storage, 'darwin').read(), WORDS)
   const elsewhere = fakeSafeStorage()
   elsewhere.key = 9
   const copied = wordsHere(dir, elsewhere, 'darwin')
   t.is(await copied.read(), null, 'a copied file opens nothing')
   t.is(copied.locked, true)
-  // A keychain that fails a write: nothing is written plain
   const failing = fakeSafeStorage()
   failing.encryptStringAsync = () => Promise.reject(new Error('User interaction is not allowed.'))
   await t.exception(wordsHere(dir, failing, 'darwin').write(WORDS), /couldn’t seal your words/)

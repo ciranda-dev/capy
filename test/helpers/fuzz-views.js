@@ -1,8 +1,5 @@
-// The renderer fuzz's views (test/renderer-fuzz.js): the room's panels drawn again from its state,
-// the modules under test, the settings panes and the call panels
 const { ME, BO, ROOM, CALL, who, el } = require('./fuzz-frames.js')
 
-// The room's state and every panel drawn again from it, as the views do when one opens
 async function drawEverything(app, mods) {
   const { state, chat } = mods
   const room = state.rooms.get(ROOM)
@@ -79,10 +76,8 @@ async function modules(app) {
   }
 }
 
-// The settings panes, opened once each: the frames that feed them come with the others
 const SETTINGS = ['devices', 'network', 'privacy', 'notes', 'about', 'profile', 'media']
 
-// The call panels, drawn after a hostile frame of their own
 const PANELS = {
   polls: (m) => {
     const content = el()

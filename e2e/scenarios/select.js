@@ -1,8 +1,3 @@
-// Capy's own select: a pick looks the same on every system, because the list is Capy's and not the
-// system's. The closed box opens a list in Capy's colours and Figtree, the picked one has the
-// check, the arrows and the letters move through it, Enter picks, Escape closes it, and nothing
-// below moves. A screenshot of the open list, the same on macOS, Windows and Linux.
-
 module.exports = {
   order: 65,
   plan: [['a']],
@@ -16,15 +11,11 @@ module.exports = {
 
       const PICKER = '.set-main [role="combobox"][aria-label="The language I speak"]'
 
-      // There is no system select left in the window
       h.check(
         (await h.js(() => document.querySelectorAll('select').length)) === 0,
         'no native select is left in the window'
       )
 
-      // The tab settles first: its entrance animation ends and the model cards above the box
-      // (the language picker sits in the Models card, under them) have the worker's
-      // answer, which swaps their Download for "Downloaded" and makes them shorter
       await h.until(
         () =>
           document.querySelector('.set-panel')?.getAnimations().length === 0 &&
@@ -34,7 +25,6 @@ module.exports = {
         'the tab to settle'
       )
 
-      // The closed box: a select to a screen reader, with the picked one in it
       const closed = await h.js((sel) => {
         const el = document.querySelector(sel)
         const box = el.getBoundingClientRect()
@@ -53,7 +43,6 @@ module.exports = {
       )
       h.check(closed.value === 'auto', `it holds the picked one (${closed.value})`)
 
-      // It opens: a list of Capy's own, over what is below, and the box does not move
       await h.clickSelector(PICKER)
       const open = await h.expect(
         (sel) => {
@@ -106,7 +95,6 @@ module.exports = {
       )
       await h.shot('select-open')
 
-      // The arrows move through it, Enter picks
       const before = await h.js(
         (sel) => document.querySelector(sel).getAttribute('aria-activedescendant'),
         PICKER
@@ -132,7 +120,6 @@ module.exports = {
         'the focus is back on the box'
       )
 
-      // Enter picks the one the arrows are on
       await h.clickSelector(PICKER)
       await h.key(PICKER, 'ArrowDown')
       await h.key(PICKER, 'Enter')

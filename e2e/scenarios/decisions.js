@@ -1,11 +1,3 @@
-// Decision and Task buttons in the call: ana and bruno are in a call; ana presses Decision and
-// types what was decided, bruno presses Decision and leaves the line empty, then presses Task.
-// Opening the box moves nothing in the call. After the call both open the room's Decisions log and
-// see the same two decisions under the call's meeting, each at its moment of the call; the search
-// narrows them, a decision opens the call's notes at its moment with the mark among the lines, only
-// its author sees the menu to edit or withdraw it, and an edit reaches the other app. The task is
-// in Tasks, from the call, at its moment. After each mark a line over the bar says when it was
-// marked and where it went.
 const ROOM = (h) => `Decide ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -59,7 +51,6 @@ module.exports = {
   }
 }
 
-// Where the call's controls and tiles are, to see that the box moves none of them
 function layout(h) {
   return h.js(() =>
     [...document.querySelectorAll('#pane-call .call__control, #pane-call .call__grid')].map(
@@ -111,11 +102,9 @@ const markTask = (h, text) => mark(h, 'task', text, 'Mark task')
 
 async function afterTheCall(h, me) {
   await h.until(() => document.getElementById('pane')?.dataset.pane === 'chat', 'back in the room')
-  // the app's usual size, so the panel and the header show as they do on a computer
   h.win.setContentSize(1200, 800)
   await h.sleep(500)
 
-  // The log: both decisions, under the call's meeting, at their moments
   await h.header('Decisions')
   await h.expect(() => {
     const panel = document.querySelector('#pane-chat .decisions')
@@ -150,7 +139,6 @@ async function afterTheCall(h, me) {
   await h.sleep(700)
   await h.shot(`${me}-log`)
 
-  // Search narrows the log
   await h.type('#pane-chat .decisions input[type=search]', 'friday')
   await h.expect(
     () => document.querySelectorAll('#pane-chat .decisions .decision').length === 1,
@@ -163,7 +151,6 @@ async function afterTheCall(h, me) {
   )
   await h.type('#pane-chat .decisions input[type=search]', '')
 
-  // A decision opens the call's notes at its moment, with the mark among the lines
   await h.js((said) => {
     const row = [...document.querySelectorAll('#pane-chat .decisions .decision')].find((el) =>
       el.textContent.includes(said)
@@ -183,7 +170,6 @@ async function afterTheCall(h, me) {
   await h.clickSelector('#pane-notes .notes__back')
   await h.until(() => document.getElementById('pane')?.dataset.pane === 'chat', 'back in the room')
 
-  // The author edits theirs, and the other app has the new words
   if (me === 'a') {
     await h.clickSelector('#pane-chat .decisions .decision__more')
     await h.click('Edit', { within: '.menu' })
@@ -204,7 +190,6 @@ async function afterTheCall(h, me) {
     h.signal('b-saw')
   }
 
-  // The task is in the room's Tasks, from the call, at its moment
   await h.clickSelector('#pane-chat .decisions button[aria-label="Close decisions"]')
   await h.header('Tasks')
   await h.expect(

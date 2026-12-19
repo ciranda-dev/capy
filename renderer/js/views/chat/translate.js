@@ -1,10 +1,3 @@
-// Translate a message: the More menu's Translate (and the right-click menu's) puts the message's words in another
-// language under them, made on this computer by Mozilla's Bergamot models through the AI worker (ai.js
-// translateMessage), marked as such, with the original always above it. Into the app's language, or the last one picked
-// from Translate to… on this device. Kept in this window's memory only, for its life (a Map by message id, the oldest
-// dropped past KEPT_MAX): never sent, never stored, never indexed, and nobody in the room learns of it. One at a time,
-// the others waiting their turn. A model that isn't here is said with the way to Settings → Notes & AI, and nothing
-// downloads from here. A secure room has none of it (no AI there).
 import * as ai from '../../ai.js'
 import * as events from '../../events.js'
 import * as settings from '../../settings.js'
@@ -26,12 +19,11 @@ import {
   translatable
 } from '../../translate-model.js'
 
-const kept = new Map() // message id -> { id, roomId, source, to, from, state, … }
-let waiting = [] // what waits its turn, oldest first
-let running = null // the one the worker translates now
+const kept = new Map()
+let waiting = []
+let running = null
 const listeners = new Set()
 
-// fn(): something shown under a message changed (the room's list and the thread draw again)
 export function onTranslations(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
@@ -43,12 +35,10 @@ function changed() {
 
 const name = (code) => languageName(code, ai.CAPTION_LANGUAGES)
 
-// The language messages go into now
 export function target() {
   return targetOf(settings.get('translateTo'), lang)
 }
 
-// A model downloaded in Settings: what waited on it translates; one starting or stopping says so
 nmt.onLoaded((model) => {
   for (const entry of kept.values()) {
     if ((entry.state === 'no-model' || entry.state === 'downloading') && entry.model === model) {
@@ -64,14 +54,13 @@ nmt.onChange(() => {
       entry.state = 'downloading'
       moved = true
     } else if (entry.state === 'downloading' && entry.model !== coming) {
-      entry.state = 'no-model' // cancelled, or it stopped: the line says so again
+      entry.state = 'no-model'
       moved = true
     }
   }
   if (moved) changed()
 })
 
-// What this window keeps for `message`, while its text is what was translated (an edit drops it)
 function entryOf(room, message) {
   const entry = kept.get(message.id)
   if (!entry || entry.roomId !== room.id) return null
@@ -90,11 +79,9 @@ function drop(id) {
   if (running === entry) attempt(() => entry.cancel?.())
 }
 
-// Asks for `message` in `to` (from: the language it is in, when the person said)
 function translate(room, message, { to = target(), from = '' } = {}) {
   if (!translatable(room, message)) return
   drop(message.id)
-  // its people's '@name's go through as typed (the worker keeps their ranges from the model)
   const mentions = Array.isArray(message.mentions) ? message.mentions : []
   const entry = { id: message.id, roomId: room.id, source: message.text, to, from, mentions }
   kept.set(message.id, entry)
@@ -116,7 +103,6 @@ function next() {
   const entry = waiting.shift()
   if (kept.get(entry.id) !== entry) return next()
   running = entry
-  // a call's captions translate with the same models: this waits behind them, and says so
   entry.state = attempt(() => ai.busy().nmt, false) ? 'busy' : 'working'
   let job = null
   try {
@@ -161,8 +147,6 @@ function next() {
     })
 }
 
-// The More menu's rows for it (and the right-click menu's): Translate, or once there is one,
-// Hide translation and Translate to…; `anchor()` is where the language list opens
 export function translationRows(room, message, anchor) {
   if (!translatable(room, message)) return []
   if (!entryOf(room, message)) {
@@ -175,7 +159,7 @@ export function translationRows(room, message, anchor) {
       haspopup: true,
       run: () => {
         openLanguages(anchor(), room, message, 'to')
-        return false // the list takes the menu's place
+        return false
       }
     }
   ]
@@ -190,9 +174,6 @@ export function hideTranslation(id) {
   changed()
 }
 
-// The languages (the captions' list), the one in use ticked. 'to' sets the messages' language on
-// this device and translates this one into it; 'from' says which language this one is in, for it
-// alone (when it couldn't be told)
 function openLanguages(anchor, room, message, mode) {
   const entry = entryOf(room, message)
   const current = mode === 'to' ? entry?.to || target() : entry?.from || ''
@@ -216,7 +197,6 @@ function openLanguages(anchor, room, message, mode) {
   )
 }
 
-// The block under the message's text, or null when it has none
 export function translationBlock(room, message) {
   if (!translatable(room, message)) return null
   const entry = entryOf(room, message)
@@ -227,7 +207,6 @@ export function translationBlock(room, message) {
     'aria-label': t('Translation')
   })
   if (entry.state === 'done' && !entry.collapsed) {
-    // as the message draws: its code as code, its links as links, its people lit
     const words = messageText(
       {
         id: message.id + ':translated',
@@ -345,7 +324,6 @@ function footOf(room, message, entry) {
   return foot
 }
 
-// A log out: nothing translated stays
 export function forgetTranslations() {
   for (const id of [...kept.keys()]) drop(id)
   waiting = []

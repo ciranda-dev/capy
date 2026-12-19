@@ -1,5 +1,3 @@
-// Runs on the audio thread: cuts the microphone into 20 ms pieces (960 samples at 48 kHz,
-// one Opus frame each) and hands them to the page, which encodes them. Outputs silence.
 const FRAME = 960
 
 class CapyCapture extends globalThis.AudioWorkletProcessor {
@@ -11,7 +9,7 @@ class CapyCapture extends globalThis.AudioWorkletProcessor {
 
   process(inputs) {
     const channel = inputs[0][0]
-    if (!channel) return true // no input yet
+    if (!channel) return true
     let read = 0
     while (read < channel.length) {
       const take = Math.min(FRAME - this.filled, channel.length - read)

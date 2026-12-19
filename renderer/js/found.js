@@ -1,9 +1,3 @@
-// What the AI finds in a call (decisions and tasks, the agenda item the talk is on, questions nobody answered), kept on this device.
-// The LLM runs on this computer with QVAC (js/ai.js → workers/qvac.js `detect`) over the call's transcript and gives back only what the
-// transcript supports, each with the line it comes from (workers/lib/ground.js).
-// A suggestion is private to this device until the person adds it with a click, and is then written the way a decision or task they had typed
-// would be (`add-found-decision`, `add-found-task`, `keep-question`). The smart agenda only suggests: moving the agenda is the Agenda tab's
-// normal move. Nothing runs in a secure room. During a call this watches the transcript every so often; in the call's notes a scan reads all of it.
 import * as bus from './bus.js'
 import * as ai from './ai.js'
 import * as settings from './settings.js'
@@ -11,13 +5,11 @@ import { t } from './i18n.js'
 import { toast } from './ui/toast.js'
 import { secureOf } from './views/chat/secure.js'
 
-// Seconds between looks while a call goes on, and how much new talk each needs. A test can shorten
-// them: localStorage `capy:found-timing` = { findingsEvery, followEvery, minLines, followLines }
 const TIMING = { findingsEvery: 90000, followEvery: 60000, minLines: 4, followLines: 3 }
-const CONTEXT_LINES = 4 // lines before the new ones that a look reads, for what began before
+const CONTEXT_LINES = 4
 const FOLLOW_LINES = 12
-const UNLOAD_AFTER = 15000 // ms after a call: the model's memory goes back to the system
-const KEPT = 40 // calls whose findings stay on this device
+const UNLOAD_AFTER = 15000
+const KEPT = 40
 
 const SETTINGS = {
   findings: 'suggestFindings',
@@ -26,8 +18,8 @@ const SETTINGS = {
 }
 const ADDS = { 'add-found-decision': 'decision', 'add-found-task': 'task', 'keep-question': 'kept' }
 
-const states = new Map() // call id -> what was found in it
-const scanning = new Map() // call id -> the detect job of a look through it on its way
+const states = new Map()
+const scanning = new Map()
 const listeners = new Set()
 
 function timing() {
@@ -38,7 +30,6 @@ function timing() {
   }
 }
 
-// fn(callId) whenever what was found in a call changed
 export function onChange(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
@@ -48,14 +39,10 @@ function changed(callId) {
   for (const fn of listeners) fn(callId)
 }
 
-// kind: 'findings' | 'agenda' | 'questions': whether this device does it by itself (Settings)
 export function enabled(kind) {
   return settings.get(SETTINGS[kind]) !== false
 }
 
-// Why this computer can't look for things in a call right now: 'model' (none downloaded) or
-// 'big' (the one picked may not fit beside the transcription, so it isn't kept running in a call:
-// by QVAC's own fitter where it answered, else the rule of thumb, ai.inCallWeight); null when it can
 export function unavailable(live = false) {
   if (ai.noModel('llm')) return 'model'
   const model = ai.picked('llm')
@@ -78,19 +65,18 @@ function fresh() {
     roomId: '',
     decisions: [],
     tasks: [],
-    questions: null, // null until they were looked for
+    questions: null,
     scanned: false,
-    lines: 0, // spoken lines the last look had
-    at: 0, // when the last look began
+    lines: 0,
+    at: 0,
     running: { findings: false, follow: false },
-    scan: null, // { percentage } while the notes are being read
+    scan: null,
     error: '',
     ranLive: false,
     follow: { candidate: null, count: 0, hint: null, dismissed: [], lines: 0, at: 0 }
   }
 }
 
-// The call's segments [{ key, startMs, text }] as lines: [{ key, name, startMs, text }]
 export function entriesOf(segments, nameOf) {
   return (segments || [])
     .filter((segment) => segment.text)
@@ -122,8 +108,6 @@ function hash(text) {
   return (h >>> 0).toString(36)
 }
 
-// The day a call began on this computer's clock, YYYY-MM-DD (a call id starts with its time in
-// ms): what the days its tasks' words name count from
 function callDay(callId) {
   const ms = Number(String(callId).slice(0, 15))
   if (!Number.isFinite(ms) || ms <= 0) return ''
@@ -136,8 +120,6 @@ function stamp(kind, item, words) {
   return { ...item, id: kind + ':' + item.momentMs + ':' + hash(norm(words)), kind }
 }
 
-// What is there already in the room for this call, as words not to offer again: the moments
-// marked in it (notes.marks), its tasks, and everything this device offered or had dismissed
 function knownOf(state, { marks = [], tasks = [] }) {
   return {
     decisions: [
@@ -152,9 +134,6 @@ function knownOf(state, { marks = [], tasks = [] }) {
   }
 }
 
-// Called whenever the call's transcript or agenda may have grown. entries: the whole transcript
-// so far; marks: the moments marked in the call; agenda: the call's agenda state (call/agenda.js
-// agendaOf) or null. Looks only when there is enough new talk and enough time since the last look
 export function live(
   roomId,
   callId,
@@ -185,7 +164,6 @@ export function live(
   }
 }
 
-// A look at once, whatever the time since the last ("Look now")
 export function lookNow(roomId, callId, context) {
   if (!callId || secureOf(roomId)) return
   const state = stateOf(callId)
@@ -202,7 +180,6 @@ function agendaOpen(agenda) {
 
 async function findLive(roomId, callId, { entries, people, marks, tasks }, asked = false) {
   const state = stateOf(callId)
-  // a look nobody asked for waits while the call struggles (ai.js strained())
   if (!asked && (unavailable(true) || ai.strained())) return
   if (asked && unavailable()) {
     state.error = unavailable() === 'model' ? t('No model on this computer') : ''
@@ -246,7 +223,7 @@ function take(state, result) {
 
 async function followLive(roomId, callId, { entries, agenda, now = false }) {
   const state = stateOf(callId)
-  if (!now && (unavailable(true) || ai.strained())) return // as findLive
+  if (!now && (unavailable(true) || ai.strained())) return
   if (now && unavailable()) return
   const follow = state.follow
   state.running.follow = true
@@ -260,15 +237,12 @@ async function followLive(roomId, callId, { entries, agenda, now = false }) {
     }).promise
     heard(follow, result.match, now)
   } catch {
-    // a look that fails changes nothing: the next one tries again
   } finally {
     state.running.follow = false
     changed(callId)
   }
 }
 
-// An answer of the follower: the same item twice in a row (or once, when the person asked) is
-// something to suggest. Another answer, or none, starts over
 function heard(follow, match, now) {
   if (!match) {
     follow.candidate = null
@@ -281,8 +255,6 @@ function heard(follow, match, now) {
   follow.hint = follow.count >= 2 || now ? match : null
 }
 
-// The suggestion for the agenda now, or null: an item that is not the one on and not done, that
-// the person didn't send away, and that the talk was on. { index, quote, name, momentMs }
 export function followHint(callId, agenda) {
   const follow = states.get(callId)?.follow
   const hint = follow?.hint
@@ -293,7 +265,6 @@ export function followHint(callId, agenda) {
   return hint
 }
 
-// "Not now": this item isn't suggested again until the talk goes to another and comes back
 export function dismissFollow(callId, index) {
   const follow = stateOf(callId).follow
   if (!follow.dismissed.includes(index)) follow.dismissed.push(index)
@@ -309,18 +280,12 @@ export function followMoved(callId) {
   changed(callId)
 }
 
-// The call is over for this device: no more looks, and the model's memory goes back soon
 export function stop(callId) {
   const state = states.get(callId)
   if (!state?.ranLive) return
   setTimeout(() => ai.unload('llm').catch(() => {}), UNLOAD_AFTER)
 }
 
-// Looks through the whole transcript for decisions, tasks and unanswered questions. kinds: which
-// of 'findings' and 'questions' (both by default). Resolves when done, true when it went through;
-// 'cancelled' when it was stopped; the state says what came. onKind({ kind, phase, counts }) as
-// each look starts ('start'), moves ('progress', with the worker's { done, total } or null) and
-// ends ('done'): what the notes show of it, step by step
 export async function scan(
   roomId,
   callId,
@@ -372,7 +337,6 @@ export async function scan(
   return outcome === 'cancelled' ? outcome : !state.error
 }
 
-// A listener that throws never stops a look
 function tell(fn, event) {
   try {
     fn?.(event)
@@ -381,8 +345,6 @@ function tell(fn, event) {
   }
 }
 
-// What the AI found in a call that waits or was dealt with (not sent away), by kind: what the
-// notes say a look found
 export function countOf(callId) {
   const state = states.get(callId)
   const kept = (list) => (list || []).filter((item) => item.status !== 'dismissed').length
@@ -393,14 +355,10 @@ export function countOf(callId) {
   }
 }
 
-// Stops a look through a call that is on its way (the call's notes are prepared after another
-// call, or the person logged out): it rejects as cancelled, and nothing it found so far is lost
 export function cancelScan(callId) {
   scanning.get(callId)?.cancel()
 }
 
-// A click sends the request and shows the finding as being added (`pending`: which kind of
-// record it waits for); the worker's answer settles it, an error gives it back
 function ask(callId, item, pending, type, fields) {
   item.pending = pending
   persist(callId)
@@ -424,7 +382,7 @@ export function addTask(roomId, callId, item) {
     title: item.title,
     owner: item.owner,
     due: item.due,
-    day: item.day, // the day the AI read in `due`, which the worker checks against it again
+    day: item.day,
     momentMs: Math.max(1, item.momentMs)
   })
 }
@@ -454,9 +412,6 @@ function everyItem(state) {
   return [...state.decisions, ...state.tasks, ...(state.questions || [])]
 }
 
-// The worker's answer to an add. `existed`: the room had it already (someone added the same
-// finding first, or a task of the call has the same words), so nothing was added: the card says
-// it is already there instead of "added"
 bus.on('found-added', ({ kind, roomId, existed }) => {
   for (const [callId, state] of states) {
     if (state.roomId !== roomId) continue
@@ -481,8 +436,6 @@ bus.on('error', ({ request, roomId, message }) => {
   toast(t(message || 'Couldn’t add that. Try again.'))
 })
 
-// The decisions and tasks to offer for a call: not sent away, and not words that the room has
-// already as a decision or a task of that call (those show as added)
 export function suggestions(callId, { marks = [], tasks = [] } = {}) {
   const state = states.get(callId)
   if (!state) return { decisions: [], tasks: [] }
@@ -505,9 +458,6 @@ export function suggestions(callId, { marks = [], tasks = [] } = {}) {
   }
 }
 
-// The unanswered questions (null before they were looked for): those sent away are left out. One
-// that the room has as a task of this call shows as made, and as a task of the meeting's next one
-// (no call of its own) as kept. `tasks` are all the room's
 export function openQuestions(callId, { tasks = [] } = {}) {
   const list = states.get(callId)?.questions
   if (!list) return null
@@ -521,16 +471,11 @@ export function openQuestions(callId, { tasks = [] } = {}) {
     })
 }
 
-// How many suggestions wait for a click (the dot on the call's tab)
 export function waiting(callId, context) {
   const { decisions, tasks } = suggestions(callId, context)
   return [...decisions, ...tasks].filter((item) => !item.status).length
 }
 
-// The calls of a room whose decisions or tasks the AI found wait for a click on this device,
-// the newest call first: [{ callId, decisions, tasks }], how many of each. The Decisions
-// and Tasks panels say so above their lists, so an empty list never hides them. known(callId)
-// gives what the room has of that call already ({ marks, tasks }), which isn't counted
 export function waitingIn(roomId, known = () => ({})) {
   if (!roomId || secureOf(roomId)) return []
   const ids = new Set(states.keys())
@@ -595,7 +540,6 @@ function restore(callId) {
   return state
 }
 
-// A secure room keeps nothing: whatever a device kept of it goes
 export function forgetRoom(roomId) {
   for (const [callId, state] of states) if (state.roomId === roomId) states.delete(callId)
 }

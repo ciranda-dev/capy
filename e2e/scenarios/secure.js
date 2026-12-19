@@ -1,14 +1,3 @@
-// Secure rooms, three apps. ana creates a secure room (the dialog's defaults: 2 people, erased when
-// the call ends): its header says "Secure · ephemeral · 2 max", every window is content protected,
-// its row has a shield and its composer takes text only. bruno joins; messages go both ways and
-// none is on disk in the clear. bruno's notification of a message says neither who nor what. carla,
-// with the invite leaked to her, is told "This room is full", and nothing of the room reaches her
-// disk. Nothing of the room leaves it either: no copy by the keyboard, by the Edit menu, by a
-// right-click or by a drag, and the message's own menu has nothing to copy. In the call the lobby
-// has no transcript switch and no safety codes; the call has no canvas, screen share, transcript or
-// captions, and voice goes through. ana ends the call, which erases the room: both apps say "This
-// room was erased", it leaves the list and the sidebar, protection goes off, its directory goes
-// from disk and its name from every file. Restarted, neither app brings it back.
 const fs = require('fs')
 const path = require('path')
 const { clipboard, Menu } = require('electron')
@@ -37,8 +26,6 @@ module.exports = {
       await createSecure(h, ROOM(h))
       const roomId = await kit.roomIdOf(h, ROOM(h))
       await secureRoomShows(h, roomId)
-      // Alone in it, the call can't start (it would erase the room when it ends): the button says
-      // why, and goes live once bruno is here (below)
       await callWaits(h)
       await h.shareInvite(ROOM(h))
 
@@ -47,12 +34,10 @@ module.exports = {
       nothingInTheClear(h, [FROM_ANA(h), FROM_BRUNO(h)])
       await nothingLeaves(h, [FROM_BRUNO(h), FROM_ANA(h)])
 
-      // bruno's window goes to the back: the next message notifies there
       await h.untilFile('bruno-away')
       await h.sendMessage(SECRET(h))
       await h.untilFile('bruno-notified', 60000)
 
-      // The call: the lobby (no safety code, no transcript switch), then in the call
       await h.untilFile('carla-refused', 240000)
       await h.expect(
         () => {
@@ -74,7 +59,6 @@ module.exports = {
       await inSecureCall(h)
       await h.untilFile('bruno-heard', 120000)
 
-      // ana ends the call: that erases the room for everyone
       await h.clickSelector('#pane-call .call__leave')
       await h.click('End call and erase the room', { within: '.menu' })
       await erased(h, roomId)
@@ -97,7 +81,6 @@ module.exports = {
       h.signal('bruno-joined')
       nothingInTheClear(h, [FROM_ANA(h), FROM_BRUNO(h)])
 
-      // A message while this window is in the back notifies, saying nothing of who or what
       const notes = watchNotifications()
       await h.js(() => {
         window.capyHasFocus = window.Document.prototype.hasFocus
@@ -124,7 +107,6 @@ module.exports = {
       await h.expectMessage(SECRET(h))
       h.signal('bruno-notified')
 
-      // The call: the same lobby, nothing in it to verify
       await h.until(
         () => {
           const join = document.querySelector('#pane-chat .join-call')
@@ -144,7 +126,6 @@ module.exports = {
       h.signal('bruno-erased')
     },
 
-    // The invite leaked: the room is full
     async carla(h) {
       await h.signUp(`Carla ${h.tag}`, { look: 3 })
       const invite = await h.untilFile('invite', 180000)
@@ -181,7 +162,6 @@ module.exports = {
   }
 }
 
-// The + menu's secure room: its dialog's defaults, then created and open
 async function createSecure(h, name) {
   await h.newRoomMenu('Create a secure room')
   const defaults = await h.until(() => {
@@ -201,7 +181,6 @@ async function createSecure(h, name) {
     )
   }, 'the secure room dialog')
   h.check(defaults.capacity === '2', 'the dialog says 2 people')
-  // up to 16, and past 8 it says an older Capy is refused; at 2 that line keeps its place
   h.check(defaults.older === 'hidden', 'at 2, the line about more than 8 keeps its place, unseen')
   h.check(
     defaults.hint.includes('erases it as soon as it hears that its call ended') && !defaults.pick,
@@ -213,8 +192,6 @@ async function createSecure(h, name) {
   h.check(true, `created the secure room ${name}`)
 }
 
-// What a secure room shows while it's open: its label, the protection, the shield, the
-// text-only composer, and its directory on disk
 async function secureRoomShows(h, roomId) {
   await h.expect(
     (label) =>
@@ -252,7 +229,6 @@ async function secureRoomShows(h, roomId) {
   h.check(fs.existsSync(roomDir(h, roomId)), 'its store has a directory of its own')
 }
 
-// A secure room's lobby: its Join, and neither a transcript switch nor a safety code
 async function secureLobby(h) {
   await h.until(() => document.querySelector('.lobby__join'), 'the lobby', 60000)
   const lobby = await h.js(() => {
@@ -267,9 +243,6 @@ async function secureLobby(h) {
   h.check(!lobby.safety && !lobby.text, 'and no safety code to read aloud')
 }
 
-// Alone in a secure room: the Call pill is quiet, not just greyed. It says why in its title and its
-// description for screen readers, a click opens no lobby, and the camera item of its caret is as
-// quiet
 async function callWaits(h) {
   const why = 'Start the call when someone else is here'
   await h.expect(
@@ -308,7 +281,6 @@ async function callWaits(h) {
   )
 }
 
-// In the call: none of what a secure room doesn't keep, and the other's voice arrives
 async function inSecureCall(h) {
   const call = await h.until(
     () => {
@@ -325,8 +297,6 @@ async function inSecureCall(h) {
     60000
   )
   h.check(!call.share && !call.marks, 'no Share (canvas, screen, PDF) and no marks in the bar')
-  // The call's More holds only the devices (and the owner's end): no captions, nothing to copy,
-  // export or share (R11)
   await h.clickSelector('#pane-call .call__overflow')
   const more = await h.until(() => {
     const menu = document.querySelector('.menu')
@@ -348,7 +318,6 @@ async function inSecureCall(h) {
   h.check(true, 'voice frames arrive')
 }
 
-// The room was erased on this device: what each place shows, and the disk
 async function erased(h, roomId) {
   await h.waitMessage('room-erased', (m) => m.roomId === roomId, 120000, 'the room to be erased')
   await h.expect(
@@ -384,11 +353,10 @@ async function erased(h, roomId) {
   noTrace(h)
 }
 
-// After a restart, the room doesn't come back
 async function notBack(h) {
   h.check((await h.booted()) === 'main', 'opens signed in')
   await h.waitMessage('rooms', () => true, 60000, 'the rooms list')
-  await h.sleep(3000) // the list as it settles after boot
+  await h.sleep(3000)
   h.check(!(await roomListed(h, ROOM(h))), 'the room did not come back')
   const sidebar = await h.js(
     (name) =>
@@ -401,7 +369,6 @@ async function notBack(h) {
   noTrace(h)
 }
 
-// No secure room's directory is left, and the room's name is in no file
 function noTrace(h) {
   const dir = path.join(h.storage, 'app-storage', 'secure-rooms')
   const left = fs.existsSync(dir) ? fs.readdirSync(dir) : []
@@ -413,7 +380,6 @@ function noTrace(h) {
   )
 }
 
-// The messages are in no file in the clear, while the room is open
 function nothingInTheClear(h, texts) {
   const found = kit.findOnDisk(h.storage, texts)
   h.check(
@@ -422,35 +388,28 @@ function nothingInTheClear(h, texts) {
   )
 }
 
-// nothing leaves a secure room: no copy by the keyboard, by the Edit menu, by a right-click or by a
-// drag; the message's own menu has nothing to copy; and the clipboard still holds what it held
 async function nothingLeaves(h, texts) {
   const before = 'Capy keeps this to itself'
   await clipboard.writeText(before)
   await h.focus()
 
-  // ⌘C on a selected message
   await selectMessage(h, texts[0])
   h.win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'c', modifiers: ['meta'] })
   h.win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'c', modifiers: ['meta'] })
   await h.sleep(600)
   h.check((await clipboard.readText()) === before, '⌘C copies nothing out of the room')
 
-  // Edit → Copy
   const copy = editItem('copy')
   h.check(!!copy && copy.enabled === false, "the Edit menu's Copy is off")
   if (copy) copy.click()
   await h.sleep(300)
   h.check((await clipboard.readText()) === before, 'Edit → Copy copies nothing out of the room')
 
-  // A right-click: no menu at all
   const shown = contextMenu().shownCount()
   await rightClick(h, texts[0])
   await h.sleep(600)
   h.check(contextMenu().shownCount() === shown, 'a right-click gives no menu')
 
-  // What the page asks of the main process, by the bridge: its menu and its clipboard say no
-  // (the page's own checks are not all there is: main answers for itself)
   const asked = await h.js(async () => {
     const menu = await window.bridge.showContextMenu({
       items: [{ id: 'copy-text', label: 'Copy text', value: 'the room' }]
@@ -471,12 +430,10 @@ async function nothingLeaves(h, texts) {
     'and the clipboard still holds what it had'
   )
 
-  // A right-click that Chromium itself reports to the main process: no menu either
   contextMenuEvent(h)
   await h.sleep(300)
   h.check(contextMenu().shownCount() === shown, "the window's own context-menu event gives none")
 
-  // A Copy button, made now: it isn't drawn, and a click on it copies nothing
   const drawn = await h.js(async () => {
     const { copyButton } = await import('./js/copy.js')
     const one = copyButton(() => 'the room')
@@ -490,7 +447,6 @@ async function nothingLeaves(h, texts) {
   h.check(drawn === false, 'a Copy button is not drawn')
   h.check((await clipboard.readText()) === before, 'and pressing it copies nothing')
 
-  // A drag out of the room
   const dragged = await h.js((wanted) => {
     const bubble = [...document.querySelectorAll('.bubble')].find((one) =>
       one.textContent.includes(wanted)
@@ -502,7 +458,6 @@ async function nothingLeaves(h, texts) {
   }, texts[0])
   h.check(dragged === true, 'a drag out of the room is blocked')
 
-  // The message's own menu: nothing to copy in it
   await openMore(h, texts[0])
   const labels = await h.js(() =>
     [...document.querySelectorAll('.menu__label')].map((el) => el.textContent.trim())
@@ -513,11 +468,9 @@ async function nothingLeaves(h, texts) {
   )
   await h.key('body', 'Escape')
 
-  // And the clipboard still holds what it held
   h.check((await clipboard.readText()) === before, 'the clipboard still holds what it had')
 }
 
-// The message with this text, selected
 async function selectMessage(h, text) {
   await h.js((wanted) => {
     const bubble = [...document.querySelectorAll('.bubble')].find((one) =>
@@ -535,7 +488,6 @@ async function selectMessage(h, text) {
   }, text)
 }
 
-// A right-click on the message with this text
 async function rightClick(h, text) {
   await h.js((wanted) => {
     const bubble = [...document.querySelectorAll('.bubble')].find((one) =>
@@ -554,7 +506,6 @@ async function rightClick(h, text) {
   }, text)
 }
 
-// The message's own menu (the hover toolbar's last button)
 async function openMore(h, text) {
   await h.until(
     (wanted) => {
@@ -575,24 +526,19 @@ async function openMore(h, text) {
   )
 }
 
-// The Edit menu's item with this role, in the app's own menu bar
 function editItem(role) {
   const edit = Menu.getApplicationMenu()?.items.find((item) => item.label === 'Edit')
   return edit?.submenu?.items.find((item) => item.role === role)
 }
 
-// Chromium's own report of a right-click on selected text, as the main window's webContents
-// emits it
 function contextMenuEvent(h) {
   h.win.webContents.emit('context-menu', {}, { selectionText: 'the room', isEditable: false })
 }
 
-// The app's own right-click menu (electron/contextmenu.js), in the main process
 function contextMenu() {
   return require(path.join(APP, 'electron', 'contextmenu.js'))
 }
 
-// The refused one: no room directory, and neither the room's name nor its invite on disk
 function nothingOnCarla(h, invite) {
   const dir = path.join(h.storage, 'app-storage', 'secure-rooms')
   const left = fs.existsSync(dir) ? fs.readdirSync(dir) : []
@@ -613,13 +559,10 @@ function roomDir(h, roomId) {
   return path.join(h.storage, 'app-storage', 'secure-rooms', roomId)
 }
 
-// Whether electron/secure.js protects the windows: Electron 40 keeps isContentProtected()
-// true once it was set, so "off" is read from Capy's own module (the same one main loaded)
 function protecting() {
   return require(path.join(APP, 'electron', 'secure.js')).isProtecting()
 }
 
-// What the window asks main to show as notifications (dev builds show none themselves)
 function watchNotifications() {
   const { ipcMain } = require('electron')
   const list = []

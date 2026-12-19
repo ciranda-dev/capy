@@ -1,8 +1,3 @@
-// Picking what to share in a call. On macOS 15 and later the system's own picker does it (electron/screen.js):
-// Capy asks main to let the next getDisplayMedia open it, and sees only what the person picks there. Elsewhere
-// Capy's picker shows the screens and windows main lists, as thumbnails in two tabs, and Share tells main the
-// pick, which hands it to the call's next getDisplayMedia (media/camera.js openScreen). On a macOS before 15
-// nothing is listed until Capy may record the screen: then it says where to allow it.
 import { h } from '../chat/dom.js'
 import { Modal, modalHead, modalActions } from '../chat/modal.js'
 import { icon } from '../../ui/icons.js'
@@ -10,10 +5,6 @@ import { t } from '../../i18n.js'
 
 const bridge = window.bridge
 
-// The stream to share, from whichever picker this computer has (`open` is openScreen), or null
-// when the person picked nothing. macOS's picker closed with nothing picked rejects
-// getDisplayMedia as "not allowed", which is no error to show; when it turns out this Mac has no
-// such picker after all (main says so from then on), Capy's own opens instead
 export async function shareScreen(open) {
   if ((await whosePicker()) === 'system') {
     let armed = false
@@ -39,7 +30,6 @@ async function whosePicker() {
   }
 }
 
-// Resolves with true once a screen or window is picked (and told to main), false otherwise
 export function pickScreen() {
   return new Promise((resolve) => {
     let picked = false
@@ -62,7 +52,7 @@ export function pickScreen() {
       try {
         picked = await bridge.chooseScreen(chosen.id)
       } catch {
-        picked = false // main would not hand it over: the picker closes, nothing is shared
+        picked = false
       }
       modal.close()
     })
@@ -142,7 +132,6 @@ export function pickScreen() {
       return button
     }
 
-    // macOS hasn't let Capy record the screen: where to allow it, and that Capy restarts
     function blocked(access) {
       const open = h(
         'button',
@@ -175,7 +164,6 @@ export function pickScreen() {
     )
     modal.dialog.classList.add('screen-pick')
 
-    // …and when main can't list them, the picker says so instead of looking for ever
     Promise.all([bridge.screenAccess(), bridge.screenSources()])
       .catch(() => ['granted', []])
       .then(([access, sources]) => {

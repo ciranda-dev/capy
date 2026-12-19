@@ -1,12 +1,8 @@
-// The tasks panel, opened from the header like Members: what someone has to do after the room's
-// calls, open ones first and done ones folded away at the end.
 import * as bus from '../../bus.js'
-// still loaded here, so every module loads in the order it did
 import '../../events.js'
 import { getMe } from '../../me.js'
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
-// still loaded here, so every module loads in the order it did
 import '../call/insights.js'
 import { h, iconButton, personAvatar } from './dom.js'
 import { showMenu } from './popups.js'
@@ -15,11 +11,9 @@ import { attempt, each, listOf, numberOf, report, safely, textOf, within } from 
 import { brokenItem } from '../../ui/broken.js'
 import { onChange as onFound } from '../../found.js'
 import { waitingLine, preparingLine, onPreparing } from './found-waiting.js'
-// still loaded here, so every module loads in the order it did
 import '../../ai.js'
 import { TEXT } from '../../limits.js'
 import { limitField, limitWrap } from '../../ui/limit.js'
-// still loaded here, so every module loads in the order it did
 import '../../ui/toast.js'
 import '../../export.js'
 import '../schedule/state.js'
@@ -29,15 +23,14 @@ import { dupes, forgetDupes, comparable, lookForDupes, dupesView } from './task-
 
 let ui = null
 export let room = null
-let mine = false // the Mine filter
+let mine = false
 let showDone = false
-let editing = null // { id, field: 'title' | 'due' } while a task is being changed in place
+let editing = null
 
 export function mountTasks(element, { close }) {
   const title = h('h2', { class: 'members__title' }, t('Tasks'))
   const count = h('span', { class: 'members__count' })
   const closeButton = iconButton('x', t('Close tasks'))
-  // the room's tasks to a file; there only while the room has one
   const exportButton = iconButton('download', t('Export tasks'), {
     class: 'btn btn--sm btn--icon btn--quiet tasks__export',
     title: t('Export'),
@@ -70,7 +63,6 @@ export function mountTasks(element, { close }) {
   const addLimit = h('span', { class: 'tasks__limit' })
   const held = limitField(input, TEXT.taskTitle, addLimit)
   const list = h('div', { class: 'tasks__list' })
-  // always there, so nothing moves when it can be used
   const find = h(
     'button',
     { type: 'button', class: 'btn btn--sm btn--quiet tasks__find', title: t('Find duplicates') },
@@ -117,20 +109,16 @@ export function mountTasks(element, { close }) {
       event.preventDefault()
       const text = input.value.trim()
       if (!text || !room || !held.ok()) return
-      // Added by me, for me until someone says otherwise
       bus.send('set-task', { roomId: room.id, task: { title: text, owner: getMe()?.key || '' } })
       input.value = ''
       held.paint()
     })
   )
   ui = { element, count, list, input, find, exportButton }
-  // what the AI found in a call came, or was added or sent away, on this computer
   onFound(safely(() => room && !editing && draw()))
-  // …or is being looked for after a call, by itself
   onPreparing(() => room && !editing && draw())
 }
 
-// The room's open tasks, soonest due first; rejects when the worker never answers
 export function openTasks(roomId) {
   const answer = bus.once('tasks', (message) => message?.roomId === roomId && message.open)
   bus.send('get-tasks', { roomId, open: true })
@@ -141,13 +129,10 @@ export function focusTasks() {
   ui?.input.focus()
 }
 
-// Sends only what changes
 function change(task, fields) {
   bus.send('set-task', { roomId: room.id, task: { id: task.id, ...fields } })
 }
 
-// The room's tasks changed, or another room opened. A task being changed in place keeps its
-// field: the list catches up once it's done
 export function renderTasks(next) {
   try {
     const same = next === room
@@ -161,7 +146,6 @@ export function renderTasks(next) {
   }
 }
 
-// The panel's body: a throw outside the rows keeps what the panel had (a line when it had none)
 function draw() {
   try {
     drawTasks()
@@ -184,7 +168,6 @@ function drawTasks() {
   const open = shown.filter((task) => !task.done)
   const done = shown.filter((task) => task.done)
   ui.count.textContent = open.length === 1 ? t('1 open') : t('{count} open', { count: open.length })
-  // The AI's tasks waiting on this computer, for the room's calls: not those the room has
   const waiting = waitingLine(room, 'task', (callId) => ({
     tasks: listOf(room.tasks).filter((task) => task && task.callId === callId)
   }))
@@ -211,7 +194,6 @@ function drawTasks() {
   }
   const rows = [...top, ...each(open, row, brokenRow)]
   if (done.length > 0) {
-    // a row that is its check's label: ticked while the done ones show
     const toggle = h(
       'button',
       {
@@ -310,7 +292,6 @@ function row(task) {
   )
 }
 
-// Who it's for: a member, a name as said in the call (not someone in the room), or nobody
 function ownerChip(task) {
   const owner = typeof task.owner === 'string' ? task.owner : ''
   const member = owner ? room.members.get(owner) : null
@@ -381,7 +362,6 @@ function assign(task, anchor) {
   ])
 }
 
-// When it's due: the day, red once it's past; the words said in the call when there's no day
 function dueChip(task) {
   const dueAt = numberOf(task.dueAt, 0)
   const due = textOf(task.due, 100)
@@ -454,7 +434,6 @@ function dueChip(task) {
 function edit(task, field) {
   editing = { id: task.id, field }
   draw()
-  // The day picker opens at once, on the same click
   if (field === 'due') {
     try {
       ui.list.querySelector('.task__edit--date')?.showPicker()
@@ -462,8 +441,6 @@ function edit(task, field) {
   }
 }
 
-// A text field in place of the title: Enter or leaving it saves, Esc puts it back. A title past
-// its limit stays in the field on Enter; leaving it then puts the one it had back
 function editor(text, save) {
   const input = h('input', {
     type: 'text',

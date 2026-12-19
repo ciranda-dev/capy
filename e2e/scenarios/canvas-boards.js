@@ -1,11 +1,4 @@
 /* global cardOf, laneOf, voteOf, fire, centerOf, press */
-// The canvas's boards, with two apps in one call. A retro: ana picks Start / Stop / Continue from
-// the picker that an empty board opens with, and each writes a note that only they see (the other's
-// chip counts it); ready from both shows every note on both boards at once, each in its column.
-// Dots: ana gives bruno's note two, bruno sees the count. Ana's note becomes a task. Then a Kanban
-// next to it: ana adds a card in Backlog that becomes a task and drags it to Done (bruno sees it
-// there, and the task done), bruno puts four cards in Doing, past its limit of 3 (red on both), and
-// when bruno opens the task again in the room's Tasks the card leaves Done on ana's board.
 const ROOM = (h) => `Boards ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -71,7 +64,6 @@ module.exports = {
       )
       h.signal('a-revealed')
 
-      // Two dots on bruno's note
       await h.untilFile('b-revealed')
       for (let i = 0; i < 2; i++) await voteOn(h, 'Too many meetings')
       await h.expect((text) => voteOf(text)?.dataset.count === '2', 'my two dots on his note', {
@@ -81,7 +73,6 @@ module.exports = {
       h.signal('a-voted')
       await h.shot('retro-votes')
 
-      // My note becomes a task of the room
       await select(h, 'g.cv-el--sticky', 'Pair on reviews')
       await h.clickSelector('.cv .cv__style .cv__make-task')
       await h.expect(
@@ -93,7 +84,6 @@ module.exports = {
       )
       h.signal('a-task')
 
-      // A Kanban next to the retro
       await h.clickSelector('.cv .cv__templates')
       await h.clickSelector('.cv .cv-picker__card[data-template="kanban"]')
       await h.expect(
@@ -119,7 +109,6 @@ module.exports = {
       )
       await h.shot('kanban')
 
-      // bruno opened the task again in the room's Tasks: the card leaves Done here
       await h.untilFile('b-reopened')
       await h.expect(
         () => {
@@ -194,7 +183,6 @@ module.exports = {
       )
       h.signal('b-wip')
 
-      // The card's task, opened again from the room's Tasks
       const taskId = await h.js(() => cardOf('Ship the retro')?.dataset.task)
       await h.openRoom(ROOM(h))
       await h.openPanel('Tasks', 'aside.tasks')
@@ -231,7 +219,6 @@ async function openCanvas(h) {
   )
 }
 
-// Every page function below runs in the window; these are put there once per call
 const PAGE = `
   window.cardOf = (text) => [...document.querySelectorAll('.cv .cv__elements g.cv-el--card')].find((el) => el.textContent.includes(text))
   window.laneOf = (name) => [...document.querySelectorAll('.cv .cv__elements g.cv-el--lane')].find((el) => el.querySelector('text')?.textContent === name)
@@ -252,7 +239,6 @@ async function page(h) {
   await h.js(PAGE)
 }
 
-// A note in a column, from its "+ Note"
 async function addNote(h, column, text) {
   await page(h)
   await h.until(
@@ -300,7 +286,6 @@ async function voteOn(h, text) {
   })
 }
 
-// A click on an element of the board (its group's middle), which selects it
 async function select(h, selector, text) {
   await page(h)
   await h.until(

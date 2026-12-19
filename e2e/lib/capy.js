@@ -1,11 +1,8 @@
-// Capy's own flows, built on the page helpers: signing up, rooms, invites and messages
 const PRIMARY = '#view-onboarding .actions--wizard .btn--primary'
 
 function createCapy(h) {
   const { js, until, expect, click, clickSelector, type, check } = h
 
-  // Waits for the boot overlay to go and says which view the app opened on: 'onboarding' or
-  // 'main'
   function booted(ms = 60000) {
     return until(
       () => {
@@ -19,7 +16,6 @@ function createCapy(h) {
     )
   }
 
-  // The onboarding's step, by its stepper ("Step 2 of 2 · Your name")
   async function step(text, ms = 30000) {
     await until(
       (want) =>
@@ -33,12 +29,6 @@ function createCapy(h) {
     await clickSelector(PRIMARY, { timeout: ms })
   }
 
-  // The whole first run: the first screen (its language select), Get started, a name and a look,
-  // Enter Capy, then the guided tour clicked through to its end. On the way it checks the first
-  // screen says nothing of the words and nothing shows them. `onName()` runs on the name step,
-  // before Enter Capy. Resolves with the 24 words, read from the worker as Settings → Recovery
-  // words asks for them (the window shows them only there), for the scenarios that type them on
-  // another device
   async function signUp(name, { look = 0, onName = null } = {}) {
     const view = await booted()
     if (view !== 'onboarding') throw new Error('signUp: the app opened signed in')
@@ -73,9 +63,6 @@ function createCapy(h) {
     return wordsOf()
   }
 
-  // The 24 words of whoever is signed in, as the worker gives them to Settings → Recovery words:
-  // asked in the window, on its own pipe (the harness's copy of the worker's messages hides them),
-  // without showing them, so the reminders' path stays as it is
   async function wordsOf() {
     const words = await js(async () => {
       const bus = await import('./js/bus.js')
@@ -90,10 +77,6 @@ function createCapy(h) {
     return words
   }
 
-  // The first screen's language, as a person picks it: its select opens and `code`'s option is
-  // clicked, again until the box says it (a box still switching, or drawn again, waits). Another
-  // language applies in place: the page stays, and a caller waits for <html lang> to say the new
-  // one
   async function pickLanguage(code, ms = 30000) {
     await until(
       (want) => {
@@ -113,9 +96,7 @@ function createCapy(h) {
     )
   }
 
-  // The guided tour after the first run, clicked through step by step to "Finish tour"
   async function tour() {
-    // Quietly: a device that already took the tour (a restore, words typed again) has none
     let shown = false
     for (let waited = 0; !shown && waited < 5000; waited += 250) {
       shown = await js(() => !!document.querySelector('.tour'))
@@ -136,7 +117,6 @@ function createCapy(h) {
     return true
   }
 
-  // Opens the + menu's item: 'Create a room', 'Create a secure room' or 'Join a room'
   async function newRoomMenu(item) {
     await js(() =>
       (
@@ -146,7 +126,6 @@ function createCapy(h) {
     await click(item, { within: '.menu' })
   }
 
-  // Creates a room (not a secure one) and waits for it to open
   async function createRoom(name) {
     await newRoomMenu('Create a room')
     await type('#create-name', name)
@@ -165,7 +144,6 @@ function createCapy(h) {
     )
   }
 
-  // The room's invite, from the worker's `rooms` list
   async function inviteOf(name) {
     const message = await h.waitMessage(
       'rooms',
@@ -176,13 +154,10 @@ function createCapy(h) {
     return message.rooms.find((room) => room.name === name && room.invite).invite
   }
 
-  // Writes the room's invite to <shared>/<file> for another role
   async function shareInvite(name, file = 'invite') {
     h.signal(file, await inviteOf(name))
   }
 
-  // Pastes an invite into "Join a room" and waits until a member let this device in and the
-  // room opened
   async function joinRoom(invite, name, ms = 180000) {
     await newRoomMenu('Join a room')
     await type('#join-invite', invite.trim())
@@ -191,7 +166,6 @@ function createCapy(h) {
     check(true, `joined the room ${name}`)
   }
 
-  // Opens a room from the sidebar (the full list, even while the rail shows)
   async function openRoom(name) {
     await until(
       (want) => {
@@ -207,24 +181,20 @@ function createCapy(h) {
     await roomOpen(name)
   }
 
-  // Sends a text message from the room's composer
   async function sendMessage(text) {
     await type('#pane-chat form.composer textarea.composer__input', text)
     await js(() => document.querySelector('#pane-chat form.composer').requestSubmit())
     await untilMessage(text, `my message "${text}" in the room`)
   }
 
-  // Waits for a message with exactly this text in the open room
   function untilMessage(text, what = `the message "${text}"`, ms = 60000) {
     return until(hasMessage, what, { ms, args: [text] })
   }
 
-  // untilMessage() that prints `PASS the message "…" shows`
   function expectMessage(text, ms = 60000) {
     return expect(hasMessage, `the message "${text}" shows`, { ms, args: [text] })
   }
 
-  // Bubble texts in the open room, oldest first
   function messageTexts() {
     return js(() =>
       [...document.querySelectorAll('#pane-chat ol.messages .bubble__text')].map((el) =>
@@ -233,7 +203,6 @@ function createCapy(h) {
     )
   }
 
-  // Calls. In the call: the call's pane is up, past the lobby, with this person's tile
   function inCall(ms = 30000) {
     return until(
       () =>
@@ -245,7 +214,6 @@ function createCapy(h) {
     )
   }
 
-  // The lobby's Start call / Join call, with the camera on or off when `camera` says so
   async function lobbyJoin({ camera = null } = {}) {
     await until(() => !!document.querySelector('.lobby__join'), 'the lobby')
     if (camera !== null) {
@@ -258,10 +226,6 @@ function createCapy(h) {
     await inCall()
   }
 
-  // The open room's header action whose label (or aria-label) starts with `label`, in any
-  // language: a button of its own, else a row of the Room menu (Tasks, Decisions, Meetings,
-  // and Search or Members once the header put them there), else a row of the Call pill's caret
-  // (Start video call, Schedule a meeting).
   async function header(label, ms = 15000) {
     await until(
       (want) => {
@@ -301,8 +265,6 @@ function createCapy(h) {
     )
   }
 
-  // A side panel of the room (Tasks, Decisions, Meetings, Search and ask, Members) open: opened
-  // from the header when it isn't already. `aside` is the panel's selector
   async function openPanel(label, aside) {
     const open = () =>
       js((sel) => {
@@ -320,29 +282,23 @@ function createCapy(h) {
     )
   }
 
-  // The open room's call (voice, or video with the camera on: the Call pill's caret), through
-  // the lobby
   async function startCall({ video = false } = {}) {
     if (video) await header('Start video call')
     else await clickSelector('#pane-chat .chat-header [aria-label="Start voice call"]')
     await lobbyJoin()
   }
 
-  // The open room's "Join call" in its header, through the lobby
   async function joinCall(opts) {
     await clickSelector('#pane-chat .chat-header button.join-call')
     await lobbyJoin(opts)
   }
 
-  // Waits for an incoming call to ring and answers it with Join, through the lobby
   async function answerRing(opts, ms = 60000) {
     await until(() => document.querySelector('.ring')?.hidden === false, 'the ring', ms)
     await clickSelector('.ring .ring__btn--join')
     await lobbyJoin(opts)
   }
 
-  // Hangs up. The room's owner gets a menu while others are in the call: `choice` is its
-  // 'Leave call' or 'End call for everyone'
   async function leaveCall(choice = 'Leave call') {
     await clickSelector('#pane-call .call__leave')
     const menu = await until(
@@ -360,9 +316,6 @@ function createCapy(h) {
     )
   }
 
-  // The call bar's menus: Share holds the screen, the PDF and the canvas; More holds
-  // captions, the devices and the owner's end for everyone. `item` is the row's class
-  // ('screen', 'pdf', 'canvas' / 'captions', 'devices'); the menu opens over the bar
   async function openShare(item) {
     await clickSelector('#pane-call .call__share')
     await clickSelector(`.menu .call-share__${item}`)
@@ -373,7 +326,6 @@ function createCapy(h) {
     await clickSelector(`.menu .call-more__${item}`)
   }
 
-  // Whether a row of the Share or More menu is on (its state, read from a menu opened and closed)
   async function menuState(which, item) {
     await clickSelector(`#pane-call .call__${which === 'more' ? 'overflow' : which}`)
     await until((sel) => !!document.querySelector(sel), `the ${which} menu`, {
@@ -389,9 +341,6 @@ function createCapy(h) {
     return state
   }
 
-  // The call's side panel on a tab: the header's panel button opens the panel when it is
-  // shut, a tab of the row is clicked, and one of More's (Polls, Insights, Ask) is picked from
-  // More's menu
   async function panelTab(id) {
     if (!(await js(() => !!document.querySelector('#pane-call .call-ins__tabs')))) {
       await clickSelector('#pane-call .call__panel-btn')
@@ -418,7 +367,6 @@ function createCapy(h) {
     )
   }
 
-  // One of the Agenda tab's folded cards open: 'round' or 'breakout'
   async function openFold(kind) {
     await until(
       (sel) => {
@@ -432,8 +380,6 @@ function createCapy(h) {
     )
   }
 
-  // The call tile of the person whose name starts with `name` (yours ends "(you)"): what it
-  // shows, or null
   function tile(name) {
     return js((want) => {
       const el = [
@@ -451,8 +397,6 @@ function createCapy(h) {
     }, name)
   }
 
-  // Records each tone the page starts (an oscillator's frequency and when): the ring, the
-  // ringback, the chimes. tones(since) reads them back
   function listenTones() {
     return js(() => {
       if (window.__tones) return true
@@ -505,7 +449,6 @@ function createCapy(h) {
   }
 }
 
-// In the page: the open room shows a message with exactly this text
 function hasMessage(want) {
   return [...document.querySelectorAll('#pane-chat ol.messages .bubble__text')].some(
     (el) => el.textContent.trim() === want

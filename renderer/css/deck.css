@@ -1,6 +1,3 @@
-/* Presenting a PDF: a tile of its own on the call's stage, like a shared screen (call-stage.css): the page fitted whole
-   on a dark ground, the presenter's name over it and one bar below. Every box has a fixed size, so a loading page,
-   a longer name or another page number moves nothing. */
 .call__tile--deck {
   overflow: hidden;
   background: #05040a;
@@ -102,7 +99,6 @@
   display: inline-flex;
 }
 
-/* the call's tiles size an avatar's letter for the big faces (call-stage.css) */
 .call__tile .deck__title-face .avatar {
   font-size: 10px;
   box-shadow: none;
@@ -115,10 +111,6 @@
   white-space: nowrap;
 }
 
-/* The bar: back, the page, forward, then how this person is following (or Stop presenting). One flex row of fixed
-   boxes, the follow slot taking what is left, so its words changing moves nothing; in a narrow tile (a container
-   query on the tile itself) the slot and Stop shrink to round buttons. The bar is opaque: what holds buttons is
-   never translucent. */
 .deck {
   container: deck / inline-size;
 }
@@ -166,7 +158,6 @@
   text-overflow: ellipsis;
 }
 
-/* following (or presenting), the slot only says it: off, but not a refusal, so no "not allowed" */
 .deck__follow:disabled {
   cursor: default;
 }
@@ -191,7 +182,6 @@
   display: none;
 }
 
-/* A narrow tile: the short words, and Stop and the follow slot as round buttons */
 @container deck (max-width: 520px) {
   .deck__label {
     display: none;
@@ -212,7 +202,6 @@
     display: none;
   }
 
-  /* the box of .btn--icon (round), which a container query can't add as a class */
   .deck__follow,
   .deck__stop {
     flex: none;
@@ -223,7 +212,6 @@
   }
 }
 
-/* Beside the pinned tile it is the picture and a name, no bar */
 .deck--strip .deck__stage {
   inset: 34px 6px 6px;
 }

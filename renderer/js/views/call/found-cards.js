@@ -1,9 +1,3 @@
-// The cards for what the AI found in a call (decisions and tasks, questions nobody
-// answered), in the call's Found view and in the call's notes (js/found.js has the state and the
-// worker). A card shows the suggestion as the AI's (an "AI suggestion" label, in the AI's own
-// words) and under it what was said, quoted from the transcript with who said it and when: the
-// suggestion never passes for something somebody said. The person adds it with a click, or
-// sends it away; nothing is added by itself.
 import { icon } from '../../ui/icons.js'
 import { t } from '../../i18n.js'
 import { clock } from './insights.js'
@@ -17,7 +11,6 @@ function el(tag, className, text) {
   return element
 }
 
-// A card's buttons are the standard's small ones: a card in the call's narrow panel
 function button(label, className, onClick, glyph) {
   const element = el('button', 'btn btn--sm ' + className)
   element.type = 'button'
@@ -27,7 +20,6 @@ function button(label, className, onClick, glyph) {
   return element
 }
 
-// Who said it and when: "Bruno · 12:03 said"
 function said(item, verb) {
   return t(verb === 'asked' ? '{name} · {time} asked' : '{name} · {time} said', {
     name: textOf(item.name, 80),
@@ -50,8 +42,6 @@ function done(text) {
   return note
 }
 
-// A decision or a task the AI found. item: { id, kind, text | title, owner, due, day, quote,
-// name, momentMs, status?, pending? }; on: { add(), dismiss() }
 export function findingCard(item, on) {
   try {
     return drawFinding(item, on)
@@ -93,7 +83,6 @@ function drawFinding(item, on) {
       )
     }
     if (item.due) {
-      // the words said, and the day the AI read in them when they name one it could check
       const day = dayOf(item.day)
       chips.append(
         el(
@@ -134,9 +123,6 @@ function drawFinding(item, on) {
   return card
 }
 
-// A question nobody answered. item: { question, quote, name, momentMs, status?, pending? };
-// on: { task(), keep() | null, dismiss() } (keep is null when the call wasn't a scheduled
-// meeting: there is no next one)
 export function questionCard(item, on) {
   try {
     return drawQuestion(item, on)
@@ -162,10 +148,8 @@ function drawQuestion(item, on) {
   if (closed) actions.append(done(closed))
   else {
     const busy = !!item.pending
-    // the way out first (.actions), then the two that make a task
     const buttons = [button(t('Dismiss'), 'btn--quiet found-card__no', on.dismiss)]
     buttons.push(button(t('Make a task'), 'found-card__task', on.task))
-    // a task of the meeting's next one, that everyone in the room sees
     if (on.keep) buttons.push(button(t('Task for next meeting'), 'found-card__keep', on.keep))
     for (const each of buttons) each.disabled = busy
     actions.append(...buttons)

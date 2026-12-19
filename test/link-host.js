@@ -2,10 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// What "Open this link?" says of an address (renderer/js/link-host.js): an ES module with no
-// imports, read and evaluated here as test/links-renderer.js does. The host is the real one
-// (punycode, as the browser asks for it), decoded it says what it reads as, and a lookalike's host
-// (another alphabet, or alphabets mixed in one label) always asks
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'link-host.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 // eslint-disable-next-line no-new-func

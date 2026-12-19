@@ -52,7 +52,7 @@ test('a log with nowhere to go, or a folder that fails, never throws', async (t)
   t.alike(none.tail(), [])
   const file = path.join(await t.tmp(), 'a-file')
   fs.writeFileSync(file, '')
-  const broken = createLog(path.join(file, 'logs')) // a folder under a file can't be made
+  const broken = createLog(path.join(file, 'logs'))
   t.execution(() => broken.write('x'))
   t.alike(broken.tail(), [])
 })

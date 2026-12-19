@@ -1,5 +1,3 @@
-/* Chat: the update cards, nudges and the update chip in the sidebar */
-
 .side__update {
   display: flex;
   flex: none;
@@ -58,7 +56,6 @@
   transition: width 0.3s ease;
 }
 
-/* No percent yet: the same bar, with a piece of it going to and fro */
 .side__update-bar.is-unknown > span {
   width: 35%;
   animation: update-seek 1.4s var(--ease) infinite alternate;
@@ -82,7 +79,6 @@
   color: var(--text-3);
 }
 
-/* What the download measured: bytes of the whole, speed, time left */
 .side__update-detail {
   margin: 0;
   font-size: 12px;
@@ -95,7 +91,6 @@
   display: none;
 }
 
-/* The download's note keeps two lines, so a stall's words don't move the card */
 .side__update--down .side__update-note {
   min-height: calc(2em * 1.45);
 }
@@ -113,7 +108,6 @@
   border-color: var(--border);
 }
 
-/* The nudges (nudges.js): the card's plain frame with the ready card's spacing */
 .side__update--nudge {
   gap: 14px;
   padding: 18px;
@@ -164,7 +158,6 @@
   color: var(--text-3);
 }
 
-/* The card's buttons share its width and wrap when a row is too narrow for both */
 .side__update-actions {
   margin-top: 0;
 }
@@ -173,7 +166,6 @@
   flex: 1 1 auto;
 }
 
-/* "Restarts when the call ends": a row that is its switch's label (.switch-row), one button */
 .side__update-wait {
   width: 100%;
   padding: 0;
@@ -190,13 +182,11 @@
   border-radius: var(--ctl-radius-sm);
 }
 
-/* Restart now anyway: a quiet button at the card's start, its words in line with the card's */
 .side__update-anyway {
   align-self: flex-start;
   margin-inline-start: calc(-1 * var(--ctl-pad-md));
 }
 
-/* An update that didn't go in: the ready card in the warning tint, to know rather than alarm */
 .side__update--problem {
   gap: 14px;
   padding: 18px;
@@ -218,7 +208,6 @@
   color: var(--text-2);
 }
 
-/* The AppImage's card about the snap: the command on its own line, Copy beside it, and Got it */
 .side__update--stores .side__update-body {
   color: var(--text-2);
 }
@@ -247,12 +236,10 @@
   flex: none;
 }
 
-/* The logo row keeps its height: the chip takes the Beta tag's place while it shows */
 .side__top:has(.update-chip:not([hidden])) .lockup__beta {
   display: none;
 }
 
-/* After Later: "Update" beside the logo (a dot alone in the rail) */
 .update-chip {
   display: inline-flex;
   flex: none;
@@ -304,7 +291,6 @@
   justify-content: center;
 }
 
-/* The cards that ask (views/chat/ask-cards.js), stacked under the top bar; their look is devices.css's */
 .ask-cards {
   display: grid;
   gap: 10px;
@@ -318,7 +304,6 @@
   align-self: center;
 }
 
-/* The restart by itself: the ready card's quiet foot, a promise rather than a prompt */
 .side__update-auto {
   display: flex;
   align-items: flex-start;
@@ -341,7 +326,6 @@
   color: var(--text-3);
 }
 
-/* The countdown: the ready card's tint, the download card's bar, draining (time left) */
 .side__update--soon {
   gap: 12px;
   padding: 18px;
@@ -370,7 +354,6 @@
   transform-origin: right;
 }
 
-/* The rail's dot during the countdown: the same countdown as a ring that drains */
 .update-chip--dot {
   position: relative;
 }

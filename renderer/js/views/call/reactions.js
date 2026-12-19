@@ -1,8 +1,6 @@
-// The reactions button opens a bar above it: seven emoji and Raise hand. A reaction floats up from the sender's tile for everyone in the call; it goes over presence and isn't kept. What the others' apps send is cut in the worker (eight call events in two seconds from one person) and again here, by what can float at once
 import { icon } from '../../ui/icons.js'
 import { t, liveWords } from '../../i18n.js'
 
-// The bar's reactions; the worker (rules.js) also passes 🙌 💯 🔥 from other apps
 export const REACTIONS = liveWords(() => [
   ['👍', t('Thumbs up')],
   ['👏', t('Clap')],
@@ -13,10 +11,10 @@ export const REACTIONS = liveWords(() => [
   ['🤔', t('Thinking')]
 ])
 const KNOWN = new Set([...REACTIONS.map(([emoji]) => emoji), '🙌', '💯', '🔥'])
-const SEND = 8 // reactions you can send in SEND_WINDOW: as many as the others' apps take
+const SEND = 8
 const SEND_WINDOW = 2000
-const FLOATING = 24 // at most this many float at once; more from a flood are dropped
-const FLOAT_FOR = 2600 // ms, as the animation in incall-reactions.css
+const FLOATING = 24
+const FLOAT_FOR = 2600
 
 const sent = []
 
@@ -24,7 +22,6 @@ export function isReaction(emoji) {
   return KNOWN.has(emoji)
 }
 
-// Whether you can send another reaction now, counting it if so
 export function canReact(now = Date.now()) {
   while (sent.length && now - sent[0] >= SEND_WINDOW) sent.shift()
   if (sent.length >= SEND) return false
@@ -32,8 +29,6 @@ export function canReact(now = Date.now()) {
   return true
 }
 
-// The bar above the button. hand: your hand is up; onReact(emoji) says whether it went (false
-// shakes the button); onClose() however it closes. Returns close()
 export function openReactions(anchor, { hand, onReact, onHand, onClose }) {
   document.querySelector('.call-react')?.remove()
   const bar = el('div', 'call-react')
@@ -48,13 +43,12 @@ export function openReactions(anchor, { hand, onReact, onHand, onClose }) {
     button.addEventListener('click', () => {
       if (!onReact(emoji)) {
         button.classList.remove('is-held')
-        void button.offsetWidth // the shake starts again
+        void button.offsetWidth
         button.classList.add('is-held')
       }
     })
     bar.append(button)
   }
-  // a pill of the standard, lit while your hand is up; its word says which way it goes
   const raise = el('button', 'btn btn--pill call-react__hand' + (hand ? ' is-on' : ''))
   raise.type = 'button'
   raise.setAttribute('role', 'menuitemcheckbox')
@@ -96,13 +90,10 @@ export function openReactions(anchor, { hand, onReact, onHand, onClose }) {
   return close
 }
 
-// The layer reactions float on: one element over the whole call, kept across its redraws
 export function createFloats() {
   const element = el('div', 'call-floats')
   element.setAttribute('aria-hidden', 'true')
 
-  // An emoji rising from a tile (its element, or null for the bottom of the stage), with
-  // whose it is under it
   function float(tile, emoji, name) {
     if (!isReaction(emoji) || element.childElementCount >= FLOATING) return
     const layer = element.getBoundingClientRect()

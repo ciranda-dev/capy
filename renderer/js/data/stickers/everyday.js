@@ -1,5 +1,3 @@
-// Everyday stickers. Each one's word is what a message says, so an app that doesn't know the
-// sticker still reads something.
 import { capy, SMILE, sparkle, heart } from '../capy-art.js'
 import {
   BOOK,

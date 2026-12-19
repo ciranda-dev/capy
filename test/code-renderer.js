@@ -2,9 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// Code in messages (renderer/js/code.js): an ES module with no imports, read and evaluated here as
-// test/links-renderer.js does. How the window reads a message's code, and the composer's edits
-// (wrapping a selection, Tab and Enter in a block, what a paste offers)
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'code.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const NAMES = [
@@ -29,7 +26,6 @@ const NAMES = [
 // eslint-disable-next-line no-new-func
 const c = new Function(SOURCE + '\nreturn { ' + NAMES.join(', ') + ' }')()
 
-// The parts as [type, text] (and the language of a block)
 const shapes = (text) =>
   c
     .codeParts(text)
@@ -37,7 +33,6 @@ const shapes = (text) =>
       part.type === 'block' ? [part.type, part.text, part.lang] : [part.type, part.text]
     )
 
-// An edit applied: the value after it and what it selects
 const apply = (value, edit) => {
   const next = value.slice(0, edit.from) + edit.text + value.slice(edit.to)
   return { value: next, selected: next.slice(edit.start, edit.end) }
@@ -227,7 +222,6 @@ test('one line, for a quote and the room list: a block gives its first line', (t
   t.alike(c.blocksOf('no `block` here'), [])
 })
 
-// A draft as [kind, last] per line
 const kinds = (value) =>
   c
     .draftLines(value)

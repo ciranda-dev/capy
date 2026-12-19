@@ -1,13 +1,3 @@
-// Someone started a call in one of your rooms: a card at the top of the window says who
-// is calling, with Join and Decline, and it rings (tones.js). Only a call that just started
-// rings, once, for RING_FOR, and not with do-not-disturb on or the room muted; the room
-// keeps showing the call and its Join button after that. A call you were in never rings
-// again, and it only counts as over once it has been empty for EMPTY_FOR, so a connection
-// that drops for a moment doesn't make it ring. With the window in the back, a system
-// notification says so too, and the Dock bounces until it stops (electron/attention.js).
-// A call that another device of yours is in is yours: it never rings here and no system
-// notification says it. The same card comes up once, quietly (no sound, no ripple), saying your
-// call is on another device, with Join to be in it from here too.
 import { secureOf } from '../chat/secure.js'
 import { getMe } from '../../me.js'
 import * as settings from '../../settings.js'
@@ -20,15 +10,13 @@ import { t } from '../../i18n.js'
 import { fullOf, fullText } from './limit.js'
 
 const RING_FOR = 30000
-const FRESH = 60000 // ms: a call older than this when you first see it doesn't ring
-const EMPTY_FOR = 3000 // ms a call stays empty before the next one in the room is a new call
+const FRESH = 60000
+const EMPTY_FOR = 3000
 
 let host = null
-// { join(roomId), who(roomId, key) → profile, roomName(roomId), lobby(roomId) (its lobby is open
-// here), joinMode(roomId) (Ask to join: { mode: 'join' | 'ask' | 'denied' }) }
 let actions = null
-let ringing = null // { roomId, stop, timer, quiet }: quiet, the quiet card, which rings nothing
-const seen = new Map() // room id -> { emptySince } for the call that already rang, or you were in
+let ringing = null
+const seen = new Map()
 
 export function mountRing(handlers) {
   actions = handlers
@@ -38,13 +26,11 @@ export function mountRing(handlers) {
   host.setAttribute('role', 'dialog')
   host.setAttribute('aria-labelledby', 'ring-title')
   host.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') stop() // declines
+    if (event.key === 'Escape') stop()
   })
   document.body.append(host)
 }
 
-// Each change in a room's call. here: you're in that call; mine: your other devices in it
-// which are you
 export function callChanged(roomId, people, { here, mine = [] }) {
   const now = Date.now()
   const others = people.filter((person) => !person.me)
@@ -53,13 +39,11 @@ export function callChanged(roomId, people, { here, mine = [] }) {
   if (people.length === 0 && !here && !elsewhere) {
     if (known && known.emptySince === null) known.emptySince = now
   } else if (known && known.emptySince !== null && now - known.emptySince >= EMPTY_FOR) {
-    seen.delete(roomId) // that call ended a while ago: this is a new one
+    seen.delete(roomId)
   } else if (known) {
-    known.emptySince = null // back before it counted as over: the same call
+    known.emptySince = null
   }
-  // it rang here and you answered on another device of yours: the card says where the call went
   const answered = elsewhere && ringing?.roomId === roomId && !ringing.quiet
-  // Its lobby is open here (asking, waiting or denied): the lobby is that call, no card
   const lobby = actions?.lobby?.(roomId) === true
   if (ringing?.roomId === roomId) {
     if (ringing.quiet) {
@@ -69,10 +53,9 @@ export function callChanged(roomId, people, { here, mine = [] }) {
     else render(roomId, others)
   }
   if (lobby && !here && !elsewhere) {
-    seen.set(roomId, { emptySince: null }) // a call whose lobby you opened doesn't ring after
+    seen.set(roomId, { emptySince: null })
     return
   }
-  // You're in it, here or on another device of yours: it never rings for you
   if (here || elsewhere) {
     const first = !seen.has(roomId)
     seen.set(roomId, { emptySince: null })
@@ -81,64 +64,51 @@ export function callChanged(roomId, people, { here, mine = [] }) {
     return
   }
   if ((ringing && !ringing.quiet) || others.length === 0 || seen.has(roomId)) return
-  seen.set(roomId, { emptySince: null }) // it rings once
+  seen.set(roomId, { emptySince: null })
   if (Math.max(...others.map((person) => person.ms)) > FRESH) return
   if (quieted(roomId)) return
-  // In the minute after an owner or an admin didn't let you in, nothing rings for it
   if (actions?.joinMode?.(roomId)?.mode === 'denied') return
-  stop() // a quiet card of another room's gives way
+  stop()
   start(roomId, others)
 }
 
-// Busy turns do-not-disturb on, but a call still rings, silently
 function quieted(roomId) {
   return (
     (settings.get('dnd') && !status.busy()) || (settings.get('mutedRooms') || []).includes(roomId)
   )
 }
 
-// Your call is on another device. No ringtone and no system notification, ever: the
-// card only says so, for as long as a call rings, and goes when you join or that device leaves
 function startElsewhere(roomId, others) {
   ringing = { roomId, stop: () => {}, timer: setTimeout(stop, RING_FOR), quiet: true }
   renderElsewhere(roomId, others)
 }
 
-// A call rings now (the update that restarts by itself waits for it, js/auto-update.js); the
-// quiet card rings nothing
 export function isRinging() {
   return !!ringing && !ringing.quiet
 }
 
-// A room's lobby opened here: its ring stops, and that call rings no more (the lobby is it)
 export function lobbyOpened(roomId) {
   if (ringing?.roomId === roomId && !ringing.quiet) stop()
   seen.set(roomId, { emptySince: null })
 }
 
-// Logged out: nothing rings for the rooms that were on screen
 export function resetRing() {
   stop()
   seen.clear()
 }
 
 function start(roomId, others) {
-  const silent = settings.get('sound') === false || status.busy() // busy rings silently
+  const silent = settings.get('sound') === false || status.busy()
   ringing = {
     roomId,
     stop: silent ? () => {} : ringtone(),
     timer: setTimeout(stop, RING_FOR)
   }
   render(roomId, others)
-  // With the window out of focus, main also bounces the Dock (or flashes the taskbar button)
-  // until the ring stops, never under Do not disturb or Busy (electron/attention.js; main checks
-  // Do not disturb too)
   if (!status.busy()) window.bridge.ringing?.(true)
   if (!document.hasFocus() && window.bridge.notify) {
     const caller = actions.who(roomId, callerOf(others).key)
-    // A secure room's call says nothing of who or where
     const secret = !!secureOf(roomId)
-    // With the privacy screen on, nobody and no room is named either
     const hidden = privacy.on()
     window.bridge.notify({
       roomId,
@@ -152,9 +122,7 @@ function start(roomId, others) {
         : hidden
           ? ''
           : t('{room} · call', { room: actions.roomName(roomId) }),
-      silent: true, // it rings already
-      // A secure room's notification says nothing, so on Windows and Linux a window hidden in the
-      // tray comes up for its ring
+      silent: true,
       show: secret
     })
   }
@@ -171,8 +139,6 @@ function stop() {
   host.replaceChildren()
 }
 
-// Whoever has been in the call longest: the one who started it if they are still in it, else the
-// one there the longest, so the ring says they are in the call, never that they are calling
 function callerOf(others) {
   return others.reduce((a, b) => (b.ms > a.ms ? b : a))
 }
@@ -190,7 +156,6 @@ function render(roomId, others) {
   title.id = 'ring-title'
   const who = document.createElement('strong')
   who.textContent = caller.name || '#' + caller.tag
-  // The name is its own element: the sentence goes round it, as the language puts it
   const [before, after] = t('{name} is in a call').split('{name}')
   title.append(before, who, after)
 
@@ -205,12 +170,8 @@ function render(roomId, others) {
 
   const no = button('btn--hangup ring__btn--decline', 'phoneOff', t('Decline'))
   no.button.addEventListener('click', stop)
-  // While the room's Ask to join holds you, the card's Join asks (it opens the lobby, which
-  // asks), and says so
   const asking = actions.joinMode?.(roomId)?.mode === 'ask'
   const yes = button('btn--join ring__btn--join', 'phone', asking ? t('Ask to join') : t('Join'))
-  // A full call's Join is off (recoloured by the standard, still focusable so its label is
-  // read), and says why
   const full = fullOf(roomId, others)
   if (full) {
     yes.button.setAttribute('aria-disabled', 'true')
@@ -219,7 +180,7 @@ function render(roomId, others) {
     sub.textContent = actions.roomName(roomId) + ' · ' + fullText(full)
   }
   yes.button.addEventListener('click', () => {
-    if (fullOf(roomId)) return // the sub line says why
+    if (fullOf(roomId)) return
     stop()
     actions.join(roomId)
   })
@@ -232,8 +193,6 @@ function render(roomId, others) {
   host.hidden = false
 }
 
-// The quiet card. Your face, "Your call is on another device", the room and how many are
-// in the call (you once), Not now and Join. The card's size is the ring's: nothing moves
 function renderElsewhere(roomId, others) {
   const me = getMe() || {}
   const face = document.createElement('span')
@@ -270,9 +229,6 @@ function renderElsewhere(roomId, others) {
   host.hidden = false
 }
 
-// One of the card's answers: a round lg button of the standard (join, hangup, or the
-// secondary for Not now) with its word under it. The word is the button's name already
-// (aria-label), so it is hidden from screen readers, and a click on it is a click on the button
 function button(className, name, label) {
   const element = document.createElement('span')
   element.className = 'ring__btn'

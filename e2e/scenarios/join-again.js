@@ -1,10 +1,3 @@
-// 13.18 and 13.19: an invite of a room you're in, and a join called off. Carla makes a room,
-// writes its invite and goes offline. Ana makes another and writes its invite; bruno joins it,
-// opens a room of his own, then pastes ana's invite again: nothing is joined, ana's room opens
-// with "You’re already in this room" and his list still has it once. Then he pastes carla's
-// invite, which nobody can answer: the join waits in the Joining… row, whose right-click menu
-// calls it off (the row goes, no room comes, no error), and once more from the keyboard's menu
-// key (Shift+F10).
 const ROOM = (h) => `Again ${h.tag}`
 const GONE = (h) => `Offline ${h.tag}`
 const OWN = (h) => `Own ${h.tag}`
@@ -12,7 +5,6 @@ const PENDING = '#sidebar ul.side__rooms [data-pending]'
 
 module.exports = {
   order: 12,
-  // carla's app has quit (her room's only member is offline) before the others start
   plan: [['c'], ['a', 'b']],
   timeout: 360000,
   speech: false,
@@ -38,7 +30,6 @@ module.exports = {
       await h.createRoom(OWN(h))
       await calls.record()
 
-      // The same invite again: the room he's in opens instead, and says so
       const asked = h.worker.messages.length
       await h.newRoomMenu('Join a room')
       await h.type('#join-invite', invite)
@@ -66,7 +57,6 @@ module.exports = {
         'the worker lists it once'
       )
 
-      // A join nobody can answer, called off from its row's right-click menu
       const gone = (await h.untilFile('invite-gone')).trim()
       await waitInBackground(h, gone)
       await h.js((selector) => {
@@ -84,7 +74,6 @@ module.exports = {
       await h.click('Cancel joining', { within: '.menu' })
       await calledOff(h, 'a right-click on the Joining… row calls the join off')
 
-      // and from the keyboard
       await waitInBackground(h, gone)
       await h.key(PENDING, 'F10', { shiftKey: true })
       await h.click('Cancel joining', { within: '.menu' })
@@ -105,7 +94,6 @@ module.exports = {
   }
 }
 
-// Pastes an invite nobody can answer, and puts its waiting dialog away
 async function waitInBackground(h, invite) {
   await h.newRoomMenu('Join a room')
   await h.type('#join-invite', invite)

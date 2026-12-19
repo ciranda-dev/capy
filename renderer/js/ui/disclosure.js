@@ -1,12 +1,3 @@
-// A section the user opens: a summary button over a body, closed by default (the rare rows of a
-// form, a card that is about something not running yet). The button says whether it is open
-// (aria-expanded), the body is hidden while closed, and the height animates only when the
-// computer allows motion (base.css, .disclosure). What sits under it moves only when the user
-// clicks it, never by itself.
-//
-// disclosure({ summary, body, open, className, extra, onToggle }) returns
-// { element, body, open(), close(), toggle(), isOpen() }. `summary` is a string or a node,
-// `extra` a node at the summary row's end (a Start button), `body` the nodes to hide.
 import { icon } from './icons.js'
 
 let next = 0

@@ -1,6 +1,3 @@
-// Reports (mobile 0.0.4, D2; renderer/js/report-rules.js): what may be reported to a room's owner
-// and admins, the phone's rules (capy-mobile's reportRules.ts) with the desktop's message fields.
-// The worker checks every one again
 const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
@@ -9,7 +6,6 @@ const source = fs.readFileSync(
   path.join(__dirname, '..', 'renderer', 'js', 'report-rules.js'),
   'utf8'
 )
-// An ES module with no imports, read and evaluated here as test/limits.js does
 // eslint-disable-next-line no-new-func
 const rules = new Function(
   source.replace(/^export /gm, '') + '\nreturn { REASONS, mayReportMessage, mayReportPerson }'

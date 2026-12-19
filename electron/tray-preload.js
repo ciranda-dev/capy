@@ -1,6 +1,5 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
-// The menu-bar popover (renderer/tray/) sees only its own state and sends only commands
 contextBridge.exposeInMainWorld('tray', {
   getState: () => ipcRenderer.invoke('tray:state'),
   onState: (listener) => {

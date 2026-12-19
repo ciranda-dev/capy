@@ -1,16 +1,3 @@
-// The lock screen: when Capy opens with Lock Capy on, it covers the
-// window before anything of the rooms shows. Touch ID first, everywhere a lock asks (the
-// maintainer's rule): on a Mac that can, the system's Touch ID sheet opens by itself at once and
-// nothing in the window takes the focus from it; the six PIN cells show only after "Use PIN
-// instead" (when a PIN is set) or where Touch ID isn't there. A failed or cancelled finger never
-// touches the PIN's tries (electron/pin.js counts PIN checks only). The PIN goes to the main
-// process (bridge.pinVerify), which counts the tries, keeps the wait across restarts and opens
-// its own lock; this page only draws what main answers.
-// "Forgot your PIN?" needs proof, never an erase: another device of the account approves
-// (the worker writes the ask, your other devices show "Reset the PIN on …?"), or the 24 words are
-// typed and checked in the worker, never kept. Main forgets the PIN only on the worker's word
-// (electron/lockstate.js) and tells this page ('pin-reset'); then "Choose a new PIN", with Skip.
-// waitText and triesText are shared with Settings' dialogs and the recovery words' gate
 import * as bus from '../bus.js'
 import * as events from '../events.js'
 import { t, phrase } from '../i18n.js'
@@ -39,7 +26,6 @@ function button(text, className) {
   return element
 }
 
-// "30 seconds", "8 minutes": the time left, in whole seconds under a minute
 export function waitTime(ms) {
   const seconds = Math.max(1, Math.ceil(ms / 1000))
   if (seconds < 60) {
@@ -55,8 +41,6 @@ export function triesText(left) {
     : t('That’s not the PIN. {count} tries left.', { count: left })
 }
 
-// What a PIN field says for main's answer, and a countdown while a wait runs: the field dims
-// and takes nothing, and wakes when the wait is over. Returns a stop function
 export function showAnswer(pin, answer, { wrong = null, onWake = null } = {}) {
   if (answer?.broken) {
     pin.setState('off')
@@ -72,8 +56,6 @@ export function showAnswer(pin, answer, { wrong = null, onWake = null } = {}) {
     let first = true
     const tick = () => {
       const left = until - Date.now()
-      // a screen reader hears the wait when it starts, at 30 and 10 seconds and when it ends,
-      // not every second
       const seconds = Math.ceil(left / 1000)
       pin.line.setAttribute(
         'aria-live',
@@ -95,7 +77,6 @@ export function showAnswer(pin, answer, { wrong = null, onWake = null } = {}) {
     return () => clearInterval(timer)
   }
   if (!answer || answer.failed) {
-    // main couldn't check it (a disk that refused the write): nothing was opened
     pin.setState('wrong')
     pin.say(t('Capy couldn’t check the PIN. Try again.'), 'wrong')
     pin.focus()
@@ -109,15 +90,11 @@ export function showAnswer(pin, answer, { wrong = null, onWake = null } = {}) {
   return () => {}
 }
 
-// Which way in the lock screen starts with (pure): Touch ID wherever it answers, else the PIN
 export function firstWay({ touch = false, pin = false } = {}) {
   if (touch) return 'touch'
   return pin ? 'pin' : 'none'
 }
 
-// Resolves 'open' once Touch ID or the PIN opened Capy, or 'reset' once another device of yours
-// approved a reset or the 24 words checked out (main forgot the PIN and opened its lock). touch:
-// Touch ID answers on this computer; pin: a PIN is set (main keeps it)
 export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
   return new Promise((resolve) => {
     const root = el('div', 'lock')
@@ -137,8 +114,6 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
     const sub = el('p', 'lock__sub')
     let stop = () => {}
     let done = false
-    // The way in: the PIN's six cells or the finger's box, one 56 px box (nothing moves when one
-    // takes the other's place), and the PIN's line under it, reserved in both
     const way = el('div', 'lock__way')
     const pin = pinInput({ onComplete: (value) => check(value) })
     const finger = el('div', 'lock__finger')
@@ -149,9 +124,7 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
     const fingerWay = el('div', 'pin')
     fingerWay.append(el('div', 'lock__way-box'), fingerLine)
     fingerWay.firstChild.append(finger)
-    // The other ways in: two buttons' room reserved (92 px)
     const alt = el('div', 'lock__alt')
-    // (the standard's: the secondary, and the quiet ways out)
     const again = button('', 'btn')
     const againLabel = fitLabel([t('Try Touch ID again')])
     again.append(icon('fingerprint'), againLabel.element)
@@ -174,7 +147,6 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
     )
     document.body.append(root)
 
-    // A reset another device approved, or the words checked: main forgot the PIN and opened
     const offReset = events.on('pin-reset', ({ why } = {}) => {
       if (why === 'proof') finish('reset')
     })
@@ -183,7 +155,6 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
     if (start === 'touch') askTouch()
     else showPin()
 
-    // Touch ID: the system's sheet opens at once, and nothing here holds the focus meanwhile
     async function askTouch() {
       if (done) return
       stop()
@@ -206,14 +177,12 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
       again.focus()
     }
 
-    // The PIN: the six cells take the box, the line is the PIN's own
     function showPin() {
       if (done) return
       sub.textContent = t('Enter your PIN')
       way.replaceChildren(pin.element)
       alt.replaceChildren(spacer(), hasPin ? forgot : spacer())
       pin.focus()
-      // A wait (or a record that can't be read) is there from the start
       bridge
         .pinStatus()
         .then((status) => {
@@ -252,8 +221,6 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
   })
 }
 
-// Reset your PIN: the two proofs, then the wait or the words. Resolves 'reset' once main
-// forgot the PIN (on the worker's word), or null when the person went back to the lock
 export function resetDialog() {
   return new Promise((resolve) => {
     const dialog = el('dialog', 'set-modal pin-dialog reset-dialog')
@@ -270,8 +237,6 @@ export function resetDialog() {
       )
     )
     const body = el('div', 'reset-dialog__body')
-    // The standard's footer (SYSTEM.md): the way out first, the one that commits last, a
-    // third action at the far start (the words' Paste, as the first run's restore card has it)
     const back = button(t('Back'), 'btn btn--quiet')
     const actions = el('div', 'actions')
     const footer = (aside = null, ...end) => {
@@ -346,7 +311,6 @@ export function resetDialog() {
       approve.focus()
     }
 
-    // Approve on another device: the ask goes to the account; your other devices answer
     async function waitForApproval() {
       stage = 'approve'
       const stage_ = el('div', 'stage stage--asked')
@@ -386,7 +350,6 @@ export function resetDialog() {
         lead.textContent = t('Capy couldn’t ask your other devices. Try again in a moment.')
         return
       }
-      // each device by its label (device-label.js), or as an older worker said it
       const labels = Array.isArray(asked?.labels) ? asked.labels.map(labelPartsOf) : []
       const names = Array.isArray(asked?.devices)
         ? asked.devices
@@ -421,8 +384,7 @@ export function resetDialog() {
       tick()
     }
 
-    // Type your 24 words: checked in the worker against this account's identity, never kept;
-    // the boxes are emptied as soon as the words go
+    // the boxes are emptied as soon as the words go, so the words never stay in the page
     function typeWords() {
       stopWait()
       stage = 'words'
@@ -498,7 +460,6 @@ export function resetDialog() {
         busy = true
         paint()
         const words = typed.slice()
-        // gone from the page as soon as they are sent
         typed.fill('')
         for (const field of cells) field.input.value = ''
         const failed = bus.once('error', (message) => message?.request === 'pin-reset-words')
@@ -522,7 +483,6 @@ export function resetDialog() {
     }
 
     dialog.addEventListener('cancel', (event) => {
-      // Escape goes back a step, then to the lock
       if (stage !== 'pick') {
         event.preventDefault()
         pick()

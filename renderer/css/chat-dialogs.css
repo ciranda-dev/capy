@@ -1,6 +1,3 @@
-/* Chat: the modal dialogs (link, room photo, status, join) and the spinner */
-
-/* Modal, after Lario's: dimmed and blurred behind, a compact card in front */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -54,19 +51,16 @@
   border-radius: 10px;
 }
 
-/* Leaving a room nobody else would run */
 .modal__note--warning {
   color: var(--text-2);
   background: var(--warning-soft);
   border: 1px solid color-mix(in oklab, var(--warning) 35%, transparent);
 }
 
-/* A field's error line is kept empty until there is one, so the modal doesn't move */
 .modal__error {
   min-height: 1.5em;
 }
 
-/* "Open this link?": the dialog keeps one height whether it shows the warning or "Don't ask again" */
 .link-ask__address {
   display: flex;
   flex-direction: column;
@@ -110,7 +104,6 @@
   color: var(--text-3);
 }
 
-/* A room's picture, as the room will show it, before it goes to everyone */
 .room-photo__preview {
   display: flex;
   flex-direction: column;
@@ -127,7 +120,6 @@
   white-space: nowrap;
 }
 
-/* Your status: a narrower dialog; "Lasts" sits in the picked row's block so it reads as its own */
 .modal-dialog--status {
   width: min(380px, 100%);
   padding: 20px 20px 16px;
@@ -186,7 +178,6 @@
   outline-offset: 2px;
 }
 
-/* Capy's face says the status, with the dot others see on its corner */
 .status-row__art {
   position: relative;
   display: grid;
@@ -229,7 +220,6 @@
   background: var(--danger);
 }
 
-/* Invisible, the hollow ring your own avatar wears; nobody else sees a dot */
 .status-row__dot--invisible {
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 2px var(--text-4);
@@ -264,7 +254,6 @@
   color: var(--text-3);
 }
 
-/* The check keeps its place on every row, so nothing moves when the pick changes */
 .status-row__check {
   flex: none;
   display: grid;
@@ -284,7 +273,6 @@
   height: 18px;
 }
 
-/* How long a picked Away or Busy lasts: a segmented control in the picked row's block */
 .status-lasts {
   display: flex;
   align-items: center;
@@ -306,7 +294,6 @@
   white-space: nowrap;
 }
 
-/* "Lasts": the standard .seg, as wide as its row so its three choices fit the narrow dialog */
 .status-seg {
   flex: 1;
 }
@@ -350,7 +337,6 @@
   color: var(--text-3);
 }
 
-/* A calm spinner: a ring with one bright quarter */
 .spinner {
   flex: none;
   display: inline-block;
@@ -381,7 +367,6 @@
   }
 }
 
-/* A join waiting to be let in, in the room list and the rail */
 .room-row--pending .room-row__name {
   color: var(--text-2);
 }
@@ -401,14 +386,12 @@
   height: 46px;
 }
 
-/* One that has waited long has a clock where the spinner was, in the same box */
 .room-row__pending-mark svg {
   width: 18px;
   height: 18px;
   color: var(--text-3);
 }
 
-/* A join tucked away: its dialog flies into the Joining… row (newroom.js sets where it is) */
 .modal-overlay--tucking {
   pointer-events: none;
   background: transparent;

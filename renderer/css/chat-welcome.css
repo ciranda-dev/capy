@@ -1,6 +1,3 @@
-/* Chat: the welcome, small windows, the Call pill and the rail's room marks */
-
-/* No room yet: a short welcome, two normal buttons */
 .welcome {
   flex: 1;
   display: flex;
@@ -40,7 +37,6 @@
   margin-top: 16px;
 }
 
-/* Small windows (down to 720 × 520): tighter gutters, the members panel over the chat */
 @media (max-width: 1040px) {
   .side-host:not(.side-host--collapsed) {
     width: 260px;
@@ -112,17 +108,14 @@
   }
 }
 
-/* The Call pill: as wide as its longest label (the .fit in the button), its icon kept when compact */
-/* The badge is placed against the wrapper (.btn-split is relative), not the main half */
 .call-pill > .call-pill__main {
   position: static;
 }
 
 .call-pill .btn__badge {
-  z-index: 1; /* over the caret, which comes after it */
+  z-index: 1;
 }
 
-/* A call in the room glows around both halves while you're not in it */
 .call-pill.is-live {
   border-radius: var(--ctl-radius-md);
   animation: join-glow 2s var(--ease) infinite;
@@ -133,9 +126,6 @@
   animation: none;
 }
 
-/* A call you can't join is aria-disabled, so the click still says why */
-
-/* Compact: the words and caret go, and the main half alone is an icon button with its corners back */
 .chat-header--compact .call-pill__label,
 .chat-header--compact .call-pill__more {
   display: none;
@@ -197,7 +187,6 @@
   height: 11px;
 }
 
-/* pinned: a pin on the avatar's other corner */
 .rail-room__pin {
   position: absolute;
   inset-inline-start: -3px;

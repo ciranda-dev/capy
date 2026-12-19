@@ -1,13 +1,3 @@
-// The transcription models in Settings → Notes & AI: Whisper Base and Small, Parakeet TDT 0.6B v3
-// and Whisper large-v3 Turbo, each with its size, the memory it needs and the languages it knows.
-// This device has a fresh HOME with two of QVAC's real models linked into its ~/.qvac/models
-// (Parakeet as the SDK lays it out on a Mac, in a set with its Core ML encoder, and the Turbo as a
-// plain file; linked, so nothing downloads twice): they show as Downloaded and the first of them is
-// the one in use, the others have a Download of their own. A pick is kept, the language a person
-// speaks decides whether Parakeet knows them (a warning on its card), a download that is started
-// can be cancelled, and what is picked is what transcribes a call: ana speaks, and the live
-// transcript has her words from Parakeet, then from the Turbo (the app's own AI worker says which
-// model it has loaded).
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -23,7 +13,6 @@ module.exports = {
   plan: [['a']],
   timeout: 900000,
   before(ctx) {
-    // A device with only these two models: QVAC's cache is ~/.qvac/models
     const home = path.join(ctx.work, 'home')
     const models = path.join(home, '.qvac', 'models')
     fs.mkdirSync(path.join(models, 'sets'), { recursive: true })
@@ -32,8 +21,6 @@ module.exports = {
       throw new Error('the Turbo is not in ' + REAL + ': run the proof in the report first')
     }
     fs.symlinkSync(path.join(REAL, turbo), path.join(models, turbo))
-    // Every Whisper loads with Silero's voice activity model, and is Downloaded only with it
-    // (asr.js)
     const vad = fs.readdirSync(REAL).find((name) => name.endsWith('_ggml-silero-v5.1.2.bin'))
     if (!vad) throw new Error('Silero is not in ' + REAL + ': download a Whisper in Capy first')
     fs.symlinkSync(path.join(REAL, vad), path.join(models, vad))
@@ -53,7 +40,6 @@ module.exports = {
       await h.createRoom(`Models ${h.tag}`)
       await settings.open('Notes & AI')
 
-      // The four cards, smallest first, each with what it takes and what it knows
       const read = () => {
         const group = [...document.querySelectorAll('.set-main .ai-models')].find(
           (el) => el.getAttribute('aria-label') === 'Transcription model'
@@ -72,9 +58,7 @@ module.exports = {
             flags: card.querySelector('.ai-model__flags')?.textContent.trim() || '',
             heavy: card.classList.contains('is-heavy'),
             download: !card.querySelector('.ai-model__action')?.hidden,
-            // the card's Check if it fits, when it offers one
             check: card.querySelector('.ai-model__check:not([hidden])')?.textContent.trim() ?? null,
-            // what its flags say under the pointer (a Mac's Parakeet counts its encoder)
             titles: [...card.querySelectorAll('.ai-model__flag')]
               .map((flag) => flag.title)
               .join(' ')
@@ -125,12 +109,6 @@ module.exports = {
         card(first, 'WHISPER_BASE_Q8_0').download && card(first, SMALL).download,
         'Standard and Accurate have a Download of their own'
       )
-      // where QVAC's fitter answered, the card says so and is heavy exactly when it may not fit.
-      // QVAC is asked only about the models here, from their files (the Turbo's answer comes with
-      // nothing fetched); a Mac's Parakeet also counts its Core ML encoder on top, and its flag
-      // says so under the pointer. A model that isn't here keeps the rule of thumb and offers
-      // "Check if it fits", and QVAC's registry isn't reached (its client keeps a store in ~/.qvac,
-      // which a fresh HOME doesn't have until something asks)
       const FIT = /Fits this computer|May not fit|Fits alone, but/
       const heavyAsSaid = (one) =>
         FIT.test(one.flags) ? one.heavy === !/Fits this computer/.test(one.flags) : !one.heavy
@@ -158,7 +136,6 @@ module.exports = {
       )
       h.check(
         FIT.test(card(local, PARAKEET).flags) &&
-          // counted wherever its GGUF alone fits; where it doesn't, QVAC's "no" stands as it is
           (/Core ML encoder/.test(card(local, PARAKEET).titles) ||
             /May not fit/.test(card(local, PARAKEET).flags)) &&
           !/Core ML/.test(card(local, TURBO).titles),
@@ -183,8 +160,6 @@ module.exports = {
       )
       h.check(!fs.existsSync(registry), "nothing went to QVAC's registry by itself")
 
-      // The click: the Standard model's description comes from QVAC's registry (never the model),
-      // and its card says what QVAC's fitter found, or that it couldn't say, with Try again
       const clickedAt = Date.now()
       await h.clickSelector('.ai-model[data-model="WHISPER_BASE_Q8_0"] .ai-model__check')
       const checked = await h.until(
@@ -215,7 +190,6 @@ module.exports = {
           : checked.check === 'Try again',
         `the click brought QVAC's answer: "${checked.flags}"`
       )
-      // made after the click, so the check before it looked at the right folder
       const store = fs.statSync(registry, { throwIfNoEntry: false })
       h.check(
         !!store && store.birthtimeMs >= clickedAt - 1000,
@@ -226,7 +200,6 @@ module.exports = {
         'the first model on this computer is the one in use: Parakeet'
       )
 
-      // A pick is kept
       await h.clickSelector(`.ai-model[data-model="${TURBO}"]`)
       await h.until(
         (id) =>
@@ -245,7 +218,6 @@ module.exports = {
         { args: [PARAKEET] }
       )
 
-      // A language Parakeet doesn't know: its card says so (and, with no Whisper here, to get one)
       await settings.select('The language I speak', 'ja')
       const warned = await h.until(() => {
         const text = document.querySelector(
@@ -268,7 +240,6 @@ module.exports = {
       )
       h.check(true, 'and it goes with the language detected')
 
-      // A download that is started can be cancelled, and the card is as it was
       await h.clickSelector(`.ai-model[data-model="${SMALL}"] .ai-model__download`)
       await h.until(
         () =>
@@ -292,7 +263,6 @@ module.exports = {
       const afterCancel = await h.js(read)
       h.check(card(afterCancel, PARAKEET).checked, 'and the model in use is still the one that was')
 
-      // What is picked transcribes the call
       await settings.close()
       await call(h, PARAKEET)
       await settings.open('Notes & AI')
@@ -310,8 +280,6 @@ module.exports = {
   }
 }
 
-// A call alone: ana's microphone speaks (a speech file), and her live transcript has her words,
-// from the model that is picked; the AI worker says that is the model it holds
 async function call(h, model) {
   await h.startCall()
   await h.clickSelector('.call-ins__tabs [data-panel-tab="transcript"]')

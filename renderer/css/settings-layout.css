@@ -1,5 +1,3 @@
-/* Settings: the left column, the open tab's hero, cards, rows and fields */
-
 .app[data-view='settings'] .view--settings {
   display: flex;
 }
@@ -7,8 +5,6 @@
 .settings {
   height: 100%;
 }
-
-/* ---------- Left column, like the chat's sidebar ---------- */
 
 .set-side {
   flex: none;
@@ -51,7 +47,6 @@
   gap: 4px;
 }
 
-/* like the sidebar's ROOMS */
 .set-side__heading {
   margin: 0 0 4px;
   padding: 0 4px;
@@ -62,7 +57,6 @@
   color: var(--text-4);
 }
 
-/* a settings row, built like a room row */
 .set-nav {
   width: 100%;
   display: flex;
@@ -113,7 +107,6 @@
   color: var(--text-3);
 }
 
-/* Log out: on its own under the groups, above your card, its tile in the danger red */
 .set-side__out {
   flex: none;
   margin: 0 -6px;
@@ -125,12 +118,9 @@
   color: var(--danger);
 }
 
-/* Your card: the chat sidebar's .side__me chip */
 .set-side__me {
   width: 100%;
 }
-
-/* ---------- Icon tiles: one colour, white on neutral; only a dangerous action keeps its red ---------- */
 
 .set-tile,
 .set-nav__tile {
@@ -167,8 +157,6 @@
   background: var(--danger-soft);
 }
 
-/* ---------- The open tab ---------- */
-
 .set-main {
   flex: 1;
   min-width: 0;
@@ -185,7 +173,6 @@
   animation: set-in 0.24s var(--ease);
 }
 
-/* Hero: eyebrow, big title with an optional badge, lede, meta pills, actions */
 .set-hero {
   display: flex;
   align-items: flex-start;
@@ -244,12 +231,9 @@
 
 .set-hero__actions {
   flex: none;
-  margin-top: 0; /* the row is .actions (buttons-fields.css); here only its place */
+  margin-top: 0;
 }
 
-/* (the meta and status pills are the standard's .chip: ui.js pill()) */
-
-/* Panels: a card with a title and a line, then its body */
 .set-card {
   position: relative;
   background: var(--surface);
@@ -307,7 +291,6 @@
   padding: 16px 22px 20px;
 }
 
-/* Rows: icon tile, name and line, actions */
 .set-rows {
   display: flex;
   flex-direction: column;
@@ -344,7 +327,6 @@
   font-weight: 600;
 }
 
-/* A name with a chip that comes and goes keeps the chip's height, so the rows under it don't move */
 .set-item__name:has(> .chip) {
   min-height: 26px;
 }
@@ -366,16 +348,14 @@
 
 .set-item__actions {
   flex: none;
-  margin-top: 0; /* the row's end is .actions (buttons-fields.css); here only its place */
+  margin-top: 0;
 }
 
-/* Fields: the standard's .input-label, .input and .input-hint, whose margins space them */
 .set-field {
   display: flex;
   flex-direction: column;
 }
 
-/* A line of text under a settings row (prose: a field's own line is .input-hint) */
 .set-hint {
   margin: 0;
   font-size: 13px;
@@ -387,12 +367,10 @@
   text-align: center;
 }
 
-/* A line that says something went wrong takes the error's colour, as .input-hint.is-invalid */
 .set-hint.is-invalid {
   color: var(--danger);
 }
 
-/* Capy says something */
 .set-tip {
   display: flex;
   align-items: flex-end;

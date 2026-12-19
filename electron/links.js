@@ -1,6 +1,3 @@
-// Validates a link from a message before electron/shell.js opens it in the default browser, since a window is where a peer's text lands.
-// Only a string of at most MAX_URL characters naming an http or https address with a host, no user name or password and no control or bidi characters; no file:, javascript:, data: or another app's scheme.
-// What opens is the address as the URL parser writes it. Pure, no Electron: test/links.js drives it.
 const MAX_URL = 2048
 const UNSHOWN = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/
 
@@ -19,7 +16,6 @@ function externalUrl(value) {
   return href.length <= MAX_URL ? href : null
 }
 
-// true once the system took it, false when refused or when the system couldn't (never a rejection)
 async function openExternalLink(value, open) {
   const href = externalUrl(value)
   if (!href) return false

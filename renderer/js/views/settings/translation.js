@@ -1,11 +1,3 @@
-// Settings → Notes & AI → Translation models: the Bergamot models captions and a
-// message's Translate run on, one for each way between a language and English, downloaded here on
-// a click and removed on a click (nmt-models.js, over the AI worker's nmt-status, nmt-load and
-// nmt-delete). Each row says whether its model is on this computer and the size QVAC's registry
-// gives it, read when the block shows ("Checking…" until then), never a guess; one the registry
-// doesn't have isn't listed. The model the messages' language needs is first. Above them, the
-// language captions are translated to and the one messages are.
-// Nothing downloads by itself from here.
 import * as settings from '../../settings.js'
 import * as ai from '../../ai.js'
 import * as nmt from '../../nmt-models.js'
@@ -17,7 +9,6 @@ import { languageName, modelRows, targetOf } from '../../translate-model.js'
 
 const FLASH_MS = 1800
 
-// `captions`: the "Translate captions to" picker ({ element, sync })
 export function translationPanel(captions) {
   const messages = messagesPicker()
   const list = el('div', 'ai-pairs')
@@ -35,8 +26,8 @@ export function translationPanel(captions) {
     list
   )
   element.classList.add('ai-trans')
-  let asked = false // the worker was asked about the rows' models since the block showed
-  let lost = false // …and didn't answer
+  let asked = false
+  let lost = false
   let flashed = null
   const offs = []
 
@@ -112,7 +103,6 @@ export function translationPanel(captions) {
     if (action) {
       action.classList.add('ai-pair__action')
       const verb = action.textContent
-      // the row's pair in the button's name, for whoever doesn't see the row
       action.setAttribute(
         'aria-label',
         verb === t('Download')
@@ -121,7 +111,6 @@ export function translationPanel(captions) {
             : t('Download the model from {language}', { language })
           : verb + ' · ' + title.firstChild.textContent
       )
-      // one download at a time: the others wait for it
       if (coming && !mine && status && !status.cached) action.disabled = true
     }
     const item = el('div', 'ai-pair')
@@ -156,7 +145,6 @@ export function translationPanel(captions) {
     paint()
   }
 
-  // 'translation:<model>' from a message's Open Settings: its row, flashed
   function flash(intent) {
     if (typeof intent !== 'string' || !intent.startsWith('translation:')) return
     flashed = intent.slice('translation:'.length)
@@ -199,7 +187,6 @@ export function translationPanel(captions) {
   }
 }
 
-// "Translate messages to": the app's language, or one of the captions' list (kept on this device)
 function messagesPicker() {
   const field = el('div', 'input input--lg av-select')
   const select = uiSelect({

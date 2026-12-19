@@ -1,36 +1,27 @@
-// What the board is: its own element (its template, the flag older apps set to lock it, whether dots
-// are on) and the room's lock of it, which every device enforces
 import { BOARD } from './boards.js'
 import { attempt, numberOf, textOf } from '../../../safe.js'
 import { t } from '../../../i18n.js'
 
-// onLock(locked) locks or unlocks the board for everyone
 export function createLock({ me, who, readOnly, live, change, settle, selection, flash, onLock }) {
-  let roomLock = null // the room's lock of the board, { by, at, may }, or null
+  let roomLock = null
 
   function meta() {
     return live(BOARD)
   }
 
-  // Locked: by the room's lock, or the board's own flag older apps set, which only honest apps
-  // respect and anyone takes off
   function boardLocked() {
     return !readOnly && (!!roomLock || !!meta()?.locked)
   }
 
-  // Locked by the room for someone this identity isn't: whoever locked it, the room's owner or
-  // an admin. Nothing of this device's goes on the board then
   function lockedOut() {
     return !readOnly && !!roomLock && !roomLock.may
   }
 
   function toggleLock() {
     const locking = !boardLocked()
-    // the room's lock, which every device enforces; an unlock only of a lock it has
     if (locking || roomLock) onLock(locking)
-    // as it will stand, until the room says so (setLock)
     roomLock = locking ? { by: me.key, at: Date.now(), may: true } : null
-    setMeta({ locked: locking }) // and the flag older apps respect
+    setMeta({ locked: locking })
     selection.clear()
     flash(
       locking
@@ -41,7 +32,6 @@ export function createLock({ me, who, readOnly, live, change, settle, selection,
     )
   }
 
-  // What the lock's row says under it: who may change and unlock a board that is locked
   function lockNote() {
     if (!roomLock) return t('Locked from an older version of Capy: anyone can unlock it')
     if (roomLock.by === me.key) {
@@ -65,7 +55,6 @@ export function createLock({ me, who, readOnly, live, change, settle, selection,
     return readOnly || boardLocked() || !!live(id)?.locked
   }
 
-  // The room's lock as the worker says it: null, or { by, at, may }; false when it didn't change
   function setLock(lock) {
     const next =
       lock && typeof lock === 'object' && typeof lock.by === 'string'

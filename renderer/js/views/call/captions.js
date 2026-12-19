@@ -1,10 +1,3 @@
-// Live captions over the call's stage. They come from the transcript: each person's own computer
-// turns what they said into text a sentence at a time, so a caption shows a moment after each
-// sentence, yours straight from your transcriber and the others' as their lines replicate. One line
-// per speaker, the newest at the bottom, fading when they stop. With "Translate captions to" set
-// (Settings → Notes & AI), the AI worker translates each line on this computer with QVAC, and the
-// line said shows on hover. A line is someone else's words: text only, cut short, and only a few
-// wait for a translation at once
 import * as settings from '../../settings.js'
 import * as ai from '../../ai.js'
 import { avatar } from '../../ui/avatar.js'
@@ -13,19 +6,18 @@ import { report, attempt, safely, each, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import { aiNotice } from '../../ui/ai-notice.js'
 
-const SPEAKERS = 3 // lines on screen at once, one per person
-const SHOW_FOR = 8000 // ms a line stays after its sentence
-const MAX_CHARS = 280 // of a line on screen: a longer one shows its end, the latest words
-const MAX_SAID = 1000 // of a line sent to be translated, as the AI worker takes
-const TRANSLATING = 4 // lines waiting for a translation at once; more show as said
+const SPEAKERS = 3
+const SHOW_FOR = 8000
+const MAX_CHARS = 280
+const MAX_SAID = 1000
+const TRANSLATING = 4
 const LANGS = new Set(ai.CAPTION_LANGUAGES.map((language) => language.id))
 
-// who(key): { name, tag, look, me }
 export function createCaptions({ who }) {
   const element = el('div', 'call-captions')
   element.setAttribute('aria-live', 'polite')
   element.setAttribute('aria-label', t('Captions'))
-  const lines = new Map() // identity key -> { id, key, text, said, at, timer }
+  const lines = new Map()
   let on = false
   let waiting = 0
 
@@ -36,9 +28,7 @@ export function createCaptions({ who }) {
     draw()
   }
 
-  // A finished sentence: { key, id, text, lang }; id tells one sentence of theirs from another
   function add(sentence) {
-    // (a sentence that isn't one, or whose drawing fails, is reported and the captions go on)
     attempt(() => put(sentence))
   }
 
@@ -62,7 +52,7 @@ export function createCaptions({ who }) {
   function translate(line, lang) {
     const to = settings.get('captionLanguage')
     if (!to || to === 'off' || waiting >= TRANSLATING) return
-    if (ai.strained()) return // shown as said while the call struggles
+    if (ai.strained()) return
     waiting++
     let sent = null
     try {
@@ -70,7 +60,7 @@ export function createCaptions({ who }) {
     } catch (err) {
       waiting--
       report(err)
-      return // shown as said
+      return
     }
     Promise.resolve(sent)
       .then(
@@ -81,7 +71,7 @@ export function createCaptions({ who }) {
           draw()
         })
       )
-      .catch(report) // shown as said
+      .catch(report)
       .finally(() => {
         waiting--
       })
@@ -115,7 +105,6 @@ export function createCaptions({ who }) {
     try {
       drawLines()
     } catch (err) {
-      // Captions are a convenience: when they can't be drawn the stage just has none
       report(err)
       element.replaceChildren()
     }
@@ -143,13 +132,11 @@ export function createCaptions({ who }) {
           row.dataset.caption = line.key
           const words = el('div', 'call-caption__words')
           const text = el('p', 'call-caption__text')
-          // the privacy screen hides the words and who said them
           text.append(
             el('b', 'call-caption__who', name),
             el('span', 'call-caption__speech', latest(line.text))
           )
           words.append(text)
-          // Translated: what was said shows on hover
           if (line.translated) {
             row.title = t('Said: {text}', { text: line.said })
             words.append(el('p', 'call-caption__said', latest(line.said)))
@@ -177,7 +164,6 @@ export function createCaptions({ who }) {
     element,
     setOn,
     add,
-    // A new call: no lines from the last one
     reset() {
       attempt(() => {
         clear()
@@ -187,7 +173,6 @@ export function createCaptions({ who }) {
   }
 }
 
-// A long line's end, from a word: the latest of what they said
 function latest(text) {
   if (text.length <= MAX_CHARS) return text
   const end = text.slice(-MAX_CHARS)

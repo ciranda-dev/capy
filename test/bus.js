@@ -3,20 +3,13 @@ const fs = require('fs')
 const path = require('path')
 const b4a = require('b4a')
 
-// renderer/js/bus.js: one listener that throws, or whose promise rejects, never keeps the next one
-// from the worker's message, nor reaches the IPC callback; its error goes to the window's error log
-// by reportError, once per kind (safe.js's report). The renderer's modules are ES modules, so they
-// are read and evaluated here (as test/language-switch.js does) with a stand-in bridge and window
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'bus.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8')
 const BODY = SOURCE.replace(/^import [^]*? from .*$/gm, '').replace(/^export /gm, '')
-// safe.js, the real one, with the test's window as its globalThis
 const SAFE = fs
   .readFileSync(path.join(__dirname, '..', 'renderer', 'js', 'safe.js'), 'utf8')
   .replace(/^export /gm, '')
 
-// TextDecoder for both runtimes (Bare has none built in): what bus.js uses of it
 class Decoder {
   decode(data) {
     return b4a.toString(data)

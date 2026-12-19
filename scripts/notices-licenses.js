@@ -1,6 +1,3 @@
-// The licenses Capy's notices allow, and how an SPDX expression is read against them
-
-// Licenses an npm package may have (any branch of an OR, every part of an AND)
 const ALLOWED = new Set([
   'Apache-2.0',
   'MIT',
@@ -15,16 +12,10 @@ const ALLOWED = new Set([
   'Python-2.0'
 ])
 
-// forbidden() lets a runtime library's GPL through under one of RUNTIME_EXCEPTIONS
-// Why: Ciranda must be able to license Capy under other terms (Capy Enterprise), which only works
-// while all AGPL code in it is Ciranda's own; the LGPL stays only in the libraries native.json
-// names, each in its own replaceable addon library with its source in every release, never
-// linked into Capy's own code (no font Capy ships is LGPL; its fonts are OFL-1.1, fixed.json)
 const FORBIDDEN = /^(GPL|AGPL|SSPL|BUSL|UNLICENSED|SEE LICENSE)/i
 
 const RUNTIME_EXCEPTIONS = new Set(['GCC-exception-3.1'])
 
-// 'MIT OR (Apache-2.0 AND Zlib)', and Cargo's 'MIT/Apache-2.0', as a tree
 function parse(expression) {
   const tokens = String(expression)
     .replace(/\//g, ' OR ')
@@ -70,7 +61,6 @@ function idsOf(node) {
   return (node.or || node.and).flatMap(idsOf)
 }
 
-// a typo in platforms or arches would leave the library out of every build
 function partProblem(part) {
   const known = { platforms: ['darwin', 'linux', 'win32'], arches: ['x64', 'arm64', 'ia32', 'arm'] }
   for (const [field, names] of Object.entries(known)) {

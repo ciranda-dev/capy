@@ -1,14 +1,8 @@
-// New identity: the first screen. Into Capy first, in two short steps (this one, then a name and a look), and the 24
-// words after it: Capy makes them when the name is in, keeps them sealed on this computer, and the sidebar asks to save
-// them once there is a room to keep (views/chat/nudges.js). Settings → Recovery words shows them, behind its Touch ID,
-// PIN or hold, and checks three.
 import { h, card, stepper, actions, primaryButton, secondaryButton, bullets, fit } from './dom.js'
 import { languagePicker } from './language.js'
 import { t, say as sayIn } from '../../i18n.js'
 import { hasLegal, openLegal } from '../../legal.js'
 
-// The first screen. Its language draws it again in another, in place, so every text on it takes the room of its
-// longest translation (fit()): the card, its buttons and Capy's bubble keep their size and place in every language
 export function welcome(ctx) {
   return {
     say: ctx.state.removed
@@ -16,12 +10,10 @@ export function welcome(ctx) {
           'Another of your devices removed this one, so I forgot your words here. Type them again to come back.'
         )
       : fit('Hi! I’m Capy. Two short steps and you’re in.'),
-    // The card, and under it the language: the one choice that restarts the app
     element: h(
       'div',
       { class: 'ob-first' },
       card({
-        // one dot per step of the two (the log has only the name)
         head: stepper(fit('Welcome · 2 short steps', null, { line: true }), {
           dots: ['now', '']
         }),
@@ -36,7 +28,6 @@ export function welcome(ctx) {
         ].filter(Boolean),
         actions: actions({
           extras: [
-            // how you sign in comes next (Link to my account, or Recovery)
             secondaryButton(fit('I already use Capy', null, { line: true }), () =>
               ctx.startSignIn()
             )
@@ -49,9 +40,6 @@ export function welcome(ctx) {
   }
 }
 
-// By continuing you agree to the Terms of Use and the Privacy Policy, both links to the website
-// (legal.js). The sentence takes the room of its longest translation too (fit(),
-// each link one box, as its button is)
 const AGREEMENT = 'By continuing you agree to the {terms} and the {privacy}.'
 const LEGAL = { terms: 'Terms of Use', privacy: 'Privacy Policy' }
 
@@ -70,7 +58,6 @@ function agreement() {
       label
     )
   })
-  // Another language's sentence, cut the same way: its text, and its links' labels
   const cut = (code) =>
     sayIn(code, AGREEMENT)
       .split(/\{(terms|privacy)\}/)

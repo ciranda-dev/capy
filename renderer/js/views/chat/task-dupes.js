@@ -1,5 +1,3 @@
-// Find duplicates: the embedding model on this computer proposes pairs of open tasks of one call
-// that may be the same, and a person keeps one of the two or says they aren't the same.
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
@@ -9,16 +7,13 @@ import { brokenItem } from '../../ui/broken.js'
 import * as ai from '../../ai.js'
 import { fromLink, plainMeta } from './task-meta.js'
 
-// { roomId, state: 'looking' | 'found' | 'none' | 'model' | 'error', pairs: [{ a, b }] (task ids),
-// error } while duplicates are looked for or offered
 export let dupes = null
-const notSame = new Set() // 'id|id': two tasks a person said are not the same, this session
+const notSame = new Set()
 
 export function forgetDupes() {
   dupes = null
 }
 
-// The open tasks of a call, the only ones compared: two of one call may be the same
 export function comparable(room) {
   const open = listOf(room?.tasks).filter(
     (task) =>
@@ -34,19 +29,15 @@ export function comparable(room) {
   return open.filter((task) => calls.get(task.callId) > 1)
 }
 
-// Asks the embedding model on this computer which of them may be the same; nothing changes until
-// a person keeps one of a pair
 export async function lookForDupes(room, draw) {
   if (!room || room.secure || dupes?.state === 'looking') return
   const roomId = room.id
-  const tasks = comparable(room).slice(0, 200) // as many titles as the AI worker takes at once
+  const tasks = comparable(room).slice(0, 200)
   if (tasks.length < 2) return
   dupes = { roomId, state: 'looking', pairs: [] }
   draw()
   let next
   try {
-    // what is on this computer: the last the AI worker said (it says again after a download),
-    // asked only the first time
     if (!ai.lastKnownStatus()) await ai.status()
     if (!ai.hasEmbedModel()) {
       next = { roomId, state: 'model', pairs: [] }
@@ -65,7 +56,7 @@ export async function lookForDupes(room, draw) {
       ? { roomId, state: 'model', pairs: [] }
       : { roomId, state: 'error', pairs: [], error: textOf(err?.message, 300) }
   }
-  if (dupes?.roomId !== roomId) return // another room since
+  if (dupes?.roomId !== roomId) return
   dupes = next
   draw()
 }
@@ -108,7 +99,6 @@ export function dupesView(room, draw) {
   if (dupes.state === 'error') {
     return line(t('Couldn’t look for duplicates: {error}', { error: t(dupes.error) }))
   }
-  // the pairs whose two tasks are both still open here
   const byId = new Map(listOf(room.tasks).map((task) => [task?.id, task]))
   dupes.pairs = dupes.pairs.filter(
     (pair) =>
@@ -177,8 +167,6 @@ function dupeCard(room, first, second, ai, draw) {
   )
 }
 
-// One of the two stays, with what only the other had (who it's for, when it's due); the other is
-// removed for everyone
 function keepOne(room, kept, dropped, draw) {
   const fields = {}
   if (!kept.owner && dropped.owner) fields.owner = dropped.owner

@@ -1,7 +1,3 @@
-/* Settings: About, Network, the confirm dialog and narrow windows */
-
-/* ---------- About ---------- */
-
 .about-logo {
   width: 72px;
   height: 72px;
@@ -87,8 +83,6 @@
   border-bottom-width: 2px;
   border-radius: 8px;
 }
-
-/* ---------- Network: a status card with a big globe in the state's colour, then cards ---------- */
 
 .set-panel.net-panel {
   max-width: 920px;
@@ -177,8 +171,6 @@
   height: 48px;
   stroke-width: 1.6;
 }
-
-/* (the state is a .chip in the state's tone: network.js) */
 
 .net-card {
   display: flex;
@@ -304,8 +296,6 @@
   stroke-width: 2;
 }
 
-/* ---------- The confirm dialog, shaped like Lario's modal ---------- */
-
 .set-modal {
   width: min(500px, calc(100vw - 48px));
   padding: 28px 28px 24px;
@@ -321,7 +311,6 @@
   backdrop-filter: blur(2px);
 }
 
-/* Close as an X in the corner, beside Escape and the backdrop */
 .set-modal__close {
   position: absolute;
   inset-block-start: 14px;
@@ -365,7 +354,6 @@
   margin-top: 18px;
 }
 
-/* A dialog's small footnote (what removing a device can't undo) */
 .set-modal__foot {
   margin: 16px 0 0;
   font-size: 12.5px;
@@ -373,12 +361,10 @@
   color: var(--text-4);
 }
 
-/* Devices: the Add-a-device panel's line keeps two lines in every state */
 .set-card__desc--2 {
   min-height: 3.1em;
 }
 
-/* The recovery words' Touch ID gate: its line keeps its height in every state */
 .words-gate__line {
   min-height: 1.5em;
   margin: 0;
@@ -402,8 +388,6 @@
     transform: translateY(6px);
   }
 }
-
-/* ---------- Narrow windows, down to the 720px minimum ---------- */
 
 @media (max-width: 1100px) {
   .set-side {

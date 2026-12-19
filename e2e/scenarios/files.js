@@ -1,8 +1,3 @@
-// Photos, videos and files: ana picks a PNG, a JPEG and a PDF with a caption; bruno sees the photos
-// inline (the preview first, then the full photo), opens the viewer, sees the PDF as a card and
-// saves it (the saved file is the original, byte for byte). Ana pastes an image and drops two
-// videos (WebM and MP4) on the room, and bruno plays them in place. Both restart and everything is
-// still there.
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -27,11 +22,8 @@ module.exports = {
       await pair.host(h, ROOM(h))
       await h.focus()
       await install(h)
-      await h.untilFile('b-watching', 240000) // bruno records each photo's src from the start
+      await h.untilFile('b-watching', 240000)
 
-      // Attach asks what: photos and videos (a picker for those alone), any file or a poll, then,
-      // after a line, Code block (the code-blocks scenario's). Picking opens the system's file
-      // dialog, so the files go straight to the any-file input below
       await h.click('Attach', { within: COMPOSER })
       await h.expect(
         (sel) => {
@@ -54,7 +46,6 @@ module.exports = {
       await h.key('.menu', 'Escape')
       await h.until(() => !document.querySelector('.menu'), 'the attach menu to close')
 
-      // Picked: two photos and a PDF, with a caption
       await h.pick([h.fixtures.file('png'), h.fixtures.file('jpeg'), h.fixtures.file('pdf')])
       await h.expect(
         () => document.querySelectorAll('.attach-tray__item').length === 3,
@@ -69,12 +60,11 @@ module.exports = {
       )
       h.signal('picked')
 
-      // Pasted: an image from the clipboard (it has no path, so it goes in pieces)
       const png = nativeImage.createFromPath(h.fixtures.file('png')).toPNG()
       await clipboard.write([
         new ClipboardItem({ 'image/png': new Blob([png], { type: 'image/png' }) })
       ])
-      await h.focus() // a paste goes to the front window
+      await h.focus()
       await h.js((sel) => document.querySelector(sel).focus(), INPUT)
       h.win.webContents.paste()
       await h.expect(
@@ -93,7 +83,6 @@ module.exports = {
         'the pasted image is in the room'
       )
 
-      // Dropped on the room: two videos, by their paths
       await pair.drop(h, '#pane-chat .chat-main', [h.fixtures.file('webm'), h.fixtures.file('mp4')])
       await h.expect(
         () => document.querySelectorAll('.attach-tray__item').length === 2,
@@ -114,7 +103,6 @@ module.exports = {
       await pair.guest(h, ROOM(h))
       await h.focus()
       await install(h)
-      // Every photo's src as it changes: the preview has to come before the photo
       await h.js(watchPhotos)
       h.signal('b-watching')
       await h.untilFile('picked', 240000)
@@ -168,7 +156,6 @@ module.exports = {
         { args: [CAPTION] }
       )
 
-      // The viewer: full size, and Esc closes it
       await h.js(
         (caption) => window.bubbleWith(caption).querySelector('.files-cell').click(),
         CAPTION
@@ -191,8 +178,6 @@ module.exports = {
         () => document.querySelector('.viewer__name')?.textContent === 'photo.jpg',
         'the viewer goes to the next photo'
       )
-      // Zoom: the wheel zooms, and the arrows then pan instead of changing photo; back at fit (0)
-      // they go to the other photo again
       h.win.show()
       h.win.focus()
       await h.focus()
@@ -208,7 +193,7 @@ module.exports = {
           type: 'mouseWheel',
           ...point,
           deltaX: 0,
-          deltaY: 120, // the page sees it as -120: up, zooming in
+          deltaY: 120,
           wheelTicksY: 1,
           hasPreciseScrollingDeltas: true
         })
@@ -236,8 +221,6 @@ module.exports = {
           !document.querySelector('.viewer').classList.contains('is-zoomed'),
         'at fit again, the arrow goes to the other photo, at fit'
       )
-      // The toolbar in the viewer's bar (real clicks): Actual size is the picture's own pixels
-      // (100%), + and − are the keys' step, and the level goes back to fit
       const view = () =>
         h.js(() => {
           const img = document.querySelector('.viewer__img')
@@ -258,7 +241,6 @@ module.exports = {
         return view()
       }
       let v = await view()
-      // (zoom out goes on under fit, so it is on at fit)
       h.check(!v.zoomed && !v.outOff, `at fit the toolbar shows ${v.level}, zoom out on`)
       await h.shot('viewer-toolbar')
       if (v.natural > v.fit + 1) {
@@ -301,14 +283,12 @@ module.exports = {
       )
       await h.expect(() => !document.querySelector('.viewer'), 'Esc closes the viewer')
 
-      // Save the PDF: the saved file is ana's, byte for byte
       const saved = await save(h, CAPTION, 'notes.pdf')
       h.check(
         sha256(fs.readFileSync(saved)) === sha256(fs.readFileSync(h.fixtures.file('pdf'))),
         'the saved PDF is the original (sha256)'
       )
 
-      // The pasted image and the dropped videos
       await h.untilFile('all-sent', 240000)
       await h.expect(
         () =>
@@ -381,7 +361,6 @@ async function stillThere(h) {
   )
 }
 
-// Plays a video of the room in place and waits until it's playing
 async function playVideo(h, name) {
   await h.js(
     (file) =>
@@ -398,7 +377,6 @@ async function playVideo(h, name) {
     `${name} plays in place`,
     60000
   )
-  // The one just clicked: every playing video has a picture and no error
   await h.expect(
     () =>
       [...document.querySelectorAll('#pane-chat .files-cell--playing video')].every(
@@ -409,8 +387,6 @@ async function playVideo(h, name) {
   )
 }
 
-// Saves a file of the message with `caption` through its card's Save, as the window's download
-// (the system's save dialog, skipped here: the harness gives the path). Resolves with its path
 async function save(h, caption, name) {
   const dir = path.join(h.work, 'saved-' + h.role)
   fs.mkdirSync(dir, { recursive: true })
@@ -445,7 +421,6 @@ function sha256(data) {
   return crypto.createHash('sha256').update(data).digest('hex')
 }
 
-// In the page: records every photo's src as it changes, by file name
 function watchPhotos() {
   window.__photoSrcs = {}
   const note = (img) => {
@@ -473,19 +448,16 @@ function watchPhotos() {
   return true
 }
 
-// The page helpers below, as window.bubbleWith and window.sentBubble
 function install(h) {
   return h.js(`window.bubbleWith = ${bubbleWithInPage}; window.sentBubble = ${sentBubble}; true`)
 }
 
-// In the page: the bubble whose caption is `caption`
 function bubbleWithInPage(caption) {
   return [...document.querySelectorAll('#pane-chat .bubble--files[data-id]')].find(
     (el) => el.querySelector('.bubble__text')?.textContent.trim() === caption
   )
 }
 
-// In the page: my bubble with `caption`, once it's in the room with `count` files
 function sentBubble(caption, count) {
   const bubble = [...document.querySelectorAll('#pane-chat .bubble--files[data-id]')].find(
     (el) => el.querySelector('.bubble__text')?.textContent.trim() === caption

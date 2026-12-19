@@ -1,8 +1,3 @@
-// Renaming a room, with the test release's stylesheet on (simple: true), as people get it. Ana owns
-// the room and Bruno joined. Bruno, a plain member, finds no Rename room in the room's menu. Ana's
-// has it: its dialog starts with the room's name, Save waits for a new one (not an empty one, nor
-// the same), Esc cancels, and Enter saves. Her sidebar and header say the new name, and so do
-// Bruno's, with a line in the history saying Ana renamed the room to it
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Rename ${h.tag}`
@@ -19,7 +14,6 @@ module.exports = {
       await pair.host(h, ROOM(h))
       await h.untilFile('b-checked', 240000)
 
-      // Esc cancels: the name stays
       await openRename(h, ROOM(h))
       await h.expect(
         (name) => document.querySelector('#rename-name')?.value === name,
@@ -37,7 +31,6 @@ module.exports = {
         'and the room keeps its name'
       )
 
-      // Enter saves
       await openRename(h, ROOM(h))
       await h.type('#rename-name', NEW(h))
       h.check(!(await saveDisabled(h)), 'Save goes once the name is a new one')
@@ -54,7 +47,6 @@ module.exports = {
 
     async b(h) {
       await pair.guest(h, ROOM(h))
-      // a plain member's menu has no Rename room (once the members list says who's who)
       await h.waitMessage(
         'members',
         (m) => m.members.some((member) => member.me) && m.members.some((x) => x.owner),
@@ -89,7 +81,6 @@ module.exports = {
   }
 }
 
-// The room's right-click menu in the sidebar
 async function openRoomMenu(h, name) {
   await h.until(
     (want) => {
@@ -112,12 +103,10 @@ async function openRoomMenu(h, name) {
   )
 }
 
-// The room's menu, then its Rename room (once the members list says she owns it)
 async function openRename(h, name) {
   await h.until(() => !document.querySelector('.modal-dialog'), 'no dialog open')
   await h.until(
     (want) => {
-      // (a menu without it yet, before the members list came, goes as the next one opens)
       const row = [...document.querySelectorAll('#sidebar button.room-row')].find(
         (el) => el.querySelector('.room-row__name')?.textContent.trim() === want
       )
@@ -147,7 +136,6 @@ function saveDisabled(h) {
   return h.js(() => document.querySelector('.modal-dialog button[type=submit]')?.disabled === true)
 }
 
-// The new name in the sidebar and the header, and the history's line saying who renamed it
 async function seesNewName(h, by) {
   await h.expect(
     (name) =>

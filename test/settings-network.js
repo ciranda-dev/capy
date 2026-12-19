@@ -1,7 +1,3 @@
-// Settings → Network's Copy all: one button, with its word, that puts the whole tab on the
-// clipboard as plain text (the status, the NAT, the port, the address and the keys, unmasked, for a
-// report) and says Copied. Nothing is copied before the click, and the rows stay masked on screen.
-// The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -13,7 +9,7 @@ test(
   'should copy the whole network tab with Copy all, on its click only',
   { skip: isBare },
   async (t) => {
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never in Bare
+    const { boot } = require('./helpers/boot-app.js')
     const quiet = console.log
     console.log = (...args) => {
       if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)

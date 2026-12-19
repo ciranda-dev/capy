@@ -1,5 +1,3 @@
-// New room, the way chat apps do it: the sidebar's + opens a small menu (Create a room / Join a room), and each opens a compact dialog. A join can take a while (a member's Capy lets you in by itself, once one is online), so it goes on in the background: the sidebar shows a "Joining…" row (where the room will land) until the room comes or the invite fails, and the dialog tucks itself into that row after a few seconds of waiting, or when you pick Wait in the background (Close and Esc put it away too). How it ends then depends on you: if you haven't used the app since, it ends as the dialog would have (the room opens, or the dialog comes back saying why it didn't); if you have, a line at the bottom says so and the room's row lights up, so nothing pulls you out of what you're doing.
-// An invite of a room you're in opens that room, saying so. The "Joining…" row's menu (a right-click, or the keyboard's menu key) calls the join off, which leaves nothing behind; one nobody let in for 10 minutes says so on its row, and can still be called off.
 import * as bus from '../../bus.js'
 import * as router from '../../router.js'
 import { icon } from '../../ui/icons.js'
@@ -16,22 +14,21 @@ import { checkInvite } from '../../invite.js'
 import { TEXT } from '../../limits.js'
 import { limitField, maxLengthOf } from '../../ui/limit.js'
 
-const TUCK_AFTER = 10 * 1000 // ms a join waits with its dialog up before it goes to the background
-const TUCK_MS = 240 // the dialog flying into its row
-const OUTCOME_MS = 8000 // how long the line that says a join in the background failed stays
-const STILL_AFTER = 10 * 60 * 1000 // ms a join waits before its row says it still does
+const TUCK_AFTER = 10 * 1000
+const TUCK_MS = 240
+const OUTCOME_MS = 8000
+const STILL_AFTER = 10 * 60 * 1000
 
 let openRoom = null
 let refresh = null
 let flash = () => {}
-let createDialog = null // { modal, fail(message) } while a create dialog is up
-let joinDialog = null // { modal, showForm(invite, error), showWaiting() } while a join dialog is up
+let createDialog = null
+let joinDialog = null
 let tuckTimer = null
-let stopWatching = null // while a join waits in the background: stops noticing you use the app
+let stopWatching = null
 let stillTimer = null
-const joinedWith = new Map() // invite -> the room a join with it ended in
+const joinedWith = new Map()
 
-// callbacks: { openRoom(room), refresh(), flash(key) }. refresh redraws the sidebar and the empty state; flash lights a row of it ('pending' or a room id)
 export function mountNewRoom(callbacks) {
   openRoom = callbacks.openRoom
   refresh = callbacks.refresh
@@ -63,7 +60,6 @@ export function openNewRoomMenu(anchor) {
         run: () => openJoin()
       }
     ],
-    // In the rail the + sits on the start edge: open beside it, not over the rooms
     anchor.closest('.rail')
       ? {
           rich: true,
@@ -76,11 +72,9 @@ export function openNewRoomMenu(anchor) {
   )
 }
 
-// How many people a secure room holds at most (16, workers/lib/secure.js), and at most for an older app
 const SECURE_MOST = 16
 const SECURE_OLDER = 8
 
-// a secure room: how many people it holds, and when it's erased
 export function openCreate({ secure = false } = {}) {
   const preview = h('span', { class: 'create__preview', 'aria-hidden': 'true' })
   const input = h('input', {
@@ -92,7 +86,6 @@ export function openCreate({ secure = false } = {}) {
     autofocus: true
   })
   const error = h('p', { class: 'input-hint is-invalid modal__error', role: 'alert' })
-  // a room's name is 64 at most, as every device's apply takes it: said near it and past it
   const limitLine = h('span', {})
   const held = limitField(input, TEXT.roomName, limitLine)
   const cancel = h('button', { type: 'button', class: 'btn btn--quiet' }, t('Cancel'))
@@ -101,7 +94,6 @@ export function openCreate({ secure = false } = {}) {
     { type: 'submit', class: 'btn btn--primary', disabled: true },
     t('Create room')
   )
-  // A secure room's choice: how many people, 2 by default (only you and one other), 16 at most. It is always erased for everyone when its call ends, and in any case after a day (the worker's default); until then it stays on its members' devices, restarts included
   const capacity = uiSelect({
     id: 'create-capacity',
     label: t('Maximum people'),
@@ -112,7 +104,6 @@ export function openCreate({ secure = false } = {}) {
     })),
     value: '2'
   })
-  // more than 8 only with a Capy that holds it, on every member's computer (the worker's secure.js mayJoin); the line keeps its place whatever is picked, shown only past 8
   const older = h(
     'p',
     { class: 'input-hint create__older' },
@@ -133,8 +124,6 @@ export function openCreate({ secure = false } = {}) {
         h(
           'p',
           { class: 'input-hint' },
-          // each device erases it on its own: as it hears the call ended, or when it opens again
-          // once its day is up; and the system is asked, not made, to keep it out of captures
           t('Each device in it erases it as soon as it hears that its call ended.') +
             ' ' +
             t(
@@ -219,7 +208,6 @@ export function openCreate({ secure = false } = {}) {
   modal.open(form)
 }
 
-// prefill: an invite to put in the field; failure: why it didn't work, when it comes back
 export function openJoin(prefill = '', failure = '') {
   const modal = new Modal({
     label: t('Join a room'),
@@ -228,7 +216,6 @@ export function openJoin(prefill = '', failure = '') {
       if (joinDialog?.modal === modal) joinDialog = null
       if (!chat.joining) return
       toBackground()
-      // The focus goes back where it was; if that's gone, to the row the join is now
       if (!document.activeElement || document.activeElement === document.body) {
         pendingRow()?.focus({ preventScroll: true })
       }
@@ -242,7 +229,6 @@ export function openJoin(prefill = '', failure = '') {
       id: 'join-invite',
       type: 'text',
       placeholder: t('Paste the invite here'),
-      // what the field reads an invite out of (invite.js); longer is no invite, as it says
       maxlength: String(maxLengthOf(TEXT.join)),
       autocomplete: 'off',
       spellcheck: 'false',
@@ -269,7 +255,6 @@ export function openJoin(prefill = '', failure = '') {
       modalActions(cancel, join)
     )
 
-    // The invite as typed, or in a pasted capy:// link (renderer/js/invite.js)
     const check = (strict = false) => {
       const { invite, state, count, total } = checkInvite(input.value)
       join.disabled = !invite
@@ -344,14 +329,13 @@ export function openJoin(prefill = '', failure = '') {
         modalActions(close, background)
       )
     )
-    // Nobody let you in yet: the dialog gets out of the way by itself
     untuck(modal)
     tuckTimer = setTimeout(() => tuck(modal), TUCK_AFTER)
   }
 
   joinDialog = { modal, showForm, showWaiting }
   modal.open()
-  stopWatching?.() // the join, if one waits, is in front again
+  stopWatching?.()
   if (chat.joining) showWaiting()
   else showForm(prefill, failure)
 }
@@ -359,14 +343,11 @@ export function openJoin(prefill = '', failure = '') {
 function startJoin(invite) {
   chat.joining = { invite, since: Date.now() }
   bus.send('join-room', { invite })
-  // Its row says when it has waited long (stillWaiting): drawn again then
   clearTimeout(stillTimer)
   stillTimer = setTimeout(() => refresh(), STILL_AFTER)
   refresh()
 }
 
-// An invite card's Join (invitecard.js): the dialog's join, in the background from the start.
-// While another join waits, its dialog shows instead
 export function joinFromCard(invite) {
   if (chat.joining) return openJoin()
   startJoin(invite)
@@ -377,7 +358,7 @@ export function roomJoinedWith(invite) {
   return joinedWith.get(invite)
 }
 
-// a capy:// link the system opened Capy with: the Join dialog with its invite in the field, for the person to press Join (a link never joins by itself); one that holds no invite says so there. A join that already waits shows its dialog, as Join a room does then
+// a capy:// link only fills the Join dialog; it never joins by itself
 export function openInviteLink(link) {
   const { invite } = checkInvite(link)
   const prefill = invite || String(link).slice(0, 300)
@@ -387,14 +368,12 @@ export function openInviteLink(link) {
   else openJoin(prefill, failure)
 }
 
-// The visible "Joining…" row: the room list's, or the rail's when the sidebar is collapsed
 function pendingRow() {
   return [...document.querySelectorAll('#sidebar [data-pending]')].find(
     (element) => element.offsetParent !== null
   )
 }
 
-// The waiting dialog flies into its row in the room list, which lights up
 function tuck(modal) {
   clearTimeout(tuckTimer)
   if (!modal.isOpen || !chat.joining) return
@@ -414,13 +393,11 @@ function tuck(modal) {
   tuckTimer = setTimeout(done, TUCK_MS)
 }
 
-// The dialog stays (it shows something new): no tuck on its way
 function untuck(modal) {
   clearTimeout(tuckTimer)
   modal.overlay.classList.remove('modal-overlay--tucking')
 }
 
-// The join waits in the background: from now on, does the person use the app?
 function toBackground() {
   stopWatching?.()
   const joining = chat.joining
@@ -440,8 +417,6 @@ function toBackground() {
   stopWatching = stop
 }
 
-// Nothing happened since the join went to the background: same room, same screen, no click,
-// key or scroll. It can end as the dialog would have
 function untouched(joining) {
   return !joining.touched && joining.from === chat.current && router.currentView() === 'main'
 }
@@ -454,7 +429,6 @@ function endJoin() {
   return joining
 }
 
-// the join is called off, from its row's menu: the worker stops its pairing and purges what it opened, so nothing of it is left, and the row goes
 export function cancelJoin() {
   const joining = endJoin()
   if (!joining) return
@@ -463,12 +437,10 @@ export function cancelJoin() {
   refresh()
 }
 
-// The join has waited 10 minutes and nobody let it in yet
 export function stillWaiting() {
   return chat.joining !== null && Date.now() - chat.joining.since >= STILL_AFTER
 }
 
-// the invite was of a room you're in (the worker says so instead of joining it again): that room opens, as a join that landed would, and says you're in it already. When the room had refused this device and has let it back in (`rejoined`), it says you're back instead
 export function alreadyIn(room, rejoined = false) {
   const joining = endJoin()
   if (joining) joinedWith.set(joining.invite, room.id)
@@ -486,8 +458,6 @@ export function alreadyIn(room, rejoined = false) {
   toast(notice, { action: { label: t('Open'), run: () => openRoom(room) } })
 }
 
-// The worker's 'rooms' list grew: a pending create or join has landed. Returns true when
-// it opened the room.
 export function roomsAdded(added) {
   if (added.length === 0) return false
   const room = added[added.length - 1]
@@ -505,7 +475,7 @@ export function roomsAdded(added) {
       joinDialog.modal.close()
       openRoom(room)
     } else if (untouched(joining) || (router.currentView() === 'main' && !chat.current)) {
-      openRoom(room) // nothing to pull you out of
+      openRoom(room)
     } else {
       flash(room.id)
       toast(t("You're in {room}", { room: room.name }), {
@@ -517,10 +487,8 @@ export function roomsAdded(added) {
   return false
 }
 
-// What a secure room says when it won't let you in, as the worker words it
 const REFUSALS = ['This room is full', 'This invite has expired', 'The room refused this invite']
 
-// The worker refused a create or a join
 export function failed(request, reason = '') {
   if (request === 'add-room' && chat.creating) {
     chat.creating = false
@@ -541,7 +509,6 @@ export function failed(request, reason = '') {
   }
 }
 
-// The sidebar's pending row while a join waits. Once it has waited long it says so, in the same one line (it cuts off, it never wraps) and the same mark (a clock where the spinner was), so the row keeps its size
 export function pendingJoinRow() {
   if (!chat.joining) return null
   const still = stillWaiting()
@@ -574,7 +541,6 @@ export function pendingJoinRow() {
   return h('li', {}, row)
 }
 
-// The empty state's two buttons, also used by the welcome in the pane
 export function emptyActions() {
   const create = h(
     'button',

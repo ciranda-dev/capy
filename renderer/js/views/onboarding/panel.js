@@ -1,8 +1,3 @@
-// The left panel: Capy, what Capy says, and the quest log. Each quest is a status row, as in Lario's onboarding: a
-// title, a detail line and a pill: Done, Now or Skipped. A quest only counts as done when it really is; skipping one
-// leaves it Skipped. The count and the quests take the room of their longest translation (fit()), so the first
-// screen's language moves nothing here; what Capy says is a text, or such a fitted one. A new identity's log is headed
-// Now and holds its one step, with no count; Link and Recovery keep Quests and the count.
 import { h, svg, pill, fit } from './dom.js'
 import { capyArt, CHECK } from './art.js'
 import { t, liveWords } from '../../i18n.js'
@@ -35,9 +30,6 @@ export function createPanel() {
 
   let lastSaid = ''
 
-  // quests: [{ title, detail }], each the English of its text (a key, as for t()); states:
-  // 'todo' | 'now' | 'done' | 'skipped', one per quest; text: a string or a fitted one; now: the
-  // log of a new identity (headed Now, no count)
   function update({ quests, states, text, now = false }) {
     const done = states.filter((state) => state === 'done').length
     heading.textContent = now ? t('Now') : t('Quests')
@@ -72,12 +64,11 @@ export function createPanel() {
       if (typeof text === 'string') say.textContent = text
       else say.replaceChildren(text)
       say.classList.remove('ob__say--new')
-      void say.offsetWidth // restart the pop-in
+      void say.offsetWidth
       say.classList.add('ob__say--new')
     }
   }
 
-  // Capy hops when you get something right and tilts its head when you don't
   function react(mood) {
     capy.classList.remove('ob-capy--happy', 'ob-capy--oops')
     void capy.offsetWidth

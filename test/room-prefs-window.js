@@ -1,6 +1,3 @@
-// the window keeps pinned, muted and read as the account says, its settings the cache it paints
-// from; what it kept before goes to the account once. The whole renderer, booted on the fake DOM
-// (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -10,7 +7,7 @@ const R2 = '2'.repeat(32)
 const R3 = '3'.repeat(32)
 
 test('should follow the account’s pins, mutes and reads', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -22,11 +19,9 @@ test('should follow the account’s pins, mutes and reads', { skip: isBare }, as
   })
   const settings = await app.load('js/settings.js')
   const state = await app.load('js/views/chat/state.js')
-  // What this window kept in its older settings, on this device: a secure room among them
   settings.set('pinnedRooms', [R3, R2])
   settings.set('mutedRooms', [R3])
   settings.set('lastRead', { [R1]: '0017-b' })
-  // What the window sent the worker of a type (its legacy plain strings aside)
   const sent = (type) =>
     app.ipc.sent
       .filter(({ data }) => typeof data === 'string' && data.startsWith('{'))
@@ -79,7 +74,6 @@ test('should follow the account’s pins, mutes and reads', { skip: isBare }, as
   await app.settle(20)
   t.is(sent('migrate-room-prefs').length, 2, 'never again for this identity')
 
-  // The account's word: R1 pinned and read on another device, R2 unpinned and muted there
   app.frame(
     rooms(
       { pinned: true, pinnedAt: 50, muted: false, read: '0017-c' },
@@ -93,7 +87,6 @@ test('should follow the account’s pins, mutes and reads', { skip: isBare }, as
   const one = state.rooms.get(R1)
   t.is(state.isPinnedRoom(one), true)
 
-  // Pinned here: it stays while the list doesn't say it yet, then the list's order
   const two = state.rooms.get(R2)
   state.setPinnedRoom(two, true)
   state.setMuted(two, false)

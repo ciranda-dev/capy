@@ -2,9 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/views/call/pages.js: a big call's stage in pages, and who talks onto the page you
-// look at. An ES module with no imports, read and evaluated here as test/adapt.js does
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'pages.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const names = [...SOURCE.matchAll(/^(?:function|const) (\w+)/gm)].map((m) => m[1])
@@ -58,7 +55,6 @@ test('arrange: someone off the page who talks a moment takes the quietest place 
   const at = (now, speaking = []) =>
     p.arrange({ ids: all, fixed: [], size: 4, speaking: new Set(speaking), now })
   t.alike(at(0).ids, all.slice(0, 4))
-  // 2 talks on the page; 10, off it, starts to talk
   t.alike(at(100, ['person:2', 'person:10']).ids, all.slice(0, 4), 'not at once')
   t.absent(p.due(new Set(['person:10']), 100 + SWAP_AFTER - 1), 'not before SWAP_AFTER')
   t.ok(p.due(new Set(['person:10']), 100 + SWAP_AFTER), 'then the stage is drawn again')
@@ -69,7 +65,6 @@ test('arrange: someone off the page who talks a moment takes the quietest place 
     'into the place of the one never heard, never someone talking'
   )
   t.alike(at(5000).ids, swapped.ids, 'and stays there')
-  // 3 talked, then 4 is the one quiet the longest: 11 takes 4's place
   at(6000, ['person:3'])
   at(7000, ['person:11'])
   t.ok(p.due(new Set(['person:11']), 7000 + SWAP_AFTER))
@@ -83,7 +78,6 @@ test('arrange: someone off the page who talks a moment takes the quietest place 
   t.absent(p.due(new Set(['person:gone']), 99999), 'someone not in the call is nobody')
   at(10000, ['person:12'])
   t.absent(p.due(new Set(), 10000 + SWAP_AFTER), 'a talk that stopped is no swap')
-  // everyone on the page talking: nobody gives way
   const busy = createPages()
   const four = ids(5)
   const talk = new Set(four)

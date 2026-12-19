@@ -3,10 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const { FakeElement, FakeText } = require('./helpers/fake-dom')
 
-// 16y: a copy of messages gives their words, not the page's layout (renderer/js/views/chat/
-// copytext.js, an ES module with no imports, read and evaluated here as test/follow-plan.js
-// does). A message's bubble is drawn as the room draws it: the name and time around it, the
-// words in .bubble__text, a code block with its head row
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'chat', 'copytext.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 // eslint-disable-next-line no-new-func
@@ -21,7 +17,6 @@ function el(tag, className, ...children) {
   return element
 }
 
-// The text nodes under a node, in document order
 function texts(node, out = []) {
   for (const child of node.childNodes) {
     if (child.nodeType === 3) out.push(child)
@@ -40,7 +35,6 @@ function commonAncestor(a, b) {
   return null
 }
 
-// A selection from (startNode, startOffset) to (endNode, endOffset), both text nodes, under root
 function selection(root, startNode, startOffset, endNode, endOffset) {
   const all = texts(root)
   const from = all.indexOf(startNode)
@@ -61,7 +55,6 @@ function selection(root, startNode, startOffset, endNode, endOffset) {
   return { rangeCount: 1, isCollapsed: false, getRangeAt: () => range }
 }
 
-// Two messages as the room lays them out: a group with a name, bubbles, and a meta row
 function room() {
   const first = el('span', 'bubble__text', 'what it the good ?')
   const code = el('code', '', 'if (x) {\n\treturn  1\n}')
@@ -92,7 +85,7 @@ function room() {
 
 test('should copy one message as its words, without the layout around it', (t) => {
   const { list, first } = room()
-  const name = texts(list)[0] // "Ana"
+  const name = texts(list)[0]
   const time = texts(list).find((node) => node.data === '10:42')
   t.is(
     copy.selectedText(selection(list, name, 0, time, 5)),

@@ -1,19 +1,7 @@
-// A strict snap's plugs for the microphone, the camera and the keychain. The Snap Store
-// auto-connects the first two since 2026-11-05, and not the keychain's, which gives a snap every
-// secret in the user's keyring: that one stays a manual connection (renderer/js/media/snap.js).
-// A person can still turn the microphone or the camera off, so it asks here which are connected,
-// each time.
-//
-// snapctl is in every snap, and `is-connected` is one of the commands it runs for a user that
-// isn't root (snapd's ctlcmd nonRootAllowed); `--list` prints the connected ones. A snapd without
-// --list is asked about each plug: exit 0 when connected, 1 when not. Anything else, and Capy
-// can't tell. Nothing here needs Electron, so Node tests it with a fake execFile.
 const PLUGS = ['audio-record', 'camera', 'password-manager-service']
-// snapd's instance names: lowercase letters, digits and single hyphens, and an optional _key
 const NAME = /^[a-z0-9](?:-?[a-z0-9])+(?:_[a-z0-9]{1,10})?$/
-const TIMEOUT = 3000 // ms snapctl has to answer
+const TIMEOUT = 3000
 
-// What snapctl said: { code, stdout, stderr }, code -1 when it couldn't run or didn't finish
 function ask(run, args) {
   return new Promise((resolve) => {
     try {
@@ -27,7 +15,6 @@ function ask(run, args) {
   })
 }
 
-// Which of PLUGS are connected, or null when snapctl couldn't say
 async function connectedPlugs(run) {
   const list = await ask(run, ['is-connected', '--list'])
   if (list.code === 0) {
@@ -43,8 +30,6 @@ async function connectedPlugs(run) {
   return connected
 }
 
-// null outside a snap; in one, { name, connected }: the snap's instance name (what
-// `snap connect <name>:camera` takes) and its connected plugs among PLUGS (null: unknown)
 async function access({
   platform = process.platform,
   packaged = false,

@@ -1,12 +1,3 @@
-// Reports: what the people of an open room reported, to its owner and admins, so whoever runs the room acts on it
-// here too. Opened from the Room menu, only for the owner and the admins (whose devices alone open a report:
-// capy-worker's reports.js seals each to theirs), and never in a secure room. A Members panel (.members) with a
-// card a report: who reported whom and why, when, the member list's pill when the room muted or removed them
-// since, the reporter's note whole, and the message as a quote while the room has it (Show in the room, Delete for
-// everyone). The card's foot has Dismiss (it lets the report go on this computer only) and what this computer may
-// still do about the person, as the members list says it (`runs`): Mute (which deletes all they wrote in the room,
-// so it asks first) and Remove from room. The worker checks each again. Nothing says "No reports." before the
-// worker answered: "Reading the reports…", and after LATE with no answer a way to ask again.
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { h, iconButton, personAvatar } from './dom.js'
@@ -20,25 +11,24 @@ import { each, listOf, report, safely, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import { TEXT } from '../../limits.js'
 
-const LATE = 20000 // ms to wait for the worker's answer before saying so
-const LONG_LINES = 6 // a message longer than this many lines, or LONG_CHARS, shows folded
+const LATE = 20000
+const LONG_LINES = 6
 const LONG_CHARS = 320
-const SAID = 3000 // ms the screen reader's line keeps what a dismiss did
+const SAID = 3000
 
-const found = new Map() // room id -> the reports the worker sent for it
-const asked = new Set() // rooms whose reports were asked for once this session (primeReports)
-const unfolded = new Set() // reports whose long message shows whole
-const pending = new Map() // report id -> what was asked of it and isn't answered yet ('dismiss'…)
+const found = new Map()
+const asked = new Set()
+const unfolded = new Set()
+const pending = new Map()
 let ui = null
 let room = null
 let onCount = () => {}
 let onClose = () => {}
 let onJump = () => {}
-let waiting = null // the timer of the answer being waited for
-let late = null // the id of the room whose answer never came
+let waiting = null
+let late = null
 let saidTimer = null
 
-// Only what has a report's shape, as the worker sends it
 function reportsIn(list) {
   return listOf(list).filter(
     (item) =>
@@ -54,13 +44,10 @@ function reportsIn(list) {
   )
 }
 
-// How many reports a room has for you here (the Room menu says it)
 export function reportCount(roomId) {
   return (found.get(roomId) || []).length
 }
 
-// close(): the panel goes; changed(roomId): a room's reports changed (the header's count);
-// jumpTo(id): a message shown in the room
 export function mountReports(element, { close, changed = () => {}, jumpTo = () => {} }) {
   onCount = changed
   onClose = close
@@ -98,7 +85,6 @@ export function mountReports(element, { close, changed = () => {}, jumpTo = () =
       const reports = reportsIn(message.reports)
       found.set(roomId, reports)
       if (late === roomId) late = null
-      // a dismiss this computer asked for that the list no longer has: said to a screen reader
       const gone = before.some(
         (item) => pending.get(item.id) === 'dismiss' && !reports.some((one) => one.id === item.id)
       )
@@ -108,7 +94,6 @@ export function mountReports(element, { close, changed = () => {}, jumpTo = () =
       if (room?.id === roomId) draw()
     })
   )
-  // what the room did to someone (muted, removed) shows in their members frame first
   bus.on(
     'members',
     safely((message) => {
@@ -120,7 +105,6 @@ export function mountReports(element, { close, changed = () => {}, jumpTo = () =
       if (changed) draw()
     })
   )
-  // what the worker refused: the card is as it was (chat.js says why)
   bus.on(
     'error',
     safely((message) => {
@@ -139,7 +123,6 @@ export function mountReports(element, { close, changed = () => {}, jumpTo = () =
   ui = { element, count, list, said, close: closeButton }
 }
 
-// The panel is on screen for a room: ask the worker for its reports
 export function showReports(next) {
   room = next
   ask()
@@ -147,8 +130,6 @@ export function showReports(next) {
   ui?.close.focus()
 }
 
-// A room you run, on screen: its reports are asked for once, so the Room menu's count is real
-// before the panel opens (the worker sends them again whenever they change)
 export function primeReports(next) {
   if (!next || next.secure || next.syncing || next.refused || !runsRoom(next)) return
   if (found.has(next.id) || asked.has(next.id)) return
@@ -166,7 +147,6 @@ export function forgetReports(roomId) {
   asked.delete(roomId)
 }
 
-// A log out leaves nothing of the old identity's reports
 export function resetReports() {
   found.clear()
   asked.clear()
@@ -180,8 +160,6 @@ function ask() {
   late = null
   asked.add(room.id)
   bus.send('get-reports', { roomId: room.id })
-  // a worker that never answers leaves "Reading the reports…" for ever: say so, with a way to
-  // ask again
   const roomId = room.id
   clearTimeout(waiting)
   if (found.has(roomId)) return
@@ -204,10 +182,8 @@ function say(text) {
   }, SAID)
 }
 
-// A throw outside the rows keeps what the panel had (a line when it had none)
 function draw() {
   if (!ui || !room || ui.element.hidden) return
-  // the panel is for whoever runs an open room: it closes by itself once you don't
   if (room.secure || !runsRoom(room)) {
     onClose()
     return
@@ -259,7 +235,6 @@ function drawList() {
   )
 }
 
-// Where the focus was in the list before a redraw: which card, which of its controls, its place
 function focusState() {
   const active = document.activeElement
   if (!active || !ui.list.contains(active)) return null
@@ -271,8 +246,6 @@ function focusState() {
   }
 }
 
-// …and where it goes after: the same control of the same card, else that card's Dismiss, else the
-// Dismiss of the card now in its place (or the last one), else Close
 function restoreFocus(state) {
   if (!state || ui.element.contains(document.activeElement)) return
   const usable = (node) => (node && !node.disabled ? node : null)
@@ -297,7 +270,6 @@ function card(item) {
   const from = textOf(item.from.name, TEXT.contactName.max) || t('Unnamed')
   const banned = !!(item.target.banned || member?.banned)
   const muted = !banned && !!(item.target.muted || member?.muted)
-  // whether this computer may mute or remove them, as the worker's members list says it
   const runs = !!member?.runs
   const asked = pending.get(item.id) || null
   const person = { key: item.target.key, name: item.target.name || t('Unnamed'), tag: '' }
@@ -380,7 +352,6 @@ function card(item) {
       )
     )
   }
-  // what was asked and isn't answered yet: the asked one busy, the rest of the card still
   if (asked === 'dismiss') {
     dismiss.classList.add('is-busy')
     for (const button of foot.slice(1)) button.disabled = true
@@ -394,8 +365,6 @@ function card(item) {
   )
 }
 
-// The reported message, as a quote: its words while this computer has them (six lines until Show
-// all), or what became of it; and what belongs to it while it's there
 function messageOf(item, asked) {
   const message = item.message
   const raw = message.deleted ? '' : textOf(message.text, TEXT.message.max)
@@ -437,8 +406,6 @@ function messageOf(item, asked) {
       )
       parts.push(fold)
     }
-    // A report keeps the text as it was sent (the reporter's device sealed it, and this one
-    // checked it against its author's own box); an edit after it is said, never hidden
     const notes = []
     if (message.editedSince === true) {
       notes.push(
@@ -512,11 +479,9 @@ function action(label, className, focus, run) {
   return button
 }
 
-// Deleting the reported message asks first, as the message's own Delete for everyone does
 function confirmDelete(item) {
   const roomId = room.id
   const modal = new Modal({ label: t('Delete this message') })
-  // A destructive dialog: Cancel has the focus, never the danger button
   const cancel = h(
     'button',
     { type: 'button', class: 'btn btn--quiet', autofocus: true },

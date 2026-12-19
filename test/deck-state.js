@@ -2,8 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/views/call/deck-state.js: what a person sees of a presentation, read and evaluated
-// here as test/capy.js does, since the renderer's modules are ES modules
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'deck-state.js')
 const source = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const lib = new Function(

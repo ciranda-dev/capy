@@ -1,4 +1,3 @@
-// The daily check-in before a standup: what the worker sends, and the answers one person at a time
 import { icon } from '../../ui/icons.js'
 import { h } from '../chat/dom.js'
 import { Modal } from '../chat/modal.js'
@@ -80,7 +79,6 @@ export function openCheckin(ctx) {
   try {
     return drawCheckin(refOf(ctx), made)
   } catch (err) {
-    // A dialog that can't be built leaves no veil with nothing in it
     report(err)
     attempt(() => made.modal?.close())
     return attempt(() => {

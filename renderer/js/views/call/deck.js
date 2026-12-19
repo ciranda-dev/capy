@@ -1,12 +1,3 @@
-// Presenting a PDF in a call. Anyone in the call picks a PDF and shows it page by page; the
-// others follow the presenter's page ("follow me"), or look ahead and come back with one click.
-// Nothing is uploaded and the document never leaves the presenter's computer: the PDF worker
-// reads it (workers/pdf.js, a process of its own that holds nothing else: PDFium compiled to
-// WebAssembly; pdf-worker.js is this window's client, which kills it when an answer is late),
-// from the path the system's dialog gave (electron/pdf.js), and draws each page as a JPEG. The
-// pictures of the pages somebody asks for go over the call, to the one who asked: this window
-// hands them to the main worker, which never reads a PDF (its deck.js carries the state, the
-// asks and the pages, and a secure room has none of it).
 import * as bus from '../../bus.js'
 import { avatar } from '../../ui/avatar.js'
 import { icon } from '../../ui/icons.js'
@@ -18,9 +9,9 @@ import { createPdfWorker, LOST, PDF_WORKER } from './pdf-worker.js'
 import { attempt, numberOf, report, safely, textOf } from '../../safe.js'
 
 const bridge = window.bridge
-const ASK_AGAIN = 5000 // ms before a page that has not come is asked for again
-const MAX_PAGES = 5000 // pages of a presentation this app draws
-const MAX_PICTURE = 16 * 1024 * 1024 // characters of a page's picture as base64
+const ASK_AGAIN = 5000
+const MAX_PAGES = 5000
+const MAX_PICTURE = 16 * 1024 * 1024
 
 const REASONS = {
   'not-pdf': () => t('That file is not a PDF.'),
@@ -30,12 +21,8 @@ const REASONS = {
   unavailable: () => t('This device can’t present a PDF.'),
   late: () => t('That PDF took too long to read, so Capy stopped reading it.')
 }
-// What the PDF worker says that has no words of its own here: that the PDF couldn't be opened
 const reasonOf = (reason) => (Object.hasOwn(REASONS, reason) ? REASONS[reason] : REASONS.unreadable)
 
-// The worker's view of the presentation, in a shape that can be drawn whatever a peer's app put
-// in it (it travels in the call's presence): the pages are a whole number and the page is one of
-// them. null when it isn't a presentation
 function cleanView(raw) {
   if (!raw || typeof raw !== 'object') return null
   const pages = Math.min(MAX_PAGES, Math.max(1, Math.floor(numberOf(raw.pages, 1))))
@@ -50,32 +37,26 @@ function cleanView(raw) {
   }
 }
 
-// A page number of this presentation, or null
 function pageOf(value, pages) {
   return Number.isInteger(value) && value >= 1 && value <= pages ? value : null
 }
 
-// Who `key` is, always something that can be named
 function personOf(who, key) {
   const person = attempt(() => who(key), null)
   if (person && typeof person === 'object') return person
   return { key: textOf(key, 8), name: '', tag: textOf(key, 8), look: 0, photo: null }
 }
 
-// `roomId()` is the call you are in; `who(key)` names a person; `changed()` says the stage has a
-// presentation now, or has not any more, so the call draws it again; `moved()` says the same one
-// is on another page (a folded one's chip in the header shows the page)
 export function createDeck({ roomId, who, changed, moved = () => {} }) {
-  let view = null // the worker's view of the call's presentation, or null
-  let state = null // what this person sees of it (deck-state.js)
-  let local = null // the document this device presents, open in the PDF worker: { bytes, jobs }
+  let view = null
+  let state = null
+  let local = null
   let starting = false
-  let reader = null // the PDF worker's client (pdf-worker.js), made the first time one presents
+  let reader = null
   let timer = null
-  const pending = new Map() // page -> when it was asked for
+  const pending = new Map()
   const pictures = createCache(KEEP, (picture) => URL.revokeObjectURL(picture.url))
 
-  // ---- the tile's own elements, kept across the call's redraws
   const root = el('div', 'deck')
   root.tabIndex = 0
   root.setAttribute('role', 'region')
@@ -83,7 +64,7 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
   const image = el('img', 'deck__page')
   image.alt = ''
   image.draggable = false
-  const failed = new Set() // pictures the browser could not draw (a peer's page that isn't a JPEG)
+  const failed = new Set()
   image.addEventListener(
     'error',
     safely(() => {
@@ -108,8 +89,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
   const count = el('span', 'deck__count mono')
   count.setAttribute('role', 'status')
   count.setAttribute('aria-live', 'polite')
-  // the follow slot: a small secondary that is off while it only says whom you follow,
-  // and on as "Back to {name}'s page"; Stop presenting the call's hangup, for the presenter
   const follow = el('button', 'btn btn--sm btn--pill deck__follow')
   follow.type = 'button'
   follow.dataset.act = 'back'
@@ -167,7 +146,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     return reader
   }
 
-  // The picker, then the presentation: the PDF worker opens the document, and the call hears of it
   async function present(anchor, { tip }) {
     if (starting || !roomId()) return
     starting = true
@@ -197,8 +175,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     if (view?.mine && roomId()) bus.send('deck-stop', { roomId: roomId() })
   }
 
-  // The PDF worker was killed or went (a page too slow, a reader that broke): its document with it,
-  // so this presentation ends for everyone, and the presenter hears why
   function lost(reason) {
     if (!local) return
     dispose()
@@ -210,8 +186,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     )
   }
 
-  // The picture of a page of this device's document, from the PDF worker (once). It answers or is
-  // killed within its deadline (pdf-worker.js), so a page never holds the slot for ever
   function renderLocal(page) {
     if (!local) return Promise.reject(new Error('not presenting'))
     const have = local.bytes.get(page)
@@ -239,8 +213,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     return job
   }
 
-  // A page somebody asked this device's presentation for: drawn by the PDF worker, handed to the
-  // main worker, which sends it to the one who asked
   async function serve(from, deck, page) {
     try {
       const entry = await renderLocal(page)
@@ -254,12 +226,9 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
         height: entry.height,
         data: entry.base64
       })
-    } catch {
-      // the page could not be drawn: whoever asked asks again later
-    }
+    } catch {}
   }
 
-  // The presenter's own pages: drawn here, the next ones ahead of time
   async function ensureLocal(page) {
     if (!local || pictures.has(page)) return
     try {
@@ -268,9 +237,7 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
       if (!mine || pictures.has(page)) return
       pictures.set(page, pictureOf(entry), [state?.page, state?.shared])
       paint()
-    } catch {
-      // the viewer could not draw it; the stage keeps saying it is loading
-    }
+    } catch {}
   }
 
   async function prerender() {
@@ -302,7 +269,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     ensurePages()
   }
 
-  // Asks the presenter for the pages this person is missing, the one on screen first
   function ensurePages() {
     if (!view || !state) return
     const now = Date.now()
@@ -326,12 +292,10 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
       else if (type === 'deck-want') onWant(message)
       else if (type === 'deck-page') onPage(message)
     } catch (err) {
-      // a presentation that can't be read leaves the stage as it was
       report(err)
     }
   }
 
-  // Somebody wants a page of the document this device presents
   function onWant({ from, deck, page }) {
     const wanted = pageOf(page, view?.pages ?? 0)
     if (typeof from !== 'string' || typeof deck !== 'string' || wanted === null) return
@@ -354,15 +318,13 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
       return
     }
     if (next.mine && !local) {
-      // this window forgot the document (it loaded again): the presentation ends, and a PDF
-      // worker left from before goes
       bus.send('deck-stop', { roomId: roomId() })
       if (reader) reader.close()
       else attempt(() => Promise.resolve(bridge.stopWorker(PDF_WORKER)).catch(() => {}))
       return
     }
     if (!next.mine && local) {
-      dispose() // somebody else started presenting: theirs takes the place of this one
+      dispose()
       const person = personOf(who, next.by)
       toast(
         t('{name} is presenting now', {
@@ -401,14 +363,13 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
       [state?.page, state?.shared]
     )
     paint()
-    ensurePages() // what is next, now that this one is here
+    ensurePages()
   }
 
   function pictureOf({ data, width, height }) {
     return { url: URL.createObjectURL(new Blob([data], { type: 'image/jpeg' })), width, height }
   }
 
-  // This device's document goes: the PDF worker is stopped, and its pictures are freed
   function dispose() {
     if (!local) return
     const was = local
@@ -418,7 +379,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     pictures.clear()
   }
 
-  // Leaving the call
   function close() {
     view = null
     state = null
@@ -429,8 +389,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     image.removeAttribute('src')
   }
 
-  // A page that has not come in a while is asked for again (a want past the presenter's cap, a
-  // page that could not be drawn)
   function startTimer() {
     if (timer) return
     timer = setInterval(() => {
@@ -444,8 +402,6 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     clearInterval(timer)
     timer = null
   }
-
-  // ---- drawing, in place: the tile's boxes never change
 
   function paint() {
     if (!view || !state) return
@@ -477,7 +433,7 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
       image.alt = t('Page {page} of {pages}', { page: state.page, pages: state.pages })
       image.dataset.page = String(state.page)
     } else if (found) {
-      image.removeAttribute('src') // the page came but can't be drawn: the stage says it is loading
+      image.removeAttribute('src')
     }
     root.classList.toggle('is-loading', !picture)
     loading.querySelector('.deck__loading-text').textContent = t('Page {page}…', {
@@ -496,15 +452,12 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     follow.disabled = !detached
     follow.classList.toggle('is-away', detached)
     follow.replaceChildren()
-    // the long words and the short ones: a narrow tile shows the short (deck.css)
     const words = (long, short) => {
       follow.append(el('span', 'deck__label', long), el('span', 'deck__label-short', short))
     }
     let said
     if (mine) {
       follow.append(el('span', 'deck__dot'))
-      // each viewer follows on their own device, and can page away or minimize: nothing reports
-      // back, so this says what they get, not what they do
       said = t('Others follow you unless they look away')
       words(said, t('Presenting'))
     } else if (detached) {
@@ -531,10 +484,8 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     get presenting() {
       return !!view?.mine
     },
-    // The tile's content, for the stage's size: 'grid', 'main' or 'strip'
     element(size) {
       root.classList.toggle('deck--strip', size === 'strip')
-      // a presentation that can't be drawn keeps the tile as it was: the next frame tries again
       attempt(paint)
       return root
     },

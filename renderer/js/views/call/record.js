@@ -1,8 +1,3 @@
-// Recording a call from this window: what it shows of the call drawn on a canvas, every voice it
-// plays mixed with your mic, MediaRecorder's pieces handed to the worker as they come (it writes
-// them to disk, capy-worker's recordings.js). Stop asks where it goes: this computer, the room, or
-// nowhere. Also the room's rule of who may record, as the worker says it. A worker that doesn't
-// know any of it answers nothing, so no rule is ever known and nothing here shows.
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { onMe } from '../../me.js'
@@ -21,11 +16,11 @@ const FPS = 15
 const PIECE_MS = 1000
 const VIDEO_BITS = 1500000
 
-const rules = new Map() // room id -> { who, mayRecord, mayChange }
+const rules = new Map()
 const ruleListeners = new Set()
-const asked = new Set() // rooms whose rule was asked for
-let current = null // the recording of this window, from its start to the worker's 'recording-ended'
-let listedFor = null // who the leftovers were asked for
+const asked = new Set()
+let current = null
+let listedFor = null
 let changed = () => {}
 
 export function ruleFor(roomId) {
@@ -41,13 +36,11 @@ export function setRule(roomId, who) {
   bus.send('set-recording-rule', { roomId, who })
 }
 
-// 'starting', 'on', 'stopping' or null, for the room's Record button
 export function recordingIn(roomId) {
   if (!current || current.roomId !== roomId) return null
   return current.state
 }
 
-// onChange(): this window's recording started, stopped or failed
 export function mountRecording({ onChange }) {
   changed = onChange
 }
@@ -76,7 +69,6 @@ onMe((me) => {
   }
 })
 
-// scene(): [{ picture, name, main, whole }] as the stage shows it; voices(): the streams to mix
 export function startRecording({ roomId, name, scene, voices }) {
   if (current) return
   current = { roomId, state: 'starting', scene, voices }
@@ -93,7 +85,6 @@ export function stopRecording() {
 }
 
 bus.on('recording-started', ({ roomId, id }) => {
-  // asked by the page before a reload, after this one attached: nothing records it here
   if (!current || current.roomId !== roomId) return bus.send('recording-end', { roomId, id })
   if (current.id) return
   current.id = id
@@ -143,10 +134,9 @@ bus.on('error', (message) => {
   const gone = message.message === 'Recording not found'
   if (!gone) report(new Error(String(message.message || message.request)))
   toast(gone ? t('Recording not found') : t('Couldn’t stop recording.'))
-  bus.send('get-recordings') // offered again, unless it's gone
+  bus.send('get-recordings')
 })
 
-// Recordings a crash, a closed window or dialog, or a failed end left
 bus.on('recordings', ({ recordings }) => {
   const left = listOf(recordings).filter((item) => item?.id && item.id !== current?.id)
   if (left.length === 0) return
@@ -167,7 +157,7 @@ function begin(recording) {
   if (!mime) throw new Error('No recording format')
   const sound = new window.AudioContext()
   const mix = sound.createMediaStreamDestination()
-  const sources = new Map() // stream -> its node in the mix
+  const sources = new Map()
   const canvas = document.createElement('canvas')
   canvas.width = WIDTH
   canvas.height = HEIGHT
@@ -192,7 +182,6 @@ function begin(recording) {
     video.requestFrame()
   }
   frame()
-  // a timer, not an animation frame: those stop in a hidden window (throttling is off in a call)
   const timer = setInterval(() => attempt(frame), 1000 / FPS)
 
   const tracks = [...(video ? [video] : []), ...mix.stream.getAudioTracks()]
@@ -266,7 +255,6 @@ function drawTile(context, { picture, name, whole }, box) {
   context.restore()
 }
 
-// A <video> before its first frame, an <img> before it loads: nothing to draw yet
 function pictureSize(picture) {
   if (!picture) return null
   const w = picture.videoWidth ?? picture.naturalWidth ?? picture.width
@@ -274,7 +262,6 @@ function pictureSize(picture) {
   return w > 0 && h > 0 ? { w, h } : null
 }
 
-// The worker's answer to `type` for this recording, or its refusal
 function ask(type, reply, recording, extra = {}) {
   return new Promise((resolve, reject) => {
     const offs = [
@@ -298,8 +285,6 @@ function discard(recording) {
   bus.send('recording-discard', { roomId: recording.roomId, id: recording.id })
 }
 
-// Save to this computer, Send to the room or Discard. Closed any other way it stays on the disk,
-// and is offered again at the next start
 function offer(recording, after = () => {}) {
   const modal = new Modal({ label: t('Your call recording'), onClose: after })
   const error = h('p', { class: 'modal__error', role: 'alert' })

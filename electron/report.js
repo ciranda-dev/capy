@@ -1,19 +1,17 @@
-// The main process's part of bug reports: its own uncaught errors, kept redacted in a short list the window reads and is told about as they happen ('app:error'), and the optional screenshot of Capy's window, never taken while a secure room is open. Nothing here sends anything: the window shows the report and the worker sends it. Uses Electron's process events, `webContents.capturePage()` and `nativeImage`.
 const { ipcMain } = require('electron')
 const { redact } = require('capy-worker/lib/redact')
 const guard = require('./guard')
 
-const MAX = 20 // errors kept
-const SHOT_WIDTH = 1280 // a screenshot is at most this wide
-const SHOT_BYTES = 900 * 1024 // and this big, as a JPEG
+const MAX = 20
+const SHOT_WIDTH = 1280
+const SHOT_BYTES = 900 * 1024
 
 const errors = []
 let getWindow = () => null
 let isProtecting = () => false
 let sendToAll = () => {}
-let toLog = () => {} // the log on disk (log.js), from the first lines main runs
+let toLog = () => {}
 
-// The log on disk gets each error too, redacted the same way
 function useLog(write) {
   toLog = write
 }
@@ -26,8 +24,6 @@ function init(opts) {
   ipcMain.handle('report:capture', (evt) => (guard.fromApp(evt) ? capture() : null))
 }
 
-// An uncaught error or rejection in this process: logged, kept, and told to the window. It doesn't quit the app. It is the
-// process's last handler (main.js), so nothing in it may throw: a throw here would end the app
 function onError(err) {
   try {
     console.error('main:', err)
@@ -50,8 +46,6 @@ function onError(err) {
   } catch {}
 }
 
-// The chat window as it is now, as a JPEG small enough for a report: { type, data }, or null
-// while a secure room is open, or when there's no window
 async function capture() {
   const win = getWindow()
   if (!win || win.isDestroyed() || isProtecting()) return null

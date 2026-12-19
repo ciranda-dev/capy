@@ -1,4 +1,3 @@
-// Notes & AI: the switches and the models (QVAC, in ~/.qvac/models) of what Capy writes down from calls
 import * as settings from '../../settings.js'
 import * as ai from '../../ai.js'
 import { STATUS_WAIT, modelPicker, shownModels } from './model-picker.js'
@@ -37,7 +36,6 @@ function build(root) {
   const llm = modelPicker('llm', t('Minutes model'), () => refresh())
   const pickers = [asr, llm]
   const translation = translationPanel(translateTo)
-  // their switches are off and say so until a model is here
   const transcribe = switchRow({
     key: 'transcribe',
     icon: 'mic',
@@ -113,7 +111,6 @@ function build(root) {
           description: t('Each sentence on screen as it’s said, translated if you like.'),
           fallback: false
         }),
-        // also Follow in the call's Transcript tab, the same switch
         switchRow({
           key: 'autoScroll',
           icon: 'arrowDown',
@@ -160,9 +157,8 @@ function build(root) {
 
   let shown = false
   const offs = []
-  let fitAsked = null // what QVAC was last asked about: the models here and the picks
+  let fitAsked = null
 
-  // by itself it asks only about the models on this computer; one that isn't here is asked on its card
   function askFit(status) {
     if (!status || typeof status !== 'object') return
     const here = ['asr', 'llm', 'embed'].map((kind) => listOf(status[kind]?.downloaded).join(','))
@@ -173,7 +169,6 @@ function build(root) {
   }
 
   function paint(status = attempt(() => ai.lastKnownStatus(), null)) {
-    // one that throws is reported and the others still draw
     for (const picker of pickers) attempt(() => picker.paint(status), null)
     if (shown) attempt(() => askFit(status), null)
     const asrHere = attempt(() => ai.hasModel('asr'), false)
@@ -193,7 +188,6 @@ function build(root) {
       : t('Download a minutes model below to turn this on.')
   }
 
-  // one that doesn't answer in time is "couldn't reach the AI worker", never "Checking…" for ever
   async function refresh() {
     try {
       paint(await within(ai.status(), STATUS_WAIT, 'The AI stopped answering.'))

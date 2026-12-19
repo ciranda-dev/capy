@@ -1,8 +1,3 @@
-// 15.2: a snap of Capy whose microphone plug isn't connected says, over the composer, how to turn
-// it on when a voice message can't open the microphone: Ubuntu's Settings → Apps → Capy, and the
-// terminal's command behind a disclosure, with Copy. Only in a snap (main's snapctl answer), only
-// while the plug is off, and only for a microphone that really didn't open. The whole renderer,
-// booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -13,8 +8,7 @@ test(
   'should say how to turn the microphone on, in a snap whose plug is off, and only then',
   { skip: isBare },
   async (t) => {
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
-    // the app's own console lines stay out of the test's output
+    const { boot } = require('./helpers/boot-app.js')
     const quiet = console.log
     console.log = (...args) => {
       if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)

@@ -1,11 +1,3 @@
-// The same finds as `ai-detect`, with the REAL QVAC worker and the small model already on this
-// computer (Qwen3 1.7B from ~/.qvac/models: nothing is downloaded), so it only runs where that
-// model is. Ana is alone in the call of a scheduled meeting and her lines are given to the room
-// as the transcript would be. What a real model says varies, so the checks are the ones that must
-// hold whatever it says: the decision about Friday is found with its line, nothing is in the
-// room's Decisions before a click, and after the call the notes (the last one out looks through
-// the talk) list the budget question that was left open. Whether the agenda follower had
-// something to say is only reported
 const flows = require('../lib/flows')
 const fs = require('fs')
 const os = require('os')
@@ -124,7 +116,6 @@ module.exports = {
       )
       h.log('real agenda strip: ' + hint)
 
-      // the call ends: the minutes are written, then the talk is looked through
       await h.leaveCall()
       await h.expect(
         () =>

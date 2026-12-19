@@ -1,11 +1,3 @@
-// A round with a timer per person: ana and bruno are in a call and open its Agenda tab, where the
-// round's card waits (nobody hosts it). Ana picks 1:30 and starts it: both devices show the same
-// order and the same speaker, and the timer starts from 1:30. Bruno presses Next and ana's card
-// follows; ana pauses and bruno's card freezes; ana skips and the speaker goes to the end of the
-// order on both; Finish ends it. Then bruno starts a round of 1 minute and the timer goes amber (20
-// s left) and red (time is up) on both without the card, or anything under it, moving a pixel. Ana
-// leaves and comes back to the call while the round goes, and her device gets it as it is (the same
-// order, the same speaker, red).
 const ROOM = (h) => `Round ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -29,7 +21,6 @@ module.exports = {
       await h.openFold('round')
       await idle(h)
 
-      // The first round: 1:30 each
       await h.click('1:30', { within: '.round__times' })
       await h.expect(
         () => document.querySelector('.round__time[aria-checked="true"]')?.textContent === '1:30',
@@ -50,7 +41,6 @@ module.exports = {
         `bruno's device shows the same order and speaker (${first.order.join(' → ')})`
       )
 
-      // Skip: the first speaker goes to the end, on both devices
       await h.clickSelector('.round__skip')
       await h.expect(
         (want) =>
@@ -61,7 +51,6 @@ module.exports = {
       )
       h.signal('a-skipped')
 
-      // Bruno presses Next: the speaker moves on here too
       await h.untilFile('b-pressed-next')
       await running(h, 2)
       const second = await state(h)
@@ -71,7 +60,6 @@ module.exports = {
       )
       h.check(second.next === 'Finish', 'the last turn offers Finish')
 
-      // Pause here: the other card freezes and says so
       await h.clickSelector('.round__pause')
       await h.expect(() => document.querySelector('.round.is-paused'), 'the round is paused')
       const frozen = (await state(h)).time
@@ -83,7 +71,6 @@ module.exports = {
       await h.untilFile('b-resumed')
       await h.expect(() => !document.querySelector('.round.is-paused'), 'resumed from bruno')
 
-      // Skip is off on the last turn
       h.check(
         await h.js(() => document.querySelector('.round__skip').disabled),
         'Skip is off for the last person'
@@ -97,7 +84,6 @@ module.exports = {
       )
       h.signal('a-finished')
 
-      // The second round, started by bruno: the colours
       await running(h, 1, 60000)
       const round2 = await state(h)
       h.check(
@@ -125,7 +111,6 @@ module.exports = {
       h.signal('a-red')
       await h.untilFile('b-red')
 
-      // Out of the call and back in: the round is as bruno's device holds it
       const order = (await state(h)).order
       const speaker = (await state(h)).speaker
       await h.leaveCall()
@@ -162,7 +147,6 @@ module.exports = {
       await h.openFold('round')
       await idle(h)
 
-      // The first round, started on ana's device
       await running(h, 1, 60000)
       const mine = await state(h)
       h.signal('b-state-1', mine)
@@ -201,7 +185,6 @@ module.exports = {
       )
       await h.untilFile('a-finished')
 
-      // The second round: 1 minute, started here
       await h.click('1 min', { within: '.round__times' })
       await h.click('Start another round', { within: '.round' })
       await running(h, 1)
@@ -220,7 +203,6 @@ module.exports = {
   }
 }
 
-// The round card is waiting: not started
 function idle(h) {
   return h.expect(
     () =>
@@ -230,7 +212,6 @@ function idle(h) {
   )
 }
 
-// The round is running, on this person's turn number `n`
 function running(h, n, ms = 30000) {
   return h.expect(
     (turn) =>
@@ -250,7 +231,6 @@ function phase(h, name, ms) {
   })
 }
 
-// What the card shows
 function state(h) {
   return h.js(() => ({
     order: [...document.querySelectorAll('.round-order__item')].map((el) => el.title),
@@ -262,7 +242,6 @@ function state(h) {
 
 const same = (a, b) => a.order.join() === b.order.join() && a.speaker === b.speaker
 
-// The boxes of the card and of what is under it
 function layout(h) {
   return h.js(() => {
     const box = (el) => {

@@ -1,5 +1,3 @@
-/* AI that gets you ready, on this computer: "Prepare me", the daily written for you and asking the past from a call. Every box that fills in later has a size of its own: the summary, the draft and the week sit in boxes that scroll inside, so nothing is pushed when the words arrive. The dashed edge and the mono tag mark what an AI wrote here. */
-
 .ai-tag,
 .prepare__tag,
 .checkin-draft__tag,
@@ -15,7 +13,6 @@
   border-radius: var(--radius-pill);
 }
 
-/* An AI text still waiting or with nothing in it. Scoped: .is-muted alone is the call's muted mic and camera off, which this would grey out */
 .prepare__text.is-muted,
 .checkin-draft__text.is-muted,
 .checkin-week__text.is-muted {
@@ -214,8 +211,6 @@
   align-self: flex-start;
 }
 
-/* The lobby's Prepare me is the call's (call/lobby.js): its icon keeps this until it moves */
-
 .checkin-draft {
   display: flex;
   flex-direction: column;
@@ -310,8 +305,6 @@
   gap: 8px;
   min-height: 40px;
 }
-
-/* Write a draft, Use this draft and Dismiss are the standard's: the box's foot is as tall as a button, whichever it shows */
 
 .checkin-draft__note {
   min-width: 0;
@@ -437,7 +430,6 @@
   gap: 8px;
 }
 
-/* The question is the standard's .input, Ask its primary icon button, one height */
 .call-ask__input {
   flex: 1;
   min-width: 0;
@@ -492,7 +484,6 @@
   color: var(--text-3);
 }
 
-/* The examples are the standard's pressable chips */
 .call-ask__examples {
   display: flex;
   flex-direction: column;

@@ -1,8 +1,3 @@
-// What to say when the system keeps the microphone or the camera from Capy (getUserMedia's
-// NotAllowedError), and when a camera won't start (NotReadableError: another app may hold it, or
-// the system or its driver failed; nothing tells which). The place to allow it is named only on
-// the systems that have that place: macOS's System Settings, Windows' Settings; on Linux (a snap
-// says more, media/snap.js) the line names none
 import { t } from '../i18n.js'
 
 function platform() {

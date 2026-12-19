@@ -2,7 +2,6 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Only Capy's own files, and this device's blob server (9.6): nothing from the network -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:*; media-src 'self' data: blob: http://127.0.0.1:*; connect-src 'self' http://127.0.0.1:*; font-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
@@ -100,12 +99,9 @@
       <p id="splash-status" class="splash__status"></p>
     </div>
 
-    <!-- "Something went wrong. Send a report?" (9.7, views/feedback/strip.js) -->
     <div id="report-strip" hidden></div>
-    <!-- "Reconnecting…", "Capy reconnected" (1.0.10, views/worker-strip.js) -->
     <div id="worker-strip" hidden></div>
 
-    <!-- One view at a time; app.js sets data-view -->
     <div id="app" class="app" data-view="boot">
       <section
         id="view-onboarding"
@@ -131,9 +127,7 @@
     </div>
 
     <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
-    <!-- The privacy screen going on or off, said to a screen reader (10.15, js/privacy.js) -->
     <p id="privacy-live" class="visually-hidden" role="status" aria-live="polite"></p>
-    <!-- The splash's word when app.js itself can't start (a module that fails to load) -->
     <script src="js/boot-guard.js"></script>
     <script type="module" src="app.js"></script>
   </body>

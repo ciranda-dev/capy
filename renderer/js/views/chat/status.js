@@ -1,4 +1,3 @@
-// Your status: the picker: Active, Away, Busy or Invisible, and for how long a picked Away, Busy or Invisible lasts. There is no Automatic: Capy never makes you Away by itself. Opened from your avatar in the sidebar (and in Settings), and from the menu bar. Each row is Capy's own face wearing the dot others see next to your name, the name, and one line of what the status does; the picked row is a tinted block with a check, and "Lasts" sits inside that block, so it can only mean that status. The arrows move the pick, as in a radio group; Enter or a click picks too.
 import { t } from '../../i18n.js'
 import { h, personAvatar } from './dom.js'
 import { icon } from '../../ui/icons.js'
@@ -6,7 +5,6 @@ import { Modal, modalHead } from './modal.js'
 import { capyElement } from './capy.js'
 import * as status from '../../status.js'
 
-// Each status says itself in Capy's own art: a greeting, a "be right back", a capybara on mute and one keeping quiet. The line says what the code does: Busy turns Do not disturb on (status.js), so nothing notifies and a call rings silently (ring.js); Invisible is the hello that names nobody (the worker's account.js showsOnline): no online dot, no typing and no Seen (said once you show again), while what you send still goes, and joining a call names you to its room while you're in it
 const PICKS = [
   { value: 'active', label: () => t('Active'), line: () => t('Others see you’re here'), art: 'hi' },
   { value: 'away', label: () => t('Away'), line: () => t('Others see you’re away'), art: 'brb' },
@@ -27,9 +25,6 @@ const PICKS = [
   }
 ]
 
-// "Until I change it", "For 1 hour" and "Until tomorrow": which one a status is on is read
-// from the time left (an hour's end moves with the clock, so it is never the exact time the
-// pick would make now)
 const LASTS = [
   { kind: 'forever', until: () => 0, label: () => t('Until I change it') },
   { kind: 'hour', until: () => status.forAnHour(), label: () => t('For 1 hour') },
@@ -51,7 +46,7 @@ export function openStatus() {
     role: 'radiogroup',
     'aria-label': t('Your status')
   })
-  const rows = new Map() // status -> { pick, row, dot, lasts, segs }
+  const rows = new Map()
 
   for (const pick of PICKS) {
     const art = capyElement(pick.art)
@@ -95,7 +90,6 @@ export function openStatus() {
         segs.set(choice.kind, button)
         seg.append(button)
       }
-      // Left and right move along the choices, and pick as they go
       seg.addEventListener('keydown', (event) => {
         const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[event.key]
         if (!step) return
@@ -116,7 +110,6 @@ export function openStatus() {
     }
     row.addEventListener('click', () => {
       const state = status.current()
-      // Picking the status that is on keeps how long it lasts; a new one starts open-ended
       status.pick(pick.value, pick.value === state.status ? state.until : 0)
       render()
     })
@@ -124,7 +117,6 @@ export function openStatus() {
     list.append(block)
   }
 
-  // Up and down move the pick along the rows and wrap, as a radio group does
   list.addEventListener('keydown', (event) => {
     if (!event.target.classList.contains('status-row')) return
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
@@ -138,8 +130,6 @@ export function openStatus() {
     next.click()
   })
 
-  // What is on, and the dot on each face: the status itself. Nothing is rebuilt, so focus
-  // stays where it is
   const render = () => {
     const state = status.current()
     for (const { pick, row, dot, lasts, segs } of rows.values()) {
@@ -159,13 +149,11 @@ export function openStatus() {
         button.tabIndex = picked ? 0 : -1
       }
     }
-    // Should no row be on, the first one takes the keyboard
     if (![...rows.values()].some(({ row }) => row.tabIndex === 0)) {
       rows.get('active').row.tabIndex = 0
     }
   }
   render()
-  // It opens on the row that is picked, not on the first one
   list.querySelector('.is-on .status-row')?.setAttribute('autofocus', '')
   modal.open(
     h(
@@ -175,7 +163,6 @@ export function openStatus() {
       list
     )
   )
-  // The worker says what it took; the picker follows it
   modal.onClose = status.onChange(render)
 }
 
@@ -183,9 +170,6 @@ function rtl() {
   return document.documentElement.dir === 'rtl'
 }
 
-// Your chip at the bottom of a sidebar (the chat's, and Settings'): your avatar wearing the
-// dot of what this device says now, your name and #tag, as one button that opens the picker.
-// The caller draws it again when you or the status change
 export function meStatusButton(me, { version } = {}) {
   const state = status.current()
   const button = h('button', {

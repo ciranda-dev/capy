@@ -1,8 +1,3 @@
-// A new language applies in place: nothing reloads; the room, its draft, an open dialog and the
-// scroll stay; the page's texts and labels speak the new language, <html> takes its lang and dir
-// (Arabic right to left), main gets the new words; and what people wrote (a message, a room's name
-// that reads as one of the app's words) keeps its own. The whole renderer, booted on the fake DOM
-// (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -12,7 +7,7 @@ const ROOM = '7'.repeat(64)
 const OTHER = '8'.repeat(64)
 
 test('should switch the language in place', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -40,7 +35,6 @@ test('should switch the language in place', { skip: isBare }, async (t) => {
     type: 'rooms',
     rooms: [
       { id: ROOM, name: 'Team', invite: 'i'.repeat(106), info: { at: 2 } },
-      // a room named as one of the app's words: its name is its people's, never translated
       { id: OTHER, name: 'Planning', invite: 'j'.repeat(106), info: { at: 1 } }
     ]
   })
@@ -73,7 +67,6 @@ test('should switch the language in place', { skip: isBare }, async (t) => {
   const copy = () => q('#pane-chat .invite__copy').textContent
   t.ok(copy().includes('Copy invite'))
 
-  // A dialog open while it switches
   const newroom = await app.load('js/views/chat/newroom.js')
   newroom.openJoin()
   await app.settle(20)
@@ -198,9 +191,6 @@ test('should switch from Settings → Appearance and stay there', { skip: isBare
   t.ok(document.querySelector('.lang-option[data-code="ar"]').classList.contains('is-current'))
 })
 
-// Every path that changes the language keeps the page where it is: the pick above, the first
-// screen's select (the test before), and "Match my computer", turned on, followed while on, and
-// turned off
 test(
   'should stay on Appearance when Match my computer changes the language',
   { skip: isBare },
@@ -233,7 +223,6 @@ test(
       document.querySelector('.set-nav--active .set-nav__name')?.textContent.trim() || null
     const view = () => document.getElementById('app').dataset.view
     t.is(active(), 'Appearance')
-    // On: the computer speaks Spanish
     navigator.languages = ['es-MX', 'en-US']
     document.querySelector('.lang-auto').click()
     await app.settle(60)
@@ -241,7 +230,6 @@ test(
     t.is(document.documentElement.getAttribute('lang'), 'es')
     t.is(view(), 'settings', 'Settings stays open')
     t.is(active(), 'Apariencia', 'on Appearance, in Spanish')
-    // The computer's language changes while it is on: followed, still here
     navigator.languages = ['ar-EG']
     window.dispatchEvent(new Event('languagechange'))
     await app.settle(60)
@@ -249,7 +237,6 @@ test(
     t.is(document.documentElement.getAttribute('dir'), 'rtl')
     t.is(view(), 'settings')
     t.is(active(), 'المظهر')
-    // Off: it keeps the language the computer gave, and the page stays
     document.querySelector('.lang-auto').click()
     await app.settle(60)
     t.is(settings.get('languageAuto'), false)
@@ -325,8 +312,6 @@ test(
     const search = () => document.querySelector('#pane-chat .chat-header__actions > .btn--icon')
     const named = () => [search().getAttribute('aria-label'), search().title]
     t.alike(named(), ['Search and ask', 'Search and ask'], 'the search button, in English')
-    // In Portuguese "Search and ask" (the button) and "Search & ask" (its panel's title) are the
-    // same words: the panel, opened last, says them last
     settings.set('language', 'pt-BR')
     await app.settle(60)
     t.alike(named(), ['Buscar e perguntar', 'Buscar e perguntar'])

@@ -1,7 +1,3 @@
-// A question put to the room's worker and its answer: send `type` with `payload`, and resolve
-// with the first `replyType` message that `match` accepts, or reject with the worker's error for
-// that request (an `error` message naming `type` and the same room). Rejects after `ms` with
-// nothing heard. Both listeners go when it settles.
 import * as bus from './bus.js'
 import { t } from './i18n.js'
 
@@ -16,7 +12,6 @@ export function request(type, payload, replyType, match = () => true, ms = 30000
     }
     offs.push(
       bus.on(replyType, (message) => {
-        // a match that throws on an odd reply is not this request's answer
         let matched = false
         try {
           matched = message.roomId === payload.roomId && match(message)

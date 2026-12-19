@@ -1,6 +1,3 @@
-/* The agenda's end, "Last time" and the call's recap. Every box here has a size of its own, so
-   nothing moves when an answer arrives or an item runs over */
-
 .agenda-list__min {
   flex: none;
   min-width: 9ch;
@@ -8,7 +5,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The quiet line and the warning share one box; the card never grows when an item runs over */
 .agenda-now__over {
   display: grid;
   height: 104px;
@@ -170,7 +166,6 @@
   white-space: nowrap;
 }
 
-/* Fold: the standard's small quiet icon button; its chevron turns with the card */
 .last-time__fold {
   flex: none;
 }
@@ -187,7 +182,6 @@
   display: none;
 }
 
-/* A body of a fixed height: what it holds scrolls inside it, it never grows */
 .last-time__body {
   height: 220px;
   display: flex;
@@ -266,7 +260,6 @@
   color: var(--text-3);
 }
 
-/* In the lobby the card goes across the top, over the preview and the devices */
 .lobby__last {
   flex: none;
   padding: 18px 48px 0;
@@ -345,7 +338,6 @@
   color: var(--text-2);
 }
 
-/* This computer's own (the minutes being written here, the AI's suggestions waiting) */
 .recap-card__local {
   display: flex;
   flex-wrap: wrap;
@@ -431,15 +423,11 @@
   color: var(--text-4);
 }
 
-/* The card's foot is the standard's .actions; the box's gap is the space above it */
 .recap-card__actions {
   gap: 8px;
   margin-top: 0;
 }
 
-/* One card per call. The recap is the call's own card grown: its line (the call card's: the
-   mark, the title, when and how long, the notes' chip) at the top opens the notes, the tiles open
-   the room's Decisions and Tasks on this call, and a decision's or a task's row its moment */
 .call-card.recap-card {
   margin: 14px 0;
 }
@@ -512,7 +500,6 @@ button.recap-card__tile:hover {
   }
 }
 
-/* The call's notes: what the agenda left out, and what to do with it */
 .notes-agenda__foot {
   display: flex;
   margin-top: 10px;

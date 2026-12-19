@@ -1,5 +1,3 @@
-// The header's chips: each folded guest, each thing someone shares, the canvas someone leads and
-// your raised hand
 import { tagOf } from '../../me.js'
 import { avatar } from '../../ui/avatar.js'
 import { icon } from '../../ui/icons.js'
@@ -19,18 +17,16 @@ import { showTab, panelTab } from './side-panel.js'
 import { layout } from './stage.js'
 import { putOnStage, stageView, endFullScreen } from './zoom-tools.js'
 
-// who else is on the canvas now: key -> when their cursor last moved on it or they drew
 export const onCanvas = new Map()
-const CANVAS_QUIET = 60000 // ms without a move or an edit before someone is no longer said to be on it
-export let canvasSaid = '' // the chips' canvas part as last drawn
+const CANVAS_QUIET = 60000
+export let canvasSaid = ''
 
 const SHORTCUT = window.bridge?.platform === 'darwin' ? '⌘⇧M' : 'Ctrl+Shift+M'
-const TITLE_MIN = 120 // px the call's name keeps before a chip gives up its words
+const TITLE_MIN = 120
 
 let refocusing = false
 export const headerWatch = new window.ResizeObserver(() => attempt(fitShelf))
 
-// The canvas someone leads is an invitation: it never opens by itself
 export function shelfView() {
   if (!roomId) return null
   const held = new Set(
@@ -38,13 +34,10 @@ export function shelfView() {
   )
   const here = new Set(stageItems().map((item) => item.id))
   const chips = []
-  // who waits to join, for the owner and the admins
   const asking = hostIn(roomId) ? attempt(() => asksChip(roomId, { onShow: showAsks }), null) : null
   if (asking) chips.push(asking)
-  // your own raised hand first, where you look
   const hand = attempt(handChip, null)
   if (hand) chips.push(hand)
-  // each thing someone else shares, in the order it began; one you folded has its own, with Show
   const folded = new Map(foldedGuests(shelf).map((guest) => [guest.id, guest]))
   for (const share of guestList()) {
     const guest = folded.get(share.id)
@@ -56,7 +49,6 @@ export function shelfView() {
   for (const guest of folded.values()) {
     if (here.has(guest.id)) chips.push(attempt(() => guestChip(guest, held.has(guest.id)), null))
   }
-  // the canvas: an invitation while someone leads it and it is closed here, else who is on it
   const leader = canvasOpen ? null : canvasLeader()
   if (leader) chips.push(attempt(() => canvasChip(leader), null))
   else chips.push(attempt(canvasShareChip, null))
@@ -68,7 +60,6 @@ export function shelfView() {
   return box
 }
 
-// Lit while it is on your stage; a click puts it there, and nothing new takes its place
 function shareChip(share) {
   const name = nameOf(share.by)
   const words = share.kind === 'deck' ? t('PDF · {name}', { name }) : t('Screen · {name}', { name })
@@ -100,7 +91,6 @@ function canvasPeople() {
     .map(([key]) => key)
 }
 
-// What the canvas's chip says now, to draw it again only when that changes
 export function canvasSign() {
   return canvasPeople().join(',') + (canvasOpen ? ':open' : '')
 }
@@ -137,7 +127,6 @@ export function canvasPeer(key, here) {
   if (roomId && canvasSign() !== canvasSaid) paintShelf()
 }
 
-// The asks chip's Show: the panel, with who waits on top, in view
 function showAsks() {
   if (stageView.expanded) endFullScreen()
   showTab(panelTab)
@@ -173,7 +162,6 @@ function handChip() {
   return chip
 }
 
-// held: its dot was already there, so a redraw doesn't play its scale-in again
 function guestChip(guest, held) {
   const name = nameOf(guest.by)
   const kept = !!shelf.kept[guest.by]
@@ -204,7 +192,6 @@ function guestChip(guest, held) {
   })
 }
 
-// The board's presence says who leads it, not which frame they are on: no number
 function canvasChip(key) {
   const words = t('{name} is presenting on the canvas', { name: nameOf(key) })
   return chipView({
@@ -273,12 +260,12 @@ function chipView({
   const show = el('button', 'btn btn--sm shelf-chip__show', action)
   show.type = 'button'
   show.dataset.part = 'show'
-  show.title = [words, page].filter(Boolean).join(' · ') // the words, when the header is narrow
+  show.title = [words, page].filter(Boolean).join(' · ')
   show.addEventListener('click', safely(run))
   show.addEventListener(
     'focus',
     safely(() => {
-      if (!refocusing) seen(id) // the keyboard put back after a redraw is no look
+      if (!refocusing) seen(id)
     })
   )
   chip.addEventListener(
@@ -335,7 +322,6 @@ export function chipOf(id) {
   return root.querySelector(`.call__header [data-guest="${window.CSS.escape(id)}"]`)
 }
 
-// The header's chips drawn again on their own, the keyboard kept where it was
 export function paintShelf() {
   if (!roomId || lobby) return
   const header = root.querySelector('.call__header')
@@ -368,7 +354,6 @@ export function refocusShelf({ guest, part }) {
   }
 }
 
-// A header short of room drops the chips' words first, then the page, keeping the face and Show
 export function fitShelf() {
   const header = root.querySelector('.call__header')
   const box = header?.querySelector('.shelf')

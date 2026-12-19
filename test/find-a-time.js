@@ -1,10 +1,3 @@
-// Find a time: the schedule dialog's Propose times sends 2 to 8 times in the meeting's own zone
-// ('propose-times'); the room shows a card drawn from the proposal's own record ('proposals'),
-// where each time is marked Yes, If needed or No (your answers go once every time still to come is
-// marked: the worker takes one answer per time); only the organizer picks ('pick-time'), after a
-// confirm; the organizer, the owner or an admin calls it off. Upcoming lists the proposals waiting
-// for a time, and the meeting a pick made says it. The whole renderer, booted on the fake DOM
-// (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -22,7 +15,7 @@ const dayAfter = (days) => {
 const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -147,7 +140,6 @@ test('the card: answers, the pick, the call-off', { skip: isBare }, async (t) =>
     true
   )
 
-  // One time marked: nothing goes yet; the second: both answers go, in one record
   level(0, 2).click()
   await app.settle(10)
   t.is(sentOf('answer-times').length, 0, 'every time takes an answer: it waits')
@@ -162,7 +154,6 @@ test('the card: answers, the pick, the call-off', { skip: isBare }, async (t) =>
     answers: ['yes', 'if-needed']
   })
 
-  // Sent: a change goes at once, and your answers can be taken back
   app.frame({
     type: 'proposals',
     roomId: ROOM,
@@ -176,7 +167,6 @@ test('the card: answers, the pick, the call-off', { skip: isBare }, async (t) =>
   await app.settle(10)
   t.alike(sentOf('answer-times').at(-1).answers, [], 'Take back my answers')
 
-  // The owner calls it off, after a confirm whose focus is on Keep it
   card().querySelector('.proposal__cancel').click()
   await app.settle(20)
   const dialog = [...document.querySelectorAll('.modal-dialog')].at(-1)
@@ -189,7 +179,6 @@ test('the card: answers, the pick, the call-off', { skip: isBare }, async (t) =>
     proposalId: PID
   })
 
-  // The organizer picks: the best first, a confirm, then the worker's word
   app.frame({
     type: 'proposals',
     roomId: ROOM,
@@ -215,7 +204,6 @@ test('the card: answers, the pick, the call-off', { skip: isBare }, async (t) =>
   await app.settle(10)
   t.absent(document.querySelector('.modal-dialog'), 'picked: the confirm closes')
 
-  // Picked: the card says what was picked, and takes no answer
   app.frame({
     type: 'proposals',
     roomId: ROOM,
@@ -237,7 +225,6 @@ test('the card: answers, the pick, the call-off', { skip: isBare }, async (t) =>
   t.ok(level(1, 2).hasAttribute('disabled'), 'nothing to answer once picked')
   t.absent(card().querySelector('.proposal__pick'))
 
-  // Called off: the card dims and says who
   app.frame({
     type: 'proposals',
     roomId: ROOM,
@@ -254,7 +241,6 @@ test('the card: answers, the pick, the call-off', { skip: isBare }, async (t) =>
   t.ok(card().classList.contains('meeting-card--cancelled'))
   t.ok(card().querySelector('.meeting-card__by').textContent.includes('You cancelled the proposal'))
 
-  // Upcoming: the open ones, under Waiting for a time
   const { waitingSection } = await app.load('js/views/schedule/proposal.js')
   t.is(waitingSection(), null, 'none open: no section')
   app.frame({ type: 'proposals', roomId: ROOM, proposals: [proposal()] })
@@ -329,7 +315,6 @@ test('the schedule dialog proposes times', { skip: isBare }, async (t) => {
   await app.settle(10)
   t.absent(document.querySelector('.modal-dialog.sched-dialog'), 'proposed: it closes')
 
-  // Back to One time keeps the first time in the ordinary fields
   openEditor({ roomId: ROOM })
   await app.settle(20)
   const again = document.querySelector('.modal-dialog.sched-dialog')
@@ -342,7 +327,6 @@ test('the schedule dialog proposes times', { skip: isBare }, async (t) => {
   t.is(again.querySelector('.sched-when input[type=date]').value, dayAfter(5))
   t.is(again.querySelector('button[type=submit]').textContent, 'Schedule')
 
-  // Editing a meeting has no Propose times
   openEditor({
     roomId: ROOM,
     meeting: {

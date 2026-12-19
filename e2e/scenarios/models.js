@@ -1,9 +1,3 @@
-// The AI models in Settings → Notes & AI: nothing is picked until something is downloaded. This
-// device starts with nothing at all (a fresh HOME, so no model in ~/.qvac/models): no card is
-// selected, each card has its size and a Download of its own, the line says what to pick, and the
-// transcription and the minutes are off. The model that comes is the one in use: its card is
-// picked, the line says Downloaded, and the switches come on. The download needs QVAC's network:
-// the model comes from its registry, over the peers that have it
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -16,7 +10,6 @@ module.exports = {
   timeout: 900000,
   speech: false,
   before(ctx) {
-    // A device with no model on it: QVAC's models live in ~/.qvac/models
     ctx.env.HOME = path.join(ctx.work, 'home')
     fs.mkdirSync(ctx.env.HOME, { recursive: true })
   },
@@ -26,7 +19,6 @@ module.exports = {
       await h.signUp(`Ana ${h.tag}`)
       await settings.open('Notes & AI')
 
-      // Nothing on this computer: no card is selected, and the line says what to pick
       const nothing = await h.until(() => {
         const group = [...document.querySelectorAll('.set-main .ai-models')].find(
           (el) => el.getAttribute('aria-label') === 'Transcription model'
@@ -62,12 +54,6 @@ module.exports = {
         `the line says what to pick: "${nothing.line}"`
       )
 
-      // QVAC's own fitter says of a card whether it fits this computer ("Fits this computer"; "May
-      // not fit: …"; "Fits alone, but may not beside …"), and the card is heavy exactly when it may
-      // not fit. A card QVAC can't say about keeps the rule of thumb: for a model that isn't here,
-      // only a click asks ("Check if it fits"), and QVAC's registry isn't reached (its client keeps
-      // a store in ~/.qvac, which this fresh HOME doesn't have). The click on the Standard model's
-      // card fetches its description (never the model), which whisper.cpp's fitter measures
       const FIT = /Fits this computer|May not fit|Fits alone, but/
       const registry = path.join(
         os.homedir(),
@@ -112,7 +98,6 @@ module.exports = {
         "QVAC's answer on the Standard model's card, after the click",
         { ms: 240000, args: [FIT.source] }
       )
-      // made after the click, so the check before it looked at the right folder
       const store = fs.statSync(registry, { throwIfNoEntry: false })
       h.check(
         !!store && store.birthtimeMs >= clickedAt - 1000,
@@ -138,7 +123,6 @@ module.exports = {
         'a "Fits alone" has its numbers under the pointer'
       )
 
-      // The transcription and the minutes are off: they need a model here
       const rows = await h.js(() =>
         [...document.querySelectorAll('.set-main .set-item')].map((row) => ({
           title: row.querySelector('.set-item__name')?.textContent.trim(),
@@ -162,7 +146,6 @@ module.exports = {
         `and the transcription says where to get one: "${transcribe?.note}"`
       )
 
-      // Download the model: the card's own button
       await h.clickSelector(`.ai-model[data-model="${MODEL}"] .ai-model__download`)
       const line = await h.until(
         () => {
@@ -174,7 +157,6 @@ module.exports = {
       )
       h.check(/Downloading|Downloaded/.test(line), `the download starts: "${line}"`)
 
-      // It comes: the card is picked, and the switches come on
       await h.until(
         (id) => {
           const card = document.querySelector(`.ai-model[data-model="${id}"]`)

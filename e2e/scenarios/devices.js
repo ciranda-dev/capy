@@ -1,16 +1,3 @@
-// One account on many devices (the words on one device), three apps: ana's desk makes two rooms,
-// cris joins one and ana shares a photo there. The desk shows a device link (Settings → Devices →
-// Add a device: a QR and the link, once, 10 minutes); ana's laptop, which never sees her 24 words,
-// uses it (I already use Capy → Link to my account) and waits; the desk asks "Add this device?"
-// with the name the laptop gives itself, ana accepts, and the laptop gets both rooms with their
-// whole history and the photo in full. Each device is named by its type and the code from its key
-// ("Mac · i1hp55 is added.", "Accept it on Mac · …", the rows of Settings → Devices), the request
-// carries only the type, and no screen or device message carries the computer's host name. A
-// message from the laptop is ana's own on the desk and ana's to cris; a room the desk makes next
-// shows up on the laptop; Settings → Devices lists both on both (the desk keeps the words, the
-// laptop was added from it); removing the laptop from the desk signs it out and it erases what it
-// kept of the account, saying who removed it. A room pinned and muted on the desk is pinned and
-// muted on the laptop, and a message read on the desk is no longer unread on the laptop.
 const fs = require('fs')
 const flows = require('../lib/flows')
 
@@ -29,7 +16,6 @@ module.exports = {
   timeout: 720000,
   speech: false,
   roles: {
-    // ana's desk
     async a(h) {
       await h.signUp(`Ana ${h.tag}`)
       const me = await h.waitMessage('identity', (m) => m.me?.name)
@@ -42,7 +28,6 @@ module.exports = {
       await h.shareInvite(ROOM1(h))
       await h.expectMessage(C1, 180000)
 
-      // A photo in the first room
       await h.pick([h.fixtures.file('png')])
       await h.until(
         () => document.querySelectorAll('#pane-chat .attach-tray__list > li').length === 1,
@@ -59,17 +44,13 @@ module.exports = {
       )
       h.signal('desk-ready')
 
-      // Add a device: the link goes to the laptop (as ana would send it to herself), the request
-      // comes back with the type the laptop says it is, and ana accepts it here
       const link = await flows.addDevice(h)
       h.check(link.startsWith('capy://device/'), 'a capy:// device link, never a web page')
       await h.shot('add-device')
       h.signal('device-link', link)
-      // (Accept once the laptop has shown that it waits for it: nothing came there before)
       const laptop = await flows.accept(h, { after: 'link-asked' })
       await h.shot('device-added')
 
-      // The laptop's message is ana's own here
       await h.untilFile('laptop-msg', 420000)
       await h.openRoom(ROOM1(h))
       await h.expect(
@@ -81,12 +62,9 @@ module.exports = {
         { args: [LAPTOP], ms: 120000 }
       )
 
-      // pinned and muted here, so on the laptop too
       await rowMenu(h, ROOM2(h), 'Pin to top')
       await rowMenu(h, ROOM2(h), 'Mute notifications')
       h.signal('desk-prefs')
-      // Cris writes in the first room while the desk looks at the second; read here once the
-      // laptop counts it unread, it's read there too
       await h.openRoom(ROOM2(h))
       h.signal('desk-away')
       await h.untilFile('laptop-unread', 240000)
@@ -95,11 +73,9 @@ module.exports = {
       await h.expectMessage(C2, 60000)
       await h.untilFile('laptop-read', 240000)
 
-      // A room made here next goes to the laptop
       await h.createRoom(ROOM3(h))
       h.signal('room3')
 
-      // Settings → Devices: both, what each one is
       await flows.openSettings(h, 'Devices')
       const real = await devicesListed(h)
       h.check(
@@ -113,7 +89,6 @@ module.exports = {
         'the desk keeps the words, the laptop was linked from it'
       )
 
-      // Remove the laptop: it logs out when it hears
       await h.until(() => {
         const panel = [...document.querySelectorAll('section.set-panel')].find(
           (el) => el.getAttribute('aria-label') === 'Devices'
@@ -124,7 +99,6 @@ module.exports = {
         button?.click()
         return !!button
       }, "the laptop's Remove button")
-      // The confirm says what removal really does, and what it can't (P2P has no delete)
       await h.expect(() => {
         const text = document.querySelector('dialog.set-modal')?.textContent || ''
         return (
@@ -151,7 +125,6 @@ module.exports = {
       await h.sendMessage(C1)
       const aKey = await h.untilFile('a-key')
 
-      // The laptop's message comes as ana's
       await h.untilFile('laptop-msg', 420000)
       await h.expect(
         (text, key, name) =>
@@ -166,14 +139,12 @@ module.exports = {
         "the laptop's message shows as ana's",
         { args: [LAPTOP, aKey, `Ana ${h.tag}`], ms: 120000 }
       )
-      // a message ana reads on her desk while her laptop looks elsewhere
       await h.untilFile('desk-away', 300000)
       await h.untilFile('laptop-away', 300000)
       await h.sendMessage(C2)
       await h.untilFile('desk-done', 480000)
     },
 
-    // ana's laptop: linked from the desk, it never sees her 24 words
     async laptop(h) {
       await h.booted()
       const link = await h.untilFile('device-link', 360000)
@@ -190,7 +161,6 @@ module.exports = {
       const me = h.worker.messages.findLast((m) => m.type === 'identity' && m.me)?.me
       h.check(me && me.words === false, 'in, without the words: a linked device')
 
-      // Both rooms, with the whole history and the photo
       for (const name of [ROOM1(h), ROOM2(h)]) {
         await h.expect(
           (want) =>
@@ -215,7 +185,6 @@ module.exports = {
       await h.openRoom(ROOM2(h))
       await h.expectMessage(M2, 120000)
 
-      // A message from the laptop
       await h.openRoom(ROOM1(h))
       await h.until(
         () => !document.querySelector('#pane-chat textarea.composer__input')?.disabled,
@@ -235,7 +204,6 @@ module.exports = {
       )
       h.signal('laptop-msg')
 
-      // what the desk pinned and muted, pinned and muted here, without a touch
       await h.untilFile('desk-prefs', 240000)
       await h.expect(
         (want) => {
@@ -252,8 +220,6 @@ module.exports = {
         { args: [ROOM2(h)], ms: 120000 }
       )
       await h.shot('devices-prefs')
-      // Cris writes in the first room while this one looks at the second: unread here, until
-      // the desk reads it
       await h.openRoom(ROOM2(h))
       h.signal('laptop-away')
       await h.expect(
@@ -282,7 +248,6 @@ module.exports = {
       )
       h.signal('laptop-read')
 
-      // The room the desk makes next
       await h.untilFile('room3', 300000)
       await h.expect(
         (want) =>
@@ -297,7 +262,6 @@ module.exports = {
       await devicesListed(h)
       h.signal('laptop-devices')
 
-      // The desk removes this one: signed out, it erases what it kept of the account, and says who
       const removed = await h.waitMessage(
         'device-removed',
         () => true,
@@ -332,7 +296,6 @@ module.exports = {
   }
 }
 
-// Opens the menu of a room's row in the sidebar and picks `label` in it
 async function rowMenu(h, name, label) {
   await h.until(
     (want) => {
@@ -348,7 +311,6 @@ async function rowMenu(h, name, label) {
   await h.click(label, { within: '.menu' })
 }
 
-// Settings → Devices lists two devices, this one marked
 async function devicesListed(h) {
   const listed = await h.waitMessage(
     'devices',
@@ -361,8 +323,6 @@ async function devicesListed(h) {
     args: [2],
     ms: 60000
   })
-  // each row says the day it came in, and "Remove the ones never opened" keeps its place but is off
-  // while every device has opened the account
   await h.expect(
     () => {
       const panel = [...document.querySelectorAll('section.set-panel')].find(
@@ -383,8 +343,6 @@ async function devicesListed(h) {
     'each device shows when it came in, and the clean-up button is off',
     { ms: 30000 }
   )
-  // each row by its type and code ("Mac · i1hp55"), and no host name in the list or in what the
-  // worker says of the devices
   const names = await h.js(rowNames)
   h.check(
     names.length === 2 && names.every((name) => flows.LABEL.test(name)),
@@ -405,7 +363,6 @@ async function devicesListed(h) {
   return listed.devices
 }
 
-// In the page: the names of Settings → Devices' rows, in order
 function rowNames() {
   const panel = [...document.querySelectorAll('section.set-panel')].find(
     (el) => el.getAttribute('aria-label') === 'Devices' && el.getClientRects().length > 0
@@ -415,9 +372,6 @@ function rowNames() {
   )
 }
 
-// with devices on the list that were let in and never opened, "Remove the ones never opened" lights
-// up, says how many and asks first; nothing goes until it is confirmed. The worker's list is played
-// from here (the real list has none), then the real one comes back
 async function ghostsShown(h, real) {
   const ghost = (n) => ({
     key: String(n).repeat(64),
@@ -455,7 +409,6 @@ async function ghostsShown(h, real) {
   await h.expect(deviceRows, 'the real list is back', { args: [2] })
 }
 
-// In the page: Settings → Devices shows `count` devices, one of them "This device"
 function deviceRows(count) {
   const panel = [...document.querySelectorAll('section.set-panel')].find(
     (el) => el.getAttribute('aria-label') === 'Devices' && el.getClientRects().length > 0
@@ -466,7 +419,6 @@ function deviceRows(count) {
   return rows.length === count && mine.length === 1
 }
 
-// The photo fixture's width, from its PNG header
 function pngWidth(h) {
   const png = fs.readFileSync(h.fixtures.file('png'))
   return png.readUInt32BE(16)

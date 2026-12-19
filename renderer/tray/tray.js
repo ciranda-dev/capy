@@ -1,9 +1,3 @@
-// The menu-bar popover: who you are, unread rooms, and the app's commands. Its state comes from the chat window
-// through the main process (electron/shell.js). While Capy is locked main sends only { locked: true } and the popover
-// says so, with Open Capy and Quit Capy: nothing of the person, their rooms or their status (and main refuses the
-// rest). The window's privacy screen holds here too (`state.privacy`, the window is its one switch): your name and the
-// unread rooms' names and letters are decoys (js/decoy.js), blurred by privacy.css, while the counts, your status and
-// the commands stay; the pointer or the keyboard on your row or a room's shows that row until it leaves
 import { avatar } from '../js/ui/avatar.js'
 import { icon } from '../js/ui/icons.js'
 import { t } from '../js/i18n.js'
@@ -11,10 +5,10 @@ import * as decoy from '../js/decoy.js'
 
 const tray = window.tray
 const card = document.getElementById('card')
-const ROWS = '.pop__me, .pop__room' // what names someone, shown one at a time
+const ROWS = '.pop__me, .pop__room'
 let state = null
-let copiedUntil = 0 // the invite row says Copied until then, across re-renders
-let shown = null // the row the pointer or the focus shows ('me' or a room's id), across re-renders
+let copiedUntil = 0
+let shown = null
 
 function shortcut(state, key) {
   if (state.isMac) {
@@ -60,9 +54,7 @@ function header(state) {
   const me = state.me
   row.append(avatar({ name: me?.name || 'Capy', look: me?.look ?? 0, size: 34 }))
   const text = el('div', 'pop__who')
-  const name = el('div', 'pop__name', me?.name || 'Capy') // no #tag: names show without one
-  // The people of your rooms connected to this device now (chat/alerts.js counts them), as the
-  // sidebar says it: only they can be known, never who is "online" anywhere
+  const name = el('div', 'pop__name', me?.name || 'Capy')
   const online =
     state.peers === 1
       ? t('1 person connected')
@@ -112,7 +104,6 @@ function dndItem(state) {
   return button
 }
 
-// the privacy screen, for the people passing behind you: the same eye as the sidebar
 function privacyItem(state) {
   const button = el('button', 'pop__item')
   button.type = 'button'
@@ -130,7 +121,6 @@ function privacyItem(state) {
   return button
 }
 
-// your status, and the picker it opens in the window
 function statusItem(state) {
   const button = el('button', 'pop__item')
   button.type = 'button'
@@ -151,7 +141,6 @@ function statusName(now) {
   return t('Active')
 }
 
-// Locked: that it is, Open Capy (the window, whose lock screen is up) and Quit Capy
 function renderLocked(state, focused) {
   const row = el('div', 'pop__me')
   const badge = el('span', 'pop__lock')
@@ -198,7 +187,6 @@ function render() {
     () => {
       tray.command({ type: 'copy-invite' })
       if (!state.hasInvite) return
-      // Copied right here: say so on the row itself, like the copy buttons
       copiedUntil = Date.now() + 1600
       render()
       setTimeout(render, 1650)
@@ -222,12 +210,9 @@ function render() {
 
   if (focused) card.querySelector(`[data-key="${focused}"]`)?.focus()
   if (hidden) conceal()
-  // The window fits the card, plus the margin its shadow needs
   requestAnimationFrame(() => tray.resize(card.getBoundingClientRect().height + 16))
 }
 
-// The privacy screen: every name in the card a decoy, but the row shown now; a room's row, a menu item named by its
-// words, says 'Hidden' to a screen reader instead
 function conceal() {
   for (const row of card.querySelectorAll(ROWS)) {
     if (row.dataset.row === shown) row.classList.add('is-revealed')
@@ -241,7 +226,6 @@ function label(row) {
   else row.setAttribute('aria-label', t('Hidden'))
 }
 
-// The pointer or the keyboard's focus on your row or a room's shows it, and the others hide
 function show(row) {
   if (!state?.privacy || state.locked) return
   for (const other of card.querySelectorAll(ROWS)) {
@@ -257,7 +241,7 @@ function hide(row) {
   if (shown === row.dataset.row) shown = null
   row.classList.remove('is-revealed')
   if (!state?.privacy || state.locked) return
-  decoy.hide(card) // the row's words, read in the card (a room's name is `.pop__room .pop__label`)
+  decoy.hide(card)
   if (row.matches('.pop__room')) label(row)
 }
 
@@ -272,7 +256,6 @@ function leave(event) {
   hide(row)
 }
 
-// Nothing stays shown once the pointer is out of the card or the popover closes
 function leaveAll() {
   for (const row of card.querySelectorAll('.is-revealed')) hide(row)
   shown = null
@@ -285,7 +268,6 @@ document.addEventListener('focusout', leave)
 document.documentElement.addEventListener('mouseleave', leaveAll)
 window.addEventListener('blur', leaveAll)
 
-// Arrow keys move between items, Escape closes, like a native menu
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     tray.command({ type: 'close' })

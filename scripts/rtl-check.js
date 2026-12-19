@@ -1,8 +1,3 @@
-// Lists the physical left/right left in renderer/css: Arabic reads right to left, so the stylesheets use logical
-// properties (margin-inline-start, inset-inline-end, text-align: start...). Run it after writing CSS: node
-// scripts/rtl-check.js (exits 1 when it finds one). Fine as they are: `left: 50%` with its translate (a centre), a
-// `left: 0` with a `right: 0` (a stretch), what css/rtl.css says about a transform or a gradient, and a line
-// marked `rtl-ok` (a path, say).
 const fs = require('fs')
 const path = require('path')
 

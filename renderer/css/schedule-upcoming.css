@@ -1,5 +1,3 @@
-/* ---------- Upcoming ---------- */
-
 .pane__upcoming {
   flex-direction: column;
   overflow: auto;
@@ -329,7 +327,6 @@
   text-decoration-color: var(--text-4);
 }
 
-/* a long title is cut, never the chip after it */
 .upcoming-row__name {
   min-width: 0;
   overflow: hidden;
@@ -342,7 +339,6 @@
   color: var(--text-4);
 }
 
-/* Cancelled and Moved chips: the title's line is a chip's height, so every row is one height */
 .upcoming-row__pill {
   flex: none;
   text-decoration: none;
@@ -356,7 +352,6 @@
   text-overflow: ellipsis;
 }
 
-/* The row's end: the standard's .actions on one line */
 .upcoming-row__actions {
   flex: none;
   flex-wrap: nowrap;

@@ -1,7 +1,3 @@
-// Recording a call (CAPY 3): Ana and Bruno are in a call and Ana records it; both see the Recording
-// chip. Ana's window reloads in the middle (View → Reload, what a crashed page does too), so it
-// never says Stop: her worker ends the recording when the new page attaches, Bruno's chip goes, and
-// the reloaded window offers the recording again, whose Save to this computer writes it
 const fs = require('fs')
 const path = require('path')
 const { dialog } = require('electron')
@@ -29,7 +25,7 @@ module.exports = {
         'Ana sees she records'
       )
       await h.untilFile('b-sees', 120000)
-      await h.sleep(3000) // a few one-second pieces on the disk
+      await h.sleep(3000)
 
       h.win.webContents.reload()
       await h.poll(() => !h.win.webContents.isLoading(), 'the page loads again')

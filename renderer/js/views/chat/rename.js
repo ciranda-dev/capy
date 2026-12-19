@@ -1,6 +1,3 @@
-// Renaming a room, from its menu: its owner or an admin (a secure room only its owner) gets a small dialog with
-// the name it has now. Save goes once the name is a new one; Enter saves and Esc cancels. Every member's app shows
-// the new name, and the room's history says who renamed it
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { h } from './dom.js'
@@ -8,8 +5,6 @@ import { Modal, modalHead, modalActions } from './modal.js'
 import { TEXT } from '../../limits.js'
 import { limitField } from '../../ui/limit.js'
 
-// Whether you may rename the room: you're its owner or an admin there (in a secure room the
-// members list names only its owner), and it hasn't removed you. The worker checks it again
 export function mayRename(room) {
   if (room.banned) return false
   const me = [...room.members.values()].find((member) => member.me)
@@ -25,7 +20,6 @@ export function openRename(room) {
     autocomplete: 'off',
     autofocus: true
   })
-  // 64 at most, as at its creation, said near it and past it
   const limitLine = h('span', {})
   const held = limitField(input, TEXT.roomName, limitLine)
   const cancel = h('button', { type: 'button', class: 'btn btn--quiet' }, t('Cancel'))
@@ -56,5 +50,5 @@ export function openRename(room) {
     modal.close()
   })
   modal.open(form)
-  setTimeout(() => input.select(), 0) // after the modal focuses it: typing replaces the name
+  setTimeout(() => input.select(), 0)
 }

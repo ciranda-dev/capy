@@ -1,23 +1,10 @@
-// Muting, removing and leaving, with the test release's stylesheet on (simple: true), so the new
-// controls are checked as people get them. Ana owns the room; bruno and cris joined. Cris's card
-// shows Remove from room and Close, and no #tag, safety code or Block. Cris writes first; ana mutes
-// him from his card's posting row, which asks first (a mute deletes all he wrote in the room for
-// everyone): Cancel sends nothing, "Mute and delete" mutes him, and his earlier message says
-// "Message deleted" on all three apps. Cris's composer goes, a note says why, and a post he sends
-// on the pipe anyway is refused with the sentence the view shows; ana unmutes him and he writes
-// again (his earlier message stays deleted). Ana removes cris (the confirm says he can't come back,
-// even with the invite): his room says he was removed, he sees nobody online and can't open what
-// ana writes after (it reaches him sealed); he leaves the room, and the invite no longer lets him
-// in. Bruno leaves from the room's menu: the room is gone from his list, and ana sees "Bruno …
-// left" and no Bruno in Members. Ana, the last one running the room, is warned before she'd leave,
-// and stays.
 const ROOM = (h) => `Moderation ${h.tag}`
 const MUTED = 'You’re muted in this room'
 const BACK = 'Cris writes again'
 const EARLY = 'Cris before the mute'
 const AFTER = 'Only for the people in the room'
 const WORKER = '/workers/main.js'
-const CARD = 'dialog.trust-modal--person[open]' // a person's card
+const CARD = 'dialog.trust-modal--person[open]'
 
 module.exports = {
   order: 95,
@@ -38,14 +25,10 @@ module.exports = {
         'bruno and cris in the members list'
       )
 
-      // Cris wrote before the mute (its id is the same on every device)
       const early = await h.untilFile('c-wrote', 240000)
       await h.expectMessage(EARLY, 120000)
 
-      // Mute cris from his card
       await openCard(h, `Cris ${h.tag}`)
-      // the card: its role, posting and Report rows, Remove from room apart and Close at the end,
-      // and none of the #tag and its copy, the safety code, Verify or Block (it doesn't build them)
       const card = await h.js(cardShows)
       h.check(
         card.rows.join() === 'role,post,report',
@@ -60,7 +43,6 @@ module.exports = {
         'no #tag, safety code, Verify or Block on the card' +
           (card.trust.length ? ` (${card.trust})` : '')
       )
-      // Mute asks first: it deletes all he wrote here, for everyone. Cancel sends nothing
       const asking = h.worker.messages.length
       await h.click('Mute', { within: `${CARD} .trust-person__row--post` })
       const confirm = await h.expect(muteConfirm, 'Mute asks first', { args: [`Cris ${h.tag}`] })
@@ -130,7 +112,6 @@ module.exports = {
         'the unmute brings back nothing: his earlier message stays deleted'
       )
 
-      // Remove cris, through the confirm
       await openCard(h, `Cris ${h.tag}`)
       await h.click('Remove from room', { within: `${CARD} .trust-person__foot` })
       await h.expect(
@@ -151,7 +132,6 @@ module.exports = {
       await h.sendMessage(AFTER)
       h.signal('after-sent')
 
-      // Bruno leaves: the history says so, and Members lists him no more
       await h.untilFile('b-left', 240000)
       await h.expect(
         (name) =>
@@ -177,7 +157,6 @@ module.exports = {
         { args: [`Bruno ${h.tag}`] }
       )
 
-      // Ana runs the room alone now: leaving warns her, and she stays
       await openRoomMenu(h, ROOM(h))
       await h.click('Leave room', { within: '.menu' })
       await h.expect(
@@ -206,7 +185,6 @@ module.exports = {
       await h.untilFile('after-sent', 300000)
       await h.expectMessage(AFTER, 120000)
 
-      // Leave from the room's menu, through the confirm
       await openRoomMenu(h, ROOM(h))
       await h.click('Leave room', { within: '.menu' })
       await h.expect(
@@ -248,7 +226,6 @@ module.exports = {
       await h.joinRoom(invite, ROOM(h))
       const roomId = await roomIdOf(h)
 
-      // He writes before anyone mutes him
       await h.sendMessage(EARLY)
       const early = await h.until(
         (text) =>
@@ -260,8 +237,6 @@ module.exports = {
       )
       h.signal('c-wrote', early)
 
-      // Muted: what he wrote is deleted, no composer, a note says why, and the worker refuses a
-      // post sent anyway
       await h.untilFile('muted', 240000)
       await h.expect(goneShows, 'his own earlier message says “Message deleted” here too', {
         args: [early],
@@ -297,7 +272,6 @@ module.exports = {
       h.check(refused.message === MUTED, 'refused: ' + refused.message)
       h.signal('c-saw-mute')
 
-      // Unmuted: he writes again
       await h.untilFile('unmuted', 240000)
       await h.expect(
         () => !document.querySelector('#pane-chat form.composer')?.hidden,
@@ -306,14 +280,12 @@ module.exports = {
       )
       await h.sendMessage(BACK)
 
-      // Removed: the room says so, nobody is online for him, and the invite doesn't let him in
       await h.untilFile('removed', 240000)
       await h.expect(
         () => !document.querySelector('#pane-chat .removed-note')?.hidden,
         'cris’s room says he was removed',
         { ms: 60000 }
       )
-      // (the room's newest list: the one that says so may have come before he looked)
       await h.poll(
         () => newest(h, 'members', roomId)?.members.every((x) => x.me || !x.online),
         'nobody online for him',
@@ -321,7 +293,6 @@ module.exports = {
       )
       h.signal('c-out-seen')
 
-      // What ana writes after that reaches him sealed, and never opens here
       await h.untilFile('after-sent', 240000)
       await h.expect(
         () => /Waiting for this message/.test(document.querySelector('#pane-chat')?.textContent),
@@ -331,7 +302,6 @@ module.exports = {
       await h.sleep(10000)
       h.check(!(await h.js(hasText, AFTER)), 'he can’t read what was written after')
 
-      // He leaves the room that keeps him out, and the invite doesn't let him in again
       const leaving = h.worker.messages.length
       await openRoomMenu(h, ROOM(h))
       await h.click('Leave room', { within: '.menu' })
@@ -378,7 +348,6 @@ async function roomIdOf(h) {
   return message.rooms.find((room) => room.name === ROOM(h)).id
 }
 
-// The first worker message of `type` from the `from`th on that passes `pred`
 function since(h, from, type, what, pred, ms = 60000) {
   return h.poll(
     () => h.worker.messages.slice(from).find((m) => m.type === type && pred(m)),
@@ -387,13 +356,10 @@ function since(h, from, type, what, pred, ms = 60000) {
   )
 }
 
-// The newest worker message of `type` for a room
 function newest(h, type, roomId) {
   return [...h.worker.messages].reverse().find((m) => m.type === type && m.roomId === roomId)
 }
 
-// In the page: what the open card shows (only what takes room on the screen): its rows and its
-// footer's buttons, and whether it built any of what it leaves to Settings → Privacy
 function cardShows() {
   const card = document.querySelector('dialog.trust-modal--person[open]')
   const shown = (selector) =>
@@ -412,8 +378,6 @@ function cardShows() {
   }
 }
 
-// In the page: the mute's confirm, once open: its title, lines, buttons in order, the focused one,
-// and whether the act is the danger button
 function muteConfirm(name) {
   const dialog = document.querySelector('dialog.trust-modal--confirm[open]')
   if (!dialog || !dialog.querySelector('.set-modal__title')?.textContent.includes(name)) return null
@@ -427,13 +391,11 @@ function muteConfirm(name) {
   }
 }
 
-// In the page: a deleted message's bubble
 function goneShows(id) {
   const bubble = document.querySelector(`#pane-chat .bubble[data-id="${id}"]`)
   return !!bubble && /Message deleted/.test(bubble.querySelector('.bubble__gone')?.textContent)
 }
 
-// In the page: the open card's room actions include this one
 function cardOffers(label) {
   return [...document.querySelectorAll('dialog.trust-modal--person .trust-person__actions button')]
     .map((button) => button.textContent)
@@ -448,8 +410,6 @@ async function openMembers(h) {
   })
 }
 
-// Opens the members panel and someone's card (once the card before it is gone: a <dialog>
-// closes a moment after Close, and a click meanwhile would land in it)
 async function openCard(h, name) {
   await h.until(() => !document.querySelector('dialog.trust-modal'), 'no card open')
   await openMembers(h)
@@ -472,7 +432,6 @@ async function openCard(h, name) {
   }, `${name}’s card, with what ana may do in the room`)
 }
 
-// The room's right-click menu in the sidebar
 async function openRoomMenu(h, name) {
   await h.until(
     (want) => {
@@ -495,7 +454,6 @@ async function openRoomMenu(h, name) {
   )
 }
 
-// In the page: this member's row in the list has a badge with this class
 function badgeIs(name, kind) {
   const row = [...document.querySelectorAll('.members__list li.member')].find((li) =>
     li.querySelector('.member__name')?.textContent.includes(name)
@@ -504,7 +462,6 @@ function badgeIs(name, kind) {
   return !!badge && badge.getClientRects().length > 0
 }
 
-// In the page: a bubble with exactly this text in the open room
 function hasText(text) {
   return [...document.querySelectorAll('#pane-chat .bubble__text')].some(
     (el) => el.textContent.trim() === text

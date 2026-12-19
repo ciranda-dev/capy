@@ -1,16 +1,6 @@
-// What a call's notes, the room's Tasks panel and its Decisions panel save as files: the notes as Markdown and as a PDF
-// (the HTML main draws, electron/savepdf.js), the tasks as Markdown and CSV, the decisions as Markdown. Every file goes
-// where the person picks in the system's save dialog, written by main (bridge.saveTextFile, bridge.savePdf): nothing is
-// fetched or left in a temporary folder. A secure room has none of it. The views build a plain document of what they show
-// and these functions only lay it out, so the Markdown and the PDF hold the same: an empty part is left out whole, and
-// nothing is added that the notes don't hold (no logo, no "made with"). Peer text is escaped for each format: HTML in the
-// PDF, a table's | and a tag's < in Markdown, a formula's first character in a CSV.
 import { t, lang } from './i18n.js'
 import { ICONS } from './ui/icons.js'
 
-// ---- Words and dates
-
-// A day as YYYY-MM-DD on this computer's clock (a spreadsheet reads it), or ''
 export function isoDay(ms) {
   if (!Number.isFinite(ms) || ms <= 0) return ''
   const date = new Date(ms)
@@ -18,20 +8,16 @@ export function isoDay(ms) {
   return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
 }
 
-// "3 Nov 2026", in the app's language
 export function longDay(ms) {
   if (!Number.isFinite(ms) || ms <= 0) return ''
   return new Date(ms).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// "6 Nov", in the app's language
 export function shortDay(ms) {
   if (!Number.isFinite(ms) || ms <= 0) return ''
   return new Date(ms).toLocaleDateString(lang, { day: 'numeric', month: 'short' })
 }
 
-// A title as a file's name: no folders, nothing a file system refuses, no direction marks (a
-// right-to-left sentence wraps a name in isolates), at most 60 characters before the extension
 const NOT_IN_NAMES = /[\\/:*?"<>|\u0000-\u001f\u007f؜‎‏‪-‮⁦-⁩]/g
 export function fileName(title, fallback = t('Call')) {
   const name = String(title ?? '')
@@ -43,15 +29,10 @@ export function fileName(title, fallback = t('Call')) {
   return name || fallback
 }
 
-// A file's whole name: its stem (in the app's language, around a title), then the extension
 export function fileNameOf(stem, extension) {
   return fileName(stem, t('Call')) + '.' + extension
 }
 
-// ---- Markdown
-
-// One line of someone's words: spaces and line breaks as one space, and a < that would open a tag
-// (or an autolink) escaped, so a viewer that renders HTML shows it as text
 export function mdLine(text) {
   return mdText(
     String(text ?? '')
@@ -60,12 +41,10 @@ export function mdLine(text) {
   )
 }
 
-// Someone's words over several lines (a summary), each kept
 export function mdText(text) {
   return String(text ?? '').replace(/<(?=[A-Za-z/!?])/g, '\\<')
 }
 
-// A table's cell: one line, its | escaped
 export function mdCell(text) {
   return mdLine(text).replace(/\|/g, '\\|')
 }
@@ -75,7 +54,6 @@ function mdTable(head, rows) {
   return [line(head), '| ' + head.map(() => '---').join(' | ') + ' |', ...rows.map(line)]
 }
 
-// Lines joined with blank lines between the groups: [['# Title'], ['- a', '- b'], …]
 function joinBlocks(blocks) {
   return (
     blocks
@@ -85,10 +63,7 @@ function joinBlocks(blocks) {
   )
 }
 
-// ---- CSV (RFC 4180, UTF-8 with a BOM, \r\n)
-
-// A cell: one that starts as a formula would (=, +, -, @, a tab or a return) gets a ' first, so a
-// spreadsheet never runs a peer's words; quoted when it holds a comma, a quote or a line break
+// a leading ' keeps a spreadsheet from running a peer's text as a formula
 export function csvField(value) {
   let text = String(value ?? '')
   if (/^[=+\-@\t\r]/.test(text)) text = "'" + text
@@ -99,8 +74,6 @@ export function csv(rows) {
   return '\uFEFF' + rows.map((row) => row.map(csvField).join(',')).join('\r\n') + '\r\n'
 }
 
-// ---- HTML (the PDF)
-
 export function esc(text) {
   return String(text ?? '')
     .replace(/&/g, '&amp;')
@@ -110,7 +83,6 @@ export function esc(text) {
     .replace(/'/g, '&#39;')
 }
 
-// A sentence of the app's with pieces of HTML in it: t() with stand-ins, escaped, then the pieces
 function htmlT(key, pieces) {
   const marks = {}
   const vars = {}
@@ -124,29 +96,15 @@ function htmlT(key, pieces) {
   return out
 }
 
-// A clock or a day: left to right in any sentence, in the mono face
 const clockHtml = (text) => `<span class="clock" dir="ltr">${esc(text)}</span>`
 
-// Someone's words (a title, a name, a line of the transcript): isolated, so their own direction
-// sets their punctuation inside a right-to-left page, and a left-to-right one too
 const peer = (text) => `<bdi>${esc(text)}</bdi>`
 
-// The app's sparkle (ui/icons.js), the AI's mark, in the accent
 function sparkle() {
   const d = /\sd="([^"]+)"/.exec(String(ICONS.sparkle || ''))?.[1] || ''
   return `<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(d)}"/></svg>`
 }
 
-// ---- A call's notes
-// What every part says, from the document the notes view built:
-//   { eyebrow, title, when, date, people: [names], minutes: null | { by (null: yours), summary,
-//     agenda: [{ title, covered, summary }], decisions: [text], actionItems: [{ task, owner,
-//     due }], topics: [{ title, summary }], openQuestions: [text], nextSteps: [text], approved:
-//     null | { names, digest } (who approved the room's minutes, and their digest) },
-//     decisions: [{ text, by, at }], tasks: [{ title, owner, due, done }], shared: [{ kind, text,
-//     done, owner }], polls: [{ question, kind, rows: [{ label, count, who: [names] | null }],
-//     spread, read }], transcript: { items: [{ chapter } | { at, name, words, next }] } }
-// Whose words the minutes are: never "Capy's", the model's on someone's computer
 export function aiNote(by) {
   return by
     ? t(
@@ -160,7 +118,6 @@ export function aiNote(by) {
 
 const has = (list) => Array.isArray(list) && list.length > 0
 
-// "Approved by Ana and Bruno", the names in the app's language
 function approvedBy(approved) {
   let names = approved.names.join(', ')
   try {
@@ -172,7 +129,6 @@ function approvedBy(approved) {
   return t('Approved by {names}', { names })
 }
 
-// Whether the minutes carry approvals to name (never "approved by nobody")
 function approvals(minutes) {
   const approved = minutes?.approved
   return approved && has(approved.names) && /^[0-9a-f]{64}$/.test(String(approved.digest || ''))
@@ -200,7 +156,6 @@ export function notesMarkdown(doc) {
   const m = doc.minutes
   if (minutesShown(m)) {
     const note = ['> ✦ ' + mdLine(aiNote(m.by))]
-    // Who approved the room's minutes, and the digest their approvals name
     const approved = approvals(m)
     if (approved) {
       note.push(
@@ -274,7 +229,6 @@ export function notesMarkdown(doc) {
   }
   if (has(doc.shared)) {
     blocks.push(['## ' + t('Shared notes')])
-    // a list's lines stay together; a heading or a paragraph stands on its own
     let list = null
     for (const block of doc.shared) {
       const text = mdLine(block.text)
@@ -319,7 +273,6 @@ export function notesMarkdown(doc) {
   return joinBlocks(blocks)
 }
 
-// "Yes 3 (Ana, Bo) · No 1 (Dan)", who only where the Polls tab shows who
 function pollRows(poll) {
   return (poll.rows || [])
     .map(
@@ -328,9 +281,6 @@ function pollRows(poll) {
     .join(' · ')
 }
 
-// The page main prints: A4 or Letter, the light ink on white, Figtree, JetBrains Mono and, for
-// Arabic, Noto Sans Arabic (main adds the fonts, electron/savepdf.js), every rule in logical
-// properties so dir="rtl" mirrors it
 const STYLE = `
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -412,7 +362,6 @@ export function notesHtml(doc, { rtl = false, language = lang } = {}) {
         '</ul>'
       )
     }
-    // the agenda's own boxes are its marks
     const agendaItem = (a) =>
       (a.covered ? '☑ ' : '☐ ') + peer(a.title + (a.summary ? ': ' + a.summary : ''))
     sub(t('Agenda'), m.agenda, agendaItem, true)
@@ -525,8 +474,6 @@ export function notesHtml(doc, { rtl = false, language = lang } = {}) {
   )
 }
 
-// Every page's foot: the title and the call's day, and "Page 2 of 7", its two numbers left as
-// {n} and {total} for main to give Chromium's (electron/savepdf.js)
 export function notesFooter(doc) {
   return {
     left: [doc.title, doc.date].filter(Boolean).join(' · '),
@@ -534,11 +481,6 @@ export function notesFooter(doc) {
   }
 }
 
-// ---- The Tasks panel
-
-// rows: [{ title, owner ('' for nobody), dueAt, due (words when there is no day), done, overdue,
-// from: { kind: 'room' } | { kind: 'meeting', title, day } | { kind: 'call', day } |
-// { kind: 'checkin', day } }], open ones first, as the worker sorts them
 function fromWords(from) {
   const day = shortDay(from?.day)
   if (from?.kind === 'meeting') return t('from {meeting} ({day})', { meeting: from.title, day })
@@ -573,9 +515,6 @@ export function tasksMarkdown({ room, at, rows }) {
   return joinBlocks(blocks)
 }
 
-// The columns the records have, each value as it is or empty, never guessed: a task keeps no day
-// it was done on nor who first added it (each change is a record of its own, the newest kept), so
-// there are no such columns
 export function tasksCsv(rows) {
   const head = [t('Task'), t('Owner'), t('Due'), t('Done'), t('From|tasks'), t('Call on')]
   return csv([
@@ -597,10 +536,6 @@ export function tasksCsv(rows) {
   ])
 }
 
-// ---- The Decisions panel
-
-// groups: [{ title (the meeting's, or '' for a call nobody scheduled), startedAt, decisions:
-// [{ text, by, at }] }], the newest meeting first, as the worker groups them
 export function decisionsMarkdown({ room, at, groups }) {
   const count = groups.reduce((sum, group) => sum + group.decisions.length, 0)
   const decisions = count === 1 ? t('1 decision') : t('{count} decisions', { count })
@@ -630,10 +565,6 @@ export function decisionsMarkdown({ room, at, groups }) {
   return joinBlocks(blocks)
 }
 
-// ---- Saving
-
-// A text file through the system's save dialog (main writes it, 0600): 'saved' or 'cancelled';
-// it throws when it couldn't be written
 export async function saveText(name, text) {
   const save = window.bridge?.saveTextFile
   if (typeof save !== 'function') throw new Error('Saving needs the app')

@@ -1,23 +1,11 @@
-// the 24 words are all it ever takes. Ana signs up on her only device, makes a room and sends a
-// message, logs out from Settings → Log out and types the same words again: she is straight back
-// in, with no "Looking for your other devices" screen and no link code, and the room and the
-// message are there (a log out keeps this device's copy of the account). Then her words on a new
-// device (zed, a storage of its own) with no other device of hers online: it looks for a few
-// seconds and goes on by itself, no button pressed, and once in, a quiet note says once how the
-// rooms come over
 const flows = require('../lib/flows')
 
 const ROOM = (h) => `Relogin ${h.tag}`
 const TEXT = 'Still here after logging out'
 const REFUSED = 'Those words don’t open an identity. Check the order and the spelling.'
 
-// Privacy first: the restore grid knows nothing of the word list. Two letters of a word stay two
-// letters (no suggestion, nothing completed when the box is left), a made-up word turns no box red
-// and nothing counts words "not in the word list": the line counts boxes with something in them. 24
-// boxes, one of them made up, let Restore be pressed, and the one answer is the same sentence
-// whatever was wrong, naming no box. Then Back, for the real words
 async function restoreSaysNothingOfTheList(h, words) {
-  await flows.toRecovery(h) // I already use Capy → Recovery → its warning
+  await flows.toRecovery(h)
   const typed = await h.until(
     (list) => {
       const view = document.querySelector('#view-onboarding')
@@ -101,7 +89,6 @@ async function restoreSaysNothingOfTheList(h, words) {
   )
   h.check(!/word list|Not a recovery word/i.test(answer.text), 'nowhere on the screen either')
   await h.shot('restore-refused')
-  // Back to the warning, back to the two ways, back to the first screen
   await h.click('Back', { within: '#view-onboarding' })
   await h.click('Back', { within: '#view-onboarding' })
   await h.click('Back', { within: '#view-onboarding' })
@@ -119,8 +106,6 @@ module.exports = {
       await h.createRoom(ROOM(h))
       await h.sendMessage(TEXT)
 
-      // Settings → the Log out row (on its own at the bottom of the menu, it opens no page) → the
-      // confirm with its check
       await flows.openSettings(h, 'Profile')
       await h.clickSelector('.set-side__out .set-nav')
       await h.until(() => {
@@ -137,8 +122,6 @@ module.exports = {
       await restoreSaysNothingOfTheList(h, words)
       const from = h.worker.messages.length
 
-      // The same words, from the saved file: the worker reads the file main's open dialog picked,
-      // so the words never pass through the window; straight in
       const file = require('path').join(h.work, `words-${h.tag}.txt`)
       const lines = ['Capy recovery words', 'Keep it safe.', '']
       words.forEach((word, i) => lines.push(String(i + 1).padStart(2, '0') + '. ' + word))
@@ -175,7 +158,6 @@ module.exports = {
       await h.shot('back-in')
     },
 
-    // Her words on a device that never had them, with none of hers online
     async zed(h) {
       await h.booted()
       const words = (await h.untilFile('a-words')).split(' ')
@@ -210,7 +192,6 @@ module.exports = {
         'the account is open on this device'
       )
 
-      // Asked for a name (nothing of the account here yet), then in, with the note once
       await h.type('#view-onboarding #ob-nick', `Ana ${h.tag}`)
       await h.click('Continue', { within: '#view-onboarding' })
       await flows.enterRestored(h)

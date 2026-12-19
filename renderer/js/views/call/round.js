@@ -1,10 +1,3 @@
-// The call's round, at the top of the Agenda tab: everyone in the call speaks in turn, for
-// 1 to 2 minutes each (picked before it starts), in an order drawn at random that is the same on
-// every device. Nobody hosts it: anyone presses Next, Skip, pause or End. The worker keeps the
-// state in the call's presence (workers/lib/round.js) and sends it here as `round` messages;
-// this file only draws it. The card is made once and updated in place, so it keeps its size
-// whatever the timer says (green, amber with 20 s left, red once the time is up) and the button
-// you pressed keeps its focus.
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
 import { avatar } from '../../ui/avatar.js'
@@ -14,17 +7,14 @@ import { entriesOf, onCheckins } from '../schedule/checkin.js'
 import { t } from '../../i18n.js'
 import { attempt, each, listOf, numberOf, report, safely, textOf } from '../../safe.js'
 
-const CHOICES = [60, 90, 120] // seconds each, as workers/lib/round.js offers them
+const CHOICES = [60, 90, 120]
 const MAX_ORDER = 200
 const MAX_SECS = 3600
 
-const rounds = new Map() // room id -> the round as the worker sent it, with `since`
-const cards = new Map() // room id -> its card: { element, update(), tick(), ctx }
-let choice = 60 // the time each gets that the next round will be started with
+const rounds = new Map()
+const cards = new Map()
+let choice = 60
 
-// The round as the worker sent it, in a shape that can be drawn whatever a peer's app put in it
-// (it travels in the call's presence): the order is a list of keys, the turn is a number and the
-// times are finite. null when it isn't a round at all
 function cleanRound(raw) {
   if (!raw || typeof raw !== 'object') return null
   const order = listOf(raw.order)
@@ -59,7 +49,6 @@ bus.on(
   })
 )
 
-// Who `key` is, always something that can be drawn: a lookup that fails gives a nameless face
 function personOf(who, key) {
   const person = attempt(() => who(key), null)
   if (person && typeof person === 'object') return person
@@ -81,8 +70,6 @@ function faceOf(person, label, size) {
   })
 }
 
-// The blockers this person wrote in the daily check-in for the call's meeting, as one line
-// of text, or null when the call is not a standup occurrence or they wrote none
 export function blockerOf(roomId, meeting, key) {
   if (!meeting || !key) return null
   return attempt(() => {
@@ -98,7 +85,6 @@ onCheckins(
   })
 )
 
-// Draws a card again after something it shows changed outside the round (a check-in arrived)
 export function refreshRound(roomId) {
   attempt(() => cards.get(roomId)?.update())
 }
@@ -107,7 +93,6 @@ export function roundOf(roomId) {
   return rounds.get(roomId) || null
 }
 
-// How the timer stands: { elapsed, total, left, phase: 'ok' | 'warn' | 'over' } or null
 export function timerOf(round, now = Date.now()) {
   if (!round || round.finished) return null
   const elapsed = round.paused
@@ -119,8 +104,6 @@ export function timerOf(round, now = Date.now()) {
   return { elapsed, total, left: total - elapsed, phase }
 }
 
-// The card for a room's call, to put in the Agenda tab. The same element every time, so its
-// buttons keep their focus. who(key) → { name, tag, look, photo, me }
 export function roundCard({ roomId, who, meeting = null }) {
   try {
     let card = cards.get(roomId)
@@ -133,7 +116,6 @@ export function roundCard({ roomId, who, meeting = null }) {
     card.update()
     return card.element
   } catch (err) {
-    // the tab keeps its other parts: this one says it couldn't be shown, and is built again
     report(err)
     cards.delete(roomId)
     return brokenItem('section', 'round')
@@ -164,10 +146,8 @@ function build(roomId) {
   const head = el('div', 'round__head')
   head.append(eyebrow, end)
 
-  // Before it starts (and once it is over): how long each gets, and Start
   const idle = el('div', 'round__idle')
   const lead = el('p', 'round__lead')
-  // a choice of three, one on: the standard's segmented control
   const times = el('div', 'seg round__times')
   times.setAttribute('role', 'radiogroup')
   times.setAttribute('aria-label', t('Time for each person'))
@@ -212,7 +192,6 @@ function build(roomId) {
     }
   }
 
-  // While it goes: whose turn it is, their blocker, the timer, the controls and the order
   const run = el('div', 'round__run')
   const speaker = el('div', 'round-speaker')
   let speakerKey = null
@@ -260,7 +239,6 @@ function build(roomId) {
   order.setAttribute('aria-label', t('Order'))
   run.append(speaker, blocker, bar, clockRow, controls, order)
 
-  // Read out when the turn changes, not every second
   const announce = el('p', 'visually-hidden')
   announce.setAttribute('aria-live', 'polite')
   let announced = null
@@ -271,7 +249,6 @@ function build(roomId) {
     bus.send('round-act', { roomId, action })
   }
 
-  // A round that can't be drawn leaves the card as it was: the next state draws it again
   function update() {
     try {
       draw()
@@ -367,7 +344,6 @@ function build(roomId) {
     const round = rounds.get(roomId)
     const timer = timerOf(round)
     if (!timer) return
-    // Counts down; past the time it counts up from zero, in red (clock never gets a bad number)
     time.textContent =
       timer.phase === 'over'
         ? '+' + clock(numberOf(timer.elapsed - timer.total, 0))

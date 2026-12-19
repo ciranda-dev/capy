@@ -1,16 +1,9 @@
-// The privacy screen, on the fake DOM with the renderer's real modules: the menu bar's popover
-// (renderer/tray/tray.js), which follows the window's screen with decoys of your name and the
-// unread rooms' names, and the mention list (views/chat/mentions.js), whose row the arrows are on
-// is shown while the focus stays in the composer. The renderer is plain ES modules in a CommonJS
-// package, so its files are copied once into a temporary directory marked as modules and imported
-// from there (as helpers/boot-app.js does)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 
 let env = null
 
-// One fake DOM for the file: the modules keep the document they were loaded with
 async function setup() {
   if (env) return env
   const fs = require('fs')
@@ -35,7 +28,6 @@ async function setup() {
   fs.writeFileSync(path.join(dir, 'package.json'), '{ "type": "module" }')
   const load = (file) => import(pathToFileURL(path.join(dir, file)).href)
 
-  // The popover's preload: the state main sends, and what the popover asks of it
   const states = []
   const commands = []
   globalThis.tray = {
@@ -51,7 +43,6 @@ async function setup() {
     state: (next) => {
       for (const fn of states) fn(next)
     },
-    // an event as the document hears it (the fake DOM doesn't bubble)
     fire: (type, target, more = {}) =>
       globalThis.document.documentElement.dispatchEvent({ type: 'doc:' + type, target, ...more }),
     close() {
@@ -99,7 +90,6 @@ test(
     const label = (row) => row.querySelector('.pop__label')
     const letter = (row) => row.querySelector('.avatar')
 
-    // Off: the names, as today
     e.state(popover(false))
     t.absent(root.classList.contains('privacy-on'), 'off: nothing is hidden')
     t.is(name().textContent, NAME)
@@ -108,7 +98,6 @@ test(
       ['Capy team', 'Bear club', 'Memes']
     )
 
-    // On: your name and every unread room's are decoys; the counts, the status and the commands stay
     e.state(popover(true))
     t.ok(root.classList.contains('privacy-on'), 'the popover follows the window’s screen')
     t.ok(name().hasAttribute('data-privacy-words'), 'your name is hidden')
@@ -136,7 +125,6 @@ test(
     t.ok(text.includes('Unread') && text.includes('Active'), 'the heading and your status stay')
     t.ok(text.includes('Privacy screen') && text.includes('Quit Capy'), 'and the commands')
 
-    // ArrowDown onto Bear club: that row, until the focus leaves it
     const [capy, bear] = rooms()
     e.fire('focusin', bear)
     t.ok(bear.classList.contains('is-revealed'), 'the focus on a room shows it')
@@ -145,7 +133,6 @@ test(
     t.absent(bear.hasAttribute('aria-label'), 'named by its words again')
     t.not(label(capy).textContent, 'Capy team', 'the others stay hidden')
 
-    // a new state while it is shown (a message came): drawn again, still shown
     e.state(popover(true))
     const again = rooms()[1]
     t.is(label(again).textContent, 'Bear club', 'drawn again, the row stays shown')
@@ -157,7 +144,6 @@ test(
     t.is(rooms()[1].getAttribute('aria-label'), 'Hidden')
     t.is(label(rooms()[2]).textContent, 'Memes', 'and the next one shown')
 
-    // the pointer on your row shows it, and the room it left hides
     const me = card.querySelector('.pop__me')
     e.fire('pointerover', me.querySelector('.pop__name'))
     t.is(name().textContent, NAME, 'the pointer on your row shows your name')
@@ -165,17 +151,14 @@ test(
     e.fire('pointerout', me, { relatedTarget: null })
     t.not(name().textContent, NAME, 'and leaving it hides it')
 
-    // the popover closes: nothing stays shown for next time
     e.fire('focusin', rooms()[0])
     window.dispatchEvent({ type: 'blur', target: window })
     e.state(popover(true))
     t.absent(card.querySelector('.is-revealed'), 'closed: nothing shown when it opens again')
 
-    // Locked: nothing of the person, and no screen to apply
     e.state({ locked: true, isMac: true })
     t.absent(root.classList.contains('privacy-on'), 'locked: nothing to hide, nothing is there')
 
-    // Off again: everything as it was
     e.state(popover(false))
     t.absent(root.classList.contains('privacy-on'))
     t.is(name().textContent, NAME, 'the screen off: your name')
@@ -223,8 +206,6 @@ test(
     const list = form.querySelector('.mention-list')
     const rows = () => [...list.querySelectorAll('.mention-list__item')]
     const nameOf = (row) => row.querySelector('.mention-list__name').textContent
-    // what the page's observer does with what is drawn while the screen is on (the fake DOM has
-    // none): the rows' words become decoys, all but a shown one
     const drawn = () => {
       if (settings.get('privacyScreen') === true) decoy.hide(list)
     }
@@ -282,7 +263,6 @@ test(
     t.is(nameOf(rows()[2]), 'Carla Dias', 'the next arrow lights its row')
     t.is(list.querySelectorAll('.is-revealed').length, 1, 'one row at a time')
 
-    // the screen off: nothing is marked
     key('Escape')
     settings.set('privacyScreen', false)
     type('@')

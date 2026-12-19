@@ -4,11 +4,6 @@ const path = require('path')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 
-// renderer/js/views/call/pdf-worker.js: the window's client for the PDF worker, read and evaluated
-// here as test/deck-state.js does, over a stand-in bridge and clock. A worker that is late (a hung
-// document) or whose reader broke (a trap) is killed through main, every request waiting on it
-// fails, and the next one starts a fresh worker. test/pdf-worker.js runs the real worker. The
-// window's code: Node runs it (Bare has no TextDecoder, which Chromium gives it).
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'pdf-worker.js')
 const source = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const lib = new Function(
@@ -16,7 +11,6 @@ const lib = new Function(
 )()
 const { PDF_WORKER, DEADLINE, STARTUP, LOST, createPdfWorker } = lib
 
-// A clock that only moves when told
 function clock() {
   let now = 0
   let next = 1
@@ -42,7 +36,6 @@ function clock() {
   }
 }
 
-// The bridge: a worker that answers as `reply(msg)` says (null: never), said 'ready' as `hello`
 function bridge({ reply = () => null, hello = { available: true, sealed: true }, start } = {}) {
   const calls = []
   const on = { ipc: null, exit: null }
@@ -161,7 +154,6 @@ test(
     )
     t.absent(pdf.running)
 
-    // the call goes on: the next document starts a fresh worker
     hang = false
     await tick()
     t.alike(await pdf.open('/small.pdf'), { name: 'Big', pages: 9 })
@@ -220,7 +212,7 @@ test(
     await pdf.open('/a.pdf')
     const page = reasonOf(pdf.page(1))
     await tick()
-    b.say({ type: 'page', id: 999, ok: true }) // nobody's
+    b.say({ type: 'page', id: 999, ok: true })
     b.say({ type: 'other' })
     b.say(null)
     b.exit(null)
@@ -262,7 +254,7 @@ test(
     const again = pdf.open('/b.pdf')
     await tick()
     t.is(b.calls.filter(([what]) => what === 'start').length, 1, 'not while the first one stops')
-    b.exit(null) // its exit, heard while it stops: nothing more to drop
+    b.exit(null)
     release()
     await stopped
     t.ok(await again)

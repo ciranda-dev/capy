@@ -1,14 +1,7 @@
-// one restart reaches the newest version, main's part (electron/autoupdate.js). A launch right
-// after an update into a version that still isn't the newest: once the worker's status says the
-// chain's download is there and whole (lib/autoupdate.js#chainDue), main has the window run its own
-// Restart now at once, with no two hours, no countdown and no click, once, and never on Windows;
-// the next launch doesn't say "updated while you were away" for it. Main's module loaded with a
-// stand-in for Electron's (the main process isn't here)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 
-// Node's fs, os, path and module: never loaded in Bare, where these tests are skipped
 const fs = isBare ? null : require('fs')
 const path = isBare ? null : require('path')
 
@@ -81,13 +74,10 @@ test(
       afterUpdate: () => {},
       platform: 'darwin'
     })
-    // An update that is no chain waits its two hours, as before
     auto.onWorkerData(frame(READY))
     t.alike(applies(sent), [], 'a plain update: no apply now')
-    // The chain still downloading: nothing yet
     auto.onWorkerData(frame({ ...READY, state: 'updating', chain: { state: 'downloading' } }))
     t.alike(applies(sent), [])
-    // There and whole: the window's own Restart now, at once
     auto.onWorkerData(frame({ ...READY, chain: { state: 'ready', version: '1.0.17' } }))
     t.is(applies(sent).length, 1, 'no countdown, no click')
     auto.onWorkerData(frame({ ...READY, chain: { state: 'ready', version: '1.0.17' } }))
