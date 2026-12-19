@@ -76,7 +76,7 @@ function load() {
     },
     setInterval: clock.setInterval,
     clearInterval: clock.clearInterval,
-    Date: { now: () => now },
+    performance: { now: () => now },
     TextDecoder: class {
       decode(text) {
         return text

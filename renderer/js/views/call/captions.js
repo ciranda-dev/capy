@@ -39,7 +39,15 @@ export function createCaptions({ who }) {
     const before = lines.get(key)
     if (before?.id === id) return
     if (before) clearTimeout(before.timer)
-    const line = { id, key, text: said, said, at: Date.now(), timer: null, translated: false }
+    const line = {
+      id,
+      key,
+      text: said,
+      said,
+      at: performance.now(),
+      timer: null,
+      translated: false
+    }
     line.timer = setTimeout(
       safely(() => fade(key, id)),
       SHOW_FOR

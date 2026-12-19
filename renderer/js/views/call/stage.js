@@ -259,7 +259,7 @@ function pageOf(pages, items, size) {
     fixed: fixed.map((item) => item.id),
     size,
     speaking,
-    now: Date.now()
+    now: performance.now()
   })
   if (arranged.pages > 1) paged = true
   const list = arranged.ids.map((id) => byId.get(id))

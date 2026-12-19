@@ -309,7 +309,7 @@ function stillSincePress(event) {
 }
 
 function focused(event) {
-  if (Date.now() - moved > MOVED_MS) return
+  if (performance.now() - moved > MOVED_MS) return
   enter(event)
 }
 
@@ -325,7 +325,7 @@ function leave(event) {
 }
 
 function move(event) {
-  moved = Date.now()
+  moved = performance.now()
   pressedAt = event.type === 'pointerdown' ? [event.clientX, event.clientY] : null
 }
 

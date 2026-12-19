@@ -27,6 +27,7 @@ function mediaImports() {
 
 function fakeClock() {
   const clock = { now: 1e6 }
+  clock.performance = { now: () => clock.now }
   clock.Date = class extends Date {
     static now() {
       return clock.now
@@ -172,7 +173,7 @@ function cameraModule(extra = {}) {
   const clock = fakeClock()
   const scope = {
     ...mediaImports(),
-    Date: clock.Date,
+    performance: clock.performance,
     window: {
       VideoDecoder: FakeDecoder,
       EncodedVideoChunk: class {
@@ -383,6 +384,7 @@ function voiceModule({ encoderClass = null } = {}) {
   const scope = {
     ...mediaImports(),
     Date: clock.Date,
+    performance: clock.performance,
     window: {
       AudioContext: Context,
       AudioWorkletNode: class {

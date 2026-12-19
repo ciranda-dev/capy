@@ -24,7 +24,7 @@ export function mount(root) {
   dismiss.append(icon('x'))
   root.append(mark, text, send, review, dismiss)
 
-  let lastAuto = 0
+  let lastAuto = -Infinity
   let ready = false
   bus.on('feedback-reports', (status) => {
     ready = !!status.ready
@@ -48,8 +48,8 @@ export function mount(root) {
   errors.onError(async (entry) => {
     if (!ready || errors.secureOpen()) return
     const auto = settings.get('autoErrorReports') && entry.source !== 'network'
-    if (auto && Date.now() - lastAuto > AUTO_EVERY) {
-      lastAuto = Date.now()
+    if (auto && performance.now() - lastAuto > AUTO_EVERY) {
+      lastAuto = performance.now()
       if (await sendErrorReport({ auto: true })) return
     }
     show()

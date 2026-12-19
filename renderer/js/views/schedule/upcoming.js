@@ -156,10 +156,10 @@ function draw() {
   const main = h('div', { class: 'upcoming__list' })
   if (!isLoaded()) {
     if (waitingSince === null) {
-      waitingSince = Date.now()
+      waitingSince = performance.now()
       setTimeout(safely(render), LATE + 50)
     }
-    if (Date.now() - waitingSince >= LATE) main.append(late())
+    if (performance.now() - waitingSince >= LATE) main.append(late())
     else main.append(h('p', { class: 'upcoming__loading' }, t('Looking at your rooms…')))
   } else if (picked) {
     waitingSince = null
