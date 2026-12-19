@@ -20,6 +20,7 @@ function buildDialog(
   {
     title,
     body,
+    value = null,
     warning,
     confirmLabel,
     danger = false,
@@ -40,13 +41,22 @@ function buildDialog(
     const heading = el('h2', 'set-modal__title', textOf(title))
     heading.id = 'set-modal-title'
     dialog.append(heading)
-    for (const text of Array.isArray(body) ? body : [body]) {
+    for (const text of body === undefined ? [] : Array.isArray(body) ? body : [body]) {
       dialog.append(el('p', 'set-modal__sub', textOf(text)))
     }
 
+    if (value) dialog.append(el('p', 'set-modal__value mono', textOf(value)))
+
     if (warning) {
       const box = el('p', 'set-modal__warning')
-      box.append(el('span', 'set-modal__warning-mark', '!'), el('span', '', textOf(warning)))
+      const words = el('span', '')
+      if (typeof warning === 'object') {
+        words.append(
+          el('strong', 'set-modal__warning-title', textOf(warning.title)),
+          textOf(warning.text)
+        )
+      } else words.textContent = textOf(warning)
+      box.append(el('span', 'set-modal__warning-mark', '!'), words)
       dialog.append(box)
     }
 

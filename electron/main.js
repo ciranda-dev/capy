@@ -552,6 +552,13 @@ function afterUpdate() {
   if (!isWindows) relaunch()
   app.quit()
 }
+// HyperDHT takes its bootstrap nodes only when the worker starts
+ipcMain.handle('app:relaunch', (evt) => {
+  if (!guard.fromApp(evt) || closing || quitting || retrying || applying || applyRun) return false
+  relaunch()
+  app.quit()
+  return true
+})
 
 function tellWindow(cmd) {
   const win = mainWindow

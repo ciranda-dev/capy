@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('bridge', {
   applyUpdate: () => ipcRenderer.invoke('pear:applyUpdate'),
   restartWorker: () => ipcRenderer.invoke('pear:restartWorker'),
   appAfterUpdate: () => ipcRenderer.invoke('app:afterUpdate'),
+  relaunch: () => ipcRenderer.invoke('app:relaunch'),
   autoUpdateFacts: (facts) => ipcRenderer.send('app:auto-update-facts', facts),
   autoUpdate: (action) => ipcRenderer.invoke('app:auto-update', action),
   moveApp: () => ipcRenderer.invoke('app:move-app'),
