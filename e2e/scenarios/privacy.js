@@ -1,35 +1,3 @@
-// The privacy screen: ana turns the eye in the sidebar on and what bruno and she said
-// is blurred (the words, a photo and a video, the room list's name and last message, the
-// names and the avatars' letters), every box keeps its size (the header's buttons and the
-// line under the composer too), a hidden picture says what it is, and nothing is left in the
-// accessibility tree or in a tooltip. The pointer on one message (a real mouse) shows that
-// one until it leaves it; a video doesn't play and no photo opens full size; the eye again
-// shows everything. Screenshots: privacy-off, privacy-on, privacy-hover, privacy-light and
-// privacy-rail.
-//
-// It holds still: a long text, emoji, a link and a reply are in the room, and a probe
-// reads every bubble on every frame from before the screen goes on until two more messages have
-// been written with it on (the page draws the whole list again each time): no frame shows a
-// real word, no bubble changes size and no decoy changes a letter.
-//
-// Faces: ana has a profile photo. With the screen on it is not drawn, in her chip in
-// the sidebar or in the member list (a glow inside the ring of her look, the box and the online
-// dot where they were), her name there is a blurred decoy and her avatar's label names nobody;
-// the pointer (a real one) on her row shows her photo and her name until it leaves, nothing
-// moving, and a click on it opens nothing big. Screenshots: privacy-faces, privacy-faces-hover.
-//
-// The leftovers, with the screen on (privacy/leftovers.js). Bruno's card: his name and his face's
-// letter are decoys, the dialog says Hidden to a screen reader, the focus starts on Close, the
-// pointer on its head shows it, a focus Capy puts on his face shows nothing and Shift+Tab onto it
-// does. Settings → Profile: her name, #tag and key in the header are decoys, a status she types
-// there too while "No status yet" stays, the fields and her photo in the five looks blur, and the
-// pointer on the header shows it with the samples under it. The mention list: '@' opens it with
-// its lit row shown, the arrows keep it so and Escape leaves nothing shown. A live call with
-// bruno talking: the tiles' names are decoys and her photo a glow, her mic-off icon sharp and red
-// beside her hidden name, his speaking border and level ring as they are, the pointer on his tile
-// shows him, and the Insights rows, its Connection cards and the raised hands' rows hide and show
-// as the tiles do. Screenshots: privacy-card, privacy-card-hover, privacy-profile,
-// privacy-profile-hover, privacy-mention, privacy-call, privacy-call-hover.
 const pair = require('../lib/pair')
 const flows = require('../lib/flows')
 const calls = require('../lib/calls')
@@ -68,11 +36,10 @@ module.exports = {
   order: 48,
   plan: [['a', 'b']],
   timeout: 720000,
-  speech: { b: 'bruno' }, // bruno talks in the call, so his tile speaks
+  speech: { b: 'bruno' },
   roles: {
     async a(h) {
       await pair.host(h, ROOM(h))
-      // a profile photo, so her face is a picture in her chip and in the member list
       await flows.openSettings(h, 'Profile')
       await h.pick([h.fixtures.file('jpeg')], 'input.profile-photo-input')
       await h.expect(
@@ -101,7 +68,6 @@ module.exports = {
       await h.sendMessage(SECOND)
       await h.expectMessage(FROM_BRUNO, 120000)
 
-      // A photo and a video in the room too
       await h.pick([h.fixtures.file('png')])
       await h.expect(
         () => document.querySelectorAll('.attach-tray__item').length === 1,
@@ -124,11 +90,10 @@ module.exports = {
         'the video is in the room',
         60000
       )
-      await h.sleep(1500) // the previews come over
+      await h.sleep(1500)
       await scrollToEnd(h)
       await h.shot('privacy-off')
 
-      // what a decoy has to hold still for: a long text, emoji, a link and a reply
       await h.sendMessage(LONG)
       await h.sendMessage(EMOJI)
       await h.sendMessage(LINK)
@@ -142,7 +107,6 @@ module.exports = {
       await scrollToEnd(h)
       await hover(h, '#pane-chat .composer__field')
 
-      // Every box, before the screen goes on (the room settled at its end first)
       await h.expect(
         () => !document.querySelector('#pane-chat ol.messages > .typing'),
         'nobody is typing: that row comes and goes by itself'
@@ -158,7 +122,6 @@ module.exports = {
         'her photo and her name show in her chip with the screen off'
       )
 
-      // The eye in the sidebar
       const eye = await h.js(() => {
         const button = document.querySelector('#sidebar [data-privacy="toggle"]')
         return { pressed: button.getAttribute('aria-pressed'), label: button.ariaLabel }
@@ -170,7 +133,7 @@ module.exports = {
         () => document.documentElement.classList.contains('privacy-on'),
         'the privacy screen is on'
       )
-      await h.sleep(400) // the fade
+      await h.sleep(400)
       await scrollToEnd(h)
       await h.shot('privacy-on')
       await h.js(() => document.querySelector('#pane-chat .messages-wrap')?.scrollTo(0, 0))
@@ -220,8 +183,6 @@ module.exports = {
       )
       h.check(after.select === 'none', 'the decoy can not be selected')
 
-      // the page writes while the screen is on (a message each time draws the room's list
-      // again), and nothing on screen moves: not a size, not a letter, not a real word
       for (const text of TICKS) {
         await sendBlind(h, text)
         await h.sleep(1200)
@@ -249,7 +210,6 @@ module.exports = {
         `and no word of the new messages is in the page (found: ${both.leakAt.join('; ') || 'none'})`
       )
 
-      // The pointer, a real one, on the message shows it, until it leaves it
       await hover(h, THEIRS)
       await h.expect(isShown, 'the pointer shows the message', { args: [THEIRS] })
       h.check(
@@ -268,7 +228,6 @@ module.exports = {
       await hover(h, '#pane-chat .composer__field')
       await h.expect(isBlurred, 'the pointer leaving blurs it again', { args: [THEIRS] })
 
-      // And on a photo: only that one
       await hover(h, PHOTO)
       await h.expect(
         (sel) =>
@@ -279,7 +238,6 @@ module.exports = {
       )
       h.check((await h.js(boxes, SECRETS)).drawn.video === 'hidden', 'the video is still hidden')
 
-      // A video doesn't play while the screen is on, and no photo opens full size
       await pair.mouse(h, VIDEO, { what: 'the video to click' })
       await h.sleep(800)
       h.check(
@@ -291,8 +249,6 @@ module.exports = {
       h.check(!(await h.js(() => !!document.querySelector('.viewer'))), 'no viewer opens')
       await hover(h, '#pane-chat .composer__field')
 
-      // her face, a picture: not drawn, a glow inside her look's ring, nothing moved,
-      // her name a decoy, in her chip and in the member list
       await h.click('Members', { within: MEMBERS })
       await h.expect((sel) => !!document.querySelector(sel), 'her row in the member list', {
         args: [ROW]
@@ -318,7 +274,6 @@ module.exports = {
       h.check(faced.leak === false, 'her name is nowhere in the member list or her chip')
       await h.shot('privacy-faces')
 
-      // The pointer on her row shows her photo and her name, in place, until it leaves
       await hover(h, ROW)
       await h.expect(
         (sel, name) => {
@@ -352,7 +307,6 @@ module.exports = {
         'the pointer leaving hides her photo again',
         { args: [ROW] }
       )
-      // A click on her photo shows it where it is: nothing opens big
       await pair.mouse(h, ROW + ' .avatar--photo', { what: 'her photo to click' })
       await h.sleep(500)
       h.check(
@@ -366,7 +320,6 @@ module.exports = {
         'the member list to close'
       )
 
-      // Light, and the rail
       await h.js(() => document.documentElement.setAttribute('data-theme', 'light'))
       await h.sleep(400)
       await h.shot('privacy-light')
@@ -377,7 +330,6 @@ module.exports = {
       await h.js(() => document.querySelector('.rail__btn:not(.rail__privacy)').click())
       await h.sleep(400)
 
-      // The eye again: everything shows, and the page is as it was
       await h.clickSelector('#sidebar [data-privacy="toggle"]')
       await h.expect(
         () => !document.documentElement.classList.contains('privacy-on'),
@@ -420,7 +372,6 @@ module.exports = {
       await pair.guest(h, ROOM(h))
       await h.expectMessage(SECRET, 120000)
       await h.sendMessage(FROM_BRUNO)
-      // he joins ana's call and talks, so her screen is seen in a live call
       await h.untilFile('call-on', 600000)
       await calls(h).joinFromHeader(60000)
       h.signal('b-in-call')

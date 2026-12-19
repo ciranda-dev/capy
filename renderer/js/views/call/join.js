@@ -1,4 +1,3 @@
-// Before joining: the lobby in the call's pane, the ring and Ask to join
 import * as events from '../../events.js'
 import * as router from '../../router.js'
 import { toast } from '../../ui/toast.js'
@@ -20,17 +19,16 @@ import { roomId, scheduleRender, show, root, open } from '../call.js'
 import { announce } from './guests.js'
 import { who, rooms, devices, holdsYou, othersIn, members, hostsOf } from './people.js'
 
-export let lobby = null // before joining: { roomId, handle }
+export let lobby = null
 
 export function mountJoin() {
   mountRing({
     join: (id) => prepare(id),
     who,
     roomName: (id) => rooms.get(id)?.name || t('A room'),
-    lobby: (id) => lobby?.roomId === id, // no ring over a call whose lobby is open
+    lobby: (id) => lobby?.roomId === id,
     joinMode: (id) => joinMode(id)
   })
-  // Ask to join: who asks (to the owner and the admins), and where your own ask stands
   mountAsks({
     inCall: (id) => id === roomId || (devices.get(id) || []).length > 0,
     who,
@@ -45,10 +43,8 @@ export function mountJoin() {
   })
 }
 
-// The call you're in, if any, goes on behind the lobby until you join this one
 export function prepare(id, { camera: withCamera, meeting = null } = {}) {
   if (roomId === id) return show()
-  // every way to start a call comes through here: a secure room's isn't started alone
   if (secureOf(id) && othersIn(id).length === 0 && !someoneElseOnline(members.get(id) || [])) {
     toast(startAloneNote())
     return
@@ -79,20 +75,20 @@ export function prepare(id, { camera: withCamera, meeting = null } = {}) {
           cancel: () => cancelAsk(id)
         },
     onJoin(media) {
-      const full = fullOf(id) // it filled up while you were in the lobby
+      const full = fullOf(id)
       if (full) return toast(fullText(full))
       closeLobby({ handedOver: true })
       open(id, media, meeting)
     },
     onCancel() {
       closeLobby()
-      if (roomId) return show() // back to the call you're in
+      if (roomId) return show()
       events.emit('sidebar', { restore: true })
       router.setPane('chat')
     }
   })
   lobby = { roomId: id, handle }
-  lobbyOpened(id) // the call rings no more here
+  lobbyOpened(id)
   router.setPane('call')
   events.emit('sidebar', { collapsed: true, temporary: true })
 }

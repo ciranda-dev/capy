@@ -1,10 +1,3 @@
-// Copying is easy: a right-click gives the system's own menu (Electron's `context-menu` on the
-// window's webContents, a native Menu): Copy on the text selected, Cut, Paste and Select all in a
-// field, Copy link on a link, Copy image on a photo. A message's More menu, and a right-click on
-// the message, get "Copy text" (the message's own text, without the quote it answers) and "Copy
-// image". The things people copy have a Copy button of their own, that turns into a check for a
-// moment: the keys and the IP in Settings → Network. Every text worth copying can be selected: the
-// message is.
 const path = require('path')
 const { clipboard } = require('electron')
 const settingsOf = require('../lib/settings')
@@ -27,10 +20,9 @@ module.exports = {
       await h.expectMessage(`Got it ${h.tag}`, 120000)
       await h.focus()
 
-      // A right-click on the message: the system's menu, with "Copy text" in it
       trackMenus()
       const before = contextMenu().lastMenu()
-      await h.focus() // the clipboard and the system's menu are the front window's
+      await h.focus()
       await rightClick(h, MESSAGE(h))
       const text = await pickItem(h, 'Copy text', before)
       h.check(!!text, 'the right-click menu has "Copy text"')
@@ -42,7 +34,6 @@ module.exports = {
       )
       h.check(copied === MESSAGE(h), 'the clipboard has the message')
 
-      // Part of the message selected: the menu's "Copy" takes the selection
       await h.js((wanted) => {
         const bubble = [...document.querySelectorAll('.bubble')].find((one) =>
           one.textContent.includes(wanted)
@@ -68,7 +59,6 @@ module.exports = {
       )
       h.check(selection === 'The ', 'the clipboard has the selection')
 
-      // The message's own menu: "Copy text" there too
       await h.focus()
       await openMore(h, MESSAGE(h))
       const labels = await h.js(() =>
@@ -84,7 +74,6 @@ module.exports = {
       )
       h.check(fromMenu === MESSAGE(h), 'the clipboard has the message')
 
-      // Settings → Network: the key on the clipboard, in one click
       const settings = settingsOf(h)
       await settings.open('Network')
       await h.focus()
@@ -111,8 +100,6 @@ module.exports = {
   }
 }
 
-// The menu main showed for the last right-click, once it is on screen, and the item with this
-// label in it
 function pickItem(h, label, before) {
   return h.poll(
     () => {
@@ -126,16 +113,11 @@ function pickItem(h, label, before) {
   )
 }
 
-// The item done as the system's click does it, and the menu off the screen after it (a menu
-// left up holds the app's quit)
 async function choose(h, { menu, item }) {
   item.click()
   await h.poll(() => menu.e2eClosed, `the menu closed after "${item.label}"`, 10000)
 }
 
-// Whether each menu main pops up from now on is on screen: Electron's 'menu-will-show' and
-// 'menu-will-close' (Menu.prototype.popup wrapped; the app's own path is unchanged). The menu
-// shows a moment after popup() returns, and an item clicked before that leaves it up
 function trackMenus() {
   const { Menu } = require('electron')
   if (Menu.prototype.popup.e2e) return
@@ -150,7 +132,6 @@ function trackMenus() {
   Menu.prototype.popup.e2e = true
 }
 
-// A right-click on the message with this text
 async function rightClick(h, text) {
   await h.js((wanted) => {
     const bubble = [...document.querySelectorAll('.bubble')].find((one) =>
@@ -169,7 +150,6 @@ async function rightClick(h, text) {
   }, text)
 }
 
-// The message's own menu (the hover toolbar's last button)
 async function openMore(h, text) {
   await h.until(
     (wanted) => {
@@ -190,7 +170,6 @@ async function openMore(h, text) {
   )
 }
 
-// The app's own right-click menu (electron/contextmenu.js), in the main process
 function contextMenu() {
   return require(path.join(APP, 'electron', 'contextmenu.js'))
 }

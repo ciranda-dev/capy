@@ -1,14 +1,8 @@
-// Your own devices in a call, one account on two apps: ana's desk makes a room and her laptop
-// restores her words and gets it. The desk starts a call: the laptop doesn't ring (no ringtone, no
-// "Ana is calling") but shows the quiet card "Your call is on another device" with Join. Joined
-// from that card, each app has one tile of its own and one that says "You (other device)", never a
-// second person, and the call's header counts ana once.
 const flows = require('../lib/flows')
 
 const ROOM = (h) => `Both of mine ${h.tag}`
 const MINE = 'You (other device)'
 
-// The call's tiles that aren't this app's own: their names
 const otherTiles = (h) =>
   h.js(() =>
     [...document.querySelectorAll('#pane-call .call__tile:not(.is-me) .call__name')].map((el) =>
@@ -22,7 +16,6 @@ module.exports = {
   timeout: 600000,
   speech: false,
   roles: {
-    // ana's desk
     async a(h) {
       const words = await h.signUp(`Ana ${h.tag}`)
       await h.createRoom(ROOM(h))
@@ -48,7 +41,6 @@ module.exports = {
       await h.leaveCall()
     },
 
-    // ana's laptop: her words, so the same identity on a second app
     async laptop(h) {
       await h.booted()
       const words = (await h.untilFile('a-words', 300000)).split(' ')
@@ -81,7 +73,7 @@ module.exports = {
         { args: ['Your call is on another device'], ms: 60000 }
       )
       await h.shot('own-devices-card')
-      await h.sleep(5000) // the ringtone would have started at once, and comes every 2.4 s
+      await h.sleep(5000)
       const rang = (await h.tones(since)).some((tone) => tone.hz > 600)
       h.check(!rang, 'no ringtone for a call of your own')
 

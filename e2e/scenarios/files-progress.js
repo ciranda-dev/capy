@@ -1,11 +1,3 @@
-// Chat photos coming in say how they're coming. Ana and Bruno share a room; Bruno looks at another
-// room while Ana sends ten photos in one message (each about 9.4 MB of noise, under the 10 MB a
-// file in an ordinary message may be, since a bigger one is a big file with a Download card of its
-// own; about 94 MB in all, so it takes a while), so his device has the message and its key but none
-// of its bytes. Ana quits. Bruno opens the room: the photos are their blurred previews with "No
-// device connected to you has it yet" over them, and nothing is requested from the blob server. Ana
-// comes back: Bruno's photos come, their progress said as the worker measures it ("Downloading · x
-// of y", the message's files together), and the photos themselves show.
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -15,10 +7,8 @@ const kit = require('../lib/kit')
 const ROOM = (h) => `Progress ${h.tag}`
 const ELSEWHERE = (h) => `Elsewhere ${h.tag}`
 const CAPTION = 'The big beach photo'
-// pixels: a PNG of opaque noise this big is about 9.4 MB (3 bytes a pixel, the alpha compresses
-// away), under SEND_FILE (10 MB)
 const SIDE = 1770
-const PHOTOS = 10 // in one message (its most): some 94 MB, long enough to measure a speed
+const PHOTOS = 10
 
 module.exports = {
   order: 31,
@@ -35,7 +25,7 @@ module.exports = {
       for (let n = 1; n <= PHOTOS; n++) {
         const photo = path.join(h.work, `big-beach-${n}.png`)
         const bitmap = crypto.randomBytes(SIDE * SIDE * 4)
-        for (let i = 3; i < bitmap.length; i += 4) bitmap[i] = 255 // opaque
+        for (let i = 3; i < bitmap.length; i += 4) bitmap[i] = 255
         fs.writeFileSync(
           photo,
           nativeImage.createFromBitmap(bitmap, { width: SIDE, height: SIDE }).toPNG()
@@ -49,7 +39,6 @@ module.exports = {
       )
       await kit.sendFiles(h, photos, CAPTION)
       h.signal('photo-sent')
-      // Bruno has the message and its key, then Ana goes
       await h.untilFile('b-has-it', 180000)
     },
 
@@ -57,7 +46,7 @@ module.exports = {
       await h.signUp(`Bruno ${h.tag}`, { look: 2 })
       await h.joinRoom(await h.untilFile('invite'), ROOM(h))
       const roomId = await kit.roomIdOf(h, ROOM(h))
-      await h.createRoom(ELSEWHERE(h)) // the photo's room isn't on screen
+      await h.createRoom(ELSEWHERE(h))
       h.signal('b-elsewhere')
       await h.untilFile('photo-sent', 240000)
       await h.poll(
@@ -77,7 +66,6 @@ module.exports = {
       h.signal('b-has-it')
       await h.poll(() => kit.othersOnline(h, roomId) === 0, 'ana to go offline', 120000)
       h.check(true, 'ana is offline')
-      // Her app's worker closes its connections last: until it has exited, she may still serve
       await h.poll(
         () => /Worker exited/.test(readLog(path.join(h.work, 'a.log'))),
         "ana's app to quit",
@@ -86,7 +74,6 @@ module.exports = {
       )
       h.check(true, "ana's app has quit")
 
-      // Every state the photo's line goes through, as it changes
       await h.openRoom(ROOM(h))
       await h.js(() => {
         window.seenStates = []
@@ -135,7 +122,6 @@ module.exports = {
       )
       h.signal('b-waiting')
 
-      // Ana is back: the photo comes
       await h.expect(
         () => {
           const bubble = document.querySelector('#pane-chat .bubble--files')

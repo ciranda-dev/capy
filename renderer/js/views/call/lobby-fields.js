@@ -1,5 +1,3 @@
-// The lobby's fields: the microphone, camera and speaker to use, and whether your voice is
-// transcribed
 import * as settings from '../../settings.js'
 import { icon } from '../../ui/icons.js'
 import { select as uiSelect } from '../../ui/select.js'
@@ -38,20 +36,18 @@ export function deviceFields(onPick) {
   return { element, selects }
 }
 
-// state: the lobby's, for whether it closed meanwhile and the camera that opened
 export async function fillDevices(selects, state) {
   let lists = null
   try {
     lists = await listDevices()
   } catch (err) {
-    report(err) // the system wouldn't list them: the pickers stay as they were
+    report(err)
     return
   }
   if (state.closed) return
   for (const kind of Object.keys(KINDS)) {
     const select = selects[kind]
     const list = lists[kind]
-    // the camera that really opened, when none was picked
     const value = chosen(kind) || (kind === 'videoinput' ? cameraOf(state.camera) : '')
     const options = list.map((device) => ({ value: device.id, label: device.label }))
     if (list.length === 0) {
@@ -63,8 +59,6 @@ export async function fillDevices(selects, state) {
   }
 }
 
-// The model has to be on this computer: with none here, the switch says where to get one and starts
-// no download by itself
 export function transcribeField(secure) {
   const element = el('label', 'check-row lobby__transcribe')
   const check = el('input', 'check')
@@ -72,7 +66,7 @@ export function transcribeField(secure) {
   check.checked = settings.get('transcribe') !== false
   const text = el('span')
   element.append(check, text)
-  let here = null // whether the transcription model is on this computer (null: asking)
+  let here = null
   const show = (percentage) => {
     const wanted = settings.get('transcribe') !== false
     check.checked = here !== false && wanted

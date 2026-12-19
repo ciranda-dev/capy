@@ -2,10 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/views/call/ask-model.js (Ask to join): what the lobby says while the room's switch
-// holds you, and when an owner's or an admin's device chimes and notifies. An ES module with no
-// imports, read and evaluated here as test/call-pages.js does
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'ask-model.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const names = [...SOURCE.matchAll(/^(?:function|const) (\w+)/gm)].map((m) => m[1])
@@ -81,7 +77,7 @@ test('asksOf: who asks, first first, each keeping its place', (t) => {
   const sent = [
     { key: key(1), call: 'c', ms: 500 },
     { key: key(2), call: 'c', ms: 2000 },
-    { key: key(1), call: 'c', ms: 0 }, // twice: once
+    { key: key(1), call: 'c', ms: 0 },
     { key: 'not a key', call: 'c' },
     null,
     { key: key(3), call: null, ms: -4 }

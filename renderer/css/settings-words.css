@@ -1,7 +1,3 @@
-/* Settings: the recovery words */
-
-/* ---------- Recovery words: a credentials card ---------- */
-
 .words {
   display: flex;
   flex-direction: column;
@@ -47,7 +43,6 @@
   border-radius: 14px;
 }
 
-/* two corner marks, like a card you'd keep */
 .words__sheet::before,
 .words__sheet::after {
   content: '';
@@ -110,7 +105,6 @@
   color: var(--text-4);
 }
 
-/* The word never wraps: the grid keeps its size when the words show */
 .words__word {
   min-width: 0;
   overflow: hidden;
@@ -214,7 +208,6 @@
   color: var(--text-4);
 }
 
-/* What "Save as a text file" makes waits unseen in its place, so the card keeps its size */
 .words__file-warning {
   display: flex;
   align-items: flex-start;
@@ -236,7 +229,6 @@
   color: var(--warning);
 }
 
-/* What Copy words did with them (main clears the clipboard a minute later) */
 .words__copied .icon {
   color: var(--text-3);
 }
@@ -247,7 +239,6 @@
   gap: 10px;
 }
 
-/* Each word is the standard's .input.input--lg; the footer takes the whole row */
 .words-quiz__form > .actions {
   grid-column: 1 / -1;
   margin-top: 0;

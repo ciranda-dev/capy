@@ -1,5 +1,3 @@
-// The Agenda tab's cards: the item on now, the smart agenda's hint, what was not covered, the list
-// and the field to add an item
 import { icon } from '../../ui/icons.js'
 import { avatar } from '../../ui/avatar.js'
 import { clock } from './insights.js'
@@ -37,7 +35,7 @@ import {
   vote
 } from './agenda-state.js'
 
-const DOTS = 8 // voters drawn as dots; more people show the count alone
+const DOTS = 8
 
 export function currentCard(agenda, ctx) {
   const card = el('section', 'agenda-now')
@@ -45,7 +43,6 @@ export function currentCard(agenda, ctx) {
     const first = agenda.items.findIndex((item) => !item.done)
     card.classList.add('is-idle')
     if (ended(agenda)) {
-      // Over: it was started and nothing is on
       const left = undiscussed(agenda).length
       card.append(
         el('span', 'agenda-now__eyebrow mono', t('AGENDA ENDED')),
@@ -134,7 +131,6 @@ export function currentCard(agenda, ctx) {
     card.append(by)
   }
   if (item.notes) card.append(el('p', 'agenda-now__notes', item.notes))
-  // Right under the title, so it shows without scrolling when an item runs over
   card.append(overSlot(agenda, timer, ctx))
   const row = el('div', 'agenda-now__row')
   row.append(
@@ -143,7 +139,6 @@ export function currentCard(agenda, ctx) {
     next
   )
   card.append(bar, row)
-  // Ends the agenda with items left (they are listed as not covered)
   if (agenda.items.some((entry, i) => !entry.done && i !== agenda.current)) {
     const end = el('button', 'btn btn--sm btn--quiet agenda-now__end', t('End the agenda here'))
     end.type = 'button'
@@ -156,14 +151,9 @@ export function currentCard(agenda, ctx) {
   return card
 }
 
-// The smart agenda: which item the talk is on, noticed by the AI on this computer. It
-// only ever suggests: "this sounds like item 4" has a button that makes the agenda's normal move
-// to it, and nothing moves until somebody clicks. The box keeps its height, with or without a
-// suggestion. Not drawn when this computer has no model or it is switched off
 export function smartStrip(agenda, ctx) {
   if (!found.enabled('agenda') || found.unavailable()) return null
   const suggested = found.followHint(ctx.callId, agenda)
-  // a suggestion for an item this agenda doesn't have is none
   const hint = suggested && agenda.items[suggested.index] ? suggested : null
   const strip = el('div', 'agenda-smart' + (hint ? ' has-hint' : ''))
   strip.setAttribute('role', 'status')
@@ -203,7 +193,7 @@ export function smartStrip(agenda, ctx) {
       safely(() => found.dismissFollow(ctx.callId, hint.index))
     )
     actions.append(no, go)
-    strip.title = aiNoticeText() // the box keeps its height, so the notice is its tooltip
+    strip.title = aiNoticeText()
     strip.append(text, actions)
     return strip
   }
@@ -215,9 +205,6 @@ export function smartStrip(agenda, ctx) {
   return strip
 }
 
-// The place for the over-time warning and its vote. It is always there, the same size: the quiet
-// line shows while the item is within its minutes, the warning once it is over, in the same box,
-// so nothing around it moves when an item runs over
 function overSlot(agenda, timer, ctx) {
   const slot = el('div', 'agenda-now__over')
   const quiet = el(
@@ -264,7 +251,6 @@ function overSlot(agenda, timer, ctx) {
   return slot
 }
 
-// "Standup: 10 min over", or "… is over time" in its first minute
 export function overText(timer) {
   const minutes = Math.floor(timer.overBy / 60000)
   return minutes >= 1
@@ -272,7 +258,6 @@ export function overText(timer) {
     : t('{title} is over time', { title: timer.item.title })
 }
 
-// What the agenda ended with, nobody got to: the list, and what to do with it
 export function leftBox(agenda, ctx) {
   const left = undiscussed(agenda)
   const box = el('section', 'agenda-left')
@@ -365,8 +350,6 @@ export function list(agenda, ctx) {
   return ol
 }
 
-// An item's time in the list: what it has left, what it ran, or what it was planned. `approx`:
-// the item on started before this device saw it, so its time is said in whole minutes, "about"
 export function paintTime(element, time, item, approx = false) {
   element.classList.toggle('is-over', time.kind === 'over' || time.kind === 'over-done')
   const plan = item.minutes ? ' / ' + t('{minutes} min', { minutes: item.minutes }) : ''
@@ -387,7 +370,6 @@ function toggled(agenda, index) {
 }
 
 export function adder(agenda, ctx) {
-  // An agenda has 30 items at most: at its 30th, this says so where the field was
   if ((agenda?.items?.length || 0) >= COUNT.agendaItems) {
     return el(
       'p',
@@ -406,7 +388,6 @@ export function adder(agenda, ctx) {
   add.title = t('Add')
   add.append(icon('plus'))
   form.append(input, add)
-  // An item's title is 120 at most, said near it and past it under the field
   const limit = el('span', 'agenda-add__limit')
   const held = limitField(input, TEXT.agendaTitle, limit)
   form.addEventListener('submit', (event) => {
@@ -431,8 +412,6 @@ export function adder(agenda, ctx) {
   return wrap
 }
 
-// ---- Words
-
 export function done(agenda) {
   return agenda.items.filter((item) => item.done).length
 }
@@ -441,8 +420,6 @@ export function planned(agenda) {
   return agenda.items.reduce((sum, item) => sum + item.minutes, 0)
 }
 
-// The countdown: what is left of the item's minutes, then how far past them it is; in whole
-// minutes, "about", when it is approximate
 export function timerText({ elapsed, planned: plan, over }, approx = false) {
   const say = (ms) => (approx ? about(ms) : clockOf(ms))
   if (!plan) return say(elapsed)
@@ -451,7 +428,6 @@ export function timerText({ elapsed, planned: plan, over }, approx = false) {
     : t('{time} left', { time: say(plan - elapsed) })
 }
 
-// A time this device can't read to the second: "about 4 min"
 function about(ms) {
   return t('about {count} min', { count: Math.max(1, Math.round(numberOf(ms, 0) / 60000)) })
 }
@@ -460,7 +436,6 @@ export function barWidth({ elapsed, planned: plan }) {
   return plan ? Math.min(100, Math.max(0, numberOf(elapsed / plan, 0) * 100)) : 0
 }
 
-// A time on the clock, never 'NaN:NaN' and never below zero
 function clockOf(ms) {
   return clock(Math.max(0, numberOf(ms, 0)))
 }

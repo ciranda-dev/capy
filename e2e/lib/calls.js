@@ -1,12 +1,6 @@
-// Helpers for calls (8.x) on top of the harness's `h`: starting and joining through the lobby,
-// the call's state, and a recorder for what only shows for a moment (toasts, reactions floating
-// up, captions fading). A scenario uses them as `const call = require('../lib/calls')(h)`
-// (see e2e/README.md)
 module.exports = function calls(h) {
   const { js, until, expect, click, clickSelector } = h
 
-  // The lobby is open on the call's pane, and its microphone is open (joining before it opens
-  // joins without one)
   async function lobbyReady(ms = 30000) {
     await until(
       () => {
@@ -19,7 +13,6 @@ module.exports = function calls(h) {
     )
   }
 
-  // Joins from the open lobby and waits for the call screen with your tile
   async function joinFromLobby(ms = 30000) {
     await lobbyReady(ms)
     await clickSelector('#pane .lobby__join')
@@ -37,26 +30,22 @@ module.exports = function calls(h) {
     )
   }
 
-  // Starts the open room's call from its header: the lobby, then Start call
   async function start(ms = 30000) {
     await click('Start voice call', { within: '#pane-chat .chat-header' })
     await joinFromLobby(ms)
     h.check(true, 'started the call from the lobby')
   }
 
-  // Joins the open room's call from its header's green Join
   async function joinFromHeader(ms = 30000) {
     await clickSelector('#pane-chat .chat-header button.join-call:not([hidden])', { timeout: ms })
     await joinFromLobby(ms)
   }
 
-  // The ring's Join, then the lobby
   async function joinFromRing(ms = 60000) {
     await clickSelector('.ring:not([hidden]) .ring__btn--join', { timeout: ms })
     await joinFromLobby()
   }
 
-  // How many people's tiles the stage shows (yours included)
   function tiles() {
     return js(() => document.querySelectorAll('#pane .call__tile[data-tile^="person:"]').length)
   }
@@ -70,9 +59,6 @@ module.exports = function calls(h) {
     )
   }
 
-  // Records what passes in a moment, from now on, in window.__e2e: toasts' texts, reactions
-  // floating up ({ emoji, who }) and caption lines ({ key, who, text, said, translated }). Kept
-  // until the page reloads; installing it again does nothing
   function record() {
     return js(() => {
       if (window.__e2e) return true
@@ -109,7 +95,6 @@ module.exports = function calls(h) {
     })
   }
 
-  // A toast whose text matches `re` (a source string, flags 'i'), recorded since record()
   function expectToast(source, what, ms = 30000) {
     return expect(
       (src) => (window.__e2e?.toasts || []).find((line) => new RegExp(src, 'i').test(line)),
@@ -118,11 +103,8 @@ module.exports = function calls(h) {
     )
   }
 
-  // The open call's panel on a tab: 'agenda', 'notes', 'transcript', 'messages', or one of
-  // More's: 'polls', 'insights', 'ask' (S3)
   const tab = (id) => h.panelTab(id)
 
-  // The owner's menu on someone's tile (by a part of their name), then one of its items
   async function ownerAction(name, item) {
     await until(
       (who) => {

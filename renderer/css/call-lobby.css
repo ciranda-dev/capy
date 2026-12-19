@@ -1,6 +1,3 @@
-/* Voice call: the dock in the sidebar, connection quality, cameras, the devices menu and the lobby */
-
-/* The call you're in, at the bottom of the sidebar while the pane shows the messages */
 .call-dock {
   display: flex;
   align-items: center;
@@ -59,7 +56,6 @@
   text-decoration: underline;
 }
 
-/* Its mic and hang-up are the standard's small round buttons */
 .call-dock .btn--icon {
   flex: none;
 }
@@ -70,12 +66,10 @@
   margin-bottom: 12px;
 }
 
-/* the narrow sidebar's way back to the call: the join's green icon button */
 .rail-call {
   flex: none;
 }
 
-/* The connection quality: three bars on each tile and in the people list, a pressable chip (quality.js) */
 .call__signal {
   position: absolute;
   inset-inline-end: 14px;
@@ -92,7 +86,7 @@
 .call__signal-bars i {
   width: 3px;
   border-radius: 1px;
-  background: color-mix(in oklab, var(--text-4) 40%, var(--chip-bg)); /* opaque: the bar unlit */
+  background: color-mix(in oklab, var(--text-4) 40%, var(--chip-bg));
 }
 
 .call__signal-bars i:nth-child(1) {
@@ -119,13 +113,11 @@
   background: var(--danger);
 }
 
-/* In the call's people list the signal sits in the row, not over the tile */
 .call-ins__row .call__signal {
   position: static;
   flex: none;
 }
 
-/* The note when a connection is poor: whose it is, and what can be done about it */
 .call__note {
   position: absolute;
   top: 16px;
@@ -152,10 +144,9 @@
 }
 
 .call__note-btn {
-  flex: none; /* Turn off my camera: the standard's small secondary */
+  flex: none;
 }
 
-/* A camera: the picture fills the tile over the avatar, which waits until the first frame */
 .call__tile.has-video {
   overflow: hidden;
 }
@@ -171,7 +162,7 @@
 }
 
 .call__video--self {
-  transform: scaleX(-1); /* a mirror, as people expect to see themselves */
+  transform: scaleX(-1);
 }
 
 .call__tile.has-video .call__name {
@@ -195,7 +186,6 @@
   z-index: 3;
 }
 
-/* The devices menu over the controls is the standard's menu; here only its size */
 .call-devices {
   min-width: 280px;
   max-width: 380px;
@@ -203,7 +193,6 @@
   overflow-y: auto;
 }
 
-/* Before joining: your picture and mic level on the left, who's in and the devices on the right */
 .lobby {
   flex: 1;
   min-height: 0;
@@ -390,7 +379,6 @@
   margin-inline-start: -8px;
 }
 
-/* Start or Join: the lobby's one primary; aria-disabled when it can't, the line above says why */
 .lobby__join {
   margin-top: 6px;
 }
@@ -421,7 +409,6 @@
   gap: 8px;
 }
 
-/* Each device's box is the standard's select, Test a secondary beside the speaker's, of one height */
 .lobby__select {
   flex: 1;
   min-width: 0;
@@ -476,7 +463,6 @@
     transition: none;
   }
 
-  /* No growing ring: the green border alone says who is talking */
   .call__tile .avatar {
     box-shadow: none;
   }

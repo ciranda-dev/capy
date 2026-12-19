@@ -1,6 +1,3 @@
-// The stickers of the others: flirty, never explicit: a wink, a kiss blown, the hot spring. They go with the Feelings pack,
-// not in a shelf of their own (the maintainer's call: a pack at the top of the list reads as a label the app doesn't
-// need). Each word is what the message carries, so an older app reads it.
 import { capy, SMILE, sparkle, heart } from '../capy-art.js'
 import { BLUSH, ONSEN, PUCKER, SMIRK } from './parts.js'
 

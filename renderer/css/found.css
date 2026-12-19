@@ -1,7 +1,3 @@
-/* What the AI finds in a call (decisions and tasks, the agenda, questions nobody answered): the
-   Found tab of the call's panel, the agenda's strip and the call notes' block. A suggestion is
-   the AI's, labelled so, with the transcript's own words quoted under it. Boxes keep their
-   size, so nothing moves when a finding comes. */
 .found {
   display: flex;
   flex-direction: column;
@@ -15,7 +11,6 @@
   color: var(--text-3);
 }
 
-/* a fixed row: the status line and the button, whatever the status says */
 .found__status {
   display: flex;
   align-items: center;
@@ -117,8 +112,6 @@
   overflow-wrap: anywhere;
 }
 
-/* The card's foot is the standard's .actions (its buttons small), as tall as a button whether
-   it holds them or the line that says it is done */
 .found-card__actions {
   gap: 8px;
   min-height: 32px;
@@ -139,7 +132,6 @@
   height: 14px;
 }
 
-/* In the call's notes a question is a row: the question and who asked it, then its buttons */
 .found-card--question {
   flex-direction: row;
   align-items: center;
@@ -185,8 +177,6 @@
   color: var(--text-4);
 }
 
-/* The smart agenda: a fixed box, as tall with a suggestion as without, since the panel is
-   narrow: the words on top, the buttons below */
 .agenda-smart {
   display: flex;
   flex: none;
@@ -237,7 +227,6 @@
   color: var(--text-4);
 }
 
-/* Not now and Go to item: small buttons, a button's height kept with or without them */
 .agenda-smart__actions {
   flex: none;
   flex-wrap: nowrap;
@@ -246,8 +235,6 @@
   margin-top: 0;
 }
 
-/* a suggestion waits in the Found view of the Transcript tab */
-/* (the Transcript tab's switch is the standard's .seg, follow.js) */
 .follow-mode__btn.has-dot {
   position: relative;
 }

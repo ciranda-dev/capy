@@ -1,5 +1,3 @@
-// The sidebar: room search, the rooms (pinned first, then by latest activity), the P2P status and
-// your card; collapsed, the rail of avatars. The call view draws the call you're in above your card.
 import * as settings from '../../settings.js'
 import { t } from '../../i18n.js'
 import * as events from '../../events.js'
@@ -10,11 +8,9 @@ import { getMe } from '../../me.js'
 import { icon, CAPY_MARK } from '../../ui/icons.js'
 import { h, iconButton, personAvatar } from './dom.js'
 import { report, listOf, attempt } from '../../safe.js'
-// still loaded here, so every module loads in the order it did
 import './popups.js'
 import { openStatus, meStatusButton } from './status.js'
 import * as myStatus from '../../status.js'
-// still loaded here, so every module loads in the order it did
 import './newroom.js'
 import './leave.js'
 import { mountUpdate } from './update-card.js'
@@ -22,14 +18,12 @@ import { mountLinuxStores } from './linux-stores.js'
 import { mountReach } from './reach.js'
 import { mountAskCards } from './ask-cards.js'
 import { mountNudges } from './nudges.js'
-// still loaded here, so every module loads in the order it did
 import './rename.js'
 import './ask-to-join.js'
 import './record-rule.js'
 import '../call/asks.js'
 import './room-photo.js'
 import { shortWhen } from './format.js'
-// still loaded here, so every module loads in the order it did
 import './files.js'
 import './codeblock.js'
 import '../../data/capy.js'
@@ -49,15 +43,13 @@ let api = null
 let root = null
 export let ui = null
 let query = ''
-// A room doesn't slide out from under the pointer: while it moves over the list, and for a
-// moment after, the rooms keep their places, and the list catches up then (or as it leaves)
 const AIM_MS = 1000
 let aimedAt = 0
-let shownOrder = [] // the room ids as last drawn
+let shownOrder = []
 let catchUp = null
-let flash = null // { key, at }: a row lit for a moment, a room id or 'pending' (a join)
+let flash = null
 const FLASH_MS = 2000
-const TICK_MS = 15 * 1000 // how often the times in the list are written again
+const TICK_MS = 15 * 1000
 
 const isMac = (bridge.platform || navigator.platform || '').toLowerCase().startsWith('mac')
 
@@ -67,7 +59,6 @@ function logo() {
   return template.content.firstElementChild
 }
 
-// api: { openRoom(room), newRoom(anchor), copyInvite(room) }
 export function mountSidebar(element, callbacks) {
   root = element
   api = callbacks
@@ -85,7 +76,6 @@ export function mountSidebar(element, callbacks) {
   const collapse = iconButton('collapseSidebar', t('Collapse sidebar'), {
     class: 'btn btn--icon btn--quiet side__toggle'
   })
-  // the privacy screen, for the people passing behind you
   const privacyButton = h(
     'button',
     {
@@ -110,7 +100,6 @@ export function mountSidebar(element, callbacks) {
   const searchGlass = icon('search')
   searchGlass.classList.add('input__icon')
   const list = h('ul', { class: 'side__rooms', role: 'list' })
-  // Upcoming: every room's scheduled meetings, with what's on now
   const upcomingCount = h('span', { class: 'side__upcoming-count mono' })
   const upcoming = h(
     'button',
@@ -121,16 +110,10 @@ export function mountSidebar(element, callbacks) {
   )
   const emptyNote = h('p', { class: 'side__empty' })
   const status = h('p', { class: 'side__status' })
-  // 'Update' beside the logo, the card above the peers line, and a dot in the rail (update-card.js)
   const updates = mountUpdate({ onReveal: () => setCollapsed(false) })
-  // once, on the AppImage, that the Snap Store has Capy too (the AppImage keeps updating)
   const stores = mountLinuxStores()
-  // a device that reached nobody for a few minutes says why, once
   const reach = mountReach()
-  // a device waiting to be added, a PIN reset to approve: cards at the top
   const asks = mountAskCards({ onReveal: () => setCollapsed(false) })
-  // after the first run, save your 24 words, Lock Capy, Add a device: one quiet card at a time, in
-  // the same slot, after the others
   const nudges = mountNudges({ others: [updates.card, stores.card, reach.card, asks.element] })
   const me = h('div', { class: 'side__me' })
 
@@ -140,7 +123,6 @@ export function mountSidebar(element, callbacks) {
     h(
       'div',
       { class: 'side__top' },
-      // the mark and the Beta tag, no wordmark: named as one for screen readers
       h(
         'span',
         { class: 'lockup', role: 'img', 'aria-label': 'Capy ' + t('Beta') },
@@ -245,14 +227,12 @@ export function mountSidebar(element, callbacks) {
   for (const button of [upcoming, railUpcoming]) {
     button.addEventListener('click', () => events.emit('open-upcoming', {}))
   }
-  // your status, and the picker the menu bar opens
   events.on('open-status', () => openStatus())
   events.on('set-status', ({ status: value, until }) => myStatus.pick(value, until))
   myStatus.onChange(() => renderMe())
   onUpcoming(() => renderUpcoming())
   router.onPane(() => renderSidebar())
   setInterval(() => renderUpcoming(), 30 * 1000)
-  // "now" becomes the time, today's times become Yesterday…, while the window shows them
   setInterval(() => {
     if (document.visibilityState === 'visible') renderTimes()
   }, TICK_MS)
@@ -318,7 +298,6 @@ export function mountSidebar(element, callbacks) {
   })
 
   settings.onChange('mutedRooms', () => renderSidebar())
-  // A pin is a move you asked for: it happens now, wherever the pointer is
   settings.onChange('pinnedRooms', () => {
     aimedAt = 0
     renderSidebar()
@@ -328,8 +307,6 @@ export function mountSidebar(element, callbacks) {
   renderSidebar()
 }
 
-// Every room in the sidebar's order, or in the order on screen while the pointer is aiming at
-// one (a room new since then goes where it would anyway: after the pinned ones, or among them)
 function orderedRooms() {
   const rooms = roomOrder(listedRooms())
   const wait = aimedAt + AIM_MS - Date.now()
@@ -350,8 +327,6 @@ function matchingRooms(rooms = orderedRooms()) {
       [...room.members.values()].some((member) => member.name?.toLowerCase().includes(query))
   )
 }
-// The Upcoming entry: on while it's the pane, "Now" while a meeting is on, else how many
-// are left today
 function renderUpcoming() {
   if (!ui) return
   const here = router.currentPane() === 'upcoming'
@@ -384,7 +359,6 @@ function renderTimes() {
     const label = shortWhen(Date.parse(element.dateTime), now)
     if (element.textContent !== label) element.textContent = label
   }
-  // a secure room's clock, written again as it counts down
   for (const element of ui.list.querySelectorAll('.room-row__erase')) {
     const room = allRooms.get(element.dataset.erase)
     if (!room?.secure) continue
@@ -394,7 +368,6 @@ function renderTimes() {
     element.classList.toggle('is-soon', clock.soon)
   }
 }
-// A room list that can't be drawn this time keeps what it showed, and says so in the error log
 export function renderSidebar() {
   try {
     drawSidebar()
@@ -419,19 +392,15 @@ function drawSidebar() {
 
   const peers = peersOnline()
   ui.status.className = peers > 0 ? 'side__status side__status--on' : 'side__status'
-  // People of your rooms online now, never "Connected", which Settings → Network says of the
-  // network
   ui.status.textContent = onlineText(peers)
 
-  attempt(renderUpcoming) // the Upcoming entry and your own row draw on their own
+  attempt(renderUpcoming)
   attempt(renderMe)
 }
 
-// Lights a row for a moment and brings it into view: a room's (by id), or 'pending', the join a
-// dialog just tucked into the list
 export function flashRow(key) {
   flash = { key, at: Date.now() }
-  renderSidebar() // new rows: one lit again starts over
+  renderSidebar()
   for (const element of flashing()) element.scrollIntoView({ block: 'nearest' })
 }
 
@@ -442,7 +411,6 @@ function flashing() {
   return [...ui.list.querySelectorAll(selector), ...ui.railRooms.querySelectorAll(selector)]
 }
 
-// The rows are drawn again often (typing, presence): a flash goes on where it was
 function renderFlash() {
   const elapsed = flash ? Date.now() - flash.at : Infinity
   if (elapsed >= FLASH_MS) {
@@ -467,8 +435,6 @@ function renderMe() {
     class: 'btn btn--icon btn--quiet side__me-btn'
   })
   settingsButton.addEventListener('click', () => events.emit('open-settings', {}))
-  // Your status: the dot on your avatar and the picker it opens; the same chip is at the bottom
-  // of Settings (status.js draws it for both)
   const state = myStatus.current()
   ui.me.replaceChildren(meStatusButton(me, { version }), settingsButton)
   ui.railMe.replaceChildren(
@@ -486,7 +452,6 @@ function renderMe() {
   applyTourTargets()
 }
 
-// The eye button: an eye while the screen is off, a crossed eye while it's on
 function renderPrivacy() {
   if (!ui) return
   const on = privacy.on()
@@ -503,7 +468,6 @@ export function focusSearch() {
   ui.search.select()
 }
 
-// The call screen collapses the sidebar without changing the saved choice
 export function setCollapsed(collapsed, { persist = true } = {}) {
   if (persist) settings.set('sidebarCollapsed', collapsed)
   applyCollapsed(collapsed)
@@ -518,7 +482,6 @@ function applyCollapsed(collapsed) {
   applyTourTargets()
 }
 
-// The guided tour points at whichever of the two layouts is on screen
 function applyTourTargets() {
   if (!ui) return
   const collapsed = root.classList.contains('side-host--collapsed')
@@ -534,8 +497,6 @@ function applyTourTargets() {
   }
 }
 
-// People of your rooms connected to this device and showing online, other than you: someone hidden,
-// or connected only to others, isn't counted, so it never says nobody is online
 function onlineText(count) {
   if (count === 0) return t('Nobody else connected')
   return count === 1 ? t('1 person connected') : t('{count} people connected', { count })

@@ -1,9 +1,3 @@
-/* The call's connection: a card for each person in the call's Insights tab, and "Your
-   connection" in the lobby. Measures and colours from the design, in the
-   --conn-* tokens. Every box has a fixed size, so a
-   new reading only changes colours and text. A card is the signal, its word and
-   one line: no delay, loss or route */
-
 .conn {
   gap: 12px;
 }
@@ -50,7 +44,6 @@
   font-weight: 600;
 }
 
-/* The signal: four bars, 6, 10, 14 and 18 px high, as many lit as the level says */
 .conn-bars {
   display: inline-flex;
   flex: none;
@@ -131,7 +124,6 @@
   color: var(--conn-muted);
 }
 
-/* While nobody else is in: an empty place with the height of a card's header and its padding */
 .conn-slot {
   display: flex;
   align-items: center;
@@ -155,8 +147,6 @@
   color: var(--conn-ink-2);
 }
 
-/* The Insights tab, as the mockup draws it: a 24 px frame, 22 px between the blocks, and the
-   footer at the bottom of the panel */
 .call-ins__foot {
   margin: auto 0 0;
   font-size: 13px;
@@ -281,14 +271,10 @@
   color: var(--conn-muted);
 }
 
-/* Test: the standard's small secondary, .is-busy while it measures, its label (Test,
-   Testing…) keeping the width of the longer one */
 .conn-lobby__test {
   flex: none;
 }
 
-/* What it means, what to expect and what to change: two lines, always their room, so a
-   longer sentence never moves the devices below */
 .conn-lobby__line {
   display: -webkit-box;
   margin: 0;
@@ -301,7 +287,6 @@
   color: var(--conn-muted);
 }
 
-/* Details: only what the test measured, one line; its room is kept while it is empty */
 .conn-lobby__details {
   display: flex;
   gap: 8px;
@@ -333,7 +318,6 @@
   color: var(--conn-ink-2);
 }
 
-/* A narrow window: the panel is 272 px wide, so the cards give up some of their padding */
 @media (max-width: 1100px) {
   .conn-card {
     padding: 14px;
@@ -344,7 +328,6 @@
   }
 }
 
-/* Talk share and Interruptions: a body that keeps the height of its rows (set by insights.js) */
 .call-ins__body {
   display: flex;
   flex-direction: column;

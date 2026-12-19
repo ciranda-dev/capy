@@ -1,7 +1,3 @@
-// The dot on a room's avatar in the list: a room of two (you and one other) lights it while the
-// other is online, in the colour of the status they picked; a group has no dot, and its row's
-// tooltip says how many of the others are online, only while someone is. Only people connected now
-// count. The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -13,7 +9,7 @@ const PAIR = '1'.repeat(64)
 const GROUP = '2'.repeat(64)
 
 test('should light the dot of a room of two only', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -64,7 +60,6 @@ test('should light the dot of a room of two only', { skip: isBare }, async (t) =
   t.absent(dot(GROUP), 'one of a group online: still no dot')
   t.is(row(GROUP).getAttribute('title'), '1 of 2 online', 'the tooltip says who')
 
-  // Someone who left, or was removed, isn't counted: a group that is two now is a pair
   members(GROUP, [person(BO, 'Bo', true), person(CY, 'Cy', true, { left: true })])
   await app.settle(30)
   t.ok(dot(GROUP), 'a group whose third one left is a room of two')

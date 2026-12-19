@@ -1,11 +1,3 @@
-// A short tour of Capy for a screen recording (the Flathub video, .github/workflows/flatpak-video.yml,
-// on the installed Flatpak): everyday's flows at a person's pace, two windows side by side. Ana
-// signs up and creates a room, Bruno signs up and joins it by its invite, they write to each
-// other, Ana sends a PDF, then she starts a video call and Bruno answers its ring: each sees the
-// other's camera move, Ana opens the call's live insights and ends the call for everyone, and a
-// message each way closes it. Every click and typed line leaves a pause so the video can be followed,
-// and text is typed a character at a time. The release's own look stays (simple: true: no
-// #tags). Nothing here is staged: every step is the app's, and checked as everyday does
 const { createCapy } = require('../lib/capy')
 const kit = require('../lib/kit')
 const pair = require('../lib/pair')
@@ -20,8 +12,8 @@ const FILE = 'notes.pdf'
 const CALL = 'Shall we go over them on a call?'
 const BYE = 'Great call, thanks!'
 const LATER = 'See you tomorrow, Bruno'
-const PACE = 1100 // ms after each click
-const KEY = 55 // ms per typed character
+const PACE = 1100
+const KEY = 55
 
 module.exports = {
   order: 200,
@@ -50,7 +42,6 @@ module.exports = {
       await p.sendMessage(CALL)
       await h.sleep(1500)
 
-      // A video call: Start video call, the lobby with the camera on
       await p.header('Start video call')
       await h.until(() => !!document.querySelector('.lobby__join'), 'the lobby')
       await h.sleep(2500)
@@ -61,7 +52,6 @@ module.exports = {
       h.signal('a-saw')
       await h.untilFile('b-saw', 180000)
       await h.sleep(4000)
-      // The call's live insights, worked out on this computer
       await h.panelTab('insights')
       await h.sleep(7000)
       await p.leaveCall('End call for everyone')
@@ -99,7 +89,6 @@ module.exports = {
       )
       h.signal('b-file')
 
-      // Ana's call rings here: Join, the lobby with the camera on
       await h.untilFile('calling', 240000)
       await h.until(() => document.querySelector('.ring')?.hidden === false, 'the ring', 60000)
       await h.sleep(2500)
@@ -122,9 +111,6 @@ module.exports = {
   }
 }
 
-// The helpers with a person's pace: a pause after each click, and text typed a character at a
-// time (an invite is pasted). Capy's own flows (signUp, createRoom, joinRoom, sendMessage…) are
-// built again on top of them, so they keep that pace too
 function paced(h) {
   const p = { ...h }
   p.click = async (...args) => {
@@ -151,8 +137,6 @@ function paced(h) {
   return p
 }
 
-// In the call: the other person's tile, their camera's frames moving on it, and their voice
-// frames arriving (as everyday checks them)
 async function media(h, other) {
   await h.expect(
     (name) =>

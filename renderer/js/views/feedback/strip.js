@@ -1,8 +1,3 @@
-// "Something went wrong. Send a report?": a quiet strip across the top of the window when the
-// error log hears something, with Send, Review and Dismiss. It never sends on its own unless
-// Settings → Help & feedback → "Send error reports automatically" is on, and then never while a
-// secure room is open, nor for a peer the network couldn't reach: that one only asks. Dismiss
-// hides it until the next new error.
 import * as bus from '../../bus.js'
 import * as errors from '../../errors.js'
 import * as settings from '../../settings.js'
@@ -10,7 +5,7 @@ import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { openReport, sendErrorReport } from './report.js'
 
-const AUTO_EVERY = 10 * 60 * 1000 // at most one automatic report every ten minutes
+const AUTO_EVERY = 10 * 60 * 1000
 
 export function mount(root) {
   root.className = 'report-strip'
@@ -21,7 +16,6 @@ export function mount(root) {
   mark.append(icon('alert'))
   const text = document.createElement('span')
   text.className = 'report-strip__text'
-  // the strip's dense row, the sm size: Send its one primary, Review, then Dismiss
   const send = button(t('Send'), 'btn btn--sm btn--primary')
   const review = button(t('Review'), 'btn btn--sm')
   const dismiss = button('', 'btn btn--sm btn--icon btn--quiet report-strip__close')
@@ -31,13 +25,10 @@ export function mount(root) {
   root.append(mark, text, send, review, dismiss)
 
   let lastAuto = 0
-  // Only once there's an inbox to send to (package.json#capy.feedbackKey, empty until the
-  // maintainer runs one): with none, a report would wait forever
   let ready = false
   bus.on('feedback-reports', (status) => {
     ready = !!status.ready
-  }) // asked for once the worker is up (app.js)
-  // 'ask' (Send, Review, Dismiss) or 'sent' (a thank-you, and Dismiss)
+  })
   const paint = (state) => {
     root.classList.toggle('report-strip--sent', state === 'sent')
     mark.replaceChildren(icon(state === 'sent' ? 'check' : 'alert'))
@@ -59,7 +50,7 @@ export function mount(root) {
     const auto = settings.get('autoErrorReports') && entry.source !== 'network'
     if (auto && Date.now() - lastAuto > AUTO_EVERY) {
       lastAuto = Date.now()
-      if (await sendErrorReport({ auto: true })) return // sent; "Your reports" lists it
+      if (await sendErrorReport({ auto: true })) return
     }
     show()
   })

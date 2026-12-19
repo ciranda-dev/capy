@@ -4,20 +4,10 @@ const path = require('path')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 
-// scripts/notices.js: the third-party notices each packaged app carries, made from the
-// node_modules it ships. A license it doesn't know, one outside the allowlist (no GPL anywhere but
-// a runtime library under its exception, the LGPL only in the native libraries native.json lists)
-// or a native addon native.json doesn't
-// list at that version stops the build; a clean tree gives every package its license, its
-// copyright and its texts, the native libraries under the addons that carry them, and the FFmpeg
-// sentence and the source of the LGPL libraries in the header. Each case is a small app in a
-// temporary folder, packaged the way forge prunes one (node_modules beside package.json). Forge
-// runs it in Node, so the apps are made only there.
-
 const notices = require('../scripts/notices.js')
 
 function app(t, { deps = {}, packages = [], files = {} } = {}) {
-  const os = require('os') // Node's: never loaded in Bare
+  const os = require('os')
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-notices-'))
   t.teardown(() => fs.rmSync(root, { recursive: true, force: true }))
   const write = (file, text) => {
@@ -49,7 +39,6 @@ function app(t, { deps = {}, packages = [], files = {} } = {}) {
     for (const [file, text] of Object.entries(pkg.files || {})) write(dir + '/' + file, text)
   }
   for (const [file, text] of Object.entries(files)) write(file, text)
-  // Electron, which forge packages from the project, not from the app's node_modules
   const electron = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-electron-'))
   t.teardown(() => fs.rmSync(electron, { recursive: true, force: true }))
   fs.writeFileSync(path.join(electron, 'package.json'), JSON.stringify({ version: '40.1.2' }))
@@ -113,7 +102,6 @@ test(
       deps: { alpha: '^1.0.0', beta: '^1.0.0' },
       packages: [
         { name: 'alpha', json: { license: 'MIT' }, files: { LICENSE: MIT } },
-        // no license file: the standard text with its author as the holder
         { name: 'beta', json: { license: 'ISC', author: 'Bea <bea@example>' } }
       ]
     })
@@ -232,11 +220,8 @@ test(
     const collect = app(t, {
       deps: { 'bare-zlib': '1', 'bare-new': '1', 'bare-png': '1' },
       packages: [
-        // listed, at its version: zlib comes with it
         { name: 'bare-zlib', json: { license: 'Apache-2.0', version: '1.4.2', addon: true } },
-        // not listed: what's inside it is unknown
         { name: 'bare-new', json: { license: 'Apache-2.0' }, files: { 'prebuilds/x/a.bare': '' } },
-        // listed at another version
         { name: 'bare-png', json: { license: 'Apache-2.0', version: '9.0.0', addon: true } }
       ]
     })
@@ -292,9 +277,6 @@ test("an MPL library's source is its file when it has no git", { skip: isBare },
   )
 })
 
-// @ciranda/backdrop is an npm dependency the window loads from its copy in
-// renderer/vendor/backdrop (scripts/vendor-backdrop.js): listed with the npm packages, once, from
-// the copy, with its LICENSE and NOTICE; the copy checked against its manifest and package.json
 function backdropApp(t, { version = '0.1.0', manifest = {}, extra = {}, installed = true } = {}) {
   const crypto = require('crypto')
   const LICENSE = 'Apache License\nVersion 2.0, January 2004\n\nCopyright 2026 Ciranda\n'
@@ -389,7 +371,6 @@ test('a binary of its own makes a package native too', { skip: isBare }, (t) => 
       {
         name: 'bare-runtime-darwin-arm64',
         json: { license: 'Apache-2.0', version: '1.35.0' },
-        // a Mach-O executable's first bytes, as bin/bare has them
         files: { 'bin/bare': Buffer.from([0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0, 0, 1]) }
       }
     ]

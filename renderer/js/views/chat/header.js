@@ -1,8 +1,3 @@
-// The room's header: avatar, name, members and how many are online, then search & ask, the Call pill, the Room menu, members, and Copy invite.
-// The Call pill is the header's one primary: a click starts the room's call (voice), its caret starts it with the camera or schedules a meeting. While the room has a call the same pill turns green and says Join call (or Back to call, if you're in it), with how many are in it; every label it can show keeps the width of the longest, so nothing moves when a call starts. Both open the lobby first (views/call/lobby.js).
-// The Room menu holds the room's records, each a side panel: Tasks (its count of yours open on the button), Decisions, Meetings, Files and, for its owner and admins, Reports (with how many on its row). Search, the Room menu and Members each open a panel at the side, one at a time, and the button of the one open is lit.
-// Fitting: the header never overflows. From a width on, in one fixed order (LEAVES), the chip drops its title, Search goes into the Room menu, the Call pill drops its words and its caret (whose rows go into the Room menu), then Members; Copy invite keeps its label. The tier is worked out from what the header holds at its width, so it only changes when the window crosses a width and never flaps around it.
-// Copy invite confirms on the button itself, instead of a toast; its chevron opens a small menu with the invite, its capy:// link and "Show QR code" (the last two not for a secure room).
 import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
 import { showTip } from '../../ui/soon.js'
@@ -27,14 +22,10 @@ let room = null
 let copiedTimer = null
 let openTasks = 0
 let panelNow = null
-let againTimer = null // the pill's countdown, while the minute after a denial runs
+let againTimer = null
 
-// The Room menu's rows: the room's records always, and the buttons that go into it as the
-// header narrows, at their tier (the buttons of a lower tier are in it at every tier above). A
-// row with a tier of 0 has no button of its own
 const LEAVES = [
   { key: 'search', tier: 2, icon: 'search', label: () => t('Search and ask'), panel: 'ask' },
-  // the Call pill's caret goes at tier 3, and what it held comes here
   { key: 'video', tier: 3, icon: 'video', label: () => t('Start video call'), can: 'canVideo' },
   {
     key: 'schedule',
@@ -46,7 +37,6 @@ const LEAVES = [
   { key: 'tasks', tier: 0, icon: 'tasks', label: () => t('Tasks'), panel: 'tasks' },
   { key: 'decisions', tier: 0, icon: 'flag', label: () => t('Decisions'), panel: 'decisions' },
   { key: 'meetings', tier: 0, icon: 'insights', label: () => t('Meetings'), panel: 'meetings' },
-  // the room's Files, a record as these are (a secure room keeps none)
   {
     key: 'files',
     tier: 0,
@@ -55,7 +45,6 @@ const LEAVES = [
     panel: 'files',
     can: 'canFiles'
   },
-  // what people reported to the room's owner and admins, for them alone
   {
     key: 'reports',
     tier: 0,
@@ -66,16 +55,9 @@ const LEAVES = [
   },
   { key: 'members', tier: 4, icon: 'users', label: () => t('Members'), panel: 'members' }
 ]
-// Tier 1 moves no button: the next meeting's chip drops its title and keeps the time and Join;
-// at tier 3 the Call pill keeps its icon and count and drops its words and its caret (the
-// camera and Schedule go into the Room menu); tier 5, the narrowest, takes
-// the chip out so the room keeps its name (the meeting is still in Upcoming and in the messages)
 const LAST_TIER = 5
-// The room's name keeps at least this much before another button goes into the Room menu
 const TITLE_MIN = 96
 
-// callbacks: { togglePanel(name), copyInvite(room) -> Promise<boolean> }, name 'ask', 'tasks',
-// 'decisions', 'meetings', 'files', 'reports' or 'members'
 export function mountHeader(element, callbacks) {
   const badge = h('span', { class: 'chat-header__avatar' })
   const name = h('h1', { class: 'chat-header__name' })
@@ -85,8 +67,6 @@ export function mountHeader(element, callbacks) {
     class: 'btn btn--icon',
     'aria-pressed': 'false'
   })
-  // The Call pill: Call, Join call or Back to call, as wide as the longest of them, the count of who's in the call on its corner, and its caret for the other ways to start one
-  // Waiting… while your ask waits, and Join call · 1 waiting for an owner or an admin
   const callLabel = fitLabel([
     t('Call'),
     t('Join call'),
@@ -99,7 +79,6 @@ export function mountHeader(element, callbacks) {
     class: 'btn__badge call-pill__count join-call__count mono',
     hidden: true
   })
-  // a split button of the standard, both halves the same variant (primary, join while a call is on); call-pill and its __main / __more stay as hooks (fitting, the tests)
   const call = h(
     'button',
     {
@@ -123,7 +102,6 @@ export function mountHeader(element, callbacks) {
     },
     icon('chevronDown')
   )
-  // Why the pill waits, for screen readers (aria-describedby); empty unless it does
   const callWhy = h('span', { class: 'visually-hidden', id: 'call-pill-why' })
   const pill = h('div', { class: 'btn-split call-pill' }, call, callMore, callWhy)
   const members = iconButton('users', t('Members'), {
@@ -144,9 +122,7 @@ export function mountHeader(element, callbacks) {
   )
   const moreCount = h('span', { class: 'btn__badge mono', hidden: true })
   more.append(moreCount)
-  // The room's next meeting (views/schedule/chip.js)
   const chip = h('div', { class: 'meeting-chip', hidden: true })
-  // A secure room can be erased now: by its owner for everyone, or from this device. Its owner's says so in words ("Erase now"), the others' is the icon
   const erase = iconButton('trash', t('Erase this room'), {
     class: 'btn btn--icon',
     'aria-haspopup': 'menu',
@@ -154,7 +130,6 @@ export function mountHeader(element, callbacks) {
   })
   const eraseLabel = h('span', { class: 'chat-header__erase-label', hidden: true }, t('Erase now'))
   erase.append(eraseLabel)
-  // when it is erased, the room's true clock of it, last on the line so nothing after it moves
   const clockText = h('time', { class: 'chat-header__clock' })
   const clock = h(
     'span',
@@ -163,7 +138,6 @@ export function mountHeader(element, callbacks) {
     clockText
   )
 
-  // "Copy invite" says "Copied" for a moment: the label keeps the width of its longest variant, so the header doesn't move
   const copyLabel = fitLabel([t('Copy invite'), t('Copied'), t("Couldn't copy")])
   copyLabel.element.classList.add('invite__label')
   const copy = h(
@@ -200,7 +174,6 @@ export function mountHeader(element, callbacks) {
     badge,
     name,
     meta,
-    // the panels with a button of their own; the others open from the Room menu
     panels: { ask: search, members },
     copy,
     copyLabel,
@@ -221,13 +194,11 @@ export function mountHeader(element, callbacks) {
     more,
     moreCount,
     inviteMore,
-    // the Room menu's rows (LEAVES), in that order, each with its button when it has one
     leaves: LEAVES.map((leave) => ({ ...leave, button: { search, members }[leave.key] || null })),
-    // what the room shows at all (renderHeader): a secure room keeps no records
     records: false,
     canSchedule: false,
     canVideo: false,
-    waiting: '', // why a secure room's call can't start now: nobody else is here, or ''
+    waiting: '',
     canFiles: false,
     canReports: false,
     tier: 0
@@ -243,7 +214,6 @@ export function mountHeader(element, callbacks) {
     'secure-clock',
     safely(() => drawClock())
   )
-  // The header is fitted again whenever its width changes (the window, the sidebar)
   new window.ResizeObserver(safely(() => fitHeader())).observe(element)
   more.addEventListener(
     'click',
@@ -339,8 +309,8 @@ export function mountHeader(element, callbacks) {
   call.addEventListener(
     'click',
     safely(() => {
-      if (ui.waiting) return // it says why: nobody else is here
-      if (ui.asking || ui.denied) return // your ask waits, or its minute runs
+      if (ui.waiting) return
+      if (ui.asking || ui.denied) return
       if (room) events.emit('open-call', { roomId: room.id })
     })
   )
@@ -372,20 +342,18 @@ export function mountHeader(element, callbacks) {
             className: 'invite-menu__copy',
             run: safely(async () => showCopied(await callbacks.copyInvite(room)))
           },
-          // capy://join/<invite>, which opens Capy's Join dialog with the invite in it (the person still presses Join); not for a secure room, as its QR code
           !room.secure &&
             inviteLink(room.invite) && {
               label: t('Copy invite link'),
               className: 'invite-menu__link',
               run: safely(async () => showCopied(await copyText(inviteLink(room.invite))))
             },
-          // drawn from the worker's encoder, never for a secure room (its invite leaves the screen only as text, and only from its owner)
+          // no QR for a secure room: its invite leaves the screen only as text, and only from its owner
           !room.secure && {
             label: t('Show QR code'),
             className: 'invite-menu__qr',
             run: () => showInviteQr(room)
           },
-          // what whoever it is sent to joins
           room.secure && { note: eraseRule() }
         ].filter(Boolean),
         { align: 'end' }
@@ -417,9 +385,6 @@ function showCopied(ok) {
   )
 }
 
-// A row is in the Room menu when its tier has been reached and the room shows it at all: the
-// records only where the room keeps them, a button only when it is on show (the room may hide
-// it, and so may the test release's stylesheet, simple.css)
 function leaveIsInMore(leave) {
   if (leave.tier > ui.tier) return false
   if (leave.can) return ui[leave.can]
@@ -431,7 +396,6 @@ function showTier(tier) {
   ui.element.classList.toggle('chat-header--tight', tier >= 1)
   ui.element.classList.toggle('chat-header--compact', tier >= 3)
   ui.element.classList.toggle('chat-header--tighter', tier >= 5)
-  // the Call pill keeps only its icon from the compact tier: an icon button of the standard
   ui.call.classList.toggle('btn--icon', tier >= 3)
   for (const leave of ui.leaves) {
     leave.button?.classList.toggle('is-in-more', leave.tier <= tier)
@@ -439,8 +403,6 @@ function showTier(tier) {
   paintMore()
 }
 
-// The Room button: there when it holds something, lit while a panel of its own is open, and
-// with the count of open tasks for you
 function paintMore() {
   const held = ui.leaves.filter(leaveIsInMore)
   ui.more.hidden = held.length === 0
@@ -457,8 +419,6 @@ function paintMore() {
   ui.more.title = label
 }
 
-// The first tier at which the header holds: no button past its edge and the room's name with
-// room. Worked out from what is in the header now, so it moves only at a width
 function fitHeader() {
   if (!ui || !ui.element.clientWidth) return
   for (const leave of ui.leaves) {
@@ -469,7 +429,6 @@ function fitHeader() {
   for (let tier = 0; tier <= LAST_TIER; tier++) {
     showTier(tier)
     const over = ui.element.scrollWidth > ui.element.clientWidth
-    // the chip's own time and Join must not be cut or overlap (its title may be an ellipsis)
     const open = ui.chip.querySelector('.meeting-chip__open')
     const clipped =
       !ui.chip.hidden &&
@@ -478,7 +437,6 @@ function fitHeader() {
   }
 }
 
-// The room's picture, a button that opens it big: made again only when what it shows changed (another room, its picture, name or colour). The header draws again on every change of the room, and a new button each time took the keyboard's focus from it, and the viewer's way back to it once closed. One made again while focused keeps it
 function drawBadge() {
   const name = textOf(room.name, 200)
   const look = attempt(() => roomLook(room), 0)
@@ -493,8 +451,6 @@ function drawBadge() {
   if (focused) ui.badge.querySelector('.avatar[data-zoom]')?.focus()
 }
 
-// The header always shows something: what the room says, or what it could read of it. A room
-// whose records can't be read is reported, and the header keeps what it had
 export function renderHeader(next) {
   room = next
   try {
@@ -509,7 +465,7 @@ function drawHeader() {
   nameButtons()
   drawBadge()
   ui.name.textContent = textOf(room.name, 200)
-  const count = attempt(() => presentMembers(room).length, 0) // not the ones who left
+  const count = attempt(() => presentMembers(room).length, 0)
   const online = attempt(() => onlineMembers(room).length, 0)
   const memberLine = [
     count === 0
@@ -522,7 +478,6 @@ function drawHeader() {
       ? h('span', { class: 'chat-header__online' }, t('{count} online', { count: online }))
       : ''
   ]
-  // A secure room's line ends with its clock, which keeps its place: the members' part shortens first when the header is narrow
   ui.meta.classList.toggle('chat-header__meta--secure', !!room.secure)
   if (room.secure) {
     ui.meta.replaceChildren(
@@ -543,37 +498,28 @@ function drawHeader() {
   ui.eraseLabel.hidden = !owns
   ui.erase.setAttribute('aria-label', owns ? t('Erase now') : t('Erase this room'))
   ui.erase.title = owns ? t('Erase now') : t('Erase this room')
-  // A secure room keeps nothing past its call: no meetings, tasks, decisions or AI over it, and one whose owner removed you is read-only: no calls, meetings or tasks
   ui.records = !room.secure && !room.banned
   ui.canSchedule = !room.secure && !room.banned
   ui.canVideo = !room.banned
-  ui.canFiles = !room.secure // Files (the worker refuses them in a secure room too)
-  // the reports, for the room's owner and its admins (only their devices open one)
+  ui.canFiles = !room.secure
   ui.canReports = ui.records && runsRoom(room)
   ui.panels.ask.hidden = !!room.secure
-  // a secure room's is only its owner's to share; one whose owner removed you, nobody's
   ui.invite.hidden = !room.invite || room.banned
-  // a secure room's invite menu has no QR code (the test release's simple.css keeps only that)
   ui.invite.classList.toggle('invite--secure', !!room.secure)
   const people = listOf(room.call)
-  // who in the call has no link to this device counts too (call/limit.js)
   const inCall = people.length > 0 ? people.length + unlinkedIn(room.id) : 0
   const here = people.some((person) => person?.me)
   ui.pill.hidden = !!room.banned
   ui.call.classList.toggle('join-call', inCall > 0)
   ui.call.classList.toggle('is-here', here)
-  // green on both halves while the room has a call, to join or to go back to
   ui.call.classList.toggle('btn--join', inCall > 0)
   ui.call.classList.toggle('btn--primary', inCall === 0)
   ui.callMore.classList.toggle('btn--join', inCall > 0)
   ui.callMore.classList.toggle('btn--primary', inCall === 0)
   ui.pill.classList.toggle('is-live', inCall > 0)
   ui.pill.classList.toggle('is-here', here)
-  // your ask waits (green, as Join call, and off); an owner or an admin sees who waits
   ui.asking = !here && !!myAsk(room.id)?.asking
   const asking = runsRoom(room) && !here ? asksIn(room.id).length : 0
-  // while the room's Ask to join holds you, its Join asks (Ask to join, to the lobby's ask), and in
-  // the minute after a denial it counts down, off
   const join = !here && inCall > 0 && !ui.asking ? joinMode(room.id) : { mode: 'join' }
   ui.denied = join.mode === 'denied'
   clearInterval(againTimer)
@@ -598,7 +544,7 @@ function drawHeader() {
       if (room !== shown) return clearInterval(againTimer)
       const label = againLabel(shown.id)
       if (label) ui.callLabel.show(label)
-      else renderHeader(shown) // the minute is over: Ask to join again
+      else renderHeader(shown)
     }, 1000)
   }
   if (ui.asking) {
@@ -606,7 +552,6 @@ function drawHeader() {
     ui.call.classList.remove('btn--primary')
   }
   ui.joinCount.hidden = inCall === 0
-  // a full call's Join is off, and says why (the click says it again)
   const full = fullOf(room.id, room.call)
   ui.joinCount.textContent = full ? `${full.count}/${full.limit}` : String(inCall)
   ui.call.classList.toggle('is-full', !!full)
@@ -622,16 +567,13 @@ function drawHeader() {
           : join.mode === 'ask'
             ? t('Ask to join')
             : t('Join the call, {count} in it', { count: inCall })
-  // A secure room is erased when its call ends, so its call isn't started alone: the pill waits for someone else of the room to be online (starting one already running is allowed)
   const members = room.members instanceof Map ? room.members : new Map()
   ui.waiting =
     room.secure && inCall === 0 && !someoneElseOnline(members.values()) ? startAloneNote() : ''
   ui.call.setAttribute('aria-label', callAria)
   ui.call.title = ui.waiting || callAria
-  // off while it waits for someone, is full or your ask waits
   if (ui.waiting || full || ui.asking || ui.denied) ui.call.setAttribute('aria-disabled', 'true')
   else ui.call.removeAttribute('aria-disabled')
-  // a split whose main is off is off on both halves; the caret still opens its menu, where the camera's row says why (a full call's caret stays on: Schedule a meeting still is)
   if (ui.waiting) ui.callMore.setAttribute('aria-disabled', 'true')
   else ui.callMore.removeAttribute('aria-disabled')
   if (ui.waiting) ui.call.setAttribute('aria-describedby', 'call-pill-why')
@@ -645,7 +587,6 @@ function drawHeader() {
   fitHeader()
 }
 
-// The names of the buttons that keep one, written from their own words each time the header draws: a page switched in place keeps labels written from the old language's words, and words two of the app's texts share ("Buscar e perguntar" is both "Search and ask" and Search & ask's panel title) can come back as the other one, so the header names its buttons itself
 function nameButtons() {
   const name = (button, label) => {
     if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label)
@@ -657,7 +598,6 @@ function nameButtons() {
   name(ui.inviteMore, t('More invite options'))
 }
 
-// A secure room's clock: written again every few seconds, the text only when it changed
 function drawClock() {
   if (!ui) return
   const clock = room?.secure ? eraseClock(room.secure, listOf(room.call).length > 0) : null
@@ -669,7 +609,6 @@ function drawClock() {
   if (clock.at) ui.clockText.setAttribute('datetime', new Date(clock.at).toISOString())
 }
 
-// Which side panel is open: 'ask', 'tasks', 'decisions', 'meetings', 'members' or null
 export function setPanelOpen(open) {
   for (const [panel, button] of Object.entries(ui?.panels || {})) {
     button.setAttribute('aria-pressed', String(open === panel))

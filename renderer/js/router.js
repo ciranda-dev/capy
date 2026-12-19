@@ -1,5 +1,3 @@
-// Which view is on screen: 'onboarding', 'main' (sidebar + chat or call) or 'settings'.
-// Views register { show(opts), hide() } and never import each other.
 const app = document.getElementById('app')
 const pane = document.getElementById('pane')
 const views = new Map()
@@ -11,8 +9,7 @@ export function register(name, hooks) {
   views.set(name, hooks)
 }
 
-// While a log out runs (views/leaving.js) the window goes nowhere but the first screen
-let held = null // the views it may still go to, or null
+let held = null
 
 export function hold(allowed) {
   held = Array.isArray(allowed) ? allowed : null
@@ -36,7 +33,6 @@ export function currentView() {
   return current
 }
 
-// Inside the main view: 'chat', 'call', 'notes' or 'upcoming'
 export function setPane(name) {
   if (pane.dataset.pane === name) return
   pane.dataset.pane = name

@@ -1,5 +1,3 @@
-// What a file's row says in a room's Files, from the worker's tree and downloads, and where a
-// node is in the tree.
 import { t } from '../../i18n.js'
 import { h } from './dom.js'
 import { nameOf } from './state.js'
@@ -7,7 +5,6 @@ import { measuredParts } from './incoming.js'
 import { attempt, listOf, numberOf, textOf } from '../../safe.js'
 import { MAX_DEPTH, bytesText, room, uploads } from './filesstate.js'
 
-// One file's state: its download (the newest version's), or whether it's on this computer
 const TRANSFER_STATES = {
   queued: 'waiting',
   waiting: 'waiting',
@@ -23,7 +20,6 @@ export function fileState(file, transfers) {
   const version = textOf(file?.id, 300) + '@' + textOf(file?.version, 100)
   const transfer = listOf(transfers).find((one) => one?.version === version)
   if (transfer) {
-    // a state this app does not know is read as if there were no download
     const state = Object.hasOwn(TRANSFER_STATES, transfer.state)
       ? TRANSFER_STATES[transfer.state]
       : here
@@ -37,7 +33,6 @@ export function countText(number) {
   return count === 1 ? t('1 file') : t('{count} files', { count })
 }
 
-// The room's people (a Map), whatever the room holds in its place
 function peopleOf() {
   return room?.members instanceof Map ? room.members : new Map()
 }
@@ -61,7 +56,6 @@ function myKey() {
   return null
 }
 
-// Why a download waits; never who is online, since the worker knows connections, not people
 export function waitingText(transfer, holder) {
   if (transfer?.needsKey) return t('Waiting for its key from a member')
   return transfer?.relayed
@@ -69,8 +63,7 @@ export function waitingText(transfer, holder) {
     : t('No direct connection to anyone who has it')
 }
 
-// The devices a download comes from: the worker counts the connected
-// devices that have some of it, which may be one person's two devices, so never "people"
+// the worker counts connected devices, which may be one person's two, so never say people
 export function devicesPart(sources) {
   if (sources === 1) return [t('from 1 device')]
   if (Number.isInteger(sources) && sources > 1) {
@@ -90,14 +83,12 @@ export function ringLabel(state, transfer, holder) {
   }[state]
 }
 
-// How much of a download is in, 0 to 100 (a total of nothing or of NaN is 0, never 'NaN%')
 export function pctOf(transfer) {
   const total = numberOf(transfer?.total, 0)
   const got = numberOf(transfer?.bytes, 0)
   return total > 0 ? Math.min(100, Math.max(0, (100 * got) / total)) : 0
 }
 
-// The status of a file as one line (the page's Status column, the panel's meta): [text, kind]
 export function statusOf(file, state, transfer, holder) {
   if (state === 'waiting') return [waitingText(transfer, holder), '']
   if (state === 'downloading') {
@@ -157,8 +148,6 @@ export function fileBadge(fileName, fileType = '') {
   )
 }
 
-// ---- the tree
-
 export function findIn(folder, id, depth = 0) {
   if (!folder || depth > MAX_DEPTH + 2) return null
   for (const node of [...listOf(folder.folders), ...listOf(folder.files)]) {
@@ -171,7 +160,6 @@ export function findIn(folder, id, depth = 0) {
   return null
 }
 
-// The folders from the top down to a node ([] for the top), or null when it isn't there
 export function pathTo(folder, id, trail = []) {
   if (!folder || trail.length > MAX_DEPTH + 2) return null
   for (const child of listOf(folder.folders)) {
@@ -198,7 +186,6 @@ export function mayRemove(node, data) {
   return !!data?.runs || (node?.kind === 'folder' ? allMine(node) : node?.by === myKey())
 }
 
-// The files of the upload going in now that go in this folder, not yet in the tree
 export function uploadingIn(roomId, parent) {
   const upload = uploads.get(roomId)
   return listOf(upload?.items).filter((item) => item && item.parent === parent)

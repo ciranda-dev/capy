@@ -5,7 +5,6 @@ import * as afterCall from '../../after-call.js'
 import { ROWS, ROW_STEP, shareOf, settled } from '../call/after-plan.js'
 import { el } from './state.js'
 
-// The card stays once all is done, so nothing under it moves when the last row ends
 export function preparingCard(roomId, callId, after) {
   const card = el('section', 'notes-preparing notes-steps')
   card.setAttribute('aria-label', t('What this computer prepares'))

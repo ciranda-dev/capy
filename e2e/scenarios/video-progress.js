@@ -1,9 +1,3 @@
-// A video message coming in says how it's coming, as a photo and a voice message do
-// (files-progress.js, voice-progress.js). Ana records and sends one while Bruno looks at another
-// room, so his device has the message and its key but none of its pieces. Ana quits. Bruno opens
-// the room: the video message says "No device connected to you has it yet" over its stage, with no
-// poster and its Play disabled with that reason as its title. Ana comes back: the pieces come, the
-// line goes, the poster shows and it plays.
 const fs = require('fs')
 const path = require('path')
 const kit = require('../lib/kit')
@@ -46,7 +40,7 @@ module.exports = {
         'my video message is in the room, whole',
         { ms: 60000, args: [CLIP] }
       )
-      await h.sleep(3000) // its end reaches Bruno's log
+      await h.sleep(3000)
       h.signal('video-sent')
       await h.untilFile('b-has-it', 180000)
     },
@@ -55,7 +49,7 @@ module.exports = {
       await h.signUp(`Bruno ${h.tag}`, { look: 2 })
       await h.joinRoom(await h.untilFile('invite'), ROOM(h))
       const roomId = await kit.roomIdOf(h, ROOM(h))
-      await h.createRoom(ELSEWHERE(h)) // the video message's room isn't on screen
+      await h.createRoom(ELSEWHERE(h))
       h.signal('b-elsewhere')
       await h.untilFile('video-sent', 240000)
       await h.poll(
@@ -64,7 +58,7 @@ module.exports = {
         120000,
         500
       )
-      await h.sleep(4000) // and its end
+      await h.sleep(4000)
       h.check(true, 'the message and its key are here')
       h.signal('b-has-it')
       await h.poll(() => kit.othersOnline(h, roomId) === 0, 'ana to go offline', 120000)
@@ -105,7 +99,6 @@ module.exports = {
       )
       h.signal('b-waiting')
 
-      // Ana is back: the pieces come, its poster shows and it plays
       await h.expect(
         (sel) => {
           const clip = document.querySelector(sel)

@@ -1,4 +1,3 @@
-// The board's icons, its tools and their keys, and the small DOM helpers every part of it uses
 import { svg } from './draw.js'
 import { t, liveWords } from '../../../i18n.js'
 
@@ -73,8 +72,6 @@ export const TOOLS = liveWords(() => [
   ['eraser', t('Eraser'), 'E']
 ])
 export const KEYS = Object.fromEntries(TOOLS.map(([tool, , key]) => [key.toLowerCase(), tool]))
-// The bar's everyday tools; the rest are in More tools, whose slot shows the one in use, so
-// the bar never grows. Every letter works whichever it is in
 export const MAIN_TOOLS = new Set(['select', 'hand', 'rect', 'arrow', 'text', 'sticky', 'pen'])
 
 export function el(tag, className, text) {
@@ -85,7 +82,6 @@ export function el(tag, className, text) {
 }
 
 export function iconSvg(d) {
-  // .icon too: inside a button of the standard the icon takes its size (buttons-btn.css)
   const node = svg('svg', { class: 'cv__icon icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' })
   node.append(
     svg('path', {
@@ -100,7 +96,6 @@ export function iconSvg(d) {
   return node
 }
 
-// The board's icon buttons: small and quiet in its bars and panels; md for a lone one
 export function iconButton(name, label, d, { size = 'sm' } = {}) {
   const button = el(
     'button',

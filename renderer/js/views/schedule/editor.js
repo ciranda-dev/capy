@@ -1,4 +1,3 @@
-// Scheduling a meeting in a dialog: one time, or (find a time) 2 to 8 times proposed to the room
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
 import { fitLabel } from '../../ui/fit.js'
@@ -40,7 +39,7 @@ import { agendaEditor } from './editor-agenda.js'
 import { slotsEditor } from './editor-slots.js'
 import { repeatEditor } from './editor-repeat.js'
 
-let open = null // the dialog on screen: { modal, ref, fail(message) }
+let open = null
 let nextRef = 0
 
 export function mountEditor() {
@@ -68,13 +67,11 @@ export function mountEditor() {
   )
 }
 
-// opts: { roomId, date } new (no roomId: pick one); { roomId, meeting, item } edit; { mode: 'propose', seed }
 export function openEditor(opts = {}) {
   const made = { modal: null }
   try {
     drawEditor(opts && typeof opts === 'object' ? opts : {}, made)
   } catch (err) {
-    // no half-built dialog stays up, and no veil with nothing in it
     report(err)
     open = null
     attempt(() => made.modal?.close())
@@ -93,7 +90,7 @@ function drawEditor(opts, made) {
   opts = { ...opts, roomId: textOf(opts.roomId, 300) || null, meeting: editing, item }
   const state = initialState(opts)
   const ref = 'edit:' + ++nextRef
-  let sending = false // the room was asked; the button waits for its word
+  let sending = false
   if (!editing && opts.mode === 'propose') {
     state.mode = 'propose'
     state.slots = [
@@ -112,7 +109,6 @@ function drawEditor(opts, made) {
   modal.dialog.classList.add('sched-dialog')
 
   const error = h('p', { class: 'input-hint is-invalid modal__error', role: 'alert' })
-  // The button keeps the width of its longest label, so the row beside it doesn't move
   const submitLabel = fitLabel(
     editing
       ? [t('Save'), t('Saving…')]
@@ -217,7 +213,6 @@ function drawEditor(opts, made) {
     lengthLabel
   )
   const whenBlock = h('div', { class: 'sched-when' }, whenRow, zoneFold.element)
-  // a proposal doesn't repeat: the meeting the pick makes can be edited
   const mode = editing ? null : modeControl()
   const slots = slotsEditor(state, ref, paint)
   const repeat = repeatEditor(state, { zoneSummary, paint })
@@ -305,7 +300,6 @@ function drawEditor(opts, made) {
     return group
   }
 
-  // Switching back to One time keeps the first time's date and start in the ordinary fields
   function setMode(value) {
     if (state.mode === value) return
     if (value === 'one') {
@@ -471,7 +465,6 @@ function drawEditor(opts, made) {
     return button
   }
 
-  // Each part draws on its own: one that fails is reported and the rest of the dialog goes on
   function paint() {
     attempt(paintFields)
     attempt(repeat.paint)
@@ -567,14 +560,13 @@ function drawEditor(opts, made) {
     submitLabel.show(editing ? t('Saving…') : t('Scheduling…'))
     if (!editing) {
       bus.send('schedule-meeting', { roomId: state.roomId, ref, meeting })
-      // The room never says yes or no: the button comes back instead of saying "Scheduling…"
+      // the room never answers yes or no, so the button comes back after a wait
       setTimeout(() => {
         if (open?.ref === ref && submit.disabled) open.fail('The room did not answer')
       }, 20000)
       return
     }
     if (state.scope === 'this') {
-      // Only what differs from the series goes in the occurrence's change
       const change = {}
       if (state.date !== item.occurrence || state.time !== editing.time) {
         change.date = state.date

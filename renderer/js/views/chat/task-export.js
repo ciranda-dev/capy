@@ -1,4 +1,3 @@
-// The room's tasks saved to a file, as Markdown or CSV, wherever the person picks.
 import { t } from '../../i18n.js'
 import { showMenu } from './popups.js'
 import { listOf, numberOf, report, textOf } from '../../safe.js'
@@ -7,8 +6,6 @@ import { fileName, fileNameOf, tasksMarkdown, tasksCsv, saveText } from '../../e
 import { ownerWords, fromOf } from './task-meta.js'
 import { room } from './tasks.js'
 
-// Every task of the room, open ones first as the worker sorts them, then done ones: the filters
-// don't narrow the file, and the rows say so while the list shows fewer
 export function exportMenu(anchor, mine, showDone) {
   if (!room || room.secure) return
   const tasks = listOf(room.tasks).filter((task) => task && typeof task === 'object')
@@ -41,7 +38,6 @@ async function saveTasks(kind) {
   }
 }
 
-// A task as the file says it: the words, never a guess
 function exportRow(room, task) {
   const dueAt = numberOf(task.dueAt, 0)
   return {

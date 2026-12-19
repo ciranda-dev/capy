@@ -1,6 +1,3 @@
-// Capy's own emoji: one capybara face in the logo's look (brand/), for each of the 30 ways to say something with
-// it. Pure SVG strings, no imports: the picker, a message's text and a reaction all draw the same art from here,
-// and nothing but its name ever travels.
 const INK = 'stroke="#2a1850" stroke-width="1.6" fill="none" stroke-linecap="round"'
 const SOFT_INK = 'stroke="#2a1850" stroke-width="1.1" fill="none" stroke-linecap="round"'
 const BODY = '#c7a6ff'
@@ -49,19 +46,16 @@ const PUCKER = `<ellipse cx="16" cy="23.6" rx="1.6" ry="1.3" fill="${PINK}" />`
 const WAIL = `<ellipse cx="16" cy="24.1" rx="2.2" ry="1.8" fill="#2a1850" />`
 const ZZZ = `<path d="M24 2.2h3.4l-3.4 4h3.4" stroke="#9b7cf0" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M28.4.9h2.2l-2.2 2.5h2.2" stroke="#9b7cf0" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="16" cy="24.2" rx="1.3" ry="1" fill="#2a1850" />`
 
-// A four-pointed star r wide from its centre (x, y), two decimals at most
 export function sparkle(x, y, r, fill = HONEY) {
   const [a, b] = [r * 0.3, r * 0.7].map((n) => Math.round(n * 100) / 100)
   return `<path d="M${x} ${Math.round((y - r) * 100) / 100}l${a} ${b} ${b} ${a}-${b} ${a}-${a} ${b}-${a}-${b}-${b}-${a} ${b}-${a}z" fill="${fill}" />`
 }
 
-// A heart centred at (x, y), r from its middle to its top lobes
 export function heart(x, y, r, fill = PINK) {
   const n = (value) => Math.round(value * 100) / 100
   return `<path d="M${n(x)} ${n(y + r * 0.75)}C${n(x - r * 1.5)} ${n(y - r * 0.2)} ${n(x - r * 1.2)} ${n(y - r * 1.4)} ${n(x)} ${n(y - r * 0.6)}C${n(x + r * 1.2)} ${n(y - r * 1.4)} ${n(x + r * 1.5)} ${n(y - r * 0.2)} ${n(x)} ${n(y + r * 0.75)}z" fill="${fill}" />`
 }
 
-// A tear, from (x, y) down 2.4·r
 const tear = (x, y, r = 1) =>
   `<path d="M${x} ${y}q${1.4 * r} ${2 * r} 0 ${2.4 * r}q-${1.4 * r}-${0.4 * r} 0-${2.4 * r}z" fill="${SKY}" opacity=".9" />`
 
@@ -81,7 +75,6 @@ const EYES = {
   cool: `<rect x="8" y="12.4" width="7" height="4.6" rx="1.8" fill="#2a1850" /><rect x="17" y="12.4" width="7" height="4.6" rx="1.8" fill="#2a1850" /><path d="M15 14.2h2" stroke="#2a1850" stroke-width="1.4" /><path d="M9.4 13.6l1.8-.4" stroke="${MUZZLE}" stroke-width=".8" stroke-linecap="round" />`
 }
 
-// The face every Capy emoji starts from: ears, head, muzzle, its eyes and what it does
 export function capy(eyes, extra = '') {
   return (
     '<svg class="sticker__art" viewBox="0 0 32 32" aria-hidden="true">' +
@@ -136,7 +129,6 @@ const BYE =
   `<path d="M30.6 12.6q1.2.9 1.2 2.6M2.4 12.6q-1.2.9-1.2 2.6" stroke="#9b7cf0" stroke-width="1" fill="none" stroke-linecap="round" />` +
   heart(5.4, 8.6, 1.5)
 
-// A finger over the lips, for the quiet one
 const SHH =
   mitten(
     '<rect x="21" y="26.4" width="8.6" height="6.4" rx="3" transform="rotate(-24 25 29)" /><rect x="17.6" y="21.4" width="2.6" height="9" rx="1.3" transform="rotate(-38 19 26)" />'
@@ -195,7 +187,6 @@ const ART = {
   'hot-spring': capy('happy', SMILE + HOT_SPRING),
   mute: capy('open', FLAT + MUTE),
   brb: capy('open', SMILE + BRB),
-  // The everyday ones: what a room says in a day
   eat: capy('happy', SMILE + PIZZA),
   read: capy('half', FLAT + BOOK),
   code: capy('half', FLAT + LAPTOP),

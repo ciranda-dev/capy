@@ -1,11 +1,3 @@
-// Breakout rooms, three apps: ana, bruno and cris are in a call. Ana splits it into two groups from
-// the Agenda tab (nobody hosts it): all three devices show the same groups, each the group it is in
-// and the time left in the call's header, its own group on the stage with a badge on every tile,
-// and audio goes only within a group (each window counts the frames that reach it, per person).
-// Whoever is alone moves to the other group, and then all three hear each other. Cris sends a line
-// to every group and everyone sees it; bruno ends the break for everyone. Then a break of one
-// minute ends by itself on every device, the card keeping its size throughout. Ana finds the
-// breakout rooms from the call's More, which opens their card in the Agenda tab.
 const kit = require('../lib/kit')
 
 const ROOM = (h) => `Breakouts ${h.tag}`
@@ -54,7 +46,6 @@ async function person(h, me) {
   for (const other of ['a', 'b', 'c']) await h.untilFile('in-' + other, 120000)
   await countAudio(h)
   if (me === 'a') {
-    // 14: from the bar's More, the card opens in the Agenda tab, in view
     await h.clickSelector('#pane-call .call__overflow')
     await h.clickSelector('.menu .call-more__breakout')
     await h.expect(
@@ -75,7 +66,6 @@ async function person(h, me) {
   )
   const idleBox = await box(h, '.breakout')
 
-  // Ana splits the call: two groups, two minutes
   if (me === 'a') {
     h.win.show()
     h.win.focus()
@@ -132,13 +122,11 @@ async function person(h, me) {
   )
   if (me === 'a') await h.shot('breakout-running')
 
-  // Audio only within a group
   const keys = await keysByName(h, roomId)
   await heardOnlyFrom(h, keys, others, (other) => mineNames.some((n) => n.startsWith(NAMES[other])))
   h.signal('heard-' + me)
   for (const other of others) await h.untilFile('heard-' + other, 120000)
 
-  // Whoever is alone goes to the other group
   if (mineNames.length === 1) {
     await h.click(`Move to Group ${2 - view.mine}`, { within: '.breakout' })
     await h.expect(
@@ -154,7 +142,6 @@ async function person(h, me) {
   h.signal('together-' + me)
   for (const other of others) await h.untilFile('together-' + other, 120000)
 
-  // Cris sends a line to every group
   if (me === 'c') {
     await h.type('.breakout__line-input', LINE)
     await h.click('Send', { within: '.breakout__line' })
@@ -168,7 +155,6 @@ async function person(h, me) {
   h.signal('line-' + me)
   for (const other of others) await h.untilFile('line-' + other, 120000)
 
-  // Bruno ends it for everyone
   if (me === 'b') await h.click('End for everyone', { within: '.breakout' })
   await h.expect(
     () =>
@@ -181,7 +167,6 @@ async function person(h, me) {
   h.signal('ended-' + me)
   for (const other of others) await h.untilFile('ended-' + other, 120000)
 
-  // A break of one minute (the worker takes 1 to 60; the card offers 2 to 15) ends by itself
   if (me === 'a') {
     await h.js(
       async (id) =>
@@ -215,7 +200,6 @@ async function person(h, me) {
   for (const other of others) await h.untilFile('done-' + other, 120000)
 }
 
-// Each window counts the audio frames that reach it, per person
 function countAudio(h) {
   return h.js(async () => {
     const bus = await import('./js/bus.js')
@@ -227,7 +211,6 @@ function countAudio(h) {
   })
 }
 
-// Over six seconds, frames came from the people `hears(person)` says, and none from the others
 async function heardOnlyFrom(h, keys, others, hears) {
   await h.js(() => {
     window.__heard = {}
@@ -251,7 +234,6 @@ async function keysByName(h, roomId) {
   return out
 }
 
-// The groups the card lists (names, "you" for this person) and which one is mine
 function groupsShown(h) {
   return h.js(() => {
     const rows = [...document.querySelectorAll('.breakout-group')]
@@ -267,7 +249,6 @@ function groupsShown(h) {
   })
 }
 
-// A group's first names, the same on every device ("you" is that device's own person)
 function names(group, me) {
   return group.map((n) => (n === 'you' ? NAMES[me] : n.split(' ')[0])).sort()
 }

@@ -1,11 +1,3 @@
-// Approving the minutes: ana and bruno are in a room; ana holds a short call and shares its minutes
-// with the room (the worker's own set-minutes, as the window sends them after a call: no model runs
-// here). Bruno opens the call's notes from its card: the Minutes tab says they are the room's,
-// written by the AI on ana's computer, and the Approve block is under them. Approve opens the
-// confirm with the whole text, Cancel focused and Approve on once it was read; Approve sends the
-// digest the minutes came with, and the block says "You approved". Ana sees "Approved by Bruno" in
-// her notes and "Minutes approved by Bruno" on the call's card in the room, and her Markdown export
-// names him after the AI's note, with the digest whole.
 const fs = require('fs')
 const path = require('path')
 const { dialog } = require('electron')
@@ -45,7 +37,6 @@ module.exports = {
         settings.set('transcribe', false)
         settings.set('autoMinutes', false)
       })
-      // A short call, and its minutes shared with the room
       await send(h, 'join-call', { roomId })
       const callId = await liveCallId(h, roomId)
       await h.sleep(1500)
@@ -60,7 +51,6 @@ module.exports = {
       h.signal('minutes', callId)
 
       await h.untilFile('b-approved', 300000)
-      // The call's card (its recap: ana was in the call) says who approved, under who came
       const line = await h.expect(
         () => document.querySelector('#pane-chat .recap-card__approved')?.textContent,
         'the call’s card says who approved',
@@ -68,7 +58,6 @@ module.exports = {
       )
       h.check(line === `Minutes approved by Bruno ${h.tag}`, 'the card: ' + line)
 
-      // Her notes: Approved by Bruno, and her own Approve
       await h.js(
         (id, room) =>
           import('./js/events.js').then((e) => e.emit('open-notes', { roomId: room, callId: id })),
@@ -86,7 +75,6 @@ module.exports = {
         'and she may approve them too'
       )
 
-      // The Markdown export names him, after the AI's note, with the digest
       const saved = path.join(h.work, 'saved-a', 'notes.md')
       fs.mkdirSync(path.dirname(saved), { recursive: true })
       const show = dialog.showSaveDialog
@@ -161,7 +149,6 @@ module.exports = {
       )
       h.check(shown.focused === 'Cancel', 'Cancel has the focus: ' + shown.focused)
       h.check(/^[0-9a-f]{8}…[0-9a-f]{4}$/.test(shown.digest), 'the digest, short: ' + shown.digest)
-      // read to its end: Approve is on
       await h.js(() => {
         const box = document.querySelector('.approve-dialog__text')
         box.scrollTop = box.scrollHeight
@@ -205,7 +192,6 @@ async function roomIdOf(h) {
   return message.rooms.find((room) => room.name === ROOM(h)).id
 }
 
-// The id of the call this device is in
 function liveCallId(h, roomId) {
   return h.poll(
     () => {

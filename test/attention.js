@@ -1,10 +1,6 @@
 const test = require('brittle')
 const { create, init } = require('../electron/attention')
 
-// a call that rings while Capy's window isn't focused (minimized, behind others) asks the system
-// for attention until the ring stops: the Dock bounces on macOS, the taskbar button flashes
-// elsewhere; never under Do not disturb or Busy. Fakes stand in for Electron's window and Dock
-
 function fakeWindow({ focused = false } = {}) {
   const win = {
     focused,

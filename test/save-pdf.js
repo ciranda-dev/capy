@@ -2,12 +2,6 @@ const test = require('brittle')
 const b4a = require('b4a')
 const savepdf = require('../electron/savepdf')
 
-// a call's notes as a PDF (electron/savepdf.js). Main draws the window's HTML in a hidden window
-// with JavaScript off, in a session of its own that cancels every request but data: ones, then the
-// system's save dialog, and writes the file 0600 where the person picked. Nothing while Capy is
-// locked or a secure room is on screen, nothing for a window that isn't Capy's, and the hidden
-// window goes whatever happens. Electron is handed in, so stand-ins take its place here
-
 const HTML =
   '<!doctype html><html lang="en" dir="ltr"><head><title>W</title></head><body>Hi</body></html>'
 const FILE = {
@@ -103,7 +97,6 @@ function setup({ country = 'BR', place = '/docs/Weekly planning notes.pdf', onPr
   return { saver, calls, state, evt: { sender }, main }
 }
 
-// What the hidden window was given to load, decoded
 function documentOf(win) {
   const head = 'data:text/html;charset=utf-8;base64,'
   return b4a.toString(b4a.from(win.url.slice(head.length), 'base64'))
@@ -244,7 +237,7 @@ test('a print that fails says so, into the error log, and the window goes', asyn
 
 test('one at a time: a second ask while one is drawn is turned away', async (t) => {
   let release = null
-  let waits = true // only the first one waits
+  let waits = true
   const { saver, evt } = setup({
     onPrint: () => {
       if (!waits) return
@@ -298,7 +291,6 @@ test('a name is a file’s name: no folders, no control or direction marks', (t)
 
 test('a document too long for one data: URL is drawn without the fonts, or refused', async (t) => {
   const { saver, calls, evt } = setup()
-  // past the limit with the fonts' bytes, under it without them (3 characters are 4 of base64)
   const overhead = savepdf.documentUrl(savepdf.withHead('<head></head><p></p>', '')).length
   const filler = Math.floor(((savepdf.MAX_URL - 100 - overhead) * 3) / 4)
   const html = '<head></head><p>' + 'a'.repeat(filler) + '</p>'

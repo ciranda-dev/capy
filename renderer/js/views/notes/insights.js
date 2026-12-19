@@ -57,17 +57,14 @@ export function insightsView(roomId, notes) {
     const facts = el('dl', 'notes-facts')
     const fact = (label, value) => facts.append(el('dt', '', label), el('dd', 'mono', value))
     fact(t('Talked'), clock(person.talkMs))
-    // — for someone with none, never 0
     const known = (value) => (value === null || value === undefined ? '—' : String(value))
     fact(t('Words'), known(person.words))
-    // the worker works out nobody else's pace
     if (profile.me) {
       fact(t('Pace'), person.wpm ? t('{count} words a minute', { count: person.wpm }) : '—')
     }
     fact(t('Turns'), String(person.turns))
     fact(t('Longest turn'), clock(person.longestTurnMs))
     fact(t('Questions'), known(person.questions))
-    // the voice detectors' overlaps: sound over someone else's
     fact(t('Started over someone'), String(person.interruptions))
     fact(t('Talked over'), String(person.interrupted))
     fact(
@@ -97,7 +94,6 @@ function stat(label, value) {
   return box
 }
 
-// 1 is everyone talking as much; 0 is one voice
 function balanceLabel(balance, people) {
   if (people < 2) return '—'
   if (balance >= 0.75) return t('Even')

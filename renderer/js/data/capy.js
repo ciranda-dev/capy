@@ -1,10 +1,6 @@
-// Capy's own emoji: 50 faces and gestures, each with its name and search words in English and
-// Portuguese, and its name in Spanish and Arabic. Only a name travels (`:capy-laugh:` in a message,
-// `capy:laugh` in a reaction); the art is here in every Capy (data/capy-art.js), so nothing is a file.
 import { lang } from '../i18n.js'
 import { CAPY_ART } from './capy-art.js'
 
-// id|English name|Portuguese name|words in both languages
 const PACK = `
 laugh|Laughing|Rindo|lol haha funny laugh laughing smile rir risada rindo engraçado engraçada
 laugh-cry|Laughing to tears|Rindo até chorar|laugh cry crying tears lol haha rir chorar chorando lágrimas gargalhada
@@ -58,7 +54,6 @@ focus|Focus|Foco|focus looking search foco procurando olhando
 cheer|Cheer|Viva|cheer yay hooray viva oba alegria
 `
 
-// id|Spanish name|Arabic name (the names the screen reader and the search take in those languages)
 const OTHER_NAMES = `
 laugh|Riendo|يضحك
 laugh-cry|Llorando de risa|يضحك حتى البكاء
@@ -163,13 +158,10 @@ export function capyTokens(text) {
   }))
 }
 
-// A text for where nothing can be drawn (a room's preview, a reply's quote, a notification):
-// each Capy name this app knows as its name in brackets, any other as typed
 export function capyAsText(text) {
   return String(text).replace(TOKEN, (token, id) => (BY_ID.has(id) ? `[${nameOf(id)}]` : token))
 }
 
-// A message that is nothing but Capy emoji (and spaces): it shows them big, like an emoji alone
 export function onlyCapy(text) {
   const tokens = capyTokens(text)
   if (tokens.length === 0 || tokens.some((token) => !BY_ID.has(token.id))) return false

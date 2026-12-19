@@ -1,6 +1,3 @@
-/* A call's notes: what is prepared after the call, the transcript and the insights */
-
-/* What this computer prepares by itself after the call (js/after-call.js) */
 .notes-preparing {
   margin-block-end: 18px;
 }
@@ -20,7 +17,6 @@
   flex: 1 1 240px;
 }
 
-/* A row per helper, each one height whatever it says, its bar line showing progress or why it failed */
 .notes-steps {
   display: flex;
   flex-direction: column;
@@ -129,7 +125,6 @@
   grid-column: 4;
 }
 
-/* the second line: the bar's, under the name and what it says */
 .notes-step__bar {
   grid-column: 2 / -1;
   grid-row: 2;
@@ -163,14 +158,12 @@
   transition: width 0.3s var(--ease);
 }
 
-/* nothing counts it: it slides, the "So far" card's way, and claims no share */
 .notes-step__fill.is-busy {
   width: 35%;
   transition: none;
   animation: follow-slide 1.6s ease-in-out infinite;
 }
 
-/* the same bar where the results land: the chapters' card, the Tasks and Decisions panels */
 .notes-chapters__after {
   display: flex;
   flex-direction: column;
@@ -196,7 +189,6 @@
   }
 }
 
-/* Transcript: one block per turn, the speaker and when */
 .notes-transcript {
   display: flex;
   flex-direction: column;
@@ -239,7 +231,6 @@
   color: var(--text-4);
 }
 
-/* Insights */
 .notes-insights {
   display: flex;
   flex-direction: column;
@@ -278,7 +269,6 @@
   height: 14px;
 }
 
-/* Your speaking, a card under everyone's (styled as the live insights, call-insights.css) */
 .notes-insights .speak {
   padding: 16px;
   background: var(--surface);

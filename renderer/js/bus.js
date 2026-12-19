@@ -1,28 +1,17 @@
-// The pipe to the worker. App messages are JSON { type } both ways; the updater's legacy
-// plain strings ('updating', 'updated', 'Hello from worker') go to onLegacy listeners.
 import { report } from './safe.js'
 
 const bridge = window.bridge
 const decoder = new TextDecoder('utf-8')
-// What comes from the worker holds messages, transcripts and, on 'new-words' and 'words',
-// the 24 recovery words, so the console gets only each message's type. Full payloads (still
-// without the words) only with the dev switch CAPY_LOG_IPC=1, which the e2e harnesses set
 const verbose = bridge.logIpc === true
 const SECRET = new Set(['words', 'new-words', 'wordlist'])
-// A call's frames come 50 a second from each person in it, so the console never parses one
-// again: it says nothing of them, or only their type with the dev switch (the e2e counts them)
 const MEDIA = ['{"type":"audio"', '{"type":"video"']
 
 export const WORKER = '/workers/main.js'
 
-const listeners = new Map() // type -> Set of functions
+const listeners = new Map()
 const legacyListeners = new Set()
 const anyListeners = new Set()
 
-// What a view says before the worker is up waits for it: main takes a worker's messages only once
-// it has spawned it, and a write before that fails ("No handler registered"). Main's answer to
-// startWorker (or the worker's first frame) sends them, in order. A write that fails anyway (the
-// worker gone) is dropped: there's nobody to tell, and it mustn't surface as an error
 let up = false
 const waiting = []
 
@@ -71,10 +60,6 @@ function flush() {
   for (const data of waiting.splice(0)) write(data)
 }
 
-// Each listener on its own: one that throws, or whose promise rejects (a peer's record of a
-// shape it didn't expect), never keeps the others from the message nor reaches the IPC callback.
-// Its error goes to the window's error log once per kind (safe.js: js/errors.js hears
-// reportError as an 'error' event), and the next listener runs
 function call(fn, value) {
   try {
     const result = fn(value)
@@ -99,8 +84,6 @@ function dispatch(text) {
 }
 
 export function start({ onExit } = {}) {
-  // A window opened again finds the worker running (macOS keeps it when the window closes): it
-  // won't say hello or who uses the device again unless asked
   Promise.resolve(bridge.startWorker(WORKER)).then(
     (started) => {
       if (!started) return
@@ -121,7 +104,7 @@ export function start({ onExit } = {}) {
       const media = MEDIA.find((start) => text.startsWith(start))
       if (!media) console.log('worker ipc', '[', WORKER, ']:', logged(text))
       else if (verbose) console.log('worker ipc', '[', WORKER, ']:', media + '}')
-    } catch {} // the log line is not worth the frame
+    } catch {}
     dispatch(text)
   })
   const offExit = bridge.onWorkerExit(WORKER, (code) => {
@@ -134,7 +117,6 @@ export function start({ onExit } = {}) {
   })
 }
 
-// What the console shows of a frame: its type, or with the dev switch all of it, never words
 export function logged(text, full = verbose) {
   let message = null
   try {

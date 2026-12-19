@@ -3,8 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const rules = require('capy-worker/lib/rules')
 
-// The pure side of a call's shared notes (renderer/js/views/call/note-model.js). It is an ES module
-// with no imports, so it is read and evaluated here, as test/avatar.js does for avatars
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'note-model.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const NAMES = [
@@ -31,7 +29,6 @@ const NAMES = [
   'KINDS',
   'LOCK_FOR'
 ]
-// The page's `crypto.getRandomValues`, for the ids of new blocks
 const random = {
   getRandomValues(bytes) {
     for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256)
@@ -130,7 +127,6 @@ test('should lock a block to whoever types in it, the smaller key first, for a w
 
 test('should tell a write that crossed another from one that followed it', (t) => {
   const me = 'me'
-  // I wrote from version 10 and the room has not shown me mine yet
   const unseen = { text: 'mine', base: 10, at: null }
   t.ok(
     m.lostEdit(unseen, { by: 'her', text: 'hers', at: 30, base: 10 }, me),
@@ -141,7 +137,6 @@ test('should tell a write that crossed another from one that followed it', (t) =
   t.absent(m.lostEdit(unseen, { by: 'me', text: 'x', at: 30, base: 10 }, me), 'mine is not lost')
   t.absent(m.lostEdit(unseen, { by: 'her', text: 'mine', at: 30, base: 10 }, me), 'the same words')
   t.absent(m.lostEdit(null, { by: 'her', text: 'x', at: 1, base: 0 }, me), 'nothing written')
-  // mine landed at 20
   const landed = { text: 'mine', base: 10, at: 20 }
   t.ok(m.lostEdit(landed, { by: 'her', text: 'hers', at: 30, base: 15 }, me), 'she did not see 20')
   t.absent(m.lostEdit(landed, { by: 'her', text: 'hers', at: 30, base: 20 }, me), 'she saw it')

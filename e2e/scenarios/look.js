@@ -1,16 +1,8 @@
-// Appearance and language: ana goes Light, back to Dark, then System (nativeTheme follows each
-// time), picks an accent, and the settings stay on her device. In a call she picks Português: it
-// applies at once, in place (no reload, the worker's pid the same, Settings still on Appearance,
-// the call going on until she leaves it). The UI's lang is pt-BR, the sidebar, the composer and the
-// app menu speak Portuguese, the room and its chat are intact, and the menu-bar popover follows.
-// bruno stays dark and English the whole time, and they keep chatting. Then screenshots of the main
-// views in Light and Portuguese, and back to English from Settings, in place too: the menu and the
-// popover in English
 const fs = require('fs')
 const path = require('path')
 const { Menu, nativeTheme } = require('electron')
-const tray = require('../lib/tray') // keeps the menu-bar icon, to open its popover
-const worker = require('../lib/worker') // the Bare worker's pid
+const tray = require('../lib/tray')
+const worker = require('../lib/worker')
 
 const ROOM = (h) => `Look ${h.tag}`
 const BEFORE = 'Hi Bruno, changing my look'
@@ -33,11 +25,9 @@ module.exports = {
       await h.sendMessage(BEFORE)
       await h.expectMessage(ANSWER, 120000)
 
-      // The menu bar's popover, open from the start: it follows this window's settings
       const opened = await tray(h).popover()
 
       await settings.open('Appearance')
-      // Light, Dark, then System: the page, the main process's nativeTheme and the popover
       for (const theme of ['light', 'dark', 'system']) {
         await h.clickSelector(`.theme-card[data-theme="${theme}"]`)
         await h.poll(() => nativeTheme.themeSource === theme, `nativeTheme follows ${theme}`)
@@ -66,7 +56,6 @@ module.exports = {
         }
       }
 
-      // An accent, Mint
       const before = await accent(h)
       await h.clickSelector('.accent-dot--1')
       await h.expect(
@@ -78,8 +67,6 @@ module.exports = {
         { args: [before] }
       )
 
-      // Português, in place, with a call on: nothing reloads, the worker is the same one and the
-      // call goes on
       const pt = dictionary()
       const pids = worker.pids()
       h.check(pids.length === 1, `the worker runs as pid ${pids}`)
@@ -115,7 +102,6 @@ module.exports = {
       await h.leaveCall(pt['Leave call'])
       h.check(await stillMarked(h), 'and still no reload after it')
 
-      // The same worker, and the same person, rooms and messages
       await h.roomOpen(ROOM(h), 60000)
       h.check(
         JSON.stringify(worker.pids()) === JSON.stringify(pids),
@@ -125,7 +111,6 @@ module.exports = {
       h.check(look.accent === '1', 'the accent is still Mint')
       h.check(nativeTheme.themeSource === 'system', 'nativeTheme still follows the system')
 
-      // The sidebar, the composer and the app menu in Portuguese
       const words = await h.js(() => ({
         heading: document.querySelector('#sidebar .side__heading span')?.textContent.trim(),
         upcoming: document.querySelector('#sidebar .side__upcoming-label')?.textContent.trim(),
@@ -149,10 +134,8 @@ module.exports = {
         `the app menu says ${[pt.File, pt.Edit, pt.View, pt.Window].join(', ')}`
       )
 
-      // The room and its chat are intact
       for (const text of [BEFORE, ANSWER]) await h.expectMessage(text, 30000)
 
-      // The popover follows
       const window_ = await tray(h).popover()
       const shown = await h.poll(
         async () => {
@@ -167,19 +150,15 @@ module.exports = {
       h.check(true, `the popover follows: lang ${shown.lang}, "${pt['Open Capy']}"`)
       h.check(shown.accent === '1', 'the popover has the accent too')
 
-      // They keep chatting
       h.signal('a-back')
       await h.sendMessage(AFTER)
       await h.expectMessage(AFTER2, 120000)
 
-      // Light and Portuguese: screenshots of the main views
       await settings.open(pt.Appearance)
       await h.clickSelector('.theme-card[data-theme="light"]')
       await h.until(() => document.documentElement.dataset.theme === 'light', 'light')
       await shots(h, pt, settings)
 
-      // Back to English from Settings, in place: Settings stays on Appearance, and the menu and the
-      // popover speak English again
       await settings.open(pt.Appearance)
       await mark(h)
       await h.clickSelector('.lang-option[data-code="en"]')
@@ -268,15 +247,12 @@ function accent(h) {
   )
 }
 
-// The app's own Portuguese, keyed by the English (renderer/js/i18n/pt-BR.js)
 function dictionary() {
   const app = process.env.CAPY_E2E_APP || path.join(__dirname, '..', '..')
   const source = fs.readFileSync(path.join(app, 'renderer', 'js', 'i18n', 'pt-BR.js'), 'utf8')
   return new Function(source.replace(/^[\s\S]*?export default/, 'return '))()
 }
 
-// Marks this page, so a page that loaded again would be told from it: the language applies in
-// place, so the mark stays
 function mark(h) {
   return h.js(() => {
     window.__beforeReload = true
@@ -287,7 +263,6 @@ function stillMarked(h) {
   return h.js(() => window.__beforeReload === true)
 }
 
-// The main views in Light and Portuguese, each saved to <work>/shots
 async function shots(h, pt, settings) {
   await h.shot('pt-light-appearance')
   await h.click(pt['Notes & AI'], { within: '.set-side__nav' })
@@ -314,7 +289,7 @@ async function shots(h, pt, settings) {
   await h.openRoom(ROOM(h))
   await header(pt['Start voice call'])
   await h.until(() => !!document.querySelector('#pane .lobby'), 'the lobby')
-  await h.sleep(1500) // the camera's fake picture and the mic's meter come in
+  await h.sleep(1500)
   await h.shot('pt-light-lobby')
   await h.clickSelector('#pane .call__header .call__chat')
   await h.until(() => document.getElementById('pane')?.dataset.pane === 'chat', 'back to the room')

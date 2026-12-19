@@ -1,7 +1,3 @@
-// The first-run tour: once a new identity is in, Capy points at the
-// six things to know, one at a time, and hands out the Explorer badge at the end. Started with
-// events.emit('start-tour') (Settings can replay it); finishing or skipping sets tourDone.
-// Targets are elements with data-tour="…"; a step whose target isn't on screen is skipped.
 import * as events from '../../events.js'
 import * as settings from '../../settings.js'
 import { h, svg } from './dom.js'
@@ -11,7 +7,6 @@ import { t, arrowStep, rtl, liveWords } from '../../i18n.js'
 import { getMe } from '../../me.js'
 import { recordOf } from '../../reminders.js'
 
-// The words still to save on this device: a new identity's, made here by the first run
 function wordsAhead() {
   const me = getMe()
   const state = me && me.words !== false ? recordOf(me.key)?.words?.state : null
@@ -56,15 +51,14 @@ const STEPS = liveWords(() => [
     target: 'settings',
     title: t('Make it yours'),
     body: t('Your profile, your 24 words and the privacy switches live in Settings.'),
-    // a new identity's, whose words the sidebar will ask to save (js/reminders.js)
     remind: t(
       'Your name, the privacy switches and your 24 words, the only way back into this account, live in Settings. Capy will remind you to save the words once you have a room.'
     )
   }
 ])
 
-const GAP = 16 // between the target and the card
-const MARGIN = 16 // between the card and the window's edge
+const GAP = 16
+const MARGIN = 16
 
 let tour = null
 
@@ -91,16 +85,11 @@ function start() {
   const steps = STEPS.filter(targetOf)
 
   const spot = h('div', { class: 'tour__spot', 'aria-hidden': 'true' })
-  // The same stepper as the onboarding cards: "Step 2 of 6" and one segment per step
   const count = h('span', { class: 'ob-stepper__count' })
   const dots = h('div', { class: 'ob-stepper__dots', 'aria-hidden': 'true' })
   const heading = h('h2', { class: 'tour__title', id: 'tour-title' })
   const body = h('p', { class: 'tour__body', id: 'tour-body' })
-  // The standard's wizard row at the default size: Skip tour quiet at the
-  // far start, Back a secondary, Next one flat primary, nothing translucent on the card (the
-  // Windows tester's grey Próximo)
   const back = h('button', { class: 'btn', type: 'button', onclick: () => move(-1) }, t('Back'))
-  // The button keeps the width of its longest label, so the card's row doesn't move
   const nextLabel = fitLabel([t('Next'), t('Finish'), t('Finish tour')])
   const next = h('button', {
     class: 'btn btn--primary tour__next',
@@ -162,7 +151,6 @@ function start() {
   requestAnimationFrame(() => root.classList.add('is-open'))
 }
 
-// Show step i; if its target went away meanwhile, keep going in the same direction
 function show(i, direction) {
   const { steps } = tour
   while (i >= 0 && i < steps.length && !targetOf(steps[i])) i += direction
@@ -198,7 +186,6 @@ function move(direction) {
   show(i, direction)
 }
 
-// Spotlight around the target, card beside it: right, below, left or above, whichever fits
 function place() {
   if (!tour || tour.rewarding || !tour.target) return
   const box = tour.target.getBoundingClientRect()
@@ -218,7 +205,6 @@ function place() {
   const clampY = (y) => Math.min(Math.max(MARGIN, y), H - card.height - MARGIN)
   let left
   let top
-  // Beside the target on the side the reading goes to: the right, or the left right to left
   const fitsRight = box.right + GAP + card.width + MARGIN <= W
   const fitsLeft = box.left - GAP - card.width >= MARGIN
   const beside = rtl ? fitsLeft : fitsRight
@@ -240,7 +226,6 @@ function place() {
   tour.card.style.top = top + 'px'
 }
 
-// The end: the Explorer badge, in the middle of the screen
 function reward() {
   tour.rewarding = true
   tour.observer.disconnect()
@@ -271,7 +256,7 @@ function reward() {
 function end() {
   if (!tour) return
   settings.set('tourDone', true)
-  setTimeout(() => events.emit('tour-ended')) // once its card is gone (the note waits for it)
+  setTimeout(() => events.emit('tour-ended'))
   tour.observer.disconnect()
   window.removeEventListener('resize', place)
   document.removeEventListener('keydown', onKey, true)
@@ -297,7 +282,6 @@ function onKey(event) {
     return move(-1)
   }
   if (event.key === 'Tab') {
-    // Focus stays in the card
     const focusable = [...tour.card.querySelectorAll('button')].filter(
       (b) => !b.hidden && !b.disabled
     )

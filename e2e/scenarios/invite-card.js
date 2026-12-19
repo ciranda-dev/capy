@@ -1,8 +1,3 @@
-// Room invite cards: Ana sends the invite of a second room she is in, as its link. Her device puts
-// the room's name in the message, so both see its card under the text: Open room for her (she is
-// in it), Join room for Bruno. A secure room's card says so, with a lock, and never its name
-// (it would outlive the room in this chat). Bruno joins from the card (Joining… while it waits),
-// the room opens, and back in the chat the card says Open room, which opens it.
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Chat ${h.tag}`
@@ -75,7 +70,6 @@ module.exports = {
   }
 }
 
-// In the page: the card under the message with this text, as it reads
 function cardOf(text) {
   const bubble = [...document.querySelectorAll('#pane-chat .bubble[data-id]')].find(
     (b) => b.querySelector('.bubble__text')?.textContent.trim() === text

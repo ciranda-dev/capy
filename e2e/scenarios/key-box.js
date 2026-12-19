@@ -1,13 +1,7 @@
-// The key box: ana writes while bruno is away and quits; bruno starts with only a local blind peer
-// online and reads it (not "Waiting for this message…"), from the copy of its key ana wrapped to
-// his prekey, which the blind peer keeps without opening; then ana deletes it with both online and
-// it's gone on both.
 const ROOM = (h) => `Key box ${h.tag}`
 const HELLO = 'Bruno here, about to go away'
 const AWAY = (h) => `Written while Bruno was away ${h.tag}`
 
-// The worker's word on the blind peer: it holds all this device gave it, its keys core included. No
-// view listens to `blind-peers`, so the role asks for it
 async function untilMirrored(h, what) {
   const ask = () =>
     window.bridge.writeWorkerIPC('/workers/main.js', JSON.stringify({ type: 'get-blind-peers' }))
@@ -26,21 +20,18 @@ async function untilMirrored(h, what) {
   h.check(true, what)
 }
 
-// The open room shows the text and no bubble waits for its key
 function readable(text) {
   const bubbles = [...document.querySelectorAll('#pane-chat .bubble[data-id]')]
   const shown = bubbles.some((el) => el.querySelector('.bubble__text')?.textContent.trim() === text)
   return shown && !bubbles.some((el) => /Waiting for this message/.test(el.textContent))
 }
 
-// The text is gone and "Message deleted" is in its place
 function deleted(text) {
   const bubbles = [...document.querySelectorAll('#pane-chat .bubble[data-id]')]
   if (bubbles.some((el) => el.textContent.includes(text))) return false
   return bubbles.some((el) => /Message deleted/.test(el.textContent))
 }
 
-// The bubble's More menu, Delete for everyone, and the confirm's Delete for everyone
 async function deleteMessage(h, text) {
   await h.until(
     (want) => {
@@ -73,7 +64,6 @@ module.exports = {
     ctx.flags.push('--blind-peer-key', key)
   },
   roles: {
-    // Both in the room: bruno's prekey reaches ana before his message does
     async a(h) {
       await h.signUp(`Ana ${h.tag}`)
       await h.createRoom(ROOM(h))
@@ -89,10 +79,9 @@ module.exports = {
       await h.sendMessage(HELLO)
       await untilMirrored(h, "the blind peer holds bruno's room and keys core")
       await h.untilFile('a-ready')
-      h.signal('b-gone') // and bruno quits
+      h.signal('b-gone')
     },
 
-    // Ana alone: she writes, waits until the blind peer holds it and its copies, and quits
     async 'a-writes'(h) {
       await h.booted()
       await h.openRoom(ROOM(h))
@@ -100,7 +89,6 @@ module.exports = {
       await untilMirrored(h, 'the blind peer holds the message and its copies')
     },
 
-    // Bruno with nobody but the blind peer online: the message opens
     async 'b-back'(h) {
       await h.booted()
       await h.openRoom(ROOM(h))
@@ -110,7 +98,6 @@ module.exports = {
       })
     },
 
-    // Both online: ana deletes it, and it's gone on both
     async 'a-deletes'(h) {
       await h.booted()
       await h.openRoom(ROOM(h))

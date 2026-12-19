@@ -1,6 +1,4 @@
-// The update card in the sidebar: every state it draws says only words, never "null" or "undefined"
-// (the DOM's replaceChildren writes a null it is given as the word). The whole renderer, booted on
-// the fake DOM (helpers/boot-app.js), fed the worker's frames and main's events
+// replaceChildren writes a null it is given as the text "null", so every state must give words
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -11,7 +9,7 @@ test(
   'should draw every state of the update card with no "null" in it',
   { skip: isBare },
   async (t) => {
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never in Bare
+    const { boot } = require('./helpers/boot-app.js')
     const quiet = console.log
     console.log = (...args) => {
       if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -34,7 +32,6 @@ test(
       [card, ...document.querySelectorAll('.update-chip')].map((one) => one.textContent).join(' | ')
     const clean = (what) => {
       t.absent(NO_WORDS.test(parts()), what + ': no null, undefined or NaN in it')
-      // a text node of the word alone, the way replaceChildren(…, null) makes one
       const stray = []
       const walk = (node) => {
         for (const child of node.childNodes || []) {
@@ -48,7 +45,6 @@ test(
       t.alike(stray, [], what + ': no stray word')
     }
 
-    // Downloading: first with nothing measured, then with what the worker measured
     app.frame('updating')
     await app.settle(10)
     t.ok(card.textContent.includes('Downloading update'))
@@ -64,8 +60,6 @@ test(
     await app.settle(10)
     clean('downloading')
 
-    // Ready, with no restart by itself scheduled: the maintainer's card ("Update ready · v1.0.11 →
-    // v1.0.12", then Restarting…), which must not say "null" under its buttons
     app.frame({ type: 'update-version', version: '1.0.12' })
     app.frame('updated')
     await app.settle(10)
@@ -73,7 +67,6 @@ test(
     t.ok(card.textContent.includes('v0.0.0 → v1.0.12'), 'the versions')
     t.absent(card.querySelector('.side__update-auto'), 'no foot: nothing restarts by itself')
     clean('ready')
-    // Ready with a foot: it restarts by itself at a quiet moment after a time
     events.emit('auto-update', { phase: 'waiting', dueAt: Date.now() + 3600000 })
     await app.settle(10)
     t.ok(card.querySelector('.side__update-auto'), 'the foot')
@@ -85,7 +78,6 @@ test(
     await app.settle(10)
     clean('ready, waiting for a quiet moment')
 
-    // The countdown, then with no Not now left
     events.emit('auto-update', {
       phase: 'countdown',
       left: 42000,
@@ -100,7 +92,6 @@ test(
     await app.settle(10)
     clean('the countdown, with no Not now')
 
-    // In a call: it waits, and once the countdown met the call it restarts after it
     events.emit('auto-update', { phase: 'waiting', dueAt: Date.now() + 3600000 })
     events.emit('call-state', { roomId: 'r'.repeat(64), name: 'Team' })
     await app.settle(10)
@@ -114,7 +105,6 @@ test(
     events.emit('auto-update', null)
     await app.settle(10)
 
-    // Restart now: Restarting… on the button, and still nothing else under it
     app.frame('updated')
     await app.settle(10)
     const now = card.querySelector('.side__update-now')
@@ -123,7 +113,6 @@ test(
     t.ok(card.textContent.includes('Restarting…'))
     clean('restarting')
 
-    // Problems: an update that didn't go in, one the worker holds, one that went back
     events.emit('update', { state: 'failed', reason: 'unknown', version: '1.0.12' })
     await app.settle(10)
     t.ok(card.textContent.includes('Update didn’t go in'))
@@ -139,7 +128,6 @@ test(
     await app.settle(10)
     clean('held')
 
-    // Later: the chip beside the logo
     events.emit('update-status', { held: null, place: null })
     app.frame('updated')
     await app.settle(10)

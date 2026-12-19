@@ -1,20 +1,11 @@
-// Capy's own select. The closed box is the one the views ask for in className (.input.input--select, with the view's own
-// class for its width; its value and chevron are .input__value and .input__chevron); the list under it is the app's own menu
-// (.menu), where every system would draw its own. It draws over what's below it and never moves it, opens upward when there's
-// no room below, and follows the ARIA listbox pattern: the arrows, Home and End, type-ahead, Enter and Escape, with the focus
-// back on the button.
-// The button keeps a select's `value` and fires `change` when the pick changes, so the code that reads them goes on working,
-// and `pick` on every pick, the one already picked too. Its options are [{ value, label, icon?, flag?, lang? }]: the icon is an
-// icon name, an element or a function that makes one (a member's avatar), the flag a short text before the label, and lang the
-// language the label is in, set on its option and on the box while it shows it.
 import { icon } from './icons.js'
 
-let opened = null // the select whose list is open, if any
+let opened = null
 let counter = 0
 
-const TYPED_MS = 800 // how long a typed letter waits for the next one
-const MARGIN = 8 // the gap to the window's edge
-const GAP = 6 // the gap between the box and the list
+const TYPED_MS = 800
+const MARGIN = 8
+const GAP = 6
 
 export function select({ label = '', options = [], value = '', className = '', id = '' } = {}) {
   const button = document.createElement('button')
@@ -34,8 +25,8 @@ export function select({ label = '', options = [], value = '', className = '', i
   let list = []
   let current = ''
   let box = null
-  let active = -1 // the option the keyboard is on
-  let typed = '' // what was typed, for the type-ahead
+  let active = -1
+  let typed = ''
   let typedAt = 0
 
   function setOptions(next) {
@@ -46,7 +37,6 @@ export function select({ label = '', options = [], value = '', className = '', i
       flag: entry?.flag || null,
       lang: entry?.lang ? String(entry.lang) : ''
     }))
-    // As a select does: with no pick that is still there, the first option is the one shown
     if (!list.some((entry) => entry.value === current)) current = list[0]?.value ?? ''
     paint()
     refill()
@@ -93,7 +83,6 @@ export function select({ label = '', options = [], value = '', className = '', i
     element.id = 'capy-select-' + ++counter
     element.setAttribute('role', 'listbox')
     if (label) element.setAttribute('aria-label', label)
-    // The list takes no focus of its own: the button keeps it, and the keys go there
     element.addEventListener('mousedown', (event) => event.preventDefault())
     element.replaceChildren(...rows(element.id))
     return element
@@ -123,7 +112,6 @@ export function select({ label = '', options = [], value = '', className = '', i
       if (entry.value === current) check.append(icon('check'))
       row.append(name, check)
       row.addEventListener('click', () => pick(entry.value))
-      // The pointer moves the highlight too, so there is one at a time
       row.addEventListener('mousemove', () => {
         if (active === index) return
         active = index
@@ -133,7 +121,6 @@ export function select({ label = '', options = [], value = '', className = '', i
     })
   }
 
-  // The options or the value changed under an open list
   function refill() {
     if (!box) return
     box.replaceChildren(...rows(box.id))
@@ -145,7 +132,7 @@ export function select({ label = '', options = [], value = '', className = '', i
   function open() {
     if (box) return
     if (button.disabled) return
-    opened?.() // only one list at a time
+    opened?.()
     box = build()
     document.body.append(box)
     button.setAttribute('aria-expanded', 'true')
@@ -169,7 +156,7 @@ export function select({ label = '', options = [], value = '', className = '', i
     window.removeEventListener('resize', onResize)
     box.remove()
     box = null
-    typed = '' // the type-ahead starts again with the next list
+    typed = ''
     button.setAttribute('aria-expanded', 'false')
     button.removeAttribute('aria-controls')
     button.removeAttribute('aria-activedescendant')
@@ -177,7 +164,6 @@ export function select({ label = '', options = [], value = '', className = '', i
     if (focus) button.focus()
   }
 
-  // Under the box, or over it when there's no room below (and always inside the window)
   function place() {
     const anchor = button.getBoundingClientRect()
     const width = Math.min(
@@ -196,8 +182,6 @@ export function select({ label = '', options = [], value = '', className = '', i
     box.style.left = left + 'px'
   }
 
-  // The highlighted option, which the button names for a screen reader; `scroll` keeps it in
-  // view (the keys do, the pointer doesn't need to)
   function mark(scroll = true) {
     const options = box ? [...box.children] : []
     options.forEach((row, index) => row.classList.toggle('is-active', index === active))
@@ -226,12 +210,8 @@ export function select({ label = '', options = [], value = '', className = '', i
     button.dispatchEvent(new Event('pick'))
   }
 
-  // The window's listener is on only while the list is open, and the button's own is on the
-  // button, so every key here is the select's
-
   function onKey(event) {
     const key = event.key
-    // The box left the page (its view was drawn again) with the list open: let go of the keys
     if (box && !button.isConnected) {
       close()
       return
@@ -239,7 +219,7 @@ export function select({ label = '', options = [], value = '', className = '', i
     if (key === 'Escape') {
       if (!box) return
       event.preventDefault()
-      event.stopPropagation() // the list alone closes, not the dialog it opened from
+      event.stopPropagation()
       close({ focus: true })
       return
     }
@@ -247,7 +227,6 @@ export function select({ label = '', options = [], value = '', className = '', i
       close()
       return
     }
-    // Open, every key that is a select's is only the select's: not the dialog's or the app's
     if (box) event.stopPropagation()
     if (key === 'ArrowDown' || key === 'ArrowUp') {
       event.preventDefault()
@@ -275,22 +254,20 @@ export function select({ label = '', options = [], value = '', className = '', i
       mark()
       return
     }
-    // A space in the middle of typing a name is a letter, not a pick
     const typing = typed !== '' && Date.now() - typedAt <= TYPED_MS
     if (key === 'Enter' || (key === ' ' && !typing)) {
-      if (!box) return // the button's own click opens the list
+      if (!box) return
       event.preventDefault()
       if (active >= 0) pick(list[active].value)
       return
     }
     if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault()
-      event.stopPropagation() // the letters are the select's, not a shortcut's
+      event.stopPropagation()
       type(key)
     }
   }
 
-  // Type-ahead: the letters go to the option that starts with them
   function type(char) {
     const now = Date.now()
     typed = now - typedAt > TYPED_MS ? char : typed + char
@@ -302,8 +279,6 @@ export function select({ label = '', options = [], value = '', className = '', i
     mark()
   }
 
-  // The same letter again moves on to the next option with it (a, a, a); a word ("po") looks
-  // from the highlighted option itself, so the one it is on isn't skipped
   function find(prefix) {
     const folded = fold(prefix)
     const again = folded.length > 1 && [...folded].every((char) => char === folded[0])
@@ -330,8 +305,6 @@ export function select({ label = '', options = [], value = '', className = '', i
     close()
   }
 
-  // The page scrolled under it: the list follows the box, and goes when the box has gone out
-  // of the window. The list's own scrolling is its own
   const onScroll = (event) => {
     if (!box || box.contains(event.target)) return
     const anchor = button.getBoundingClientRect()
@@ -339,10 +312,8 @@ export function select({ label = '', options = [], value = '', className = '', i
     else place()
   }
 
-  // A window of another size has no use for a list placed for the old one
   const onResize = () => close()
 
-  // Focus leaving the box (another window, a click into a field) closes the list too
   button.addEventListener('blur', () => close())
 
   button.addEventListener('click', () => {
@@ -350,9 +321,8 @@ export function select({ label = '', options = [], value = '', className = '', i
     else open()
   })
 
-  // The keys of the closed box: the arrows open the list, the letters jump in it
   button.addEventListener('keydown', (event) => {
-    if (box) return // the open list has its own, on the window
+    if (box) return
     onKey(event)
   })
 

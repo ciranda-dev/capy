@@ -1,7 +1,3 @@
-/* Settings: Appearance (themes, accents, language) */
-
-/* ---------- Appearance ---------- */
-
 .theme-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -26,7 +22,6 @@
   border-color: var(--accent);
 }
 
-/* a tiny Capy window in each theme, in that theme's colours whatever the app wears */
 .theme-card--dark,
 .theme-card--system {
   --preview-bg: #0a0912;
@@ -103,7 +98,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 26px; /* the same with or without the In use pill */
+  min-height: 26px;
 }
 
 .theme-card__name {
@@ -137,7 +132,6 @@
   border-color: var(--text);
 }
 
-/* each dot shows the accent as this theme draws it (tokens.css) */
 .accent-dot--0 {
   --swatch: #c7a6ff;
 }
@@ -180,7 +174,6 @@
   color: var(--text-2);
 }
 
-/* Language: a card per language, in logical properties so the panel reads right to left too */
 .lang-card {
   --lc-panel: #14111c;
   --lc-card: #181421;
@@ -191,7 +184,7 @@
   --lc-text: #f2eef8;
   --lc-pill: #1a1624;
   --lc-tag: #2f2840;
-  container-type: inline-size; /* two columns of cards when there is room, one when not */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -222,7 +215,6 @@
   gap: 16px 24px;
 }
 
-/* The language panel is as wide as the mockup's (its 894 px grid and 32 px padding each side) */
 .set-panel--wide {
   max-width: 958px;
 }
@@ -246,7 +238,6 @@
   color: var(--lc-muted);
 }
 
-/* The switch pill: the standard's switch pictured inside it, as the pill is the button */
 .lang-auto {
   flex: none;
   display: inline-flex;
@@ -303,14 +294,12 @@
   border-color: var(--border-muted);
 }
 
-/* The picked card: a 2 px ring in the accent, made of the border and an inset line so no box moves */
 .lang-option.is-picked {
   background: var(--lc-picked);
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-/* The flag: 46 px in a 52 px ring (3 px of padding), the ring in the accent on the picked card */
 .lang-flag {
   flex: none;
   display: block;
@@ -340,7 +329,6 @@
   gap: 6px;
 }
 
-/* The language's own name, then its name in English letters, which gives way first when narrow */
 .lang-option__title {
   display: flex;
   align-items: baseline;
@@ -379,7 +367,6 @@
   gap: 10px;
 }
 
-/* One line each, whatever the card says on its right: a card never changes its height */
 .lang-option__sub {
   min-width: 0;
   overflow: hidden;
@@ -408,7 +395,6 @@
   color: var(--accent);
 }
 
-/* Right of the card: In use (green) on the running one, Pending on a pick that waits, else a radio */
 .lang-option__state {
   flex: none;
   display: flex;
@@ -435,7 +421,6 @@
   display: none;
 }
 
-/* Pending on the picked card and In use on the running one: both can show */
 .lang-option.is-current:not(.is-picked) .chip--ok {
   display: inline-flex;
 }
@@ -469,7 +454,6 @@
   color: var(--lc-muted);
 }
 
-/* The composer preview, in the picked language and direction: a picture, nothing to press */
 .lang-preview__composer {
   display: flex;
   align-items: center;
@@ -477,7 +461,6 @@
   pointer-events: none;
 }
 
-/* The one exception: the field's pill, as the composer draws its own */
 .lang-preview__field {
   flex: 1;
   min-width: 0;
@@ -489,7 +472,6 @@
   display: inline-flex;
 }
 
-/* what it says is the composer's placeholder */
 .lang-preview__input {
   min-width: 0;
   overflow: hidden;

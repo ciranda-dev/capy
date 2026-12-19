@@ -1,8 +1,3 @@
-// A room's picture, from its menu, as a rename goes: its owner or an admin (a secure room
-// only its owner) picks a picture, which is cut to a small square WebP here (ui/photo.js, as a
-// profile's photo), sees it as the room will look and saves it; or takes it off, and the room
-// shows its letter again. Every member's list, header and invite show it, and the room's history
-// says who changed it. An older app keeps the letter.
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { toast } from '../../ui/toast.js'
@@ -12,8 +7,6 @@ import { Modal, modalHead, modalActions } from './modal.js'
 import { roomLook } from './state.js'
 import { mayRename } from './rename.js'
 
-// px: a room's picture is shown at most at 52 (the header), so it starts smaller than a
-// profile's, and the list the worker sends stays light
 const SIZES = [256, 192, 128]
 
 export const mayPicture = mayRename

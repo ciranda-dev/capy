@@ -1,6 +1,3 @@
-/* Composer: the picker (Emoji, GIFs, Stickers) */
-
-/* Picker: above the composer, on the right */
 .picker {
   position: absolute;
   inset-inline-end: 108px;
@@ -57,7 +54,6 @@
   background: var(--surface-selected);
 }
 
-/* The search: the standard's search box (.input--search), placed in the panel */
 .picker__search {
   flex: none;
   width: auto;
@@ -68,7 +64,6 @@
   display: none;
 }
 
-/* The skin tone, picked once for every emoji: the system's hand and the five tones */
 .picker__tones {
   display: flex;
   gap: 2px;
@@ -106,7 +101,6 @@
   box-shadow: inset 0 0 0 1px var(--accent-border);
 }
 
-/* The strip that jumps to a shelf of the Emoji tab: one icon each */
 .picker__cats {
   display: flex;
   gap: 2px;
@@ -155,7 +149,6 @@
   color: var(--text-4);
 }
 
-/* The Stickers tab's packs, one tab each */
 .picker__packs {
   display: flex;
   flex-wrap: wrap;
@@ -214,7 +207,6 @@
   background: var(--surface-2);
 }
 
-/* Capy's own emoji: the face, and its name under it */
 .picker__capy {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -262,7 +254,6 @@
   color: var(--text-3);
 }
 
-/* The GIFs tab: GIFs from your computer, and the ones sent from here before */
 .gif-add {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -302,7 +293,6 @@
   color: var(--text);
 }
 
-/* Choose GIFs: a small button of the standard */
 .gif-add__btn {
   grid-column: 2;
   justify-self: start;
@@ -368,7 +358,6 @@
   transition: opacity 0.15s ease;
 }
 
-/* Remove from recent: a small round over the GIF's corner, shown on hover or focus */
 .gif-tile__remove {
   position: absolute;
   top: 4px;

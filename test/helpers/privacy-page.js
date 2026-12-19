@@ -1,5 +1,3 @@
-// A stand-in page for renderer/js/privacy.js (the tests of test/privacy.js and the decoy's):
-// an <html>, a settings store, a status, a toast, and the page's own events played by hand
 const fs = require('fs')
 const path = require('path')
 
@@ -43,7 +41,6 @@ function page(values = {}, observer = undefined) {
       if (!listeners.has(type)) listeners.set(type, [])
       listeners.get(type).push(fn)
     },
-    // the page's elements, found by the attribute that marks them (or all of them)
     querySelectorAll(selector) {
       const marks = [...selector.matchAll(/\[([a-z-]+)\]/g)].map((match) => match[1])
       return elements.filter((element) => marks.some((mark) => element.attributes.has(mark)))
@@ -53,7 +50,6 @@ function page(values = {}, observer = undefined) {
   const elements = []
   const live = { textContent: '' }
 
-  // the words' decoys (js/decoy.js) are tested on their own: here, what the page asks of them
   const calls = []
   const stub = {
     show: (node) => calls.push(['show', node]),
@@ -65,8 +61,7 @@ function page(values = {}, observer = undefined) {
   const status = { now: 'active' }
   const statusListeners = []
   const toasts = []
-  const viewer = { open: false } // a picture open full size (ui/viewer.js)
-  // the window minimized or hidden away, as main says (js/sight.js)
+  const viewer = { open: false }
   const window_ = { away: false, listeners: [] }
   const sight = {
     hidden: () => document.hidden || window_.away,
@@ -148,7 +143,6 @@ function page(values = {}, observer = undefined) {
   }
 }
 
-// An element on the page: the item the privacy screen shows, and what is in it
 function element() {
   const named = new Set()
   const item = {
@@ -165,7 +159,6 @@ function element() {
   return { item, closest: () => item }
 }
 
-// An element of the page, as the accessibility rules see it
 function fake(kind, attributes = {}) {
   const map = new Map(Object.entries(attributes))
   return {
@@ -180,7 +173,6 @@ function fake(kind, attributes = {}) {
   }
 }
 
-// A page's observer, by hand: the test hands it the batch of records a page write made
 function watcher() {
   const watchers = []
   class Observer {
@@ -195,7 +187,6 @@ function watcher() {
   return { Observer, watchers }
 }
 
-// A row of a list that can be shown, as the mention list's (it is its own item)
 function row() {
   const { item } = element()
   item.closest = () => item

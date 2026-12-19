@@ -1,5 +1,3 @@
-// A closed poll as a card, for the Polls tab and the call's notes, and the words and faces the
-// live card says the same way
 import { icon } from '../../ui/icons.js'
 import { avatar } from '../../ui/avatar.js'
 import { t } from '../../i18n.js'
@@ -9,14 +7,12 @@ import { clock } from './insights.js'
 
 export const KINDS = ['poll', 'poker', 'fist']
 export const MAX_PEOPLE = 500
-const PEOPLE_SHOWN = 6 // faces under an option before "+N"
+const PEOPLE_SHOWN = 6
 
 export function isObject(value) {
   return !!value && typeof value === 'object'
 }
 
-// Who `key` is, always something that can be drawn: a person of this call is { key, name, tag,
-// look, photo, me }, anyone else (or a lookup that fails) a nameless face
 export function personOf(who, key) {
   const person = attempt(() => who(key), null)
   if (isObject(person)) return person
@@ -57,8 +53,6 @@ export function cardNote(card) {
   return ''
 }
 
-// What the opened votes say: only theirs (an early Reveal, or someone who never voted, is not in
-// them), so it speaks for everyone who voted, never for everyone in the call
 export function consensusLine(consensus) {
   return {
     strong: t('Strong consensus: everyone who voted is at 4 or 5.'),
@@ -82,7 +76,6 @@ export function spreadText(spread) {
   })
 }
 
-// The words that say who the extremes are, to start the talk: "Highest: Ana. Lowest: Bo, Cy"
 export function extremesText(spread, who) {
   if (!spread || spread.min === null || spread.min === spread.max) return ''
   const names = (keys) => keys.map((key) => nameOf(personOf(who, key))).join(', ')
@@ -97,7 +90,6 @@ export function faceList(keys, who) {
   return shown
 }
 
-// What a poll is about: a task of the room or a card of the call's board
 export function refChip(type, title) {
   const chip = el('span', 'poll-ref')
   chip.append(
@@ -111,9 +103,6 @@ export function refChip(type, title) {
   return chip
 }
 
-// A kept result as a card: `poll` is one of the worker's results, cleaned ({ kind, question,
-// options, anon, ref, tally, votes: [{ key, v }], momentMs, spread?, consensus? }); who(key) →
-// { key, name, tag, look, photo }; refOf(ref) → the chip of what it is about
 export function drawResult(poll, who, refOf) {
   const card = el('article', 'poll-result is-' + poll.kind)
   const head = el('div', 'poll-result__head')
@@ -142,7 +131,6 @@ export function drawResult(poll, who, refOf) {
       poll.options,
       (label, i) => {
         const item = el('li', 'poll-opt')
-        // the result's row: the option's box, not a button any more (polls.css draws it)
         const row = el('div', 'poll-opt__button poll-opt__row')
         const bar = el('span', 'poll-opt__bar')
         const fill = el('i')

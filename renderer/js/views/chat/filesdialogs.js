@@ -1,5 +1,3 @@
-// The dialogs of a room's Files: save, new folder, rename, remove from Files, and a file's
-// versions with how many this computer keeps.
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { ring } from '../../ui/ring.js'
@@ -36,7 +34,6 @@ export function newFolder(parent) {
     'aria-label': t('Folder name'),
     autofocus: true
   })
-  // a folder's name is held as every device's apply takes it, said near it and past it
   const limit = h('span', {})
   const held = limitField(input, TEXT.fileName, limit)
   const cancel = h('button', { type: 'button', class: 'btn btn--quiet' }, t('Cancel'))
@@ -61,7 +58,6 @@ export function newFolder(parent) {
   modal.open(form)
 }
 
-// A name changed in a small dialog (the page's table has no room to type in a row)
 export function renameInDialog(node) {
   const input = h('input', {
     class: 'input',
@@ -69,7 +65,7 @@ export function renameInDialog(node) {
     'aria-label': t('Rename'),
     autofocus: true
   })
-  const limit = h('span', {}) // as a new folder's
+  const limit = h('span', {})
   const held = limitField(input, TEXT.fileName, limit)
   const cancel = h('button', { type: 'button', class: 'btn btn--quiet' }, t('Cancel'))
   const save = h('button', { type: 'submit', class: 'btn btn--primary' }, t('Rename'))
@@ -98,9 +94,7 @@ export async function newVersion(file) {
   if (path) send('add-file-version', { id: file.id, path, ref: nextRef('version') })
 }
 
-// Out of the room's Files for everyone, and off this computer: what it says is what happens
 export function removeFromFiles(nodes) {
-  // a destructive dialog: Cancel has the focus, never the danger button
   const cancel = h(
     'button',
     { type: 'button', class: 'btn btn--quiet', autofocus: true },
@@ -139,13 +133,10 @@ export function removeFromFiles(nodes) {
   )
 }
 
-// A version number from a peer: a number or a short text, else the first
 function versionOf(value) {
   return typeof value === 'string' ? textOf(value, 100) : numberOf(value, 0)
 }
 
-// The versions of a file, newest first, each with its ring; an older one can be made the
-// current one again (a new version that names the same bytes and key: nothing is uploaded)
 export function showVersions(file) {
   const list = h('ul', { class: 'versions' })
   const modal = new Modal({ label: t('Versions') })
@@ -246,8 +237,6 @@ export function showVersions(file) {
   send('get-file-versions', { id: file.id })
 }
 
-// How many versions of each file of the room keep their bytes on this computer; an older one's
-// bytes leave it, and a Download brings them back from a device that has them
 function keepField() {
   const label = (n) =>
     n === 0

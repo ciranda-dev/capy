@@ -1,30 +1,23 @@
-// What the window knows of scheduled meetings: each room's meetings as the worker sends them
-// ('meetings'), and the occurrences coming up across rooms ('upcoming'), whose dates the worker
-// works out (workers/lib/schedule.js). Times show in this computer's time zone; a meeting keeps
-// its own, and says so when it differs. Everything a peer wrote goes on screen as text
-// (textContent), never as HTML.
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import { getMe, onMe, tagOf } from '../../me.js'
 import { attempt, within } from '../../safe.js'
 import { t, lang, clockLocale, capital, liveWords } from '../../i18n.js'
 
-export const JOIN_EARLY = 10 * 60 * 1000 // Join turns on this long before a meeting starts
+export const JOIN_EARLY = 10 * 60 * 1000
 export const DAY = 24 * 60 * 60 * 1000
-const WINDOW = 42 * DAY // how far ahead the Upcoming list looks
+const WINDOW = 42 * DAY
 
-const meetings = new Map() // room id -> [meeting], as getMeetings in workers/lib/account.js
-const rooms = new Map() // room id -> { id, name }
-const members = new Map() // room id -> [{ key, tag, name, look, me }]
-const callIds = new Map() // room id -> the id of its call now, or null
+const meetings = new Map()
+const rooms = new Map()
+const members = new Map()
+const callIds = new Map()
 const listeners = new Set()
-let upcoming = [] // the occurrences from the start of today to WINDOW ahead, by start
-let loaded = false // the first answer came
+let upcoming = []
+let loaded = false
 let refreshTimer = null
 let nextRef = 0
 
-// What the worker sent as a list of records: only the objects in it (a peer's null or number in a
-// list, or no list at all, is nothing to draw)
 function records(list) {
   return Array.isArray(list) ? list.filter((item) => item !== null && typeof item === 'object') : []
 }
@@ -38,7 +31,6 @@ export function mountState() {
     members.set(roomId, records(list))
     changed()
   })
-  // A room you left: its meetings go from Upcoming
   bus.on('room-left', ({ roomId }) => {
     rooms.delete(roomId)
     members.delete(roomId)
@@ -56,13 +48,11 @@ export function mountState() {
     loaded = true
     changed()
   })
-  // A call that starts or ends changes which occurrence is on
   bus.on('call', ({ roomId, callId = null }) => {
     if (callIds.get(roomId) === callId) return
     callIds.set(roomId, callId)
     refresh()
   })
-  // The window rolls on: today becomes yesterday, Join turns on
   setInterval(() => refresh(), 30 * 1000)
   onMe((me) => {
     if (me !== false) return
@@ -74,7 +64,6 @@ export function mountState() {
   })
 }
 
-// Asks the worker for what's coming up again (a few changes at once make one ask)
 export function refresh() {
   clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
@@ -83,12 +72,10 @@ export function refresh() {
   }, 120)
 }
 
-// The occurrences in [from, to), for a month the list doesn't reach
 export function fetchRange(from, to) {
   const ref = 'range:' + ++nextRef
   const answer = bus.once('upcoming', (message) => message.ref === ref)
   bus.send('get-upcoming', { from, to, ref })
-  // A room that never answers rejects after 15 s, so a month waiting on it can say so
   return within(answer, 15000, t('The room did not answer')).then((message) =>
     records(message.items)
   )
@@ -100,7 +87,6 @@ export function onChange(fn) {
 }
 
 function changed() {
-  // A listener that throws is reported once; the others (the banner, the list) still hear it
   for (const fn of listeners) attempt(fn)
 }
 
@@ -124,8 +110,6 @@ export function roomName(roomId) {
   return rooms.get(roomId)?.name || t('a room')
 }
 
-// Why this device can't answer in a room now, in the worker's words, or null: a member has to
-// let it in first, or the room's owner removed you
 export function lockedOut(roomId) {
   const room = rooms.get(roomId)
   if (room?.waiting) return t('Waiting for a member to let this device in')
@@ -141,7 +125,6 @@ export function roomMembers(roomId) {
   return members.get(roomId) || []
 }
 
-// Someone in a room by identity key: { key, tag, name, look, me }
 export function person(roomId, key) {
   const me = getMe()
   if (me && key === me.key) return { ...me, me: true }
@@ -154,8 +137,6 @@ export function nameOf(roomId, key) {
   return who.me ? t('you') : who.name || '#' + who.tag
 }
 
-// The occurrence of a meeting by its date, from what's coming up, else worked out from the
-// meeting itself (one far off, or one the list hasn't reached)
 export function occurrenceOf(roomId, meetingId, occurrence) {
   const found = upcoming.find(
     (item) =>
@@ -164,7 +145,6 @@ export function occurrenceOf(roomId, meetingId, occurrence) {
   return found || null
 }
 
-// The room's next occurrence that isn't over or cancelled (or the one whose call is going)
 export function nextInRoom(roomId, now = Date.now()) {
   return (
     upcoming.find(
@@ -173,7 +153,6 @@ export function nextInRoom(roomId, now = Date.now()) {
   )
 }
 
-// The meeting's next occurrence that isn't over or cancelled
 export function nextOfMeeting(roomId, meetingId, now = Date.now()) {
   return (
     upcoming.find(
@@ -186,7 +165,6 @@ export function nextOfMeeting(roomId, meetingId, now = Date.now()) {
   )
 }
 
-// From JOIN_EARLY before it starts until it ends, or while the call that is it goes on
 export function joinable(item, now = Date.now()) {
   if (!item || item.cancelled) return false
   return !!item.callId || (now >= item.start - JOIN_EARLY && now < item.end)
@@ -196,7 +174,6 @@ export function isOn(item, now = Date.now()) {
   return !!item && !item.cancelled && ((now >= item.start && now < item.end) || !!item.callId)
 }
 
-// Going, maybe or can't: for yourself, on this occurrence. The list shows it at once
 export function answer(item, value) {
   const me = getMe()
   bus.send('rsvp', {
@@ -213,7 +190,6 @@ export function answer(item, value) {
   changed()
 }
 
-// Joining a meeting: the lobby of its room's call, the call then that occurrence
 export function join(item) {
   events.emit('open-call', {
     roomId: item.roomId,
@@ -256,7 +232,6 @@ export function timeRange(item) {
   return clock.format(item.start) + ' – ' + clock.format(item.end)
 }
 
-// Today, Tomorrow, Wednesday, or Wed, Oct 21
 export function dayName(at, { long = false } = {}) {
   const days = Math.round((startOfDay(at) - startOfDay(Date.now())) / DAY)
   if (days === 0) return t('Today')
@@ -269,9 +244,8 @@ export function when(item) {
   return dayName(item.start) + ' · ' + timeRange(item)
 }
 
-// "now", "in 25 min", "in 2 h", "tomorrow 09:30", "Wed 09:30"
 export function relative(item, now = Date.now()) {
-  if (isOn(item, now)) return item.callId ? t('now') : t('scheduled now') // a call, or the plan
+  if (isOn(item, now)) return item.callId ? t('now') : t('scheduled now')
   const ms = item.start - now
   if (ms <= 0) return t('ended')
   const minutes = Math.ceil(ms / 60000)
@@ -283,7 +257,6 @@ export function relative(item, now = Date.now()) {
   return monthDay.format(item.start)
 }
 
-// Its own time where it was scheduled, when that zone isn't this one: "14:30 in Lisbon"
 export function zoneNote(item) {
   if (!item.tz || item.tz === myZone()) return ''
   let theirs
@@ -319,7 +292,6 @@ function weekdayOfDate(date) {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
 }
 
-// "Every weekday", "Weekly on Mon, Wed", "Monthly on day 19", "until Dec 18"
 export function repeatLabel({ repeat, date }) {
   const days = repeat.days?.length ? repeat.days : [weekdayOfDate(date)]
   const names = days.map((day) => WEEKDAYS[day]).join(', ')
@@ -344,19 +316,16 @@ export function repeats(meeting) {
   return meeting.repeat?.freq && meeting.repeat.freq !== 'none'
 }
 
-// Minutes of agenda against the meeting's length
 export function agendaMinutes(agenda) {
   return (agenda || []).reduce((sum, item) => sum + (item.minutes || 0), 0)
 }
 
-// Who answered what: { yes: [keys], maybe: [keys], no: [keys] }
 export function answersOf(item) {
   const out = { yes: [], maybe: [], no: [] }
   for (const [key, value] of Object.entries(item.rsvps || {})) out[value]?.push(key)
   return out
 }
 
-// The .ics of the series, or of one occurrence: saved where you choose
 export async function saveIcs(roomId, meetingId, occurrence = null, title = 'meeting') {
   const answer = bus.once(
     'ics',
@@ -386,7 +355,6 @@ function fileName(title) {
   return name || 'meeting'
 }
 
-// The meeting as text to paste anywhere
 export function detailsText(item, meeting) {
   const lines = [item.title, when(item) + ' (' + myZone() + ')']
   const note = zoneNote(item)

@@ -1,7 +1,3 @@
-// A person's card, opened from a room's member list: what it shows for each state the worker's
-// lists give (roles, posting, removed) and what each control sends, and that it builds no #tag,
-// safety code or blocking (no screen has them). The whole renderer, booted on the fake DOM
-// (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -14,8 +10,7 @@ const HIRING = 'c'.repeat(64)
 const SAFETY = '68728 61743 48020 54185 84160 94924'
 
 test('should show a person’s card and send what its controls do', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
-  // the app's own console lines stay out of the test's output
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -43,8 +38,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   await app.settle(1300)
   app.frame({ type: 'rooms', rooms: [{ id: ROOM, name: 'Room', invite: 'invite', info: {} }] })
   const me = { key: ME, name: 'Ana', tag: 'aaaa', look: 1, me: true, owner: true, role: 'owner' }
-  // as the worker's members list gives someone else: their safety code and trust come with it,
-  // and the card shows none of them
   const rory = {
     key: BO,
     name: 'Rory',
@@ -105,7 +98,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
     t.ok(node, 'there to press')
     node.click()
   }
-  // none of it is built: no #tag, no copy, no safety code, no Verify, no Block
   const nothingOfTrust = (when) => {
     const text = card().textContent
     t.absent(
@@ -122,7 +114,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
     )
   }
 
-  // Who: the name once, no chips for a plain member, the word for how they are
   t.ok(card().open, 'the card opens')
   t.is(document.activeElement, $('.trust-person__name'), 'the focus starts on the name')
   t.is($('.trust-person__who').textContent, 'Rory')
@@ -131,8 +122,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   t.absent($('.trust-person__also'), 'no other rooms said before the contacts come')
   nothingOfTrust('a member')
 
-  // The rows as the owner sees a member: role with two changes (a menu), posting, and Report
-  // (anyone's card has it, test/report-abuse.js)
   t.alike(rowsOf(), ['role', 'post', 'report'])
   t.is(title('report'), 'Report Rory')
   t.alike(actions('report'), ['Report'])
@@ -146,20 +135,17 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   t.alike(actions('post'), ['Mute'])
   t.alike(foot(), ['Remove from room', 'Close'], 'Remove apart, then Close')
 
-  // The contacts: the other rooms you share, not this one
   contacts()
   await app.settle(20)
   t.is($('.trust-person__also').textContent, 'Also with you in Design and Ops')
   nothingOfTrust('with the contacts')
 
-  // Change role: a menu of the verbs, the arrows move, Escape closes it alone
   const change = $('.trust-person__change')
   t.is(change.getAttribute('aria-expanded'), 'false')
   press(change)
   t.is(change.getAttribute('aria-expanded'), 'true')
   t.alike(texts('.trust-person__menu .menu__item'), ['Make admin', 'Make moderator'])
   t.is(document.activeElement.textContent, 'Make admin', 'the focus goes to the first verb')
-  // a key press as the menu hears it (the fake DOM doesn't bubble: it goes to the menu itself)
   const key = (name) => {
     const event = {
       type: 'keydown',
@@ -192,7 +178,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   )
   t.ok($('.trust-person__change').disabled, 'it waits for the list')
 
-  // The list says moderator: the chip, the row's title and line, the menu's other verbs
   members({ ...rory, role: 'moderator', grants: ['admin', 'member'] })
   await app.settle(20)
   t.alike(chips(), ['moderator'])
@@ -205,16 +190,12 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   press($('.trust-person__change'))
   t.absent($('.trust-person__menu'), 'its button closes it again')
 
-  // One change you may make is its verb (an admin over a member)
   members({ ...rory, grants: ['moderator'] })
   await app.settle(20)
   t.alike(actions('role'), ['Make moderator'], 'one change is its verb')
   press(row('role').querySelector('button'))
   t.is(sent('set-role').at(-1).role, 'moderator')
 
-  // Mute asks first (it deletes all they wrote in the room, for everyone), Cancel focused
-  // and sending nothing; then the posting row says Muted with Unmute, the chip says muted; a
-  // refusal gives it back
   members(rory)
   await app.settle(20)
   const confirm = () => [...document.querySelectorAll('dialog.trust-modal--confirm')].at(-1)
@@ -260,7 +241,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   await app.settle(20)
   t.absent(row('post').querySelector('button').disabled, 'refused: try again')
 
-  // Someone who doesn't run the room sees the state without the button
   members({ ...rory, muted: true, runs: false, grants: [] })
   await app.settle(20)
   t.alike(actions('role'), [], 'no role change')
@@ -271,7 +251,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   await app.settle(20)
   t.alike(rowsOf(), ['role', 'report'], 'can post goes without saying')
 
-  // Remove from room asks first
   members(rory)
   await app.settle(20)
   press([...card().querySelectorAll('.trust-person__foot button')][0])
@@ -283,7 +262,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
     [{ roomId: ROOM, key: BO, banned: true }]
   )
 
-  // Removed: one red row with Let back in, no role, no Remove
   members({ ...rory, banned: true, grants: [] })
   await app.settle(20)
   t.alike(rowsOf(), ['removed'])
@@ -298,8 +276,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   await app.settle(20)
   t.alike(actions('removed'), [], 'the state without the button for someone who doesn’t run it')
 
-  // Blocked by an older app (the block holds): the member list's chip, and still no Block or
-  // Unblock
   contacts({ blocked: true })
   members({ ...rory, banned: true, blocked: true, grants: [] })
   await app.settle(20)
@@ -308,7 +284,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   nothingOfTrust('blocked')
   t.is(sent('set-contact').length, 0, 'the card sends no set-contact')
 
-  // Away, busy, offline with a status of their own; three other rooms
   contacts({
     rooms: [
       { id: ROOM, name: 'Room' },
@@ -331,7 +306,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   t.is($('.trust-person__presence').textContent, 'Busy')
   t.ok($('.avatar__online--busy'), 'the dot says it too')
 
-  // The owner's card: the key tile, the owner chip, nothing to change
   members({ ...rory, role: 'owner', owner: true, grants: [], runs: false })
   await app.settle(20)
   t.is(title('role'), 'Owner')
@@ -342,12 +316,9 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   )
   nothingOfTrust('the owner')
 
-  // Close
   press([...card().querySelectorAll('.trust-person__foot button')].at(-1))
   t.absent(card().open, 'Close closes it')
 
-  // with the privacy screen on, the card opens with the focus on Close: their name is a decoy, and
-  // a focus Capy puts there shows nothing
   const settings = await app.load('js/settings.js')
   settings.set('privacyScreen', true)
   trust.showPerson(rory, { roomId: ROOM, roomName: 'Room' })
@@ -358,7 +329,6 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   press(document.activeElement)
   settings.set('privacyScreen', false)
 
-  // no screen verifies or blocks anyone
   t.absent(trust.showContacts, 'no Verify contacts dialog')
   t.absent(trust.showBlocked, 'no Blocked people dialog')
   t.is(sent('set-contact').length, 0, 'nothing sent a set-contact')

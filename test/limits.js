@@ -1,7 +1,3 @@
-// the window holds every field to the limit the worker and every device's apply hold it to
-// (capy-worker's workers/lib/limits.js, the one table), and says it before it happens: what is left
-// near the limit, how much is over past it, nothing cut, nothing sent that would be refused. The
-// worker's side of each row is capy-worker's test/limits.js.
 const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
@@ -10,7 +6,6 @@ const worker = require('capy-worker/lib/limits')
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const RENDERER = path.join(__dirname, '..', 'renderer')
 const read = (...parts) => fs.readFileSync(path.join(RENDERER, ...parts), 'utf8')
-// An ES module with no imports, read and evaluated here as test/code.js does
 const evaluate = (source, names) =>
   // eslint-disable-next-line no-new-func
   new Function(source.replace(/^export /gm, '') + `\nreturn { ${names.join(', ')} }`)()
@@ -23,16 +18,14 @@ const table = evaluate(read('js', 'limits.js'), [
   'fits'
 ])
 
-// Where each limit of what people type is held in the window: every TEXT entry the worker has is
-// here, or below as one the window doesn't type, so a new one can't come without its field
 const FIELDS = {
-  nickname: ['views/settings/profile.js', 'views/onboarding/name.js'], // and the first run's name
+  nickname: ['views/settings/profile.js', 'views/onboarding/name.js'],
   status: ['views/settings/profile.js'],
   roomName: ['views/chat/newroom.js', 'views/chat/rename.js'],
   message: ['views/chat/composer.js', 'views/chat/thread.js', 'views/call/messages.js'],
   pollQuestion: ['views/call/poll-composer.js'],
   pollOption: ['views/call/poll-composer.js'],
-  roomPollQuestion: ['views/chat/roompoll.js'], // a room's poll
+  roomPollQuestion: ['views/chat/roompoll.js'],
   roomPollOption: ['views/chat/roompoll.js'],
   meetingTitle: ['views/schedule/editor.js'],
   meetingDescription: ['views/schedule/editor.js'],
@@ -53,10 +46,8 @@ const FIELDS = {
   feedback: ['views/feedback/report.js'],
   join: ['views/chat/newroom.js'],
   fileName: ['views/chat/filespanel.js', 'views/chat/filesdialogs.js'],
-  reportNote: ['ui/report-abuse.js'] // a report's note
+  reportNote: ['ui/report-abuse.js']
 }
-// What has a limit but is no field the window types in: written by the worker or the AI, picked
-// from a list, copied from a profile, read from a file's name or the computer's
 const NOT_TYPED = {
   contactName: 'a copy of a profile’s name, the account’s',
   taskOwner: 'picked from the room’s people, or the name the AI found as said',
@@ -125,7 +116,6 @@ test('every limit of what people type has its field in the window (16w)', (t) =>
 })
 
 test('no field keeps a number of its own (16w)', (t) => {
-  // (the first run's name holds TEXT.nickname; a PIN's six digits are its boxes')
   const OWN = []
   const found = []
   const walk = (dir) => {
@@ -188,10 +178,8 @@ test('a file’s and a video message’s size are the table’s, in the window t
   )
 })
 
-// ---- The window's side, on the fake DOM
-
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -243,7 +231,6 @@ test(
     t.is(input.getAttribute('aria-invalid'), null, 'fits again')
     t.is(limitLine('😀'.repeat(31), TEXT.roomName), '2 left', 'an emoji uses 2 of what is left')
 
-    // a field of lines takes any length and says how much is over
     const area = document.createElement('textarea')
     area.setAttribute('maxlength', '10')
     document.body.append(area)
@@ -253,7 +240,6 @@ test(
     type(area, 'a'.repeat(5000))
     t.is(lines.note.textContent, 'Too long: 904 over the limit')
 
-    // fields that share a line: the one over says so, else the one typed in says what is left
     const shared = limitNote(document.createElement('span'))
     const a = shared.watch(document.createElement('input'), TEXT.pollOption)
     const b = shared.watch(document.createElement('input'), TEXT.pollOption)
@@ -267,8 +253,6 @@ test(
     shared.forget(a)
     t.ok(shared.ok(), 'a field that went away counts no more')
 
-    // a field saved as it is typed takes no more than its limit, and a paste that wouldn't fit
-    // doesn't go in
     const live = limitNote(document.createElement('span'))
     const line = live.watch(document.createElement('textarea'), TEXT.noteBlock, { hard: true })
     t.is(line.maxLength, TEXT.noteBlock.max)
@@ -291,7 +275,6 @@ test(
     type(line, 'a'.repeat(100))
     t.is(live.note.textContent, '', 'what is typed next says it again')
 
-    // a field edited in place has its line float under it
     const { wrap, held: inPlace } = limitWrap(document.createElement('input'), TEXT.taskTitle)
     t.ok(wrap.classList.contains('limit-wrap'))
     t.is(wrap.childNodes.length, 2, 'the field and its line')
@@ -342,7 +325,6 @@ test(
     t.is(sent().length, 1, 'a message of 4096 goes')
     t.is(line.textContent, '', 'and the line is quiet again')
 
-    // a sealed message longer than one, refused where it opened, says so
     app.frame({
       type: 'messages',
       roomId: ROOM,
@@ -373,7 +355,7 @@ test(
       STOP_AT < BYTES.clip && STOP_AT > BYTES.clip - 2e6,
       'it stops short of 10 MB, for the last piece'
     )
-    const piece = { size: 133000 } // a second at the recorder's bitrates
+    const piece = { size: 133000 }
     const took = (pieces, bytes, at) => ({
       pieces: Array(pieces).fill(piece),
       bytes,
@@ -382,7 +364,6 @@ test(
     })
     t.is(timeLeft(took(0, 0, 0), 500), null, 'nothing measured yet: no time said')
     t.is(timeLeft(took(1, 133000, 1000), 1000), null, 'nor after one piece')
-    // 133 kB a second: what is left of STOP_AT at that rate
     const left = Math.ceil((STOP_AT - 266000) / 133 / 1000)
     t.is(timeLeft(took(2, 266000, 2000), 2000), left, `${left} s at 133 kB a second`)
     t.is(timeLeft(took(2, 266000, 2000), 3000), left - 1, 'counting down between pieces')

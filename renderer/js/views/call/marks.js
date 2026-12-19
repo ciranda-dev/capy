@@ -1,12 +1,3 @@
-// The Decision and Task buttons of a call: each marks the moment on the call's own clock (ms since the call began)
-// with a line the person types or leaves empty. The moment is taken when the button is pressed, not when the line
-// is done. A decision belongs to the call's meeting and lists in the room's Decisions; a task is one of the room's
-// Tasks with the moment and the meeting attached. Anyone in the call may mark either. The buttons show a check for
-// a moment, and the box opens over the controls, so nothing in the call moves. Each button carries its word while
-// the bar has room, has a shortcut (in its tooltip and Settings → About), is pointed out once in a first call, and
-// a mark says for a few seconds where it went. What sits over the bar is the call screen's alone: it goes with the
-// call, and while the messages, the notes, Upcoming or Settings take the window it isn't there (it comes back with
-// the call screen, until Got it or a mark)
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import * as router from '../../router.js'
@@ -19,14 +10,12 @@ import { clock } from './insights.js'
 import { TEXT } from '../../limits.js'
 import { limitField } from '../../ui/limit.js'
 
-const SHOWN = 1600 // ms a button shows that it marked
-const SAID = 5000 // ms the line that says where a mark went stays
+const SHOWN = 1600
+const SAID = 5000
 const MOD = window.bridge?.platform === 'darwin' ? '⌘⇧' : 'Ctrl+Shift+'
-// The shortcuts: Cmd/Ctrl+Shift+D marks a decision, Cmd/Ctrl+Shift+T a task (call.js listens)
 export const MARK_KEYS = { decision: 'KeyD', task: 'KeyT' }
 export const markShortcut = (kind) => MOD + (kind === 'decision' ? 'D' : 'T')
 
-// What each kind says. `request` is the worker message that marks it
 const KINDS = {
   decision: {
     icon: 'flag',
@@ -52,9 +41,9 @@ const KINDS = {
   }
 }
 
-let open = null // the box on screen: { kind, box, close }
-const marked = { decision: 0, task: 0 } // when each last marked
-let note = null // the line over the bar: the first call's hint, or where a mark went
+let open = null
+const marked = { decision: 0, task: 0 }
+let note = null
 
 bus.on('error', ({ request }) => {
   for (const kind of Object.values(KINDS)) {
@@ -62,10 +51,8 @@ bus.on('error', ({ request }) => {
   }
 })
 
-// The call screen is on: the main view, its pane the call's
 const onCallScreen = () => router.currentView() === 'main' && router.currentPane() === 'call'
 
-// The call ended, or another pane or view took the window: the line and the box go with it
 function offScreen() {
   closeNote()
   closeMark()
@@ -74,15 +61,11 @@ router.onPane((name) => name !== 'call' && offScreen())
 router.onView((name) => name !== 'main' && offScreen())
 events.on('call-state', (call) => !call && offScreen())
 
-// A round control for the call's bar. moment() is ms since the call began; onChange() draws the
-// controls again
 export function markButton(kind, { roomId, moment, onChange }) {
   const spec = KINDS[kind]
   const done = Date.now() - marked[kind] < SHOWN
   const button = document.createElement('button')
   button.type = 'button'
-  // A pill of the bar's stage circles with its word; is-done stays a hook only: the check
-  // and the word Marked say it, never a green button
   button.className =
     'btn btn--xl btn--stage btn--pill call__control call__control--label call__mark' +
     ` call__mark--${kind}` +
@@ -96,7 +79,6 @@ export function markButton(kind, { roomId, moment, onChange }) {
   const label = done ? t('Marked') : spec.label()
   button.setAttribute('aria-label', label)
   button.title = label + ' · ' + markShortcut(kind)
-  // Its word beside the icon, as wide as its longest variant so Marked moves nothing
   const word = fitLabel([spec.title(), t('Marked')])
   word.show(done ? t('Marked') : spec.title())
   word.element.classList.add('call__control-word')
@@ -109,17 +91,13 @@ export function markButton(kind, { roomId, moment, onChange }) {
   return button
 }
 
-// A line over the bar, by the two buttons: the first call's hint, and where a mark went
-
-// The first call on this device that has the two buttons: a quiet line pointing at them, until it
-// is dismissed or one of them is used. Drawn again after every redraw of the call (place it)
 export function markHint() {
   if (settings.get('marksHint') === true) return
-  if (!onCallScreen()) return // the call goes on behind the messages: nothing over them
+  if (!onCallScreen()) return
   const anchor = document.querySelector('.call__mark--decision')
   if (!anchor) return
   if (note?.kind === 'hint') return placeNote()
-  if (note) return // a mark's line is on: the hint can wait for the next draw
+  if (note) return
   showNote({
     kind: 'hint',
     text: t(
@@ -129,13 +107,11 @@ export function markHint() {
   })
 }
 
-// The hint was seen: it doesn't come back on this device
 function seenHint() {
   if (settings.get('marksHint') !== true) settings.set('marksHint', true)
   if (note?.kind === 'hint') closeNote()
 }
 
-// The line, over the bar above the two buttons; it never moves anything
 function showNote({ kind, text, sub = '', action = null, ms = 0 }) {
   closeNote()
   const box = document.createElement('div')
@@ -168,7 +144,6 @@ function showNote({ kind, text, sub = '', action = null, ms = 0 }) {
   placeNote()
 }
 
-// Above the Decision and Task buttons, centred on the two
 function placeNote() {
   if (!note) return
   const one = document.querySelector('.call__mark--decision')
@@ -183,7 +158,6 @@ function placeNote() {
   note.box.style.top = Math.max(8, Math.min(a.top, b.top) - note.box.offsetHeight - 12) + 'px'
 }
 
-// Takes the line away: its time is up, it was dismissed, or the call ended
 export function closeNote() {
   if (!note) return
   clearTimeout(note.timer)
@@ -192,12 +166,10 @@ export function closeNote() {
   note = null
 }
 
-// Placed again after the call was drawn (the bar's buttons are new ones)
 export function placeMarksNote() {
   placeNote()
 }
 
-// Takes the box away: the call ended, or the room changed
 export function closeMark(refocus = false) {
   if (!open) return
   const { kind, close } = open
@@ -240,13 +212,11 @@ function openMark(kind, anchor, { roomId, at, onChange }) {
   box.className = 'menu call-mark'
   box.setAttribute('role', 'dialog')
   box.setAttribute('aria-label', spec.label())
-  // A decision's line and a task's title are 300 at most, said near it and past it
   const limit = document.createElement('span')
   const held = limitField(input, kind === 'decision' ? TEXT.decision : TEXT.taskTitle, limit)
   box.append(head, input, limit, hint, actions)
   document.body.append(box)
 
-  // Above the button, centred on it: the controls sit at the bottom of the window
   const place = () => {
     const rect = anchor.getBoundingClientRect()
     const left = rect.left + rect.width / 2 - box.offsetWidth / 2
@@ -285,7 +255,6 @@ function openMark(kind, anchor, { roomId, at, onChange }) {
     if (kind === 'decision') {
       bus.send(spec.request, { roomId, text, momentMs: at })
     } else {
-      // a task needs words: with none, it says when it was marked
       const title = text || t('Task at {time}', { time: clock(at) })
       bus.send(spec.request, { roomId, title, momentMs: at })
     }
@@ -293,7 +262,6 @@ function openMark(kind, anchor, { roomId, at, onChange }) {
     closeMark(true)
     onChange()
     setTimeout(onChange, SHOWN + 50)
-    // Where it went, for long enough to read
     showNote({ kind: 'done', text: spec.marked(clock(at)), sub: spec.where(), ms: SAID })
   })
   input.focus()

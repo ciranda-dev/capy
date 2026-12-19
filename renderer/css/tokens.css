@@ -1,7 +1,3 @@
-/* Capy's tokens, from the design. Figtree sets the UI; JetBrains Mono sets keys, tags, codes and
-   shortcuts; Noto Sans Arabic sets Arabic (the Arabic subset of the variable font). All three ship in renderer/fonts
-   (SIL OFL 1.1), so the app looks right offline. Dark is the default; js/look.js sets data-theme ('dark' or 'light', System
-   resolved) and data-accent (0-4) on <html> before the first paint, from Settings → Appearance */
 @font-face {
   font-family: 'Figtree';
   font-style: normal;
@@ -25,7 +21,6 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Figtree has no Arabic letters: they come from Noto Sans Arabic, glyph by glyph (unicode-range) */
 @font-face {
   font-family: 'Noto Sans Arabic';
   font-style: normal;
@@ -68,45 +63,38 @@
   --font-mono:
     'JetBrains Mono', 'Noto Sans Arabic', 'SFMono-Regular', ui-monospace, Menlo, monospace;
 
-  /* surfaces, from the back of the window to the front */
   --bg: #0a0912;
-  --panel: #0f0d1a; /* onboarding and settings side panels */
-  /* the chat's backdrop (brand/chat-pattern-tile.svg): its doodles' colour and two glows */
+  --panel: #0f0d1a;
   --chat-pattern: #c4b5fd;
   --chat-glow-a: rgba(42, 29, 92, 0.55);
   --chat-glow-b: rgba(58, 31, 77, 0.45);
   --sidebar: #100f1a;
-  --surface: #14121f; /* cards, bubbles, inputs */
+  --surface: #14121f;
   --surface-raised: #17152a;
-  --surface-2: #1c1a2b; /* hover, chips, secondary buttons */
-  --surface-selected: #241c3d; /* the open room, the active settings tab */
+  --surface-2: #1c1a2b;
+  --surface-selected: #241c3d;
   --border: #221f33;
   --border-strong: #2a2640;
   --border-muted: #3a3550;
 
-  /* text */
   --text: #ece9f7;
   --text-2: #c9c3e2;
   --text-3: #a9a3c4;
   --text-4: #8e88a8;
 
-  /* accent */
   --accent: #c7a6ff;
-  --accent-rgb: 199, 166, 255; /* for rgba() glows */
+  --accent-rgb: 199, 166, 255;
   --accent-hover: #e2ccff;
   --accent-light: #e6d6ff;
   --accent-strong: #9b6cf0;
-  --accent-deep: #a77ef0; /* the capybara's ears */
-  --accent-ink: #2a1850; /* the capybara's eyes, text on light accent */
-  /* A link in a message is blue whatever the accent: on the surfaces (--link) and on your own
-     bubble (--link-on-accent), each at 4.5:1 or more against what it sits on */
+  --accent-deep: #a77ef0;
+  --accent-ink: #2a1850;
   --link: #8ab4ff;
   --link-on-accent: #0a2f7a;
-  --accent-soft: #2a1850; /* tinted backgrounds */
+  --accent-soft: #2a1850;
   --accent-border: #4a3a7a;
   --on-accent: #1a1030;
 
-  /* states */
   --success: #5fd4a0;
   --success-soft: #123326;
   --success-border: #2f7a5a;
@@ -116,25 +104,20 @@
   --danger-strong: #e5484d;
   --danger-soft: #1d1018;
   --danger-border: #4a2430;
-  --on-success: #082417; /* text on a solid success fill */
+  --on-success: #082417;
 
-  /* avatars and accents: lilac, mint, honey, sky, rose */
   --look-0: #c7a6ff;
   --look-1: #7fd8b4;
   --look-2: #f2c47a;
   --look-3: #8cc8ff;
   --look-4: #ff9ec4;
-  /* the looks as text (a name in a room): the looks themselves on dark */
   --look-text-0: var(--look-0);
   --look-text-1: var(--look-1);
   --look-text-2: var(--look-2);
   --look-text-3: var(--look-3);
   --look-text-4: var(--look-4);
-  --avatar-ink: #1a1030; /* the letter on an avatar's pastel look, in both themes */
+  --avatar-ink: #1a1030;
 
-  /* the call's connection, from the design: the card, its tiles and rules,
-   the muted and the ink, and the three levels as a colour with the soft fill of its pill (green and amber are the call
-   tiles' own) */
   --conn-card: #14111c;
   --conn-tile: #181521;
   --conn-line: #231e30;
@@ -150,9 +133,6 @@
   --conn-ghost-border: #3a2f55;
   --conn-ghost-ink: #c4aef7;
 
-  /* code in messages: a surface a little darker than the bubble it sits in, in the bubble's own ink. On someone's bubble an
-   inset; on yours (the accent) a veil of its ink, since a lighter inset there fails 4.5:1 on the light theme's rose and
-   mint. Its hairline, the dim of a fence and a language, and the composer's selection over the drawn text */
   --code-bg: rgba(6, 5, 12, 0.46);
   --code-line: rgba(255, 255, 255, 0.07);
   --code-dim: var(--text-4);
@@ -166,17 +146,8 @@
   --radius-pill: 999px;
   --shadow-pop: 0 18px 48px rgba(0, 0, 0, 0.5);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* The room's side panels (Members, Tasks, Decisions, Meetings, Search & ask) all have this width, so the messages stay in
-   the same box whichever is open */
   --side-width: 360px;
 
-  /* The controls: every button, input, switch, check, segmented control, menu row and chip
-   in buttons-btn.css reads only these and the tokens above. Every fill is an opaque colour, so a button paints the same on
-   Windows (no translucent greys over a blurred overlay), macOS and Linux. The --btn-primary-* tokens read the accent that
-   is set. On the dark theme the primary is the accent itself, the pale lilac with dark ink (a deeper purple would be
-   --btn-primary-bg: var(--accent-strong) and --btn-primary-ink: #fff) */
-
-  /* ---- controls: the four sizes (the hit box, its radius, its type) ---- */
   --ctl-sm: 32px;
   --ctl-md: 40px;
   --ctl-lg: 48px;
@@ -195,13 +166,10 @@
   --ctl-pad-lg: 18px;
   --ctl-pad-xl: 26px;
 
-  /* ---- the focus ring: one everywhere, drawn as an outline 2px out, so the 2px gap shows the
-     surface under the control and the ring reads on any fill, the accent fill too ---- */
   --focus: var(--accent);
   --focus-width: 2px;
   --focus-offset: 2px;
 
-  /* ---- primary: one per view. A flat fill of the accent, no gradient, no glow ---- */
   --btn-primary-bg: var(--accent);
   --btn-primary-bg-hover: var(--accent-hover);
   --btn-primary-bg-active: var(--accent-strong);
@@ -209,8 +177,6 @@
   --btn-primary-bg-off: color-mix(in oklab, var(--accent) 22%, var(--surface));
   --btn-primary-ink-off: var(--text-4);
 
-  /* ---- secondary (.btn with no variant): a tonal fill that reads as a button on every surface,
-     the sidebar, a card, a dialog, the chat's backdrop ---- */
   --btn-2-bg: #252237;
   --btn-2-bg-hover: #2d2a42;
   --btn-2-bg-active: #1f1d2e;
@@ -220,16 +186,12 @@
   --btn-2-bg-off: #1a1827;
   --btn-2-line-off: #2a2640;
 
-  /* ---- quiet: the ways out (Cancel, Back, Skip, Dismiss, Not now). Text in --text-2, never
-     --text-3/4, so it is read as a button; a tonal fill appears under the pointer ---- */
   --btn-quiet-ink: var(--text-2);
   --btn-quiet-ink-hover: var(--text);
   --btn-quiet-bg-hover: var(--btn-2-bg);
   --btn-quiet-bg-active: var(--btn-2-bg-active);
   --btn-quiet-ink-off: var(--text-4);
 
-  /* ---- danger: destroys or removes something. A tonal red: a red block, not an outline, never
-     a solid red (that is --btn-hangup-*, for calls only) ---- */
   --btn-danger-bg: #3a1a22;
   --btn-danger-bg-hover: #4a2029;
   --btn-danger-bg-active: #2e1419;
@@ -238,7 +200,6 @@
   --btn-danger-bg-off: #241419;
   --btn-danger-ink-off: #8a5c62;
 
-  /* ---- hangup and join: solid, only on a call (Leave, Decline, End call · Join, Join call) ---- */
   --btn-hangup-bg: #e5484d;
   --btn-hangup-bg-hover: #ec5a5f;
   --btn-hangup-bg-active: #cf3f44;
@@ -248,19 +209,15 @@
   --btn-join-bg-active: #45bf8a;
   --btn-join-ink: #082417;
 
-  /* ---- a toggled icon button (Share lit, the canvas's tool in use, a filter on) and one that
-     is off in the dangerous sense (mic muted, camera off) ---- */
   --btn-on-bg: var(--accent-soft);
   --btn-on-ink: var(--accent);
   --btn-on-line: var(--accent-border);
   --btn-muted-bg: var(--btn-danger-bg);
   --btn-muted-ink: var(--btn-danger-ink);
 
-  /* ---- a round call-bar button on the stage (over video) ---- */
   --btn-stage-bg: #252237;
   --btn-stage-bg-hover: #332f4a;
   --btn-stage-ink: var(--text);
-  /* lit and muted over video: the dark theme's own, so by day they stay dark on the dark stage */
   --btn-stage-on-bg: var(--btn-on-bg);
   --btn-stage-on-ink: var(--btn-on-ink);
   --btn-stage-on-line: var(--btn-on-line);
@@ -268,7 +225,6 @@
   --btn-stage-muted-bg-hover: var(--btn-danger-bg-hover);
   --btn-stage-muted-ink: var(--btn-muted-ink);
 
-  /* ---- inputs ---- */
   --input-bg: var(--panel);
   --input-bg-off: var(--surface);
   --input-line: var(--border-strong);
@@ -280,7 +236,6 @@
   --input-invalid: var(--danger-strong);
   --input-icon: var(--text-3);
 
-  /* ---- switch, check, segmented ---- */
   --switch-off: #3a3550;
   --switch-off-hover: #4a4562;
   --switch-on: var(--accent-strong);
@@ -297,7 +252,6 @@
   --seg-on-ink: var(--text);
   --seg-ink: var(--text-2);
 
-  /* ---- menu rows and chips ---- */
   --menu-bg: var(--surface-raised);
   --menu-line: var(--border-strong);
   --menu-row-hover: var(--btn-2-bg);
@@ -307,7 +261,6 @@
   --chip-ink: var(--text-2);
 }
 
-/* Accents on the dark theme: the look colour itself, light on dark. Lavender (0) is above */
 :root[data-accent='1'] {
   --accent: #7fd8b4;
   --accent-rgb: 127, 216, 180;
@@ -361,8 +314,6 @@
   --surface-selected: color-mix(in oklab, var(--accent) 15%, var(--surface));
 }
 
-/* The light theme: the same lavender-tinted family by day. Text keeps AA (4.5:1) on every
-   surface it sits on, and the accents darken so white reads on them */
 :root[data-theme='light'] {
   color-scheme: light;
   --link: #1a56db;
@@ -437,8 +388,6 @@
   --shadow-pop: 0 18px 48px rgba(40, 30, 80, 0.16);
 }
 
-/* The controls by day: the same roles. White text on the dark accents (the light theme's accents are already dark enough
-   for white at 4.5:1) */
 :root[data-theme='light'] {
   --btn-primary-bg-active: color-mix(in oklab, var(--accent) 82%, black);
   --btn-primary-bg-off: color-mix(in oklab, var(--accent) 16%, #ffffff);
@@ -465,7 +414,7 @@
   --btn-join-ink: #ffffff;
 
   --btn-on-ink: var(--accent);
-  --btn-stage-bg: #2a2640; /* the stage stays dark by day: video is dark */
+  --btn-stage-bg: #2a2640;
   --btn-stage-bg-hover: #3a3550;
   --btn-stage-ink: #ece9f7;
   --btn-stage-on-bg: color-mix(in oklab, var(--accent) 34%, #2a2640);

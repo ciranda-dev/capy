@@ -1,4 +1,3 @@
-// The open room's pane: its layout and side panels, the one panel on screen, and opening a room.
 import * as bus from '../../bus.js'
 import * as router from '../../router.js'
 import * as settings from '../../settings.js'
@@ -33,8 +32,6 @@ import { askBallots } from '../../ballots.js'
 
 const note = () => t('Encrypted so only this room can read it · peer to peer')
 export let paneUi = null
-// the side panel on screen: 'ask', 'tasks', 'decisions', 'meetings', 'members', 'reports', 'thread'
-// or null
 export let panelOpen = null
 
 export function mountPane(pane, sidebar) {
@@ -42,7 +39,6 @@ export function mountPane(pane, sidebar) {
   const pinned = h('div', { class: 'pinned', hidden: true })
   const wrap = h('div', { class: 'messages-wrap' })
   const composerForm = h('form', { class: 'composer' })
-  // the room's owner or an admin removed you, or muted you there; you still read it
   const removedNote = h(
     'p',
     { class: 'removed-note', hidden: true, role: 'status' },
@@ -55,7 +51,6 @@ export function mountPane(pane, sidebar) {
     icon('micOff'),
     t('You’re muted in this room. You can still read it, and write again once you’re unmuted.')
   )
-  // someone this computer stopped taking in, with the remove for whoever runs the room
   const floodNote = mountFlooding()
   const membersPanel = h('aside', { class: 'members', 'aria-label': t('Members'), hidden: true })
   const tasksPanel = h('aside', { class: 'members tasks', 'aria-label': t('Tasks'), hidden: true })
@@ -69,14 +64,12 @@ export function mountPane(pane, sidebar) {
     'aria-label': t('Meetings'),
     hidden: true
   })
-  // what people reported to the room's owner and admins, for them alone
   const reportsPanel = h('aside', {
     class: 'members reports',
     'aria-label': t('Reports'),
     hidden: true
   })
   const filesPanel = h('aside', { class: 'files-panel', 'aria-label': t('Files'), hidden: true })
-  // a room's Files as a page too, in place of the messages and the panel, for many files at once
   const filesPage = h('section', { class: 'files-page', 'aria-label': t('Files'), hidden: true })
   const askPanel = h('aside', {
     class: 'members ask',
@@ -104,8 +97,6 @@ export function mountPane(pane, sidebar) {
         mutedNote,
         floodNote,
         composerForm,
-        // the composer's code hint takes this place while the caret is in a block: both in one
-        // grid cell, so nothing moves
         h(
           'p',
           { class: 'secure-note composer-note' },
@@ -140,7 +131,6 @@ export function mountPane(pane, sidebar) {
     ),
     h('div', { class: 'actions actions--center welcome__actions' }, ...emptyActions())
   )
-  // A secure room that was erased while on screen
   const erasedText = h('p', { class: 'welcome__text' })
   const erased = h(
     'section',
@@ -148,7 +138,6 @@ export function mountPane(pane, sidebar) {
     h('span', { class: 'welcome__mark', 'aria-hidden': 'true' }),
     h('h2', { class: 'welcome__title', id: 'erased-title' }, t('This room was erased')),
     erasedText,
-    // what an erase really reaches, as Log out and erase says it
     h(
       'p',
       { class: 'welcome__text' },
@@ -215,7 +204,7 @@ export function mountPane(pane, sidebar) {
   mountThread(threadPanel, {
     close: () => togglePanel(null),
     read() {
-      messages.render('keep') // the thread's line says what is new in it
+      messages.render('keep')
     }
   })
   mountPins(pinned, { jumpTo: (id) => messages.jumpTo(id) })
@@ -226,7 +215,6 @@ export function mountPane(pane, sidebar) {
     }
   })
   composer.mountComposer(composerForm, { note: paneUi.noteLine })
-  // Files dropped anywhere on the open room go in its composer's tray
   mountDrop(roomView.querySelector('.chat-main'), () => chat.current?.name || t('this room'))
 
   router.register('main', {
@@ -239,7 +227,6 @@ export function mountPane(pane, sidebar) {
   })
 }
 
-// The chat again in the page's language: the list, and the open room with what it shows
 export function relabel() {
   attempt(() => renderSidebar())
   const room = chat.current
@@ -266,11 +253,8 @@ export function relabel() {
   }
 }
 
-// The line under the composer: what protects the room, or that the privacy screen is on and how
-// to peek. It is always there, so it moves nothing when the words change
 export function renderNote(room) {
   const peek = !room.secure && privacy.on()
-  // in a secure room's last hour (no call on) the line says when it goes, by the minute
   const clock = room.secure ? eraseClock(room.secure, listOf(room.call).length > 0) : null
   const soon = !!clock?.soon && listOf(room.call).length === 0 && !!clock.time
   const text = soon
@@ -289,16 +273,13 @@ export function renderNote(room) {
   paneUi.noteLine.classList.toggle('secure-note--soon', soon)
 }
 
-// 'room', 'empty' (no room yet: the welcome) or 'loading' (the list hasn't arrived)
 export function showState(state) {
   paneUi.pane.dataset.state = state
 }
 
-// The first message of a room you haven't read, for the NEW MESSAGES divider
 export function firstUnread(room) {
   const lastRead = lastReadOf(room)
   if (!lastRead) return null
-  // (a reply in a thread is not in the list)
   return (
     room.history.find((message) => message.id > lastRead && !message.mine && inMainChat(message))
       ?.id ?? null
@@ -307,8 +288,6 @@ export function firstUnread(room) {
 
 export function openRoom(room) {
   if (!room || room.name === null) return
-  // Onboarding, the boot (no view yet: the splash, the lock screen) and Settings at the list's
-  // own first opening keep the screen: the room gets ready behind them, unseen
   const view = router.currentView()
   if (
     view !== null &&
@@ -321,15 +300,14 @@ export function openRoom(room) {
   const changed = chat.current !== room
   chat.current = room
   chat.autoOpen = false
-  router.setPane('chat') // a call you're in goes on, in the sidebar
+  router.setPane('chat')
   settings.set('lastRoom', room.id)
   if (changed) {
     room.newFrom = firstUnread(room)
-    room.readAtOpen = lastReadOf(room) // where its threads count news from
-    if (panelOpen === 'thread') togglePanel(null) // a thread belongs to its room
-    setFilesPage(false) // and so does the Files page
+    room.readAtOpen = lastReadOf(room)
+    if (panelOpen === 'thread') togglePanel(null)
+    setFilesPage(false)
   }
-  // A secure room has no tasks, no decisions, no meetings' insights, no Ask and no reports
   if (
     room.secure &&
     ['tasks', 'decisions', 'meetings', 'ask', 'files', 'reports'].includes(panelOpen)
@@ -349,10 +327,7 @@ export function openRoom(room) {
   if (panelOpen === 'decisions') showDecisions(room)
   if (panelOpen === 'files') showFilesPanel(room)
   if (panelOpen === 'reports') showReports(room)
-  // A room not open on this device (coming over, or it said no) has none to ask for; one that
-  // opens sends them itself
   if (changed && !room.syncing && !room.refused) bus.send('get-tasks', { roomId: room.id })
-  // its polls, proposals and who approved its calls' minutes (none in a secure room)
   if (changed && !room.syncing && !room.refused && !room.secure) askBallots(room.id)
   if (panelOpen === 'ask') renderAsk(room)
   if (changed) {
@@ -361,17 +336,14 @@ export function openRoom(room) {
   }
   renderSidebar()
   publishState()
-  // (a room got ready behind another view: nothing of it is read, and it takes no focus; the
-  // main view reads it when it shows)
   if (router.currentView() === 'main') {
     composer.focus()
     messages.maybeRead()
   }
 }
 
-// The + menu, anchored to whichever + is on screen; straight to Create when neither is
 export function newRoom() {
-  if (router.currentView() === 'onboarding') return // no rooms before there's an identity
+  if (router.currentView() === 'onboarding') return
   if (router.currentView() !== 'main') router.go('main')
   const plus = [...paneUi.sidebar.querySelectorAll(`[aria-label="${t('New room')}"]`)].find(
     (button) => button.offsetParent !== null
@@ -390,12 +362,10 @@ async function copyInvite(room) {
   }
 }
 
-// From places with no button to turn into "Copied": the room menu, the menu bar
 export async function copyInviteWithToast(room) {
   toast((await copyInvite(room)) ? t('Invite copied') : t("Couldn't copy the invite"))
 }
 
-// One side panel at a time: the same button again, or its ✕, closes it
 export function togglePanel(name) {
   const next = name === panelOpen ? null : name
   if (next !== 'files') setFilesPage(false)
@@ -419,7 +389,6 @@ export function togglePanel(name) {
   if (next === 'ask') showAsk(chat.current)
 }
 
-// A room's Files as a page: the messages and the panel give it their place
 function setFilesPage(on, folderId = '') {
   const page = paneUi?.filesPage
   if (!page || page.hidden === !on) return
@@ -429,14 +398,12 @@ function setFilesPage(on, folderId = '') {
   else if (panelOpen === 'files') paneUi.panels.files.querySelector('.ftree .frow')?.focus()
 }
 
-// A message's thread opens in the side panel, whichever panel was there
 export function openThread(room, id) {
   if (!room || room !== chat.current) return
   if (panelOpen !== 'thread') togglePanel('thread')
   showThread(room, id)
 }
 
-// A room whose owner removed you, or where you're muted, has no composer, and says why
 export function renderRemoved(room) {
   paneUi.composerForm.hidden = room.banned || room.chatMuted
   paneUi.removedNote.hidden = !room.banned

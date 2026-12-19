@@ -1,18 +1,3 @@
-// A crowd in one call: calls have no 16-person cap, and what each device sends and decodes
-// stops growing with the call. CAPY_E2E_CROWD people (6 by default, a to z), each a real app with
-// its fake camera on, join one call, every window small (720 × 520), so a page of the stage holds
-// few tiles (4: 3 others and you). Every window then checks that everyone is in the call, that the
-// stage pages its tiles (1 / 2), that only the people on its page send it video, the others none,
-// and that turning the page turns that around; that how many take each person's camera (the
-// worker's `audience`) adds up to what the windows show; and Ana sees someone off her page who
-// starts to talk come onto it, video and all. Everyone is muted but the one who talks.
-//
-// With CAPY_E2E_CROWD_MEASURE=<seconds> the checks give way to a measure instead (everyone unmuted,
-// the windows as the harness places them unless CAPY_E2E_CROWD_SMALL=1): each window says in a
-// MEASURE line its frame rate and long tasks, the audio and camera frames that reach it per person,
-// what its decoders take and give back and how far they fall behind, the worker's event-loop lag
-// and the loss it measures, and the CPU and memory of the app's processes; the machine's own load
-// is sampled into <work>/sampler.log
 const { execFileSync } = require('child_process')
 const kit = require('../lib/kit')
 
@@ -42,7 +27,6 @@ module.exports = {
 async function person(h, me, i) {
   const call = require('../lib/calls')(h)
   await h.signUp(NAME(h, me), { look: i % 6 })
-  // The call is what is looked at: no transcript, no captions (each app would run Whisper)
   await h.js(async () => {
     const settings = await import('./js/settings.js')
     settings.set('transcribe', false)
@@ -86,10 +70,7 @@ async function person(h, me, i) {
   await h.leaveCall()
 }
 
-// ---- The checks
-
 async function checks(h, me, roomId, call) {
-  // How many others a page holds here: the tiles on it but yours
   await h.expect((sel) => !!document.querySelector(sel), 'the stage pages its tiles', {
     ms: 60000,
     args: [PAGER]
@@ -103,9 +84,7 @@ async function checks(h, me, roomId, call) {
   h.signal('seated-' + me)
   for (const other of PEOPLE) await h.untilFile('seated-' + other, 120000)
 
-  // Only the people on the page send this window video
   await onlyFromPage(h, keys, each, 'page 1')
-  // How many take each camera adds up to what the windows show
   const { audience } = await h.until(
     () => {
       const camera = (window.__m.call || []).find((p) => p.me)?.audience?.camera
@@ -128,7 +107,6 @@ async function checks(h, me, roomId, call) {
   h.signal('counted-' + me)
   for (const other of PEOPLE) await h.untilFile('counted-' + other, 120000)
 
-  // The next page: its people's video comes, the first page's stops
   await h.clickSelector(PAGER + ' .call__page-turn:last-child')
   await h.expect(
     (sel, want) => document.querySelector(sel)?.textContent.replace(/\s+/g, ' ').trim() === want,
@@ -141,7 +119,6 @@ async function checks(h, me, roomId, call) {
   h.signal('paged-' + me)
   for (const other of PEOPLE) await h.untilFile('paged-' + other, 120000)
 
-  // Someone off Ana's page talks: they come onto it
   if (me === 'a') {
     const onPage = await h.js(
       (sel) => [...document.querySelectorAll(sel)].map((el) => el.dataset.tile.slice(7)),
@@ -172,10 +149,8 @@ async function checks(h, me, roomId, call) {
   }
 }
 
-// Over 4 s, camera frames came from each of the `count` people on the page, and none from anyone
-// else
 async function onlyFromPage(h, keys, count, what) {
-  await h.sleep(3000) // the senders heard what this window takes, and sent a keyframe
+  await h.sleep(3000)
   await h.js(() => {
     window.__m.video = {}
     return true
@@ -201,7 +176,6 @@ async function onlyFromPage(h, keys, count, what) {
   h.check(stray === 0, `${what}: none from the ${off.length} off it (${stray} frames)`)
 }
 
-// The other people's identity keys, by role
 function keysOf(h, roomId) {
   const out = {}
   for (const member of kit.membersOf(h, roomId)) {
@@ -212,7 +186,6 @@ function keysOf(h, roomId) {
   return out
 }
 
-// The call's mic button, until it says what was asked
 async function setMuted(h, muted) {
   await h.until(
     (want) => {
@@ -227,18 +200,13 @@ async function setMuted(h, muted) {
   )
 }
 
-// ---- The measure
-
 async function measured(h, me) {
-  await h.sleep(5000) // the decoders' first keyframes
+  await h.sleep(5000)
   const numbers = await measure(h, MEASURE)
   h.log('MEASURE ' + JSON.stringify({ n: N, me, small: SMALL, ...numbers }))
   h.check(true, `measured ${MEASURE}s in a call of ${N}`)
 }
 
-// Counters in the window from now on: frames that reach it by person and track, its decoders'
-// input, output and queue, the frames it paints and its long tasks, and the call as the worker
-// last said it
 function probes(h) {
   return h.js(async () => {
     const bus = await import('./js/bus.js')
@@ -296,7 +264,6 @@ function probes(h) {
   })
 }
 
-// Every second for `secs` seconds: what the window counted in it; then the medians and extremes
 async function measure(h, secs) {
   const samples = []
   const cpu = []
@@ -325,7 +292,7 @@ async function measure(h, secs) {
       Object.assign(m, { aq: 0, frames: 0, long: 0 })
       return out
     })
-    if (s < 0) continue // what came before the measure began
+    if (s < 0) continue
     samples.push(sample)
     if (s % 5 === 4) cpu.push(processTree())
   }
@@ -348,8 +315,6 @@ async function measure(h, secs) {
   }
 }
 
-// The CPU (% of one core, as ps says it) and memory (MB) of this app's processes: this main
-// process and everything under it (the window, the GPU, the Bare workers)
 function processTree() {
   const rows = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,%cpu=,rss='], { encoding: 'utf8' })
     .trim()

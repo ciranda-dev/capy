@@ -2,12 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// the background effect in calls. @ciranda/backdrop is vendored into the window
-// (renderer/vendor/backdrop, scripts/vendor-backdrop.js, copied from the npm package package.json
-// depends on) and media/backdrop.js puts it on the camera a call opens: Off leaves the camera's
-// stream untouched; an effect gives a stream whose only video track is the effect's, and fails
-// closed (no camera) where it can't run
-
 const ROOT = path.join(__dirname, '..')
 const RENDERER = path.join(ROOT, 'renderer', 'js')
 
@@ -19,7 +13,6 @@ test('the vendored module is exactly what its manifest records', (t) => {
   t.is(manifest.license, 'Apache-2.0')
   t.ok(manifest.files['models/selfie_segmentation_landscape.tflite'], 'with its model')
   t.absent(manifest.files['README.md'], 'and no docs')
-  // the npm package, at the exact version package.json depends on, from the lock's tarball
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8'))
   t.ok(/^\d+\.\d+\.\d+$/.test(pkg.dependencies['@ciranda/backdrop']), 'an exact version')
@@ -54,7 +47,6 @@ test('the window still runs no WebAssembly and evaluates no code', (t) => {
   }
 })
 
-// media/backdrop.js with its imports stood in for
 const plain = (file) =>
   fs
     .readFileSync(path.join(RENDERER, file), 'utf8')
@@ -217,7 +209,6 @@ test('too slow on its first check: said with the p95 measured', async (t) => {
     engine: fakeEngine(log, { verdict: { ok: false, p50: 60, p95: 71.6, frames: 20 } })
   })
   settings.set('background', { mode: 'image', image: 'dusk' })
-  // no picture can be fetched here: the module draws a strong blur meanwhile, never the room
   globalThis.fetch = () => Promise.resolve({ ok: false, status: 404 })
   t.teardown(() => delete globalThis.fetch)
   const out = await api.withBackground(camera(MediaStream))

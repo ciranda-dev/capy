@@ -1,6 +1,3 @@
-// Settings → Devices, the Add-a-device dialog and the cards that ask in the room list: what each
-// says from the worker's lists, only what is truly known, and what each control sends. The whole
-// renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -9,14 +6,12 @@ const PHONE = 'c'.repeat(64)
 const OLD = 'd'.repeat(64)
 const DAY = 24 * 60 * 60 * 1000
 const NOW = Date.now()
-// each device by its type and the code from its writer key, or the name you gave it
 const DESK = 'Mac · ybndrf'
-const PHONE_NAME = 'Lia’s Phone · kmcpqx' // a name you gave it, with its code
+const PHONE_NAME = 'Lia’s Phone · kmcpqx'
 const OLD_NAME = 'Windows · ot1uwi'
 
 function devicesList() {
   return [
-    // this device keeps the words, and came in first
     {
       key: ME,
       name: DESK,
@@ -33,7 +28,6 @@ function devicesList() {
       current: true,
       since: NOW - 30 * DAY
     },
-    // a phone it linked
     {
       key: PHONE,
       name: PHONE_NAME,
@@ -51,10 +45,9 @@ function devicesList() {
       current: true,
       since: NOW - 2 * DAY
     },
-    // an older device: it has the words by construction
     {
       key: OLD,
-      name: OLD_NAME, // its entry still holds the name an older app gave it: never sent
+      name: OLD_NAME,
       platform: 'win32',
       code: 'ot1uwi',
       nickname: '',
@@ -72,7 +65,7 @@ function devicesList() {
 }
 
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -150,7 +143,6 @@ test('should say what is known of each device, and nothing else', { skip: isBare
     'linked'
   )
   t.is(facts.addStateOf([{ ...phone, me: true }]), 'none')
-  // Remove: a current device erases itself, an older one forgets the words; words mean a tick
   const linked = facts.removeTextOf(phone)
   t.ok(linked.body.startsWith(PHONE_NAME + ' is signed out of your account.'))
   t.is(linked.check, null)
@@ -159,7 +151,6 @@ test('should say what is known of each device, and nothing else', { skip: isBare
   t.ok(older.warning.startsWith(OLD_NAME + ' keeps your 24 words.'))
   t.is(older.check, 'I have my 24 words on paper')
   t.ok(facts.REMOVE_FOOT().startsWith('A room’s key can’t be changed'))
-  // The notices: another words device that signed in after this one, until dismissed
   const recovered = { ...old, current: true, since: NOW - DAY }
   t.alike(facts.signInsOf([desk, phone, recovered]), [recovered])
   t.alike(facts.signInsOf([desk, recovered], { [OLD + ':' + recovered.since]: 1 }), [])
@@ -201,11 +192,9 @@ test(
     )
     t.absent(add.disabled, 'the words device adds devices')
 
-    // Every row renames; the others remove (never this device)
     const buttons = [...document.querySelectorAll('.set-item__actions button')]
     const kinds = buttons.slice(0, 5).map((b) => (b.textContent === 'Rename' ? 'Rename' : 'Remove'))
     t.alike(kinds, ['Rename', 'Rename', 'Remove', 'Rename', 'Remove'])
-    // Remove the old laptop: its words mean a tick before Remove device
     const removes = buttons.filter((b) => b.textContent.includes('Remove'))
     removes[0].click()
     await app.settle(10)
@@ -223,7 +212,6 @@ test(
     t.alike(sentOf(app, 'remove-device').pop(), { type: 'remove-device', key: OLD })
     t.ok(removes[0].textContent.includes('Removing…'), 'it says so, at the same width')
 
-    // On a linked device: Add a device is off, and says where devices are added from
     app.frame({
       type: 'devices',
       devices: devicesList().map((d) => ({ ...d, me: d.key === PHONE }))
@@ -271,7 +259,6 @@ test(
     })
     t.is(label.labelPartsOf({ code: 'x' }), null)
     t.is(label.labelPartsOf('Mac'), null)
-    // What the list reads: the label from its parts, never the name an entry held
     const { cleanDevice } = await app.load('js/views/settings/device-list.js')
     const read = cleanDevice({ key: OLD, name: 'Lias PC', platform: 'win32', code: 'ot1uwi' })
     t.alike([read.name, read.code, read.nickname], [OLD_NAME, 'ot1uwi', ''])
@@ -300,7 +287,7 @@ test('should give a device a name of its own, and take it off', { skip: isBare }
     input.value = value
     input.dispatchEvent(new Event('input'))
   }
-  const dialog = await open(2) // the phone's (this device, the old laptop, the phone)
+  const dialog = await open(2)
   t.ok(dialog && dialog.open, 'a dialog')
   t.is(dialog.querySelector('.set-modal__title').textContent, 'Rename this device')
   const input = dialog.querySelector('input')
@@ -325,7 +312,6 @@ test('should give a device a name of its own, and take it off', { skip: isBare }
   })
   t.absent(document.querySelector('dialog.dev-rename'), 'it closes')
 
-  // Empty: back to its type, with its code
   const again = await open(2)
   type(again.querySelector('input'), '')
   t.is(again.querySelector('#dev-rename-shows').textContent, 'Shows as iPhone · kmcpqx')
@@ -333,14 +319,12 @@ test('should give a device a name of its own, and take it off', { skip: isBare }
   await app.settle(10)
   t.alike(sentOf(app, 'rename-device').pop(), { type: 'rename-device', key: PHONE, name: '' })
 
-  // This device is named the same way; Cancel sends nothing
   const mine = await open(0)
   type(mine.querySelector('input'), 'Desk')
   ;[...mine.querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click()
   await app.settle(10)
   t.is(sentOf(app, 'rename-device').length, 2)
 
-  // The list follows the worker's
   app.frame({
     type: 'devices',
     devices: devicesList().map((d) =>
@@ -381,7 +365,6 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
   t.ok(/Works once, for \d+:\d\d more\./.test(dialog.querySelector('.dlink__foot').textContent))
   t.ok(dialog.querySelector('.dlink__foot').textContent.includes('Closing this ends it'))
   t.absent(dialog.querySelector('.pin'), 'no lock is asked first')
-  // Copy link and Share side by side, the same size; no Cancel link
   const row = dialog.querySelector('.actions')
   t.alike(
     [...row.querySelectorAll('button')].map((b) => b.textContent),
@@ -394,8 +377,6 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
   t.is(shared.length, 1, 'Share opens the system’s sheet')
   t.is(shared[0].text, 'capy://device/' + 'y'.repeat(112), 'with the link, nothing else')
 
-  // A device asks: the dialog asks, Decline first; the room list shows no card meanwhile. It is its
-  // type: a name a request gives is never shown, and it has no code before it's in
   app.frame({
     type: 'device-link-state',
     state: 'asked',
@@ -411,7 +392,6 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
   t.is(says.querySelector('.dlink__says-kind').textContent, 'iOS')
   t.absent(says.textContent.includes('Lias'), 'never the name it gave')
   t.absent(document.querySelector('.ask-cards .ask-card'), 'never twice')
-  // Closing the dialog keeps the link: the question moves to the room list
   dialog.querySelector('.set-modal__close').click()
   await app.settle(10)
   t.is(sentOf(app, 'device-link-cancel').length, 0, 'the link lives on')
@@ -423,7 +403,6 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
   accept.click()
   await app.settle(10)
   t.alike(sentOf(app, 'device-link-answer').pop(), { type: 'device-link-answer', accept: true })
-  // the card says each step after Accept too, and what to try when it lasts
   const cardText = () => document.querySelector('.ask-cards').textContent
   const ios = { expires: Date.now() + 400000, name: 'iPhone', platform: 'ios', code: '' }
   app.frame({ type: 'device-link-state', state: 'accepting', ...ios })
@@ -454,7 +433,6 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
   await app.settle(10)
   t.absent(document.querySelector('.ask-cards .ask-card'))
 
-  // each step in the dialog, as the worker's link takes it
   link.openDeviceLink({ fresh: true })
   await app.settle(10)
   const steps = document.querySelector('dialog.dlink')
@@ -496,7 +474,6 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
   t.ok(stageText().includes('Adding it to your account…'), 'adding it')
   t.is(sentOf(app, 'device-link-cancel').length, 0, 'nothing ended')
 
-  // Two devices on one link: refused, said so, and a new link offered
   app.frame({ type: 'device-link-state', state: 'two', expires: Date.now() + 1000 })
   await app.settle(10)
   const now = document.querySelector('dialog.dlink')
@@ -509,12 +486,10 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
     [...now.querySelectorAll('button')].find((b) => b.textContent === 'Cancel link'),
     'no Cancel link (1.0.15)'
   )
-  // Leaving the dialog ends a link nobody used yet, and the next one is new
   now.querySelector('.set-modal__close').click()
   await app.settle(10)
   t.is(sentOf(app, 'device-link-cancel').length, 1, 'closing it ends the unused link')
-  // Where the system has no share sheet (Windows, Linux): Copy alone
-  globalThis.bridge.platform = 'win32' // (each boot makes its own bridge)
+  globalThis.bridge.platform = 'win32'
   link.openDeviceLink()
   await app.settle(10)
   t.is(sentOf(app, 'device-link-start').length, 4, 'a new link, not the one that ended')
@@ -566,7 +541,6 @@ test(
         .querySelector('.ask-cards')
         .textContent.includes(PHONE_NAME + ' can choose a new PIN.')
     )
-    // Decline only puts it away, here
     const other = 'f'.repeat(64)
     app.frame({
       type: 'pin-resets',
@@ -612,7 +586,6 @@ test(
     t.ok(document.querySelector('.words').closest('.set-card').hidden, 'nothing shows the words')
     t.is(sentOf(app, 'get-words').length, 0, 'never asked for')
 
-    // A words device: the row that forgets them, with its confirm
     app.frame({
       type: 'identity',
       state: 'ready',
@@ -670,7 +643,7 @@ test(
     bridge.pinStatus = () => Promise.resolve({ set: true, waitMs: 0, left: 5 })
     await signIn(app)
     const events = await app.load('js/events.js')
-    asked = 0 // the lock's own ask when Capy opens isn't this page's
+    asked = 0
     events.emit('open-settings', { tab: 'recovery' })
     await app.settle(50)
     t.is(asked, 0, 'opening the page asks nothing by itself')

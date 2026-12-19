@@ -1,7 +1,3 @@
-// Translate a message (renderer/js/translate-model.js): which messages offer it, into which
-// language, what each answer of the AI worker (workers/qvac.js translate-message) shows, which
-// Bergamot models Settings lists, and the window's queue. It is an ES module with no imports, so it
-// is read and evaluated here, as test/follow-plan.js does
 const test = require('brittle')
 const fs = require('fs')
 const path = require('path')

@@ -1,21 +1,3 @@
-// Video messages, recorded first and sent whole: ana records one from the
-// composer with the fake camera. While she records nothing goes to her worker and nothing shows
-// in either chat; Stop shows the recording, which plays in the panel, with Discard, Record again
-// and Send, and only Send puts it in the room. Bruno gets it whole, never LIVE, and plays it from
-// the start: the picture isn't black and the bubble fits its video. Record again, Cancel while it
-// records and Discard send nothing. Then the camera panel's other side: ana switches it to Photo, goes to her second
-// camera with Switch camera (bruno, with one camera, has no such button), takes a photo,
-// checks it and sends it, and bruno sees a photo message at the camera's full size. Ana holds
-// the camera button down: Escape before it records closes it with nothing sent, and a hold let
-// go after a few seconds stops into the review with nothing sent (a held recording never
-// goes out by itself), then Send puts it in the room and bruno plays it, even when the pointer
-// was dragged far away meanwhile (a hold lasts until it's let go). Back on Photo she holds
-// the shutter: the panel goes to Video and records while it's held, and letting go shows it to
-// check, Send sending it. Both restart and it still plays, poster first; ana's panel opens on
-// Video, the mode the shutter's hold left.
-// A video message is held to 10 MB, what the team's blind peer carries. The first one's pieces
-// are measured: at that rate 10 MB last at least half a minute (the recorder stops there by
-// itself, saying the time left as it records).
 const pair = require('../lib/pair')
 const { ROOM, AFTER, THEIRS, MINE, BUTTON, PANEL, PHOTOS, THEIRS_CLIP } = require('./clips/consts')
 const { wholeClip, watchLive } = require('./clips/page')
@@ -41,7 +23,7 @@ module.exports = {
   ],
   timeout: 540000,
   speech: { a: 'ana' },
-  cameras: { a: 2 }, // Switch camera shows with two or more
+  cameras: { a: 2 },
   roles: {
     async a(h) {
       await pair.host(h, ROOM(h))
@@ -70,7 +52,6 @@ module.exports = {
         `it says nothing is sent until Send (${opened.status})`
       )
 
-      // Recording: on this computer only
       await h.clickSelector(PANEL + ' .recorder__record')
       await recordingNow(h, 'it records, and says nothing is sent yet')
       h.signal('recording')
@@ -80,7 +61,6 @@ module.exports = {
         'while it records nothing went to the worker and nothing is in my chat'
       )
 
-      // Stop: the recording to check, played as the room will play it
       await h.clickSelector(PANEL + ' .recorder__record')
       const review = await reviewing(h, 'Stop shows the recording to check, with its length')
       h.check(
@@ -114,7 +94,6 @@ module.exports = {
       await h.shot('review')
       h.check(started(h) === 0, 'still nothing sent while I check it')
 
-      // Send: into the room, whole
       await h.clickSelector(PANEL + ' .recorder__send')
       await closed(h, 'Send closes the panel')
       const first = await h.waitMessage('clip-started', () => true, 30000, 'clip-started')
@@ -163,7 +142,6 @@ module.exports = {
       await fits(h, THEIRS)
       h.check(!(await h.js(() => window.sawLive)), 'it never showed LIVE')
 
-      // One camera here: the panel has no Switch camera
       await h.clickSelector(BUTTON)
       await h.expect(
         (sel) => document.querySelector(sel).dataset.state === 'ready',
@@ -184,7 +162,6 @@ module.exports = {
       await closed(h, 'Cancel closes it')
       h.signal('b-done')
 
-      // Ana's photo: a photo message, the camera's whole frame
       const name = await h.untilFile('photo', 240000)
       const size = await h.expect(
         (sel, file) => {
@@ -211,7 +188,6 @@ module.exports = {
       )
       h.check(light.max > 30, `the photo isn't black (${fmt(light)})`)
 
-      // Ana's held video message: it arrives as a video message, whole, and plays
       const clipId = await h.untilFile('held', 240000)
       const sel = THEIRS_CLIP(clipId)
       await h.expect(wholeClip, "ana's held recording is a video message, whole", {
@@ -227,7 +203,6 @@ module.exports = {
       )
       h.signal('b-held-done')
 
-      // The shutter's hold: a third video message
       const shutterId = await h.untilFile('shutter', 240000)
       const third = THEIRS_CLIP(shutterId)
       await h.expect(wholeClip, "ana's shutter hold is a video message, whole", {
@@ -243,7 +218,6 @@ module.exports = {
 
     async 'a-again'(h) {
       await again(h, MINE)
-      // The panel opens the way it was last used: Video, which the shutter's hold left
       await h.clickSelector(BUTTON)
       await h.expect(
         (sel) => {

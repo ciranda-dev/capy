@@ -1,23 +1,10 @@
-// Links open in the browser. shell.openExternal is faked (h.fakeBrowser), so no browser opens and
-// the main process says exactly what it was asked to open. ana sends a message with two links and
-// three texts that look like links but aren't http or https (javascript:, file:, data:): only the
-// two are links, each with its full address as its tooltip and left to right, and the message's
-// text is unchanged. A real click on the first asks first ("Open this link?" with its address;
-// Cancel opens nothing), and with Don't ask again ticked Open opens exactly it, the next ones at
-// once until Settings turns asking back on; a drag inside the second selects its text and opens
-// nothing; Enter on the second opens it. The window can't make main open anything else:
-// javascript:, file:, data: and a link with a password come back false and nothing opens. The
-// message's thread shows the same link, which opens the same. A link's preview card opens its link
-// from its picture, site and title, and its Copy link button opens nothing. In a secure room a link
-// stays text: nothing in it is a link, a click on it opens nothing, and main refuses to open
-// anything while the room is on screen.
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Links out ${h.tag}`
 const SECURE = (h) => `Links vault ${h.tag}`
 const ONE = 'https://example.com/one'
 const TWO = 'https://example.org/two'
-const CARD = 'https://en.wikipedia.org/wiki/Capybara' // a real page, as link-preview.js's
+const CARD = 'https://en.wikipedia.org/wiki/Capybara'
 const TEXT = (h) =>
   `Read ${ONE}, then (${TWO}). Not these: javascript:alert(1) file:///etc/passwd data:text/html,hi ${h.tag}`
 const CARD_TEXT = (h) => `The card ${CARD} ${h.tag}`
@@ -34,13 +21,11 @@ module.exports = {
     async ana(h) {
       await h.signUp(`Ana ${h.tag}`)
       await h.createRoom(ROOM(h))
-      // Link previews are off until a person turns them on: the card below needs them
       await require('../lib/settings')(h).linkPreviews(true)
       await h.focus()
       const opened = h.fakeBrowser()
       await h.js(`window.bubbleOf = ${bubbleOf}; true`)
 
-      // Only http and https become links, every one of them
       await h.sendMessage(TEXT(h))
       const shown = await h.expect(
         (text) => {
@@ -82,8 +67,6 @@ module.exports = {
         'each shows its full address as its tooltip, left to right'
       )
 
-      // A click asks first: "Open this link?" shows the host over the whole address, Cancel has the
-      // focus, and nothing opens until Open
       const ask = async () => {
         await pair.mouse(h, linkSelector(textId, 0), { what: 'the first link' })
         return await h.expect(() => {
@@ -108,19 +91,17 @@ module.exports = {
       await h.until(() => !document.querySelector('.link-ask'), 'the dialog to close')
       await h.sleep(300)
       h.check(opened().length === 0, 'Cancel opened nothing')
-      // Asked again: Don't ask again, then Open opens exactly that link
       await ask()
       await h.js(() => document.getElementById('link-ask-again').click())
       await h.click('Open', { within: '.link-ask' })
       await h.poll(() => opened().length === 1, 'the browser asked for the first link', 10000)
       h.check(opened()[0] === ONE, `main opened exactly ${ONE} (${opened()[0]})`)
 
-      // A drag inside the second link selects its text, and opens nothing
       const box = await h.js(
         (sel) => {
           const a = document.querySelector(sel)
           a.scrollIntoView({ block: 'center' })
-          const r = a.getClientRects()[0] // its first line, if it wraps
+          const r = a.getClientRects()[0]
           window.__selected = ''
           document.addEventListener('selectionchange', () => {
             const now = String(window.getSelection())
@@ -130,7 +111,7 @@ module.exports = {
         },
         linkSelector(textId, 1)
       )
-      await h.focus() // a real pointer needs the front window (macOS)
+      await h.focus()
       await h.sleep(300)
       const contents = h.win.webContents
       const y = Math.round(box.y)
@@ -162,7 +143,6 @@ module.exports = {
       )
       await h.js(() => window.getSelection().removeAllRanges())
 
-      // Enter on the focused link opens it
       await h.js((sel) => document.querySelector(sel).focus(), linkSelector(textId, 1))
       contents.sendInputEvent({ type: 'keyDown', keyCode: 'Return' })
       contents.sendInputEvent({ type: 'char', keyCode: 'Return' })
@@ -170,7 +150,6 @@ module.exports = {
       await h.poll(() => opened().length === 2, 'the browser asked for the second link', 10000)
       h.check(opened()[1] === TWO, `Enter opened exactly ${TWO} (${opened()[1]})`)
 
-      // Main opens nothing else, whatever the window asks
       const refused = await h.js(async () => {
         const out = []
         for (const link of [
@@ -192,7 +171,6 @@ module.exports = {
       await h.sleep(300)
       h.check(opened().length === 2, 'and nothing opened')
 
-      // The thread shows the same link, which opens the same
       await h.js((text) => {
         const bubble = window.bubbleOf(text)
         bubble.focus()
@@ -211,7 +189,6 @@ module.exports = {
           .dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
       )
 
-      // A preview card opens its link; its Copy link button doesn't
       await h.type(INPUT, CARD_TEXT(h))
       await h.until(
         (sel) => document.querySelector(sel).dataset.state === 'ready',
@@ -258,7 +235,6 @@ module.exports = {
         h.check(opened().length === before + 1, 'Copy link opened nothing')
       }
 
-      // Don't ask again is undone in Settings → Privacy & security: the next link asks again
       const settings = require('../lib/settings')(h)
       await settings.open('Privacy & security')
       await settings.turn('Ask before opening links', true)
@@ -267,7 +243,6 @@ module.exports = {
       await h.until(() => !!document.querySelector('.link-ask'), 'Open this link? again')
       await h.click('Cancel', { within: '.link-ask' })
 
-      // A secure room lets nothing out: its links stay text, and main opens nothing
       await h.newRoomMenu('Create a secure room')
       await h.until(() => !!document.getElementById('create-capacity'), 'the secure room dialog')
       await h.type('#create-name', SECURE(h))
@@ -307,7 +282,6 @@ module.exports = {
   }
 }
 
-// The bubble whose text is exactly `text`, in the room's list
 function bubbleOf(text) {
   return [...document.querySelectorAll('#pane-chat ol.messages .bubble[data-id]')].find(
     (b) => b.querySelector('.bubble__text')?.textContent === text
@@ -320,12 +294,10 @@ function idOf(h, text) {
   })
 }
 
-// The n-th link of the room's bubble with this id, as a selector pair.mouse takes
 function linkSelector(id, n) {
   return `#pane-chat ol.messages .bubble[data-id="${id}"] .msg-link:nth-of-type(${n + 1})`
 }
 
-// A part of the card of the room's bubble with this id
 function cardSelector(id, part) {
   return `#pane-chat ol.messages .bubble[data-id="${id}"] ${part}`
 }

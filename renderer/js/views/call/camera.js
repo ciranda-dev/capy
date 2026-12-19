@@ -1,5 +1,3 @@
-// Your camera and your shared screen going out, everyone else's coming in, and the notes about
-// them over the stage
 import * as bus from '../../bus.js'
 import * as privacy from '../../privacy.js'
 import { getMe, tagOf } from '../../me.js'
@@ -25,32 +23,28 @@ import { presentOnStage } from './guests.js'
 import { calls, who } from './people.js'
 import { noteShape } from './stage.js'
 
-export let camera = null // your camera's stream while it's on
-let cameraStarting = false // the camera button's open on its way
-// bumped by every start and stop, so an open that comes back too late lets its own stream go
+export let camera = null
+let cameraStarting = false
 let cameraTurn = 0
-let cameraTold = false // the others were told your camera is on, and not yet that it's off
-export let video = null // your camera going out: { requestKeyframe, stop }
-// the background effect stopped your camera: the note above the bar says so until dismissed
+let cameraTold = false
+export let video = null
 let backdropStopped = false
 let videoSeq = 0
-export let selfView = null // the <video> on your tile
-export let videoPlayer = null // everyone else's camera while you're in the call
-export let screenStream = null // the screen or window you share
+export let selfView = null
+export let videoPlayer = null
+export let screenStream = null
 let screenStarting = false
-export let screenOut = null // your share going out: { requestKeyframe, stop }
+export let screenOut = null
 let screenSeq = 0
-export let screenView = null // the <video> on your "You're presenting" tile
-export let screenPlayer = null // everyone else's shared screen while you're in the call
+export let screenView = null
+export let screenPlayer = null
 
-// counts and milliseconds for the call log, never a picture
 export function backdropStats() {
   const stats = camera ? backdrop.statsOf(camera) : null
   if (!stats) return null
   return { p50: stats.p50, p95: stats.p95, level: stats.level, dropped: stats.dropped }
 }
 
-// A poor connection: your camera is what eats the link, so the note offers to turn it off
 export function poorNote() {
   const poor = (calls.get(roomId) || []).find(
     (person) => !person.me && person.quality?.level === 'poor'
@@ -73,7 +67,6 @@ export function poorNote() {
 }
 
 export function mountCamera() {
-  // A new Background pick: the effect takes it live, or the camera opens again through it
   backdrop.onChange(() => {
     const stream = camera
     if (!stream || !roomId) return render()
@@ -87,7 +80,6 @@ export function mountCamera() {
   })
   backdrop.onStatus((stream, status) => {
     if (stream !== camera) return
-    // Fail closed: nothing of the camera ever goes out without the effect
     if (status.status === 'failed' || status.status === 'slow') {
       stopCamera()
       backdropStopped = true
@@ -105,7 +97,6 @@ export function mountVideo() {
     const target = message.track === 'screen' ? screenPlayer : videoPlayer
     attempt(() => target?.push(message.from, message.seq, message.key, fromBase64(message.data)))
   })
-  // Someone lost a frame of yours: the next one of that track is a keyframe
   bus.on('keyframe', ({ roomId: id, track }) => {
     if (id !== roomId) return
     if (track === 'screen') screenOut?.requestKeyframe()
@@ -131,7 +122,6 @@ export function closePlayers() {
   screenPlayer = null
 }
 
-// Off also while a switch opens the next camera, which then lets its stream go
 async function toggleCamera(button) {
   if (cameraStarting) return
   if (camera || cameraTold) {
@@ -139,7 +129,6 @@ async function toggleCamera(button) {
     render()
     return
   }
-  // after the background effect stopped it, the camera comes back without the effect
   if (backdropStopped) {
     backdropStopped = false
     backdrop.save({ mode: 'off' })
@@ -148,7 +137,7 @@ async function toggleCamera(button) {
   const turn = ++cameraTurn
   try {
     const stream = await openCamera()
-    // left while macOS was asking, or another camera started meanwhile: never a second encoder
+    // left while macOS was asking, or a newer camera started: never a second encoder
     if (roomId && turn === cameraTurn) startCamera(stream)
     else for (const track of stream.getTracks()) track.stop()
   } catch (err) {
@@ -164,17 +153,14 @@ async function toggleCamera(button) {
   root.querySelector('.call__camera')?.focus()
 }
 
-// The others are told the camera is on, unless they were already (one camera replacing another)
 export function startCamera(stream) {
   cameraTurn++
   const [track] = stream.getVideoTracks()
-  // gone before it got here, its 'ended' already fired: it would stay on with nothing going out
   if (track?.readyState === 'ended') {
     dropCamera(stream)
     toast(t('The camera went away. Plug it back in, or pick another one.'))
     return
   }
-  // an effect that already failed in the lobby: fail closed
   const effect = backdrop.statusOf(stream)?.status
   if (effect === 'failed' || effect === 'slow') {
     dropCamera(stream)
@@ -191,7 +177,6 @@ export function startCamera(stream) {
   try {
     video = startVideo(stream, sendVideoFrame, CAMERA, { onBroken: showCameraBroken })
   } catch (err) {
-    // No encoder for it: the camera is let go, not left lit with nothing going out
     report(err)
     dropCamera(stream)
     toast(t("Couldn't open the camera."))
@@ -200,7 +185,6 @@ export function startCamera(stream) {
   if (!cameraTold) bus.send('camera', { roomId, on: true })
   cameraTold = true
   backdropStopped = false
-  // unplugged or taken by the system; with an effect, its source track says so
   const source = backdrop.effectOf(stream)?.source || track
   source?.addEventListener('ended', () => {
     if (camera !== stream) return
@@ -241,7 +225,6 @@ export function backdropNote() {
   return note
 }
 
-// Switching cameras, the others were told it stayed on: they hear it went off, or keep its picture
 function dropCamera(stream) {
   for (const track of stream.getTracks()) track.stop()
   camera = null
@@ -251,7 +234,6 @@ function dropCamera(stream) {
   cameraTold = false
 }
 
-// The encoder gave up: the camera goes off, so it can be turned on again
 function showCameraBroken() {
   if (!camera) return
   stopCamera()
@@ -259,20 +241,17 @@ function showCameraBroken() {
   toast(t('Your camera stopped sending. Turn it on again.'))
 }
 
-// tell: say so to the worker, also mid-switch, with no camera yet but the others told it's on
 export function stopCamera({ tell = true } = {}) {
-  cameraTurn++ // a camera still opening lets its stream go
+  cameraTurn++
   if (video) video.stop()
   video = null
-  if (camera) for (const track of camera.getTracks()) track.stop() // the green dot goes off
+  if (camera) for (const track of camera.getTracks()) track.stop()
   camera = null
   selfView = null
   if (cameraTold && tell && roomId) bus.send('camera', { roomId, on: false })
   cameraTold = false
 }
 
-// The new camera takes over without turning it off for others; whatever starts or stops the
-// camera while it opens wins, and the switch lets its stream go
 export async function switchCamera() {
   if (!camera) return
   if (video) video.stop()
@@ -286,7 +265,7 @@ export async function switchCamera() {
     else for (const track of stream.getTracks()) track.stop()
   } catch (err) {
     if (turn !== cameraTurn) return
-    stopCamera() // the others were told it stayed on: they hear it's off
+    stopCamera()
     toast(CAMERA_ERRORS[err.name] || t("Couldn't open that camera."))
   }
   render()
@@ -310,7 +289,7 @@ export async function toggleScreen(button) {
     const stream = await shareScreen(openScreen)
     if (!stream) return
     if (roomId) startScreen(stream)
-    else for (const track of stream.getTracks()) track.stop() // left while picking
+    else for (const track of stream.getTracks()) track.stop()
   } catch (err) {
     showTip(button, t("Couldn't share the screen: {reason}", { reason: err.message || err.name }))
   } finally {
@@ -327,7 +306,6 @@ function startScreen(stream) {
   screenView.playsInline = true
   screenView.autoplay = true
   screenView.srcObject = stream
-  // your own share's shape (resize fires when a shared window changes)
   const view = screenView
   const sized = safely(() => {
     const me = getMe()
@@ -347,11 +325,9 @@ function startScreen(stream) {
     return
   }
   bus.send('screen', { roomId, on: true })
-  // sharing your screen can hide what is said, if the privacy screen says so
   privacy.setSharing(true)
   const me = getMe()
   if (me) presentOnStage(me.key)
-  // Stopped from outside (the window closed, macOS took it back)
   stream.getVideoTracks()[0]?.addEventListener('ended', () => {
     if (screenStream !== stream) return
     stopScreen()
@@ -359,7 +335,6 @@ function startScreen(stream) {
   })
 }
 
-// The encoder gave up: the share stops, so it can be started again
 function showScreenBroken() {
   if (!screenStream) return
   stopScreen()
@@ -392,7 +367,7 @@ function sendScreenFrame(bytes, key) {
 }
 
 export function cameraButton() {
-  const on = !!camera || cameraTold // still on while a switch opens the next camera
+  const on = !!camera || cameraTold
   const button = el('button', BAR_BUTTON + ' call__camera' + (on ? '' : ' is-muted'))
   button.type = 'button'
   button.setAttribute('aria-pressed', String(!on))

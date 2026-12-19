@@ -1,6 +1,3 @@
-// Delivered: ana writes while bruno's app is down, so the message says Sent; bruno comes back, his
-// device says it has the message, and it says Delivered; bruno reads it, and it says Seen. Nothing
-// says when: the record names a message and carries no time.
 const ROOM = (h) => `Delivered ${h.tag}`
 const HELD = 'Written while Bruno was away'
 
@@ -24,7 +21,6 @@ module.exports = {
       h.signal('b-in')
     },
 
-    // Bruno's app is down now: what ana writes waits for him
     async 'a-offline'(h) {
       h.check((await h.booted()) === 'main', 'ana is back on her own')
       await h.roomOpen(ROOM(h), 60000)
@@ -44,7 +40,6 @@ module.exports = {
       )
     },
 
-    // Bruno is back: his device has the message, and then he reads it
     async 'a-again'(h) {
       h.check((await h.booted()) === 'main', 'ana opens signed in')
       await h.roomOpen(ROOM(h), 60000)
@@ -72,8 +67,7 @@ module.exports = {
       await h.roomOpen(ROOM(h), 60000)
       await h.expectMessage(HELD, 180000)
       await h.focus()
-      // The read receipt is written a moment after the window has the focus, so the app
-      // waits a little before it goes (or the receipt never leaves it)
+      // the read receipt goes a moment after the window gets focus, so wait or it never leaves
       await h.sleep(2500)
       h.signal('b-read')
     }

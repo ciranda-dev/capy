@@ -5,10 +5,6 @@ const z32 = require('z32')
 const BlindPairing = require('blind-pairing')
 const link = require('../electron/link')
 
-// capy:// invite links: renderer/js/invite.js reads the invite in a pasted text, a scanned code or
-// a link by the join dialog's rules (an ES module with no imports, read and evaluated here as
-// test/code-renderer.js does), and electron/link.js keeps the link the system opened Capy with for
-// the window
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'invite.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 // eslint-disable-next-line no-new-func
@@ -113,7 +109,6 @@ test('main keeps the newest capy:// link for the window, once', (t) => {
   t.is(link.linkOf(42), null)
   t.is(link.linkOf('capy://' + 'x'.repeat(link.MAX_LINK)), null, 'not past MAX_LINK')
   t.is(link.linkOf('other://join/x', 'other'), 'other://join/x', 'the protocol main registered')
-  // a second launch's argv: the electron binary, the app, its flags, then the link
   t.is(
     link.linkIn(['/x/Electron', 'main.js', '--storage', '/tmp/a', 'capy://join/' + OPEN]),
     'capy://join/' + OPEN
@@ -175,8 +170,6 @@ test('a kind takes only a link of that kind, and leaves any other waiting', (t) 
   t.is(inbox.take('join'), null, 'nothing waits')
 })
 
-// capy://device/<invite> adds a device to an account (the words device makes it, onboarding reads
-// it); it never fills the Join dialog
 test('a device link reads as one, and holds no room invite', (t) => {
   const DEVICE = z32.encode(
     BlindPairing.createInvite(key(), { expires: Date.now() + 600000 }).invite
@@ -193,7 +186,6 @@ test('a device link reads as one, and holds no room invite', (t) => {
   t.ok(invite.isDeviceLink('capy://device/abc'), 'its start, whatever follows')
   t.absent(invite.isDeviceLink('capy://join/' + OPEN))
   t.absent(invite.isDeviceLink(null))
-  // ...and the Join dialog's reader finds no room in it
   t.is(invite.parseInvite(link), null)
   t.is(invite.checkInvite(link).state, 'alphabet', 'a link that holds no invite')
   t.is(invite.parseInvite('capy://join/' + OPEN), OPEN, 'a room link still joins')

@@ -1,21 +1,3 @@
-// For each release: capy-<version>-lgpl-sources.tar.gz, the
-// source of every library under the GNU LGPL that this version of Capy ships, as the LGPL 2.1 (6)
-// and 3.0 (4) ask of an app that ships them and FFmpeg's checklist spells out (ffmpeg.org/legal.html):
-// each library's source at the exact version its prebuild was built from, the build files that
-// built it (the addon's CMakeLists.txt, its port with the configure arguments, the patches it
-// applies, and the addon's own binding source, which links it), and how to build the addon again
-// against a modified copy. That is FFmpeg n9.0.1 (bare-ffmpeg), libheif and libde265
-// (bare-heif), GPAC (bare-gpac) and libexif (bare-exif), whose versions come from
-// scripts/notices/native.json and whose build files from this checkout's node_modules, and the
-// FFmpeg Chromium builds for Electron (libffmpeg), at the revision the Chromium of this
-// Electron names in its DEPS, with Electron's own patches to it, and libfuse, which the Linux
-// AppImage's runtime links statically, with that runtime's source and its patch to libfuse.
-//
-// It is the release's one online step besides the upload: git and curl fetch the sources from
-// the addresses native.json and fixed.json hold, on the maintainer's computer. Nothing of it is
-// in the app (forge.config.js leaves scripts/ out).
-//
-//   node scripts/lgpl-sources.js [--out <dir>]      default out/, next to the installers
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -57,8 +39,6 @@ try {
   fs.rmSync(work, { recursive: true, force: true })
 }
 
-// One library: its source at the version native.json names, and the build files of every addon
-// that carries it, as this checkout installed them
 function library(id, lib) {
   const folder = `${lib.name}-${String(lib.version).split(' ')[0]}`
   const dir = path.join(top, folder)
@@ -91,7 +71,6 @@ function library(id, lib) {
   return { folder, lib, builds }
 }
 
-// Chromium's FFmpeg, as Electron ships it: the revision Chromium's DEPS pins, and Electron's patches
 function chromium() {
   const entry = fixed.lgpl.find((one) => one.id === 'chromium-ffmpeg')
   const electron = readJSON(path.join(ROOT, 'node_modules', 'electron', 'package.json')).version
@@ -146,10 +125,6 @@ function chromium() {
   }
 }
 
-// libfuse, which the Linux AppImage's runtime links statically (16z, scripts/appimage-runtime.js):
-// libfuse's release tarball as the runtime's build downloads it (checked against the same SHA-256),
-// and the runtime's own source at the release Capy ships, which holds the patch it applies to
-// libfuse and the scripts that build it, so the runtime can be built again with a modified libfuse
 function libfuse() {
   const entry = fixed.lgpl.find((one) => one.id === 'libfuse')
   const { archive, sha256, runtime, runtimeRef } = entry.sources
@@ -195,7 +170,6 @@ function libfuse() {
   }
 }
 
-// A git ref's tree, without its history
 function checkout(git, ref, dest) {
   const repo = path.join(work, 'repo-' + crypto.randomBytes(4).toString('hex'))
   run('git', ['init', '-q', repo])
@@ -208,8 +182,6 @@ function checkout(git, ref, dest) {
   fs.rmSync(tar)
 }
 
-// An addon as npm installed it, without its prebuilds and its own node_modules: its CMakeLists.txt,
-// cmake/ports (each port's configure arguments and patches), its binding source and package.json
 function copyAddon(from, to) {
   fs.cpSync(from, to, {
     recursive: true,

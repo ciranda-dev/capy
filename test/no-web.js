@@ -2,21 +2,11 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// Capy makes no web requests but one: the link previews, made by the sender's worker
-// (workers/web.js, bare-fetch through lib/linkpreview.js's guards) for a link typed in the
-// composer. No GIF search, no other fetching of any kind, and the windows never: everything else
-// goes peer to peer. The only other HTTP in it is each account's blob server
-// (hypercore-blob-server, the docs' way to show media), which listens on 127.0.0.1 and serves this
-// device's copy of the rooms' files to its own window. This reads the app's own code (workers/,
-// renderer/, electron/), the worker's (the capy-worker package's workers/, read where the app
-// installed it, as capy-worker/workers/…) and both package.json files for any other way out.
-
 const ROOT = path.join(__dirname, '..')
 const WORKER = path.dirname(require.resolve('capy-worker/package.json'))
-const DIRS = ['workers', 'renderer', 'electron', 'scripts'] // scripts: the feedback inbox too
+const DIRS = ['workers', 'renderer', 'electron', 'scripts']
 const CODE = /\.(js|cjs|mjs|html|css)$/
 
-// HTTP and WebSocket clients, for Bare, Node and the web
 const CLIENTS = [
   'bare-fetch',
   'bare-http1',
@@ -37,18 +27,11 @@ const CLIENTS = [
   'ws'
 ]
 
-// The one file that may require an HTTP client, and the clients it requires: the link previews'
-// network, which only the worker has
 const WEB = 'capy-worker/workers/web.js'
 const WEB_CLIENTS = ['bare-fetch', 'bare-http1', 'bare-https']
 
-// Every fetch() in the app, and what it reads: a link the worker made with its blob server
-// (the `files`, `clip` and voice messages' links), never an address from anywhere else
 const FETCHES = [
-  // a photo to copy: its own blob-server link, to draw it as a PNG
   'renderer/js/copy.js: fetch(src)',
-  // the background effect's own files, read from the app itself (file://, next to the module): the
-  // bundled pictures, and the model in @ciranda/backdrop (renderer/vendor/backdrop)
   'renderer/js/media/backdrop.js: fetch(pictureUrl(id))',
   'renderer/js/views/chat/clips.js: fetch(player.links[0])',
   'renderer/js/views/chat/clips.js: fetch(link)',
@@ -57,8 +40,7 @@ const FETCHES = [
   'renderer/vendor/backdrop/index.js: fetch(model)'
 ]
 
-// Addresses that are names, not places to go: the SVG namespace This device's own blob server (the
-// window's CSP names it): never the web
+// the SVG namespace is a name, not a place to go; loopback is this device's own blob server
 const LOOPBACK = /^http:\/\/127\.0\.0\.1(:[0-9*]+)?(\/|;|$)/
 const NAMES = ['http://www.w3.org/2000/svg']
 
@@ -80,7 +62,6 @@ function sources() {
   return files.sort((a, b) => (a.rel < b.rel ? -1 : 1))
 }
 
-// Whether the place `at` in `line` is in a comment: the line is one, or `//` comes before it
 function inComment(line, at) {
   const trimmed = line.trim()
   if (/^(\/\/|\/\*|\*|<!--)/.test(trimmed)) return true
@@ -169,7 +150,6 @@ test('every fetch() reads the blob server, and only the window fetches', (t) => 
     found.every((call) => call.startsWith('renderer/')),
     'nothing in workers/ or electron/ calls fetch() on one line'
   )
-  // The worker's one fetch: the link previews', the fetch lib/linkpreview.js is given
   const worker = hits(
     files.filter(
       ({ rel }) => /^(capy-worker\/)?workers\//.test(rel) || rel.startsWith('electron/')
@@ -192,7 +172,6 @@ test('no web address in the code', (t) => {
 })
 
 test('package.json depends on no HTTP client but the link previews’', (t) => {
-  // the app's, which has none, and its worker package's
   const deps = [ROOT, WORKER].flatMap((dir) =>
     Object.keys(
       JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).dependencies || {}

@@ -1,7 +1,3 @@
-// Help & feedback: write to the Capy team (feedback, or a bug report with an optional
-// screenshot), the error log of this device and whether its reports go on their own, and
-// "Your reports" with each one's state. Reports go peer to peer to the team's inbox, sealed;
-// the dialog that writes them is views/feedback/report.js.
 import * as bus from '../../bus.js'
 import * as errors from '../../errors.js'
 import { t } from '../../i18n.js'
@@ -82,7 +78,6 @@ export function render(root) {
   })
   const errorSub = el('div', 'set-item__sub')
   errorRow.querySelector('.set-item__info').append(errorSub)
-  // the log on disk (electron/log.js), as "Capy couldn't start" offers it
   const logRows = []
   if (bridge.showLog) {
     const show = button(t('Show the log'))

@@ -1,4 +1,3 @@
-// A call's notes in the main pane, opened by 'open-notes' { roomId, callId, tab?, at?, key?, mark? }
 import * as bus from '../bus.js'
 import * as events from '../events.js'
 import * as router from '../router.js'
@@ -52,11 +51,11 @@ const TABS = liveWords(() => [
   ['polls', t('Polls')]
 ])
 
-const writing = new Map() // call id -> { phase: 'reading' | 'download' | 'writing', percentage }
+const writing = new Map()
 
 let root = null
 
-let open = null // { roomId, callId, notes, tab, at, found }
+let open = null
 
 const chapters = createChapters({
   nameOf: (roomId, key) => nameOf(roomId, key),
@@ -69,7 +68,6 @@ const chapters = createChapters({
 export function mount(element) {
   root = element
   root.classList.add('notes')
-  // a new language redraws the notes where they were read
   onLanguage(() => {
     if (!open) return
     const scrolled = [...root.querySelectorAll('*')]
@@ -98,7 +96,6 @@ export function mount(element) {
     open.moments.value = message.moments
     render()
   })
-  // Newer segments or minutes for the call on screen: read it again
   bus.on('calls', ({ roomId, calls }) => {
     if (!open || open.roomId !== roomId) return
     const call = listOf(calls).find((item) => item?.id === open.callId)
@@ -108,7 +105,6 @@ export function mount(element) {
       bus.send('get-notes', { roomId, callId: open.callId })
     }
   })
-  // someone approved the minutes on screen: read who again
   bus.on('approvals', ({ roomId, approvals }) => {
     if (!open || open.roomId !== roomId || !open.notes?.minutes) return
     const now = approvals?.[open.callId]
@@ -121,14 +117,13 @@ export function mount(element) {
     if (!same) bus.send('get-notes', { roomId, callId: open.callId })
   })
   bus.on('tasks', (message) => {
-    if (message.open) return // someone's question for open ones only
+    if (message.open) return
     tasks.set(message.roomId, listOf(message.tasks))
     if (open && open.roomId === message.roomId && open.tab === 'minutes') render()
   })
   events.on('open-notes', ({ roomId, callId, tab, at, key, mark, section }) =>
     show(roomId, callId, tab, at, key, mark, section)
   )
-  // What this computer prepares by itself after a call: the notes on screen follow it
   afterCall.mount({
     nameOf: (roomId, key) => nameOf(roomId, key),
     tasksOf: (roomId) => tasks.get(roomId) || [],
@@ -159,16 +154,15 @@ export function mount(element) {
   })
 }
 
-let board = null // { roomId, callId, board, loaded } while the Canvas tab has been opened
+let board = null
 
-let shared = null // { roomId, callId, view } while the Notes tab has been opened
+let shared = null
 
 function closeShared() {
   shared?.view.destroy()
   shared = null
 }
 
-// Asked for as the notes open, so the tab shows only when someone wrote in it
 function ensureShared(roomId, callId) {
   if (shared?.callId === callId) return
   closeShared()
@@ -209,7 +203,6 @@ function pollsView(roomId, notes) {
     return view
   }
   for (const poll of polls) {
-    // One poll that can't be drawn is left out; the others still show
     const card = attempt(() => pollResultCard(poll, (key) => who(roomId, key)), null)
     if (card) view.append(card)
   }
@@ -222,7 +215,6 @@ function closeBoard() {
   board = null
 }
 
-// Asked for as the notes open, so the tab shows only when someone drew
 function ensureBoard(roomId, callId) {
   if (board?.callId !== callId) {
     closeBoard()
@@ -253,10 +245,8 @@ function canvasView(roomId, callId) {
   return view
 }
 
-// section 'found': the minutes open on what the AI found in the call
 function show(roomId, callId, tab = 'minutes', at, key = null, mark = null, section = null) {
   const found = Number.isFinite(at) ? at : null
-  // source: 'mine' or 'room', which minutes the tab shows when the two differ
   open = {
     roomId,
     callId,
@@ -275,7 +265,6 @@ function show(roomId, callId, tab = 'minutes', at, key = null, mark = null, sect
   bus.send('get-notes', { roomId, callId })
   readMine(roomId, callId)
   if (!tasks.has(roomId)) bus.send('get-tasks', { roomId })
-  // The minutes need a model on this computer: ask the worker what is here
   if (tab === 'minutes') {
     ai.ready('llm').then(() => {
       if (open?.roomId === roomId && open.callId === callId) render()
@@ -295,10 +284,8 @@ function readMine(roomId, callId) {
     .catch(() => {})
 }
 
-// Written here when you ask; after a call they are written by themselves (js/after-call.js)
 async function writeMinutes(roomId, callId) {
   if (writing.has(callId)) return
-  // with no model here, no download starts by itself
   if (!(await ai.ready('llm'))) {
     toast(t('Download a model in Settings → Notes & AI'))
     return
@@ -329,15 +316,14 @@ async function writeMinutes(roomId, callId) {
     const { minutes, model } = await ai.writeMinutes(transcript, people, {
       onProgress: (percentage) => setWriting(callId, { phase: 'writing', percentage }),
       agenda: agendaOf(notes),
-      ...(me && { space: me.key + '/' + roomId, callId }) // kept as yours, on this device
+      ...(me && { space: me.key + '/' + roomId, callId })
     })
-    // the room gets yours only when it has none yet: writing again never replaces anyone's
     if (!(await readNotes(roomId, callId)).minutes) {
       bus.send('set-minutes', { roomId, callId, minutes, model })
-      events.emit('minutes-written', { roomId, callId }) // the room's index, for Ask, catches up
+      events.emit('minutes-written', { roomId, callId })
     }
     if (open?.roomId === roomId && open.callId === callId) readMine(roomId, callId)
-    ai.unload('llm').catch(() => {}) // a few GB of memory, back to the system
+    ai.unload('llm').catch(() => {})
   } catch (err) {
     toast(t("Couldn't write the minutes: {error}", { error: t(err.message) }))
   } finally {
@@ -347,7 +333,6 @@ async function writeMinutes(roomId, callId) {
   }
 }
 
-// A room that never answers ends the wait (30 s) instead of locking the Write button for ever
 function readNotes(roomId, callId) {
   return request('get-notes', { roomId, callId }, 'notes', (message) => message.callId === callId)
 }
@@ -362,14 +347,12 @@ function changed(callId) {
   if (open?.callId === callId) render()
 }
 
-// What the room's call card shows while minutes are being written here
 export function writingState(callId) {
   return writing.get(callId) || null
 }
 
 function render() {
   if (!open) return
-  // Whatever fails while drawing, the pane keeps a way back, and the next change draws again
   try {
     draw()
   } catch (err) {
@@ -426,7 +409,6 @@ function draw() {
     }
     actions.append(faces)
   }
-  // Export: nothing goes anywhere on its own; each save is written by main where the person picks
   if (notes) {
     const latest = () =>
       open && open.roomId === roomId && open.callId === callId && open.notes ? open.notes : notes
@@ -445,7 +427,6 @@ function draw() {
     if (hasDocument(open, notes, roomId, callId, sharedText)) {
       const docOf = () => documentOf(latest(), roomId, callId, { open, shared, chapters })
       offers.push(
-        // the notes as they are when the person picks: approvals can change while the tab is open
         { label: t('Save as Markdown…'), save: () => saveMarkdown(docOf) },
         { label: t('Save as PDF…'), save: (steps) => savePdf(docOf, steps) }
       )
@@ -456,11 +437,9 @@ function draw() {
 
   const tabs = el('div', 'notes__tabs')
   tabs.setAttribute('role', 'tablist')
-  // A tab empty for this call isn't there; they come once the room says what it holds
   if (notes) {
     ensureShared(roomId, callId)
     ensureBoard(roomId, callId)
-    // the chapters, for Save as Markdown… and Save as PDF…
     if (notes.segments.some((segment) => segment.text)) chapters.ensure(roomId, callId, notes)
   }
   const has = {
@@ -490,7 +469,6 @@ function draw() {
 
   const body = el('div', 'notes__body')
   body.setAttribute('role', 'tabpanel')
-  // A tab that can't be drawn shows a line; the header and the other tabs stay
   try {
     if (!notes) body.append(el('p', 'notes__empty', t('Reading the notes…')))
     else if (open.tab === 'minutes') {
@@ -519,12 +497,10 @@ function draw() {
     body.replaceChildren(el('p', 'notes__empty', t("This part couldn't be shown.")))
   }
 
-  // Redrawn on every change of the call: the scroll and the focused control stay
   const kept = keptView(callId)
   root.replaceChildren(header, tabs, body)
   restoreView(kept, body)
   open.drawn = { callId, tab: open.tab }
-  // Opened on what the AI found: the minutes scroll to it, once
   if (notes && open.section === 'found' && open.tab === 'minutes') {
     const box = root.querySelector('.found-notes')
     if (box) {
@@ -532,14 +508,12 @@ function draw() {
       open.section = null
     }
   }
-  // Opened at a moment: the transcript scrolls to it, once
   if (notes && open.tab === 'transcript' && open.at !== null) {
     root.querySelector('.is-found')?.scrollIntoView({ block: 'center' })
     open.at = null
   }
 }
 
-// The focused control is found again by its classes and its place among the same ones
 function keptView(callId) {
   const body = root.querySelector('.notes__body')
   if (!body || open.drawn?.callId !== callId || open.drawn?.tab !== open.tab) return null

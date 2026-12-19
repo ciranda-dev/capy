@@ -1,11 +1,3 @@
-// Find a time. The schedule dialog's Propose times sends a
-// signed proposal: a meeting's fields and 2 to 8 times in the meeting's own time zone. It is not a
-// meeting: it never shows in the calendar, reminds or rings. It is a card in the room, where
-// everyone marks each time Yes, If needed or No (answers are named and seen by the room), and a
-// row under "Waiting for a time" at the top of Upcoming, until its organizer picks one: then the
-// usual meeting is written from it (the worker's pick-time) and the card says what was picked.
-// Only the organizer picks; the organizer, the room's owner or an admin may call it off. No
-// calendar is read anywhere, nothing leaves to the system. None of it in a secure room.
 import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
 import { fitLabel } from '../../ui/fit.js'
@@ -29,16 +21,12 @@ const YES = 2
 const MAYBE = 1
 const NO = 0
 let nextRef = 0
-// Your marks on a proposal not sent yet: every time takes an answer, so they go to the room once
-// each time still to come is marked. `${room}\n${proposal}` -> [level | null]
 const drafts = new Map()
 
-// When a proposed time is, as an instant (its date and time are the meeting's own zone's)
 export function slotAt(proposal, slot) {
   return attempt(() => instantOf(slot.date, slot.time, proposal.tz), NaN)
 }
 
-// "Thu 12 Nov · 14:00", in this device's zone
 export function slotWhen(proposal, slot) {
   const at = slotAt(proposal, slot)
   if (!Number.isFinite(at)) return slot.date + ' · ' + slot.time
@@ -47,7 +35,6 @@ export function slotWhen(proposal, slot) {
   return capital(day.format(at)) + ' · ' + clock.format(at)
 }
 
-// "15:00 for Ana": the time where the organizer set it, when that zone tells another time
 function theirTime(proposal, slot) {
   if (!proposal.tz || proposal.tz === myZone()) return ''
   const at = slotAt(proposal, slot)
@@ -67,8 +54,6 @@ function passed(proposal, slot, now) {
   return Number.isFinite(at) && at <= now
 }
 
-// The times in the order the Pick menu offers them: most Yes, then most If needed, ties by date
-// (a convenience: the organizer picks any)
 function bestFirst(proposal) {
   return proposal.slots
     .map((slot, index) => ({ slot, index, counts: proposal.answers.counts[index] }))
@@ -79,7 +64,6 @@ function bestFirst(proposal) {
     )
 }
 
-// "3 yes · 1 if needed", the zero parts left out; "nobody yet"
 function tallyOf(counts) {
   const parts = []
   if (counts[YES]) parts.push(t('{count} yes', { count: counts[YES] }))
@@ -92,8 +76,6 @@ function capitalName(roomId, key) {
   return capital(nameOf(roomId, key))
 }
 
-// roomId, message ({ from, at, proposal: { id } }) → an <li>, always: a proposal this app can't
-// draw is a line saying so
 export function proposalCard(roomId, message) {
   try {
     return drawCard(roomId, message)
@@ -338,9 +320,6 @@ function closedWhen(at) {
   return t('{day}, {time}', { day: capital(day.format(at)), time: clock.format(at) })
 }
 
-// A mark on one time: once every time still to come is marked (the ones gone by taking No unless
-// you said otherwise), your answers go to the room, one signed record, your newest counting; a
-// change after that goes at once
 function mark(roomId, message, proposal, index, level, card) {
   const key = roomId + '\n' + proposal.id
   const now = Date.now()
@@ -357,7 +336,6 @@ function mark(roomId, message, proposal, index, level, card) {
   } else {
     drafts.set(key, marks)
   }
-  // the card shows the mark at once, the focus staying on it
   const next = proposalCard(roomId, message)
   if (card.isConnected) {
     card.replaceWith(next)
@@ -401,8 +379,6 @@ function facesOf(roomId, proposal, index, when, people) {
   return button
 }
 
-// The card's foot: for the organizer Pick a time and Cancel proposal (Propose again once every
-// time has passed), Open the meeting once one is picked, and your answers to take back
 function actionsOf(roomId, message, proposal, { open, expired, organizer }) {
   const row = h('div', { class: 'actions proposal__actions' })
   if (open && proposal.answers.mine) {
@@ -566,7 +542,6 @@ function confirmPick(roomId, proposal, index) {
 
 function confirmCancel(roomId, proposal) {
   const modal = new Modal({ label: t('Cancel this proposal?') })
-  // A destructive dialog: the way out has the focus, never the danger button
   const keep = h(
     'button',
     { type: 'button', class: 'btn btn--quiet', autofocus: true },
@@ -594,9 +569,6 @@ function confirmCancel(roomId, proposal) {
   )
 }
 
-// The section at the top of Upcoming: a row per open proposal in any room, with Answer (Pick a
-// time for its organizer), which opens the room at its card. Null when there is none. Not in the
-// month calendar: nothing has a date yet
 export function waitingSection() {
   const open = openProposals()
   if (open.length === 0) return null
@@ -660,7 +632,6 @@ function showInRoom(roomId, proposalId) {
   events.emit('show-message', { roomId, id: message?.id || null })
 }
 
-// "Picked from 3 proposed times", with the times in its title, for a meeting a proposal made
 export function pickedFrom(roomId, meetingId) {
   const proposal = proposalById(roomId, meetingId)
   if (!proposal || proposal.picked === null) return null

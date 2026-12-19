@@ -1,4 +1,3 @@
-// The call's bar and its menus: mic, camera, share, record, reactions, More, Leave and the devices
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { getMe } from '../../me.js'
@@ -38,10 +37,9 @@ import { showTab } from './side-panel.js'
 import { onPanelScroll } from './transcript.js'
 
 let backdropPopover = null
-export const recorders = new Set() // who records your call, so a new one is heard once
-export let closeReactions = null // the reactions bar, while it's open
+export const recorders = new Set()
+export let closeReactions = null
 
-// The room's owner or an admin, with others in the call, picks: leave, or end it for everyone
 export function hangUp(anchor) {
   const others = (calls.get(roomId) || []).filter((person) => !person.me)
   if (!amOwner() || others.length === 0) return leave()
@@ -52,22 +50,19 @@ export function hangUp(anchor) {
       { label: t('Leave call'), run: () => leave() },
       { label: endLabel(id), danger: true, run: () => endForEveryone(id) }
     ],
-    { above: true } // the controls sit at the bottom of the window
+    { above: true }
   )
 }
 
 function endLabel(id) {
-  // a secure room always ends erased
   return secureOf(id) ? t('End call and erase the room') : t('End call for everyone')
 }
 
 function endForEveryone(id) {
   bus.send('end-call', { roomId: id })
-  leave({ tell: false, toChat: true }) // it ended here
+  leave({ tell: false, toChat: true })
 }
 
-// Nothing comes back to say their app obeyed: the toast says it was asked, and a removal's toast
-// waits for their tile to go here
 export function ownerMenu(anchor, person, label) {
   const id = roomId
   const control = (action, done) => {
@@ -90,7 +85,7 @@ export function ownerMenu(anchor, person, label) {
   items.push({ label: t('Remove from call'), danger: true, run: () => control('remove') })
   const menu = showMenu(anchor, items)
   const box = anchor.getBoundingClientRect()
-  const edge = rtl ? box.left : box.right - menu.offsetWidth // its end edge on the button's
+  const edge = rtl ? box.left : box.right - menu.offsetWidth
   menu.style.left = Math.max(8, Math.min(edge, window.innerWidth - menu.offsetWidth - 8)) + 'px'
   menu.style.top = Math.min(box.bottom + 6, window.innerHeight - menu.offsetHeight - 8) + 'px'
 }
@@ -122,7 +117,6 @@ function toggleReactions(button) {
   })
 }
 
-// Someone started recording your call (you too): a chime, and a screen reader hears the banner
 export function syncRecorders(list) {
   const keys = list.filter((person) => person.recording).map((person) => person.key)
   const started = keys.some((key) => !recorders.has(key))
@@ -144,9 +138,7 @@ export function recordingBanner() {
 
 function reactButton() {
   const up = myHand()
-  // .is-on, not aria-pressed: it opens a menu, so its label says it
   const button = el('button', BAR_BUTTON + ' call__react' + (up ? ' is-on' : ''))
-  // your place in line, a badge outside the circle
   const mine = up ? hands().find((person) => person.me) : null
   if (mine) {
     const badge = el('span', 'btn__badge call__badge', String(mine.n))
@@ -166,7 +158,6 @@ function reactButton() {
   return button
 }
 
-// A secure room's call is live media only: nothing to share, record or mark
 export function controlsBar() {
   const controls = el('div', 'call__controls')
   const end = el(
@@ -198,7 +189,6 @@ export function controlsBar() {
   return controls
 }
 
-// The call's More: what is once a call, kept out of the bar
 function moreButton() {
   const button = el('button', BAR_BUTTON + ' call__overflow')
   button.type = 'button'
@@ -224,7 +214,6 @@ function moreMenu(anchor) {
       run: () => settings.set('captions', !on)
     })
   }
-  // the panel's new place is kept at once, so a redraw before its scroll event puts it back there
   if (!secureOf(id)) {
     items.push({
       label: t('Breakout rooms'),
@@ -243,7 +232,6 @@ function moreMenu(anchor) {
     icon: 'settings',
     className: 'call-more__devices',
     run: () => {
-      // the menu closes first, then the devices open over the same button
       setTimeout(() => devicesMenu(anchor), 0)
     }
   })
@@ -255,7 +243,6 @@ function moreMenu(anchor) {
   showMenu(anchor, items, { above: true })
 }
 
-// Record, once the worker said the room's rule; off with its reason when the rule keeps you from it
 function recordButton() {
   const rule = ruleFor(roomId)
   if (!rule) return null
@@ -296,7 +283,6 @@ function recordingName() {
   return `${rooms.get(roomId)?.name || 'Capy'} ${day} ${time}.webm`
 }
 
-// The tiles as the stage shows them now, for the recording's frame
 function recordScene() {
   return [...root.querySelectorAll('.call__tile')].map((card) => ({
     picture: card.querySelector('.call__video, .deck__page'),
@@ -306,7 +292,6 @@ function recordScene() {
   }))
 }
 
-// Share your screen, a PDF or the canvas; lit while any is on, a dot for drawing out of sight
 function shareButton() {
   const on = !!screenStream || deck.presenting || canvasOpen
   const button = el('button', BAR_BUTTON + ' call__share' + (canvasActivity ? ' has-activity' : ''))
@@ -358,7 +343,6 @@ function shareMenu(anchor) {
   )
 }
 
-// A round control with a small caret on its edge for its devices
 function withDevices(button, kind) {
   const wrap = el('span', 'btn-corner call__split')
   const caret = el('button', 'btn-corner__caret call__caret call__caret--' + kind)
@@ -375,14 +359,13 @@ function withDevices(button, kind) {
   return wrap
 }
 
-// Picking a device switches to it at once, and calls remember it
 async function devicesMenu(anchor, kinds = ['audioinput', 'videoinput', 'audiooutput']) {
   closeMenu()
   let lists = null
   try {
     lists = await listDevices()
   } catch (err) {
-    report(err) // no menu, but no unhandled rejection either
+    report(err)
     toast(t("Couldn't list the devices."))
     return
   }
@@ -423,7 +406,6 @@ async function devicesMenu(anchor, kinds = ['audioinput', 'videoinput', 'audioou
       menu.append(item)
     }
   }
-  // under the cameras, Background
   if (kinds.includes('videoinput')) backgroundRows(menu, anchor, () => close())
   document.body.append(menu)
   const box = anchor.getBoundingClientRect()
@@ -509,7 +491,6 @@ function backgroundRows(menu, anchor, close) {
   menu.append(choose)
 }
 
-// A slot that keeps its place, shown while the row is aria-checked
 function menuTick() {
   const tick = el('span', 'menu__tick')
   tick.append(icon('check'))

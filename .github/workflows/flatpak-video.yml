@@ -1,16 +1,6 @@
 name: Flatpak Video
 
-# A screen recording of Capy's Flatpak on Linux, for the Flathub submission ("a video showcasing
-# the application on Linux using the Flatpak"). The Flatpak is built from the committed
-# flatpak/dev.ciranda.Capy.yml with Flathub's own builder, as linux-stores.yml builds it (the
-# release's tarball, checked against its sha512), and installed; then two people,
-# Ana and Bruno, use it side by side on a virtual display (Xvfb, openbox): the e2e's `demo`
-# scenario, everyday's flows at a person's pace, each person a `flatpak run` of the installed app
-# (e2e/flatpak/prepare.sh, e2e/README.md). A strip at the bottom shows `flatpak list` and
-# `flatpak ps` as they run. ffmpeg records the whole screen; the mp4 and the logs stay on a draft
-# release ci-<run id>-flatpak-video of this repository, and nothing leaves the runner otherwise.
-#
-# A push to this branch runs it: GitHub dispatches a workflow only once it is on the default branch
+# a push to this branch runs it: GitHub dispatches a workflow only once it is on the default branch
 
 on:
   push:
@@ -19,7 +9,7 @@ on:
 
 env:
   APP_ID: dev.ciranda.Capy
-  SCREEN: 1600x1080 # two windows of 800×840 side by side (e2e/lib/harness.js), the strip below
+  SCREEN: 1600x1080
   VIDEO: 1280x864
 
 jobs:
@@ -27,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
-      contents: write # the draft release that keeps the video
+      contents: write
       packages: read
     steps:
       - name: Free disk space
@@ -48,14 +38,12 @@ jobs:
         with:
           script: postinstall:all
 
-      # ---- The Flatpak, as linux-stores.yml builds and installs it
       - name: Install Flatpak and Flathub's builder
         timeout-minutes: 15
         run: |
           sudo apt-get update
           sudo apt-get install -y flatpak xvfb openbox xterm x11-xserver-utils ffmpeg
-          # Ubuntu 24.04 keeps unprivileged user namespaces from bubblewrap (and the dev Electron
-          # that draws the fixtures) unless told otherwise
+          # Ubuntu 24.04 keeps unprivileged user namespaces from bubblewrap unless told otherwise
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           # flatpak run wants a runtime dir and a session bus, which a runner has no login for
           uid=$(id -u)
@@ -78,7 +66,6 @@ jobs:
           rm -rf .flatpak-builder builddir
           df -h /
 
-      # ---- Two people on it, recorded
       - name: Record two people on the installed flatpak (e2e demo)
         timeout-minutes: 20
         run: |
@@ -90,15 +77,12 @@ jobs:
           sleep 1
           xsetroot -solid '#14121c' || true
           node e2e/fixtures/make.js
-          # Everything the flatpak reads or writes for the e2e is under the home: the checkout
-          # (read-only) and the work dirs
           export TMPDIR="$HOME/capy-e2e/tmp"
           mkdir -p "$TMPDIR"
           sh e2e/flatpak/prepare.sh "$HOME/capy-e2e/app" "$APP_ID"
           export CAPY_E2E_FLATPAK_APP="$HOME/capy-e2e/app"
-          export CAPY_TEST_HIDDEN=0 # the video is a recording of the screen
+          export CAPY_TEST_HIDDEN=0
           height=${SCREEN#*x}
-          # The strip under the two windows (840 px tall): every sandbox `flatpak ps` lists, zypak's too
           xterm -T "flatpak: $APP_ID" -geometry 170x10+0+$((height - 212)) -fa 'DejaVu Sans Mono' -fs 11 \
             -bg '#14121c' -fg '#d8d4e8' +sb -e sh .github/scripts/flatpak-status.sh "$APP_ID" &
           sleep 2
@@ -131,8 +115,7 @@ jobs:
           for work in "$HOME"/capy-e2e/tmp/capy-e2e-*; do
             [ -d "$work" ] || continue
             cp "$work"/shots/*.png "$out"/ 2>/dev/null || true
-            # The roles' logs without the worker's messages (the throwaway identities' words and
-            # the room's invite are among them)
+            # the worker's messages are left out: the throwaway identities' words and the room's invite are among them
             for log in "$work"/*.log; do
               [ -f "$log" ] && grep -v -E '^ *[0-9]+s ipc ' "$log" > "$out/$(basename "$log")" || true
             done
@@ -145,8 +128,7 @@ jobs:
             grep -E '^\[(a|b|demo)\] |^== ' "$RUNNER_TEMP/e2e.log" || echo "no e2e output"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      # A private draft release ci-<run id>-flatpak-video of this repository keeps the video and the
-      # logs, as linux-stores.yml keeps its packages: the account's artifact storage is full
+      # a draft release, not an artifact: the account's artifact storage is full
       - name: Keep the video and the logs on a draft release
         if: always()
         env:

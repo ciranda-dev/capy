@@ -1,7 +1,3 @@
-// A meeting in the room's messages: where someone scheduled, changed or cancelled one, a card with what it is now
-// (title, when, how it repeats, the agenda's size), your answer for its next occurrence (or the one the change was
-// about), Join while it's on, and Add to calendar. The message only says which meeting; the card reads it from the
-// meeting's signed records, so a message another app wrote can't make a card say anything else.
 import { icon } from '../../ui/icons.js'
 import { h } from '../chat/dom.js'
 import { lengthName } from './editor.js'
@@ -11,7 +7,7 @@ import { soon, checkinButton } from './checkin.js'
 import { attempt, report, safely, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import { nameOf, when, zoneNote, repeats, repeatLabel, joinable, join } from './state.js'
-import { joinLabel } from '../call/asks.js' // Ask to join
+import { joinLabel } from '../call/asks.js'
 
 const VERBS = {
   scheduled: (name) => t('{name} scheduled a meeting', { name }),
@@ -19,8 +15,6 @@ const VERBS = {
   cancelled: (name) => t('{name} cancelled', { name })
 }
 
-// roomId, message: { from, at, meeting: { id, action, occurrence } } → an <li>, always: a
-// message another app wrote that can't be drawn is a line saying so
 export function meetingCard(roomId, message) {
   try {
     return drawCard(roomId, message)
@@ -34,7 +28,6 @@ function drawCard(roomId, message) {
   const mine = message?.meeting && typeof message.meeting === 'object' ? message.meeting : {}
   const id = textOf(mine.id, 300)
   const occurrence = textOf(mine.occurrence, 300)
-  // an action this app doesn't know is read as a new meeting
   const action = Object.hasOwn(VERBS, mine.action) ? mine.action : 'scheduled'
   const meeting = meetingFor(roomId, id)
   const element = h('li', { class: 'meeting-card meeting-card--' + action })
@@ -95,8 +88,6 @@ function drawCard(roomId, message) {
     )
   }
 
-  // The card's foot (.actions): your answer at the start, then Add to calendar, the
-  // check-in and Join, the one that starts something, last
   const actions = h('div', { class: 'actions meeting-card__actions' })
   const answerable = item && !item.cancelled && !meeting.cancelled
   if (answerable) {
@@ -120,13 +111,11 @@ function drawCard(roomId, message) {
     actions.append(add)
   }
   if (answerable) {
-    // A standup's check-in, from two days before it
     const checkin = attempt(
       () => (soon(item) ? checkinButton(item, { compact: true }) : null),
       null
     )
     if (checkin) actions.append(checkin)
-    // Ask to join while the room's switch holds you; none in the minute after a denial
     const word = joinable(item) ? joinLabel(item.roomId, t('Join')) : null
     if (word !== null) {
       const go = h(

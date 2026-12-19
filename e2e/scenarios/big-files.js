@@ -1,13 +1,3 @@
-// Big files, end to end between two apps on this computer (a direct connection): ana drops a ~300
-// MB file (made under the OS's temp dir, removed after) and it goes in a message of its own, with
-// its send's progress; bruno sees its card with its size and Download (nothing comes by itself),
-// downloads it, pauses (the bar stops), resumes (it goes on from where it was), and saves it where
-// the save dialog says: the saved file is ana's, byte for byte (SHA-256). Both measure the worker's
-// peak memory (RSS) while the file moves, and how fast it went. A local blind peer runs
-// (scripts/blind-peer.js), and then ana drops a ~30 MB file: over the 10 MB the team's machines
-// carry, so it's a big file too (bruno sees its card and Download), and the blind peer is never
-// given it (`get-blind-peers`: what this device handed it grows by far less than the file, while it
-// holds all of the room)
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -19,11 +9,10 @@ const kit = require('../lib/kit')
 const { pids } = require('../lib/worker')
 
 const ROOM = (h) => `Big files ${h.tag}`
-// CAPY_E2E_BIG_MB makes it another size (a bigger one shows whether the memory stays flat)
 const SIZE = Number(process.env.CAPY_E2E_BIG_MB || 300) * 1024 * 1024
 const NAME = 'dataset.bin'
 const CARD = '#pane-chat .big-file'
-const THIRTY = 'thirty-mb.bin' // over 10 MB, a big file
+const THIRTY = 'thirty-mb.bin'
 const THIRTY_SIZE = 30e6
 
 module.exports = {
@@ -40,7 +29,6 @@ module.exports = {
     ctx.flags.push('--blind-peer-key', key)
     ctx.log('blind peer listening; the apps get --blind-peer-key')
   },
-  // The big files' stores hold a copy each: the work dir keeps the logs, not those
   after(ctx) {
     for (const person of ['a', 'b']) {
       for (const dir of findDirs(path.join(ctx.work, person), 'big-files')) {
@@ -101,8 +89,7 @@ module.exports = {
         await h.untilFile('b-done', 540000)
         h.log(`ana's worker RSS: ${memory.stop()} (a ${SIZE / 1024 / 1024} MB file)`)
 
-        // ~30 MB is over the 10 MB the team's machines carry, so a big file too, and the blind peer
-        // is never given it
+        // 30 MB is over the 10 MB the team's machines carry, so the blind peer must never be given it
         const thirty = path.join(dir, THIRTY)
         makeFile(thirty, THIRTY_SIZE)
         const before = await synced(h, 'the blind peer holds the room before the 30 MB file')
@@ -121,7 +108,7 @@ module.exports = {
           { ms: 120000, args: [THIRTY] }
         )
         h.signal('thirty')
-        await h.sleep(5000) // what a send hands the blind peer goes at once
+        await h.sleep(5000)
         const after = await synced(h, 'the blind peer holds the room after it')
         h.check(
           after.bytes - before.bytes < THIRTY_SIZE / 10,
@@ -220,7 +207,6 @@ module.exports = {
           `${(rest / ((Date.now() - resumed) / 1000)).toFixed(1)} MB/s after Resume`
       )
 
-      // Save: the system's dialog says where (the harness answers for it), the worker writes it
       const saved = path.join(h.work, 'saved-b', NAME)
       fs.mkdirSync(path.dirname(saved), { recursive: true })
       const show = dialog.showSaveDialog
@@ -243,7 +229,6 @@ module.exports = {
       fs.rmSync(path.dirname(saved), { recursive: true, force: true })
       h.signal('b-done')
 
-      // ana's ~30 MB file is a big file here too: its card, its size and Download
       await h.untilFile('thirty', 180000)
       await h.expect(
         (name, size) =>
@@ -261,7 +246,6 @@ module.exports = {
   }
 }
 
-// The blind peer is connected and holds every byte this device handed it: what it says
 async function synced(h, what) {
   const peer = await h.poll(
     async () => {
@@ -277,7 +261,6 @@ async function synced(h, what) {
   return peer
 }
 
-// The card's button with this label, clicked
 async function clickButton(h, label) {
   await h.until(
     (sel, text) => {
@@ -293,7 +276,6 @@ async function clickButton(h, label) {
   )
 }
 
-// The percent the card's meta says, or -1
 async function percentOf(h) {
   return await h.js((sel) => {
     const match = / (\d+)%$/.exec(document.querySelector(sel + ' .file-card__meta')?.textContent)
@@ -301,7 +283,6 @@ async function percentOf(h) {
   }, CARD)
 }
 
-// In the page: window.seen collects every text the matching elements say, as it changes
 function watchTexts(h, selector) {
   return h.js((sel) => {
     window.seen = []
@@ -320,7 +301,6 @@ function watchTexts(h, selector) {
   }, selector)
 }
 
-// A file of `size` random-looking bytes, written in pieces; returns its SHA-256
 function makeFile(file, size) {
   const hash = crypto.createHash('sha256')
   const fd = fs.openSync(file, 'w')
@@ -328,7 +308,7 @@ function makeFile(file, size) {
   try {
     for (let at = 0; at < size; at += piece.byteLength) {
       const chunk = piece.subarray(0, Math.min(piece.byteLength, size - at))
-      chunk[0] = at & 0xff // no two pieces the same
+      chunk[0] = at & 0xff
       chunk[1] = (at >> 8) & 0xff
       chunk[2] = (at >> 16) & 0xff
       chunk[3] = (at >> 24) & 0xff
@@ -341,8 +321,6 @@ function makeFile(file, size) {
   return hash.digest('hex')
 }
 
-// As the card says it (renderer/js/views/chat/files.js sizeOf)
-// As the app says a size: decimal units (1 MB = 1,000,000 bytes)
 function sizeOf(bytes) {
   const mb = bytes / 1e6
   if (mb < 1000) return (mb < 10 ? mb.toFixed(1) : Math.round(mb)) + ' MB'
@@ -356,8 +334,6 @@ async function sha256Of(file) {
   return hash.digest('hex')
 }
 
-// This app's worker's resident memory, sampled every half second: stop() says what it was when
-// this started and its peak since, in MB
 function watchMemory() {
   let peak = 0
   let first = 0
@@ -369,7 +345,7 @@ function watchMemory() {
         )
         peak = Math.max(peak, rss)
         first ||= rss
-      } catch {} // it quit
+      } catch {}
     }
   }
   sample()
@@ -383,7 +359,6 @@ function watchMemory() {
   }
 }
 
-// The directories named `name` under `dir`
 function findDirs(dir, name, found = []) {
   let entries = []
   try {

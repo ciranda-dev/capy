@@ -1,17 +1,3 @@
-// The composer: attach (photos, videos and files, files.js), the message field, emoji (the
-// picker, whose GIFs tab has GIFs from your computer, gifs.js) and a video message (recorder.js),
-// and one round button that is the mic while the field is empty and send once there's text or a
-// file (the icon turns 90° as it swaps). The mic records a voice message (voice.js): the field
-// gives way to the recording bar and the button stops it (a tap starts and stops it, a hold
-// records while it's held), into a review where it is Send; Esc or the bin discards it. Enter
-// sends, Shift+Enter adds a line. Also a "Replying to" bar over the field (replies.js), '@' to
-// mention someone in the room (mentions.js), stickers from the picker, each sent as it's picked,
-// and a preview card over the field for a link typed (linkpreview.js), sent with the message. The
-// picker and the camera panel are never open together, here or in a thread (panels.js). Code:
-// from the format bar over a selection, Attach's Code block row, "Paste as code" and the keys,
-// the draft drawn in mono with its blocks on a band, and the hint under the composer while the
-// caret is in one (codeinput.js). It edits your messages too (editing.js): the edit bar in the
-// reply bar's slot, Save in the round button's place, Up arrow in an empty field.
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import * as settings from '../../settings.js'
@@ -19,7 +5,6 @@ import { icon } from '../../ui/icons.js'
 import { showTip } from '../../ui/soon.js'
 import { t } from '../../i18n.js'
 import { h } from './dom.js'
-// still loaded here, so every module loads in the order it did
 import './files.js'
 import {
   mountPicker,
@@ -44,7 +29,6 @@ import {
   setLinkRoom,
   settledPreview
 } from './linkpreview.js'
-// still loaded here, so every module loads in the order it did
 import './voice.js'
 import {
   mountRecorder,
@@ -91,25 +75,22 @@ const TYPING_EVERY = 3000
 let ui = null
 let room = null
 let lastTyping = 0
-let mainPicker = null // what the picker does for this composer
-let lent = null // the form of a thread's composer while it has the picker
-let workerAway = false // the worker stopped and main is starting it again
-let restored = null // the unsent text put back in the composer, until the room shows it
-let snapBar = null // where a snap says how to turn its microphone on (ui/snap-note.js)
-let code = null // code in the draft (codeinput.js)
-let held = null // the message's limit, said in the line under the composer
-let editor = null // an edit of one of your messages (editing.js)
-let restorable = false // the room just showed, and an edit kept for it may open again
-let wasSave = false // the round button was Save, whose title it gives back
+let mainPicker = null
+let lent = null
+let workerAway = false
+let restored = null
+let snapBar = null
+let code = null
+let held = null
+let editor = null
+let restorable = false
+let wasSave = false
 
-// `note` is the line under the composer, where the code hint shows
 export function mountComposer(element, { note = null } = {}) {
   const attach = h(
     'button',
     {
       type: 'button',
-      // the field's buttons are round quiet icon buttons of the standard (40), the send
-      // and mic one an xl primary; composer__* stay as the hooks
       class: 'btn btn--icon btn--round btn--quiet composer__icon',
       'aria-label': t('Attach'),
       title: t('Attach'),
@@ -132,7 +113,7 @@ export function mountComposer(element, { note = null } = {}) {
       'aria-label': t('Emoji'),
       title: t('Emoji'),
       'aria-expanded': 'false',
-      'aria-pressed': 'false' // lit while the picker is open (the standard's lit toggle)
+      'aria-pressed': 'false'
     },
     icon('smile')
   )
@@ -162,7 +143,6 @@ export function mountComposer(element, { note = null } = {}) {
   const picker = h('div', { class: 'picker', hidden: true })
   const recorder = h('div', { class: 'recorder', hidden: true, role: 'dialog' })
   recorder.setAttribute('aria-label', t('Record a video message'))
-  // the textarea and, behind it, the mirror that draws a draft with code (codeinput.js)
   const write = h('div', { class: 'composer__write' }, input)
   const field = h('div', { class: 'composer__field' }, attach, write, emoji, video)
   const voiceBar = h('div', { role: 'group', 'aria-label': t('Recording a voice message') })
@@ -175,14 +155,11 @@ export function mountComposer(element, { note = null } = {}) {
     }
   })
   element.addEventListener('keydown', (event) => {
-    // under review, Space plays, Enter sends, Escape discards
     if (reviewKey(event)) return
     if (event.key === 'Escape' && voiceState() === 'recording') discardVoice()
   })
   element.classList.add('composer')
   element.dataset.tour = 'composer'
-  // what is left of a message near its 4096, and how much is over past it, in the line under
-  // the composer (the lock's place while it says it), or a line of its own
   const limitSpan = note ? h('span', { class: 'composer-limit' }) : null
   if (note) note.append(limitSpan)
   held = limitField(input, TEXT.message, limitSpan)
@@ -194,18 +171,15 @@ export function mountComposer(element, { note = null } = {}) {
     attach,
     onChange: () => syncAction(),
     opening: (button) => !heldByEdit(button) && makeWay('attach', button),
-    // a poll, in a room that takes messages (never a secure room, nor a thread's composer)
     also: () =>
       room && !room.secure && !room.chatMuted && !room.banned && !ui.input.disabled
         ? [{ label: t('Poll'), className: 'attach-menu__poll', run: () => openPollDialog(room) }]
         : [],
-    // what goes in a message besides words, a block of code too
     extra: () => [{ label: t('Code block'), hint: KEYS.block, run: () => code.insertBlock() }]
   })
   mountReplyBar(element, field, input)
   mountLinkBar(element, field)
   mountMentions(element, input)
-  // the edit bar takes the reply bar's slot (the two are never open together)
   editor = createEditor({
     form: element,
     field,
@@ -218,7 +192,6 @@ export function mountComposer(element, { note = null } = {}) {
     links: { typed: linkTyped, settled: settledPreview, clear: clearLinkPreview },
     blocked: [attach, video],
     changed: (on) => {
-      // files aren't edited: the tray (and a drop or a paste of files) waits for the edit's end
       setAttachmentsRoom(on || !room || room.secure ? null : room)
       autosize()
       syncAction()
@@ -226,15 +199,11 @@ export function mountComposer(element, { note = null } = {}) {
     flash: (id) => jumpTo(id),
     away: () => workerAway
   })
-  // A reply started while an edit is open closes the edit (its text dropped, the message as it
-  // was), and what was being written before it comes back
   beforeReply(() => {
     if (editor.isEditing()) editor.end()
   })
-  // a snap whose microphone plug isn't connected says, over the field, how to turn it on
   snapBar = snapSlot('composer__snap', { dismiss: true })
   element.insertBefore(snapBar.element, field)
-  // after the mention list's keys
   code = bindCode(element, input, {
     write,
     field,
@@ -243,7 +212,6 @@ export function mountComposer(element, { note = null } = {}) {
     strip: true,
     bar: true
   })
-  // the field measured again as it comes on screen and as its width changes (ui/grow.js)
   watch(write, autosize)
   mountRecorder(recorder, {
     closed: () => {
@@ -251,13 +219,11 @@ export function mountComposer(element, { note = null } = {}) {
       video.focus()
     }
   })
-  // A click opens the photo or video panel, a hold records a video message (hold.js)
   mountCameraButton(video, {
     room: () => room,
     opening: () => !heldByEdit(video) && makeWay('camera', video),
     held: () => sayHeld(video)
   })
-  // the mic held records while it's held; a tap starts it as a click does
   bindMicHold(action, {
     allowed: () => !editor?.isEditing() && mayRecord() && makeWay('voice', action),
     room: () => room,
@@ -268,23 +234,20 @@ export function mountComposer(element, { note = null } = {}) {
     pick: (char) => insertAtCaret(char),
     sticker: (sticker) => sendSticker(sticker),
     close: () => closePicker(true),
-    room: () => room // where a GIF goes
+    room: () => room
   }
   mountPicker(picker, mainPicker)
-  // One composer panel at a time (panels.js): the other closes as its own Cancel would (the
-  // camera's stops the camera), and a video message recording or waiting for Send stays
   addPanel('picker', { isOpen: () => !picker.hidden, close: () => closePicker(false) })
   addPanel('camera', { isOpen: isRecorderOpen, close: cancelRecorder, holds: isRecorderBusy })
 
   input.addEventListener('input', () => {
     restorable = false
-    // an edit keeps its own draft, and is quiet: nobody sees you typing it
     if (editor.typed()) {
       autosize()
       syncAction()
       return
     }
-    saveDraft(room, input.value) // kept through a reload of the window
+    saveDraft(room, input.value)
     restored = null
     autosize()
     syncAction()
@@ -300,8 +263,6 @@ export function mountComposer(element, { note = null } = {}) {
     else if (event.key === 'Escape' && editor.isEditing()) editor.end()
     else if (event.key === 'Escape' && isReplying()) clearReply()
     else if (upToEdit(event)) {
-      // Up arrow in an empty field edits your newest message here, as Slack does; with
-      // text in the field the arrow is the text's
       const message = newestEditable(room, listOf(room?.history).filter(inMainChat))
       if (message) {
         event.preventDefault()
@@ -311,16 +272,13 @@ export function mountComposer(element, { note = null } = {}) {
   })
   element.addEventListener('submit', (event) => {
     event.preventDefault()
-    // Enter (or Save) while editing saves the edit, and nothing else goes
     if (editor.isEditing()) {
       editor.submit()
       return
     }
     const text = input.value.trim()
-    if (!text && room?.secure) return // no voice messages in a secure room
+    if (!text && room?.secure) return
     if (!text && !hasAttachments()) {
-      // The mic: record a voice message, stop the one recording into its review (never
-      // sent on its own), or send the one under review
       const state = voiceState()
       if (state === 'recording') stopRecording()
       else if (state === 'review') sendReview()
@@ -335,13 +293,10 @@ export function mountComposer(element, { note = null } = {}) {
       return
     }
     if (!room) return
-    // a message longer than one stays as typed, and the line under the composer says by how much
     if (!held.ok()) {
       input.focus()
       return
     }
-    // nothing would reach a worker that is away: the message stays in the composer (and
-    // in its draft), and the window loads again once the worker is back
     if (workerAway) {
       showTip(action, t('Reconnecting…'))
       return
@@ -350,7 +305,7 @@ export function mountComposer(element, { note = null } = {}) {
     if (!sendAttachments(room, text, extras)) {
       bus.send('add-message', { roomId: room.id, text, ...extras })
     }
-    if (text) sending(room, text) // kept until the room shows it
+    if (text) sending(room, text)
     restored = null
     clearReply()
     clearMentions()
@@ -364,12 +319,8 @@ export function mountComposer(element, { note = null } = {}) {
   for (const type of ['worker-reconnecting', 'worker-gave-up']) {
     events.on(type, () => (workerAway = true))
   }
-  // a message kept as unsent that the room now shows was sent: the composer lets go of
-  // it, if it still shows it as it was put back
   bus.on('messages', ({ roomId, messages }) => {
     if (!room || room.id !== roomId) return
-    // an edit kept for this room opens once its message is here (after a reload, the room
-    // shows before its messages come), unless you started writing meanwhile
     if (restorable) {
       queueMicrotask(
         safely(() => {
@@ -387,8 +338,6 @@ export function mountComposer(element, { note = null } = {}) {
     }
   })
   emoji.addEventListener('click', () => togglePicker('Emoji'))
-  // the room's More menu, E on a message, or the right-click menu (messages.js): the edit
-  // opens here, unless the message is in a thread (that composer opens it)
   events.on(
     'edit-message',
     safely(({ roomId, id, thread } = {}) => {
@@ -420,8 +369,6 @@ function placeholderOf(room) {
             : t('Message')
 }
 
-// The open room was renamed: the placeholder says its new name, and what you're writing
-// stays as it is
 export function renamed() {
   if (ui) ui.input.placeholder = placeholderOf(room)
 }
@@ -429,47 +376,36 @@ export function renamed() {
 export function setRoom(next) {
   const before = room
   const moved = (before?.id || null) !== (next?.id || null)
-  // an edit open in the room you leave closes, its draft kept for when you come back
   if (moved) editor?.leave()
   room = next
   if (!ui) return
-  // each room has its own draft, kept as it was typed: the one of the room you go to
-  // comes back, and so does a message that never reached the worker
   if (moved) {
     ui.input.value = draftOf(next)
     restored = ui.input.value || null
     autosize()
   }
-  // A video message being recorded, or waiting for Send, stays with the room it was made for
-  // (the panel names it); with no room (logged out, the room gone) it's thrown away, unsent
   if (!room) cancelRecorder()
   else if (!isRecorderBusy()) closeRecorder()
-  // A room still coming over from another device of yours can't take messages yet, nor one
-  // that said no to this device, nor one waiting for a member to let it in again
   ui.input.disabled = Boolean(room?.syncing || room?.refused || room?.waiting)
   ui.input.placeholder = placeholderOf(room)
   closePicker(false)
   clearReply()
-  snapBar?.clear() // the note was about a voice message tried in the room before
+  snapBar?.clear()
   code?.reset()
   setMentionsRoom(room)
   setLinkRoom()
-  // A secure room keeps nothing but its chat: no files, no voice or video messages
   const secure = !!room?.secure
   ui.attach.hidden = secure
   ui.video.hidden = secure
   setGifs(!secure)
   ui.element.classList.toggle('composer--secure', secure)
   setAttachmentsRoom(secure || editor?.isEditing() ? null : room)
-  // an edit kept for the room you come to opens again (its message may still be edited)
   if (moved && room) {
     restorable = !editor?.restore()
   }
   syncAction()
 }
 
-// the edit of one of your messages opens in this composer: a reply it held goes, and so do
-// the picker and a panel; the message flashes in the list
 function startEdit(message) {
   if (!ui || !room) return false
   closePicker(false)
@@ -478,8 +414,6 @@ function startEdit(message) {
   return editor.start(message)
 }
 
-// Whether Up arrow is the edit's: the field empty (a space is text), nothing open over it, no
-// reply, no recording, and no edit already
 function upToEdit(event) {
   if (event.key !== 'ArrowUp' || event.defaultPrevented || event.isComposing) return false
   if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return false
@@ -500,14 +434,13 @@ export function focus() {
   ui?.input.focus()
 }
 
-// What a message adds to its text: the message it answers, the people it mentions
 function extrasFor(text) {
   const extras = {}
   const reply = replyTo(room)
   if (reply) extras.reply = reply
   const mentions = text ? mentionsIn(text) : []
   if (mentions.length > 0) extras.mentions = mentions
-  const preview = previewFor(room, text) // the card of its link, made before it's sent
+  const preview = previewFor(room, text)
   if (preview) extras.preview = preview
   return extras
 }
@@ -521,9 +454,7 @@ function sendSticker({ id, label }) {
 }
 
 function syncAction() {
-  held?.paint() // the text may have changed by code (a draft, a pick, a send)
-  // while editing the round button is Save (never the mic), off while there is nothing it
-  // could save: an empty text message (delete it instead), or a text over the limit
+  held?.paint()
   const editing = !!editor?.isEditing()
   ui.action.classList.toggle('composer__action--save', editing)
   if (editing) {
@@ -542,7 +473,6 @@ function syncAction() {
   ui.action.classList.remove('is-busy')
   ui.action.removeAttribute('aria-disabled')
   if (wasSave) {
-    // what codeinput.js gives it: ⌘↩ while the draft holds a block, else none
     wasSave = false
     if (code?.isCode()) ui.action.setAttribute('title', t('Send ({key})', { key: KEYS.send }))
     else ui.action.removeAttribute('title')
@@ -551,7 +481,6 @@ function syncAction() {
   const voice = voiceState()
   const stop = voice === 'recording'
   ui.action.classList.toggle('composer__action--stop', stop)
-  // while a voice message records, the stop is the standard's solid red
   ui.action.classList.toggle('btn--hangup', stop)
   ui.action.classList.toggle('btn--primary', !stop)
   ui.action.classList.toggle(
@@ -570,39 +499,30 @@ function syncAction() {
   )
 }
 
-// Whether the mic may start a voice message now: nothing typed or attached, a room that keeps
-// them (not a secure one) and takes messages
 function mayRecord() {
   if (!room || room.secure || ui.input.disabled || voiceState() !== 'idle') return false
-  if (editor?.isEditing()) return false // the mic never shows while editing
+  if (editor?.isEditing()) return false
   return !ui.input.value.trim() && !hasAttachments()
 }
 
 async function micFailed(err) {
-  // a snap without its microphone plug says how to turn it on, over the field
   if (unavailable(err) && (await snapBar.check(['microphone']))) return
-  // the place to allow it is named only on the systems that have it (media/denied.js)
   showTip(
     ui.action,
     err.name === 'NotAllowedError' ? micDenied() : t("Couldn't open the microphone.")
   )
 }
 
-// measured only while the field is on screen (ui/grow.js); off screen (a room opened
-// behind the lock or Settings, a muted room's form) it keeps its one row, and is measured again as
-// it shows or its width changes
 function autosize() {
   const input = ui.input
-  // What is typed goes in its own direction; empty, the field follows the app's
   if (input.value) input.setAttribute('dir', 'auto')
   else input.removeAttribute('dir')
-  code?.sync() // a draft with a block is in mono, and grows twice as high
+  code?.sync()
   const max = code?.isCode() ? 320 : 160
   const height = fit(input, max)
-  // a draft in code that fits shows no scrollbar: one beside the mirror would move its lines
   input.style.overflowY = code?.isCode() && height <= max ? 'hidden' : ''
   ui.element.classList.toggle('composer--tall', height > 44)
-  code?.sync() // the mirror follows the field's new height and scroll
+  code?.sync()
 }
 
 function signalTyping() {
@@ -622,10 +542,6 @@ function insertAtCaret(text) {
   input.focus()
 }
 
-// Before a composer's button (the room's or a thread's) opens something, a panel, Attach's menu
-// or a voice message: the panel open now closes (panels.js), and so does a menu still open (a
-// hold on the camera button clicks nowhere else). A video message recording or waiting for Send
-// keeps its panel: then `button` says so and nothing opens. Returns whether it may open
 export function makeWay(name, button) {
   if (claim(name)) {
     sayHeld(button)
@@ -640,7 +556,7 @@ function sayHeld(button) {
 }
 
 function togglePicker(tab) {
-  if (lent) closePicker(false) // a thread's composer had it
+  if (lent) closePicker(false)
   const open = !ui.picker.hidden
   const sameTab = ui.picker.dataset.tab === tab
   if (open && sameTab) {
@@ -651,15 +567,12 @@ function togglePicker(tab) {
   ui.picker.hidden = false
   ui.picker.dataset.tab = tab
   showPickerTab(tab)
-  ui.emoji.setAttribute('aria-expanded', 'true') // the picker's one door
+  ui.emoji.setAttribute('aria-expanded', 'true')
   ui.emoji.setAttribute('aria-pressed', 'true')
   ui.element.classList.add('composer--picking')
   focusPickerSearch()
 }
 
-// The picker for a thread's composer: the same one, moved into its form for as long as it
-// is open and doing what that composer says. `callbacks` are mountPicker's. Returns
-// { toggle(tab), close(), isOpen() }
 export function pickerFor(form, callbacks) {
   return {
     isOpen: () => lent === form && !ui.picker.hidden,

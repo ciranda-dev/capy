@@ -1,17 +1,9 @@
-// A join that waits: ana makes a room, writes its invite and goes offline; bruno, in a room of
-// his own, pastes the invite while nobody in ana's room is online. His dialog waits with Close
-// and Wait in the background, and about 10 s later tucks itself into the Joining… row by itself
-// (at the top of his list, where the room will land, lit for a moment, the focus on it); the
-// row opens it again, and Wait in the background and Esc put it away at once, the join still
-// going. Then ana comes back online and lets his device in: he hasn't touched the app since, so
-// the room opens by itself, on top of his list, and the row goes.
 const ROOM = (h) => `Waiting ${h.tag}`
 const OWN = (h) => `Own ${h.tag}`
 const WAITING = 'Waiting for a member’s Capy to let you in…'
 
 module.exports = {
   order: 11,
-  // ana's app starts again only once bruno's join has waited
   plan: [
     ['a', 'b'],
     ['b-join', [{ until: 'b-waited' }, 'a-again']]
@@ -44,7 +36,6 @@ module.exports = {
         'the Joining… row tops the room list, where the room will land'
       )
 
-      // Nobody let him in: the dialog gets out of the way by itself
       await h.expect(
         () =>
           !document.querySelector('.modal-overlay') &&
@@ -59,7 +50,6 @@ module.exports = {
         'the focus goes to the Joining… row'
       )
 
-      // The row opens it again; Wait in the background puts it away at once
       await h.clickSelector('#sidebar ul.side__rooms [data-pending]')
       await waitingDialog(h, 'the row opens the waiting dialog again')
       await h.click('Wait in the background', { within: '.modal-dialog' })
@@ -68,7 +58,6 @@ module.exports = {
         'Wait in the background puts it away',
         5000
       )
-      // and Esc too, the join still going
       await h.clickSelector('#sidebar ul.side__rooms [data-pending]')
       await waitingDialog(h, 'the waiting dialog once more')
       await h.key('.modal-dialog', 'Escape')
@@ -80,7 +69,6 @@ module.exports = {
       )
       h.signal('b-waited')
 
-      // ana is back and lets this device in: nothing was touched here, so the room opens
       await h.roomOpen(ROOM(h), 180000)
       h.check(true, 'the room opens by itself once ana lets this device in')
       await h.expect(
@@ -114,7 +102,6 @@ module.exports = {
   }
 }
 
-// The join dialog waiting, with its two buttons
 function waitingDialog(h, what) {
   return h.expect(
     (text) => {

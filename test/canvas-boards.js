@@ -3,9 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const tasks = require('capy-worker/lib/tasks')
 
-// The pure side of the canvas's boards (renderer/js/views/call/canvas/boards.js and
-// templates.js). They are ES modules with no imports but templates.js's of boards.js, so they are
-// read and evaluated here together, as test/shared-notes.js does for the notes
 const DIR = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'canvas')
 const SOURCE = ['boards.js', 'templates.js']
   .map((name) => fs.readFileSync(path.join(DIR, name), 'utf8'))
@@ -96,7 +93,6 @@ test('should say which lane a card is in, its order, and stack a lane', (t) => {
   t.is(boards.doneLane(list, true).id, 'done')
   t.is(boards.doneLane(list, false).id, 'todo')
   t.is(boards.doneLane([], true), null)
-  // the topmost container wins where two overlap
   const frames = [
     { id: 'low', data: { type: 'frame', x: 0, y: 0, w: 100, h: 100, z: -2 } },
     { id: 'high', data: { type: 'frame', x: 0, y: 0, w: 100, h: 100, z: -1 } }
@@ -146,7 +142,6 @@ test('should keep cards and their tasks together, whichever changed last', (t) =
   const todo = lane('todo', 0)
   const moved = { ...card('c1', 340, 60, { task: 'T1' }), at: 200, by: ANA }
   const list = [todo, done, moved]
-  // ana moved the card to Done after the task's last change: the task follows, from her device
   t.alike(boards.syncTasks(list, [{ id: 'T1', done: false, at: 100 }], ANA), {
     toTasks: [{ id: 'T1', done: true }],
     toCards: []
@@ -156,7 +151,6 @@ test('should keep cards and their tasks together, whichever changed last', (t) =
     { toTasks: [], toCards: [] },
     "only from the device that moved it, not from bruno's"
   )
-  // the task was opened again later: the card leaves Done, on every device
   t.alike(boards.syncTasks(list, [{ id: 'T1', done: false, at: 300 }], BRUNO), {
     toTasks: [],
     toCards: [{ id: 'c1', done: false }]
@@ -181,9 +175,7 @@ test('should count dots for whoever signed them, a few each', (t) => {
     vote(ANA, 's1', 2),
     vote(ANA, 's2', 1),
     vote(BRUNO, 's1', 1),
-    // bruno writes a vote named after ana: it isn't counted for anyone
     vote(ANA, 's3', 4, BRUNO),
-    // removed and empty ones count for nothing
     { ...vote(BRUNO, 's4', 1), deleted: true },
     vote(BRUNO, 's5', 0),
     vote(BRUNO, 's6', 'x')
@@ -195,7 +187,6 @@ test('should count dots for whoever signed them, a few each', (t) => {
   t.is(ana.used, 3)
   t.is(ana.left, boards.DOTS - 3)
   t.is(boards.tally(list, BRUNO).left, boards.DOTS - 1)
-  // more than DOTS in all: only the first DOTS count, in one order on every device
   const greedy = [vote(ANA, 'a', 4), vote(ANA, 'b', 4), vote(ANA, 'c', 9)]
   const capped = boards.tally(greedy, ANA)
   t.is(capped.used, boards.DOTS)
@@ -220,7 +211,6 @@ test('should show a retro’s notes when everyone in the call is ready, or the c
   t.absent(boards.allReady([], marks), 'nobody in the call')
   t.alike(boards.readyOf([{ ...ready(ANA, true, -3) }]).get(ANA), { ready: true, count: 0 })
   t.is(boards.readyOf([{ ...ready(ANA, true, 1), deleted: true }]).size, 0)
-  // the countdown, on this computer's clock
   const countdown = { ms: 60000, running: true, elapsedMs: 0 }
   t.is(boards.countdownLeft(countdown, 10000, 0), 50000)
   t.is(boards.countdownLeft(countdown, 90000, 0), 0, 'never under 0')
@@ -411,8 +401,8 @@ test('should count reactions for whoever signed them, and list comments oldest f
     react(ANA, '👍', 's1'),
     react(BRUNO, '👍', 's1'),
     react(BRUNO, '🎉', 's1'),
-    react(ANA, '🎉', 's2', false), // taken back
-    react(ANA, '❤️', 's1', true, BRUNO), // named after ana, signed by bruno
+    react(ANA, '🎉', 's2', false),
+    react(ANA, '❤️', 's1', true, BRUNO),
     { ...react(ANA, '👀', 's1'), deleted: true },
     { id: 'x', data: { type: 'react', target: 's1', emoji: '💥', on: true }, by: ANA }
   ]

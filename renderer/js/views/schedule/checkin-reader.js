@@ -1,4 +1,3 @@
-// The answers to a check-in, one person at a time, with who the room is still waiting for
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
@@ -20,7 +19,7 @@ import {
 
 const SHOWN_WAITING = 5
 
-const shown = new Map() // 'room:meeting@date' -> the key of the person on the card
+const shown = new Map()
 
 function nameOf(roomId, key) {
   const who = person(roomId, key)
@@ -43,7 +42,6 @@ function faceOf(roomId, key, size) {
   }, null)
 }
 
-// never a throw, and never anything but strings
 export function refOf(ctx) {
   const none = { roomId: '', meetingId: '', occurrence: '', title: '' }
   if (!ctx || typeof ctx !== 'object') return none
@@ -63,7 +61,6 @@ function refKey({ roomId, meetingId, occurrence }) {
   return roomId + ':' + meetingId + '@' + occurrence
 }
 
-// "Check-in · 3 of 4": going who filled theirs, or everyone who did when no one is going yet
 export function summary(found, { short = false } = {}) {
   const total = found.going.length
   const done = total - found.waiting.length
@@ -78,7 +75,6 @@ export function summary(found, { short = false } = {}) {
     : t('{count} people have filled theirs', { count: found.filled.size })
 }
 
-// `inCall`: a call is going, so the offer to skip it is to leave it
 export function reader(ctx, { inCall = false } = {}) {
   ctx = refOf(ctx)
   const id = refKey(ctx)
@@ -210,10 +206,7 @@ function personCard(ctx, entry) {
       h('h3', { class: 'checkin-card__label mono' }, label().toUpperCase())
     )
     if (lines.length === 0) {
-      section.append(
-        // never "nothing in the way", which nobody wrote
-        h('p', { class: 'checkin-card__none' }, t('Nothing written'))
-      )
+      section.append(h('p', { class: 'checkin-card__none' }, t('Nothing written')))
     } else if (field === 'blockers') {
       const list = h('ul', { class: 'checkin-card__points' })
       list.append(

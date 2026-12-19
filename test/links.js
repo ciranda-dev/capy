@@ -1,9 +1,6 @@
 const test = require('brittle')
 const { MAX_URL, externalUrl, openExternalLink } = require('../electron/links')
 
-// a link from a message opens in the default browser, and electron/links.js decides what may: http
-// or https with a host, no credentials, nothing hidden in it, at most MAX_URL characters
-
 test('http and https links open, as the URL parser writes them', (t) => {
   t.is(
     externalUrl('https://en.wikipedia.org/wiki/Capybara'),
@@ -57,7 +54,6 @@ test('at most MAX_URL characters, before and after the parser', (t) => {
   const fits = base + 'a'.repeat(MAX_URL - base.length)
   t.is(externalUrl(fits), fits)
   t.is(externalUrl(fits + 'a'), null, 'one too many')
-  // the parser escapes what it must: a link that fits typed but not written is refused too
   const grows = base + '{'.repeat(MAX_URL - base.length)
   t.is(grows.length, MAX_URL)
   t.is(externalUrl(grows), null)

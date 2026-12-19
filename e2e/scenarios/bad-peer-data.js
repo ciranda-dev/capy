@@ -1,11 +1,3 @@
-// Bad peer data never takes a screen with it: ana's room gets, between two good messages,
-// records of shapes this app doesn't expect (as a modified or buggy app of another member
-// could make them reach the window): one whose every read throws, one with no time, a
-// sticker this app doesn't have and a link card with fields of the wrong types. The list
-// still draws: the messages after them show, the one that can't be drawn says so, and a view's
-// listener that throws doesn't stop the others. Then the room's state itself (reactions, pins,
-// a call's recap, tasks, typing, a member) in shapes no app sends: every panel still draws. The
-// room list and the composer keep working.
 const ROOM = (h) => `Bad data ${h.tag}`
 const BEFORE = 'The message before'
 const AFTER = 'The message after'
@@ -23,16 +15,12 @@ module.exports = {
       await h.sendMessage(BEFORE)
       await h.sendMessage(AFTER)
 
-      // In the page: the chat's own modules (the same instances the window runs), and the
-      // malformed records put in the open room between the two messages, as the worker's
-      // 'messages' would. Then the list is drawn again
       const drawn = await h.js(async () => {
         const state = await import('./js/views/chat/state.js')
         const messages = await import('./js/views/chat/messages.js')
         const room = state.chat.current
         const at = room.history.findIndex((m) => m.text === 'The message after')
         const base = room.history[at]
-        // a record whose text can't be read as text: drawing it throws
         const throwing = { ...base, id: 'bad-throws', mine: false, from: 'nobody' }
         Object.defineProperty(throwing, 'text', {
           enumerable: true,
@@ -76,9 +64,6 @@ module.exports = {
         'the records with no time, an unknown sticker and an odd link card still draw'
       )
 
-      // The room's own state in shapes no app sends (a modified one, or a bug): reactions that
-      // aren't a list, pins with nulls and numbers, a call card with a broken recap, tasks with
-      // NaN dates, a member named by an object. Every panel still draws, and the list too
       const panels = await h.js(async () => {
         const state = await import('./js/views/chat/state.js')
         const messages = await import('./js/views/chat/messages.js')
@@ -122,7 +107,6 @@ module.exports = {
             failed.push(name + ': ' + err.message)
           }
         }
-        // what the room had goes back, as a restart would read it again
         room.reactions = {}
         room.pins = []
         room.calls = []
@@ -145,7 +129,6 @@ module.exports = {
         { args: [AFTER] }
       )
 
-      // One view's listener that throws: the others still hear the event
       const heard = await h.js(async () => {
         const events = await import('./js/events.js')
         let other = false
@@ -160,7 +143,6 @@ module.exports = {
       })
       h.check(heard === true, 'a listener that throws does not stop the others')
 
-      // The window goes on: the room list still has the room, and a message still goes
       await h.expect(
         (name) =>
           [...document.querySelectorAll('#sidebar .room-row__name')].some((el) =>
@@ -169,7 +151,6 @@ module.exports = {
         'the room list still draws',
         { args: [ROOM(h)] }
       )
-      // The bad records go before the next message comes, as a restart would forget them
       await h.js(async () => {
         const state = await import('./js/views/chat/state.js')
         const room = state.chat.current
@@ -177,7 +158,6 @@ module.exports = {
       })
       await h.sendMessage(LATER)
       await h.expectMessage(LATER)
-      // the errors the bad records caused were reported, as they should be: not a failure here
       h.pageErrors.length = 0
     }
   }

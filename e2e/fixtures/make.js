@@ -1,20 +1,8 @@
-// Builds the e2e fixtures into e2e/.cache/ when they're missing: node e2e/fixtures/make.js
-// [--force]. Nothing here is committed and nothing new is installed:
-// - ana.wav, bruno.wav: macOS `say` (Samantha, Daniel), then `afconvert -f WAVE -d LEI16@48000`,
-//   the format Chromium's fake microphone reads (--use-file-for-fake-audio-capture). Anywhere
-//   else (Linux CI, which has no `say`) a tone in bursts with the same pauses stands in: a voice
-//   to the voice detector, no words to the transcriber (toneWav below)
-// - deck.pdf: eight pages written by hand (deckPdf below)
-// - photo.png, photo.jpg, notes.pdf, clip.webm (and clip.mp4 when Chromium's MediaRecorder
-//   writes MP4): drawn by Electron in an offscreen window (render.js)
-// - capy.gif, dots.gif: animated GIFs from the small encoder below
 const fs = require('fs')
 const path = require('path')
 const { spawnSync } = require('child_process')
 const { dir, files, file } = require('./paths')
 
-// Several sentences each, with pauses longer than the transcriber's 700 ms, enough for the
-// voice detector, Whisper and the minutes (with action items)
 const SPEECH = {
   ana: {
     voice: 'Samantha',
@@ -71,7 +59,6 @@ if (missing('gif2')) {
   console.log('fixtures: made ' + files.gif2)
 }
 
-// The rest needs Chromium: one offscreen Electron run makes whatever is missing
 const drawn = ['png', 'jpeg', 'pdf', 'webm'].filter(missing)
 if (drawn.length) {
   const electron = path.join(__dirname, '..', '..', 'node_modules', '.bin', 'electron')
@@ -84,15 +71,11 @@ if (drawn.length) {
   )
 }
 
-// A PDF of `pages` pages of 960 x 540 points (a slide), written by hand: page i is a colour of its
-// own with "Page i of n" in white. No library: a catalog, a pages tree, one font, and per page one
-// content stream. Chromium's PDF viewer draws it, so the presenting e2e can tell the pages apart by
-// their colour
 function deckPdf(pages) {
   const objects = []
   const add = (text) => objects.push(text)
   add('<< /Type /Catalog /Pages 2 0 R >>')
-  add('') // the pages tree, once the pages are known
+  add('')
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>')
   const kids = []
   for (let i = 1; i <= pages; i++) {
@@ -118,8 +101,6 @@ function deckPdf(pages) {
   return Buffer.from(body, 'latin1')
 }
 
-// A 48 kHz 16-bit mono WAV: `bursts` tones of 2.4 s at `hz` (with a slow wobble, as a voice
-// rises and falls), each after 1.4 s of silence, as the spoken fixtures pause between sentences
 function toneWav(bursts, hz) {
   const rate = 48000
   const quiet = Math.round(rate * 1.4)
@@ -140,8 +121,8 @@ function toneWav(bursts, hz) {
   head.writeUInt32LE(36 + data.length, 4)
   head.write('WAVEfmt ', 8)
   head.writeUInt32LE(16, 16)
-  head.writeUInt16LE(1, 20) // PCM
-  head.writeUInt16LE(1, 22) // mono
+  head.writeUInt16LE(1, 20)
+  head.writeUInt16LE(1, 22)
   head.writeUInt32LE(rate, 24)
   head.writeUInt32LE(rate * 2, 28)
   head.writeUInt16LE(2, 32)
@@ -161,9 +142,7 @@ function run(command, args, opts = {}) {
   }
 }
 
-// A 16-colour animated GIF89a that loops forever. Each frame is `draw(frame, x, y)` → a palette
-// index. The pixels go as LZW codes of 5 bits with a clear code every 14, so the code size never
-// grows: uncompressed, but valid for every decoder, in a few lines
+// a clear code every 14 codes keeps LZW at 5 bits: uncompressed, but valid for every decoder
 function gif(width, height, frames, draw) {
   const PALETTE = [
     [32, 80, 48],
@@ -234,21 +213,19 @@ function u16(n) {
   return [n & 0xff, (n >> 8) & 0xff]
 }
 
-// A capybara-ish head walking across grass
 function capyFrame(f, x, y, frames) {
   const cx = 12 + Math.round((f / frames) * 40)
   const cy = 34 + (f % 2)
   const dx = x - cx
   const dy = y - cy
   if (dx * dx + dy * dy * 1.6 < 150) {
-    if ((dx - 5) ** 2 + (dy + 3) ** 2 < 4) return 5 // eye
+    if ((dx - 5) ** 2 + (dy + 3) ** 2 < 4) return 5
     return y > cy + 4 ? 3 : 2
   }
-  if ((x - cx + 6) ** 2 + (y - cy + 9) ** 2 < 9) return 3 // ear
+  if ((x - cx + 6) ** 2 + (y - cy + 9) ** 2 < 9) return 3
   return y > 48 ? 1 : 12
 }
 
-// Eight dots going round
 function dotsFrame(f, x, y, frames) {
   for (let i = 0; i < 8; i++) {
     const a = ((i + f) / 8) * Math.PI * 2

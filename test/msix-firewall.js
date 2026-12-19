@@ -1,8 +1,4 @@
-// the MSIX registers the firewall rule Windows would otherwise prompt for (a cancelled prompt, or
-// any answer from a user who isn't an administrator, leaves block rules). The rule names the
-// worker's executable by its path in the package, so it must stay the one electron/main.js starts:
-// pear-runtime → bare-sidecar's prebuilt bare.exe, under app\resources\app\ (Forge packages without
-// asar). A dependency that moves it leaves Capy's worker without its rule
+// the MSIX firewall rule names bare.exe by its package path, so it must stay the one main.js starts
 const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
@@ -28,7 +24,6 @@ test('should allow the worker’s inbound UDP, named where the package keeps it'
   t.alike(inPackage.slice(0, 2), ['node_modules', 'bare-sidecar'], 'bare-sidecar’s own Bare')
   const sidecar = path.join(ROOT, 'node_modules', 'bare-sidecar')
   t.ok(fs.existsSync(path.join(sidecar, ...inPackage.slice(2))), 'and that file exists there')
-  // the binary bare-sidecar spawns (lib/bare.js: its package's #bare import), on Windows x64
   const { imports } = JSON.parse(fs.readFileSync(path.join(sidecar, 'package.json'), 'utf8'))
   t.is(
     imports['#bare'].win32.x64,

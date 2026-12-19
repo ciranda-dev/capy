@@ -1,15 +1,6 @@
-// Background in calls (media/backdrop.js and @ciranda/backdrop): ana picks Light blur in the
-// lobby's Background popover; the preview turns to the effect's own track (never the camera's), the
-// effect draws and passes its 2-second check on this computer, and she joins with her camera on.
-// Bruno's app shows her video with real, moving frames; her own tile shows the effect's track,
-// whose measured stats (what the call's diagnostics get each second) count the frames it processed.
-// Then the engine is made to report itself broken: fail closed, her camera goes off for bruno and
-// the stop note says so, and its button turns the camera on again without the effect (Background
-// back to Off, the camera's own track)
 const ROOM = (h) => `Backdrop ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 
-// The window's own modules (the same instances the app runs: one module map per page)
 const BACKDROP = './js/media/backdrop.js'
 
 module.exports = {
@@ -23,7 +14,6 @@ module.exports = {
       await h.shareInvite(ROOM(h))
       await h.untilFile('joined-room')
 
-      // The lobby, with the camera on
       await h.header('Start video call')
       await h.until(() => !!document.querySelector('.lobby__preview.is-live'), 'the live preview')
       await h.expect(
@@ -33,7 +23,6 @@ module.exports = {
         "the lobby's Background button says Off"
       )
 
-      // Light blur, from the popover over the preview
       await h.clickSelector('.lobby__backdrop')
       await h.until(() => !!document.querySelector('.bd-popover[role="dialog"]'), 'the popover')
       await h.clickSelector('.bd-popover [role="radio"][aria-label="Light blur"]')
@@ -63,12 +52,11 @@ module.exports = {
         'the effect draws and passes its 2-second check on this computer',
         { ms: 30000, args: [BACKDROP] }
       )
-      await h.clickSelector('.lobby__backdrop') // a second click closes the popover
+      await h.clickSelector('.lobby__backdrop')
       await h.until(() => !document.querySelector('.bd-popover'), 'the popover to close')
       await h.lobbyJoin({ camera: true })
       h.signal('calling')
 
-      // In the call: my tile shows the effect's track, and its stats count processed frames
       await h.poll(async () => (await h.tile(ANA(h)))?.video, 'my own video tile', 30000)
       await h.expect(
         () =>
@@ -93,7 +81,6 @@ module.exports = {
       )
       await h.untilFile('b-saw-video')
 
-      // A broken engine: the camera goes off for the others, and the note says why
       await h.js(async (path) => {
         const backdrop = await import(path)
         const stream = document.querySelector('.call__video--self').srcObject
@@ -120,7 +107,6 @@ module.exports = {
       h.signal('broken')
       await h.untilFile('b-saw-off')
 
-      // Its button: the camera again, without the effect
       await h.click('Turn on camera without the effect')
       await h.poll(async () => (await h.tile(ANA(h)))?.video, 'my video tile again', 30000)
       await h.expect(() => {
@@ -170,8 +156,6 @@ module.exports = {
   }
 }
 
-// The person's video tile draws real frames: its canvas took a frame's size and its pixels
-// change from one moment to the next (as lobby-camera.js checks)
 async function frames(h, name) {
   const sample = () =>
     h.js((want) => {

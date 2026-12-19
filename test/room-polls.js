@@ -1,10 +1,3 @@
-// Polls in the room: Attach → Poll opens the dialog, which says that votes are open and named
-// before anything is sent and holds the question and options to the worker's limits; the poll is
-// drawn in its author's bubble from the state the worker sends ('room-polls'); a click votes
-// ('vote-room-poll'), your own answer again takes it back; the author, the owner or an admin closes
-// it ('close-room-poll'), and the author's window writes the close itself the first time it is open
-// after the poll's close time. The room list, the More menu and the delete confirm say what a poll
-// is. Never in a secure room. The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -15,7 +8,7 @@ const ROOM = 'e'.repeat(64)
 const SECURE = 'f'.repeat(64)
 
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -142,7 +135,6 @@ test('a poll in the room: its card, a vote, its close', { skip: isBare }, async 
   )
   t.absent(card().querySelector('.poll-msg__close'), 'no Close poll for whoever may not')
 
-  // A vote: one answer moves it; your own again takes it back
   options()[0].click()
   await app.settle(10)
   t.alike(sentOf('vote-room-poll').at(-1), {
@@ -165,7 +157,6 @@ test('a poll in the room: its card, a vote, its close', { skip: isBare }, async 
   t.alike(sentOf('vote-room-poll').at(-1).choices, [], 'your answer again takes it back')
   t.is(sentOf('vote-room-poll').length, 2)
 
-  // The voters, named
   app.frame({ type: 'room-polls', roomId: ROOM, polls: { [theirs.id]: state() } })
   await app.settle(20)
   card().querySelector('.poll-msg__who').click()
@@ -180,7 +171,6 @@ test('a poll in the room: its card, a vote, its close', { skip: isBare }, async 
   await app.settle(5)
   t.absent(document.querySelector('.menu.voters'), 'Esc closes it')
 
-  // The room list says it is a poll, by its question
   t.ok(
     [...document.querySelectorAll('.room-row__preview')].some((row) =>
       row.textContent.includes('Poll · What do we ship first?')
@@ -188,7 +178,6 @@ test('a poll in the room: its card, a vote, its close', { skip: isBare }, async 
     'the room list: Poll · its question'
   )
 
-  // The room's owner may close it: the card's button and the More menu, after a confirm
   app.frame({
     type: 'room-polls',
     roomId: ROOM,
@@ -212,7 +201,6 @@ test('a poll in the room: its card, a vote, its close', { skip: isBare }, async 
     messageId: theirs.id
   })
 
-  // Closed: no vote, who closed it, what it counted, and that your vote wasn't in it
   app.frame({
     type: 'room-polls',
     roomId: ROOM,
@@ -239,7 +227,6 @@ test('a poll in the room: its card, a vote, its close', { skip: isBare }, async 
   t.is(sentOf('vote-room-poll').length, before, 'a closed poll takes no vote')
   t.absent(card().querySelector('.poll-msg__close'))
 
-  // Deleting it says what stays
   menu
     .menuItems(theirs)
     .find((item) => item.label === 'Delete for everyone')
@@ -291,7 +278,6 @@ test('the author’s window closes its poll once its time came', { skip: isBare 
     [mine.id],
     'only your poll whose time came closes, by itself'
   )
-  // the push that follows doesn't make it write the close twice
   app.frame({ type: 'room-polls', roomId: ROOM, polls: { [mine.id]: open } })
   await app.settle(30)
   t.is(sentOf('close-room-poll').length, 1, 'once')
@@ -352,13 +338,11 @@ test('the New poll dialog', { skip: isBare }, async (t) => {
   t.is(inputs().length, 3)
   t.is(dialog.querySelectorAll('.poll-form__remove').length, 1, 'the third one can go')
   t.is(dialog.querySelector('.poll-form__count').textContent, '3 of 10')
-  // over the limit: held, never cut
   type(inputs()[2], 'x'.repeat(101))
   await app.settle(5)
   t.is(send.getAttribute('aria-disabled'), 'true', 'an option past 100 holds it')
   t.is(inputs()[2].value.length, 101)
   type(inputs()[2], '')
-  // Several answers, closing in a day
   ;[...dialog.querySelectorAll('.poll-form__pick .seg__item')][1].click()
   const closes = dialog.querySelector('.poll-form__closes')
   closes.value = '24h'
@@ -377,7 +361,6 @@ test('the New poll dialog', { skip: isBare }, async (t) => {
   t.is(sent.poll.multiple, true)
   t.ok(Math.abs(sent.poll.closesAt - (Date.now() + 24 * 3600000)) < 60000, 'a day from now')
   t.is(send.textContent, 'Sending…')
-  // a refusal says why, and it may go again
   app.frame({
     type: 'error',
     request: 'add-room-poll',
@@ -400,7 +383,6 @@ test('the New poll dialog', { skip: isBare }, async (t) => {
   await app.settle(10)
   t.absent(document.querySelector('.modal-dialog.poll-dialog'), 'the room took it: it closes')
 
-  // A secure room's Attach is hidden; and a muted person's menu has no Poll
   const chat = await app.load('js/views/chat/state.js')
   chat.rooms.get(ROOM).chatMuted = true
   attach.click()

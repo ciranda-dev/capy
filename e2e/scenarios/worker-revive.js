@@ -1,21 +1,13 @@
-// The worker comes back by itself: ana's worker is killed outright (SIGKILL, as a native crash or
-// the system taking its memory would end it: nothing in it runs). Main starts it again after a
-// second (electron/revive.js); the window says "Reconnecting…", loads again once the new worker
-// booted and attaches to it, and says "Capy reconnected". Nothing is lost: her room and its
-// messages are there, the new worker runs on the same storage (the old process was gone before it
-// opened it), and a message she writes then reaches bruno, whose app never stopped. What she was
-// typing when it stopped is back in the composer.
 const { execFileSync } = require('child_process')
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Revive ${h.tag}`
 const BEFORE = 'Written before the worker stopped'
 const AFTER = 'Written after it came back'
-const DRAFT = 'Typed, not sent, when the worker stopped' // it comes back in the composer
+const DRAFT = 'Typed, not sent, when the worker stopped'
 const INPUT = '#pane-chat form.composer textarea.composer__input'
 const STRIP = '#worker-strip'
 
-// The pid of this app's main worker: a child of this Electron process running workers/main.js
 function workerPid() {
   try {
     const out = execFileSync('pgrep', ['-P', String(process.pid), '-f', 'workers/main.js'])
@@ -36,7 +28,6 @@ module.exports = {
       await h.sendMessage(BEFORE)
       await h.untilFile('b-got-before', 120000)
 
-      // half a message in the composer, as the worker stops
       await h.js(
         (sel, text) => {
           const input = document.querySelector(sel)
@@ -68,8 +59,6 @@ module.exports = {
       )
       const second = workerPid()
       h.check(second && second !== first, `a new worker runs (pid ${second}, was ${first})`)
-      // The strip shows as the page loads and the splash goes once the worker says who uses the
-      // device, a few ms later: well under the 1.2 s a first start holds it
       await h.expect(
         () => document.getElementById('splash').classList.contains('splash--hidden'),
         'no splash to wait for',

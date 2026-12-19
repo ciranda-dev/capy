@@ -1,4 +1,3 @@
-// Capy's third-party notices, from local files only: node scripts/notices.js --check | --out <dir>
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -36,7 +35,6 @@ const TEXTS = path.join(DATA, 'texts')
 
 const FILES = path.join(DATA, 'native')
 
-// The SPDX ids whose standard text is in notices/texts/<id>.txt
 const STANDARD = new Set(
   fs
     .readdirSync(TEXTS)
@@ -120,7 +118,7 @@ function collect({
 } = {}) {
   const app = readJSON(path.join(root, 'package.json'))
   const problems = []
-  const texts = new Map() // id -> { name, text }
+  const texts = new Map()
   const sections = Object.fromEntries(SECTIONS.map((id) => [id, []]))
   const native = readJSON(path.join(DATA, 'native.json'))
   const fixed = readJSON(path.join(DATA, 'fixed.json'))
@@ -142,7 +140,6 @@ function collect({
       return null
     }
     let text = fs.readFileSync(path.join(TEXTS, id + '.txt'), 'utf8')
-    // the standard text with its holder in place of the template's
     if (holder) text = withHolder(text, holder)
     return addText(text, NAMES[id] || id)
   }
@@ -158,7 +155,6 @@ function collect({
     texts: capyLicense ? [addText(capyLicense, 'Capy license')] : []
   })
 
-  // a package the window loads from its copy under renderer/vendor/ leaves node_modules: listed once, from that copy
   const copied = new Set((fixed.included || []).map((entry) => entry.npm).filter(Boolean))
   const shipped = modules ? installed(modules) : production(root)
   const packages = shipped
@@ -166,7 +162,7 @@ function collect({
       ({ pkg }) => pkg.name !== app.name && pkg.name !== 'capy-worker' && !copied.has(pkg.name)
     )
     .sort((a, b) => (a.pkg.name < b.pkg.name ? -1 : a.pkg.name > b.pkg.name ? 1 : 0))
-  const libraries = new Map() // library id -> { in: [] }
+  const libraries = new Map()
   const use = (part, where) => {
     const odd = partProblem(part)
     if (odd) {
@@ -186,7 +182,6 @@ function collect({
     const note = part.note ? ' (' + part.note + ')' : ''
     libraries.get(part.lib).in.push(`${where}${linking}${note}`)
   }
-  // capy-worker's compiled files are recorded in native.json's `worker` with their SHA-256
   const worker = shipped.find(({ pkg }) => pkg.name === 'capy-worker')
   if (worker) {
     const recorded = native.worker?.files || {}
@@ -348,7 +343,6 @@ function collect({
     for (const entry of fixed.linux) {
       const ids = []
       if (entry.module) {
-        // a maker's: a development dependency, never in the pruned app
         const text = readText(path.join(ROOT, 'node_modules', entry.module))
         if (text) ids.push(addText(text, entry.name + ' LICENSE'))
         else problems.push(`no node_modules/${entry.module}`)

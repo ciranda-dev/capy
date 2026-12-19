@@ -1,13 +1,3 @@
-// Signing in on a device when you already use Capy. The usual way is to link: the device that
-// keeps your 24 words shows a link (Settings → Devices → Add a device), this one asks with it
-// and waits, and only Accept there sends anything of the account. Recovery, the other way, is for
-// when no device of yours opens Capy any more: it takes the 24 words, and warns first.
-// The waiting card is one card in every state: its title and subtitle keep two lines, the stage
-// tile one height, the status row two lines and the main button the width of its widest label,
-// so a state change swaps words and nothing moves. No digits to compare anywhere: what a person
-// checks is the type this device gives, which the other one shows (never a name; each device is
-// its type and a code from its writer key, which it has only once it's in, "Mac · i1hp55",
-// device-label.js).
 import * as bus from '../../bus.js'
 import { getMe } from '../../me.js'
 import { t, lang } from '../../i18n.js'
@@ -29,8 +19,6 @@ import { platformName, deviceIcon, linkView } from './linking.js'
 import { deviceLabel, isCode, typeName } from '../../device-label.js'
 import { clock } from '../../lock.js'
 
-// What a device of the link is called here: the other one by its label ("Mac · i1hp55"), this one
-// by its type ("iPhone"), then its label once it has a writer
 export function linkLabelOf(device) {
   if (isCode(device?.code)) return deviceLabel(device)
   return typeof device?.platform === 'string' && device.platform
@@ -38,7 +26,6 @@ export function linkLabelOf(device) {
     : deviceLabel(device)
 }
 
-// "iPhone · iOS": this device's type and its platform, when that says more ("Windows" alone)
 export function ownKindOf(device) {
   const type = typeName(device?.platform)
   const platform = platformName(device?.platform)
@@ -47,10 +34,9 @@ export function ownKindOf(device) {
 
 let rowIds = 0
 
-// A choice that is a button: its title is its name, its line is read after it
 export function choiceRow({ name, title, detail, usual = false, tag = null, onclick }) {
   const id = 'ob-choice-' + ++rowIds
-  const chevron = icon('chevronRight') // turned in Arabic (icon--dir)
+  const chevron = icon('chevronRight')
   chevron.classList.add('ob-choice-row__chev')
   return h(
     'button',
@@ -72,8 +58,6 @@ export function choiceRow({ name, title, detail, usual = false, tag = null, oncl
   )
 }
 
-// The two ways in. still: the device was removed, so the other devices are the ones "still"
-// signed in, and no way is marked as the usual one
 function waysIn(ctx, { still = false } = {}) {
   const link = choiceRow({
     name: 'devices',
@@ -94,13 +78,11 @@ function waysIn(ctx, { still = false } = {}) {
   return { element: h('div', { class: 'ob-choices' }, link, recovery), first: link }
 }
 
-// Back from Link or Recovery: to the screen that offered them
 function back(ctx) {
   if (ctx.state.removed && ctx.state.erased) ctx.showRemoved()
   else ctx.startSignIn()
 }
 
-// A status row with an icon of the app's set, a title and a detail that keep two lines
 function statusRow() {
   const tile = h('span', { class: 'ob-row__icon' })
   const title = h('strong', {})
@@ -113,7 +95,6 @@ function statusRow() {
   )
   return {
     element,
-    // titleText and detailText: a text, or the parts isolated() makes
     set(name, tone, titleText, detailText) {
       tile.className = 'ob-row__icon ob-row__icon--' + tone
       tile.replaceChildren(icon(name))
@@ -123,7 +104,6 @@ function statusRow() {
   }
 }
 
-// The seek rings, as the restore's search draws them
 function seek() {
   return h(
     'div',
@@ -134,13 +114,11 @@ function seek() {
   )
 }
 
-// A device's name in a line of another script: isolated, so it never pulls the sentence
+// isolated, so a name in another script never reorders the sentence around it
 function nameOf(text) {
   return h('span', { class: 'dev-name' }, text)
 }
 
-// A sentence in the window's language (t(key) with its {placeholders} still in it) with each
-// value isolated (nameOf): the parts to put in an element. The values are device names and dates
 export function isolated(text, vars) {
   return String(text)
     .split(/\{(\w+)\}/)
@@ -165,7 +143,6 @@ export function signIn(ctx) {
   }
 }
 
-// The device was removed from the account: it erased what it kept, and says who and when
 export function removedStep(ctx) {
   const { by, at } = ctx.state.removed || {}
   const date = dateOf(at)
@@ -198,7 +175,6 @@ export function removedStep(ctx) {
   }
 }
 
-// "Oct 25, 2026", in the window's language, or a dash when the time isn't one
 function dateOf(time) {
   const date = new Date(Number.isFinite(time) ? time : Date.now())
   try {
@@ -208,8 +184,6 @@ function dateOf(time) {
   }
 }
 
-// Link to my account: the link from the other device, pasted (or opened from a capy://device
-// link while nobody is signed in here). Link stays off until the text is a device link
 export function linkStep(ctx) {
   const { state } = ctx
   const input = h('input', {
@@ -227,8 +201,6 @@ export function linkStep(ctx) {
     value: state.link || ''
   })
   const feedback = hintLine({ 'aria-live': 'polite' })
-  // The standard's large field, Paste at its end; the link itself in mono and left to right
-  // in every language
   const field = h('div', { class: 'input input--lg', role: 'group' }, input)
   const paste = h(
     'button',
@@ -243,7 +215,6 @@ export function linkStep(ctx) {
     send.disabled = busy || !deviceLinkOf(input.value)
   }
 
-  // What the text is, said only once it was pasted or Link was pressed, never while it's typed
   function judge() {
     const text = input.value.trim()
     let problem = ''
@@ -310,14 +281,12 @@ export function linkStep(ctx) {
     }
   })
   paint()
-  // A link the system opened Capy with is in the field already: the next step is Link
   const ready = deviceLinkOf(input.value)
   return {
     say: t(
       'Paste the link from your other device. It works once, and only after you accept it there.'
     ),
     focus: ready ? send : input,
-    // A capy://device link opened while this screen is up fills the field (onboarding.js)
     fill(link) {
       input.value = link
       state.link = link
@@ -359,9 +328,6 @@ export function linkStep(ctx) {
   }
 }
 
-// What each refusal says on this device: the card's title and subtitle, the stage's icon
-// and line, the status row's icon, tone, title and detail, and Capy's line. {name} is the device
-// that keeps the words
 function refusals(name) {
   return {
     cantreach: {
@@ -454,14 +420,8 @@ function refusals(name) {
   }
 }
 
-// One card for waiting, in and not linked. status: the last link-status. Each step of the
-// worker's link says itself (looking for the other device, found it, waiting for Accept there
-// with the time the link has left, accepted and the account on its way, in with the rooms that
-// came so far), and a wait that lasts (the worker's `slow`) what to try
 export function linkWait(ctx) {
   const { state } = ctx
-  // The way out sits at the start, quiet, as Skip does: the primary's place at the end stays
-  // reserved while it waits (nothing moves when it shows), so Cancel isn't left floating mid-row
   const back = h('button', { class: 'btn btn--lg btn--quiet', type: 'button' })
   const backLabel = fitLabel([t('Cancel'), t('Back')])
   back.append(backLabel.element)
@@ -478,9 +438,9 @@ export function linkWait(ctx) {
   })
   const title = element.querySelector('.ob-card__title')
   const subtitle = element.querySelector('.ob-card__subtitle')
-  let shown = null // what the card shows now: 'look', 'found', 'asked', 'accepted', 'in' or a refusal
-  let said = false // …and whether it says a wait is slow
-  let rooms = null // the rooms on this device's list so far, once it's in (the worker's)
+  let shown = null
+  let said = false
+  let rooms = null
 
   back.addEventListener('click', () => {
     ctx.stopLinking()
@@ -507,13 +467,11 @@ export function linkWait(ctx) {
     element.firstElementChild.replaceWith(stepper(label, { dots, tone }))
   }
 
-  // How long the link has left, as the invite says ('' for one with no end)
   function left() {
     const expires = state.linkStatus?.expires || 0
     return expires ? clock(Math.max(0, expires - Date.now())) : ''
   }
 
-  // In: where the rooms are, with how many came so far (the worker's list as it fills)
   function inStatus(name) {
     status.set(
       'devices',
@@ -531,7 +489,6 @@ export function linkWait(ctx) {
 
   function paint() {
     const me = getMe()
-    // (on this card the account opens only through the link: an identity is it)
     const next = me ? 'in' : linkView(state.linkStatus?.state) || 'look'
     const slow = !me && state.linkStatus?.slow === true
     const changed = next !== shown || slow !== said
@@ -540,7 +497,6 @@ export function linkWait(ctx) {
     const name = other()
     const own = state.linkStatus?.device || {}
     const waiting = ['look', 'found', 'asked', 'accepted'].includes(next)
-    // Accepted: no way out while the account comes, unless it is slow to (then Cancel, a new link)
     back.style.visibility = next === 'in' || (next === 'accepted' && !slow) ? 'hidden' : ''
     backLabel.show(waiting ? t('Cancel') : t('Back'))
     primary.style.visibility = waiting ? 'hidden' : ''
@@ -650,7 +606,6 @@ export function linkWait(ctx) {
           'p',
           { class: 'stage__line' },
           t('has your request'),
-          // the time the link has left to be accepted there, as the invite says it
           left() ? ' · ' : '',
           left() ? h('span', { class: 'stage__time' }, t('{time} left', { time: left() })) : ''
         )
@@ -701,7 +656,6 @@ export function linkWait(ctx) {
       ctx.say(refusal.say)
       if (changed) ctx.panel.react('oops')
     }
-    // A screen reader starts on the new state (its title), as each step's card does
     if (changed && shown !== null) {
       requestAnimationFrame(() => {
         if (title.isConnected) title.focus({ preventScroll: true })
@@ -714,13 +668,11 @@ export function linkWait(ctx) {
     state.linkStatus = message
     paint()
   })
-  // the rooms on this device's list as they come over, counted, never guessed
   const offRooms = bus.on('rooms', (message) => {
     if (!Array.isArray(message?.rooms)) return
     rooms = message.rooms.filter((room) => room && typeof room === 'object' && !room.secure).length
     if (shown === 'in') inStatus(other())
   })
-  // The time the link has left, while it waits for Accept there
   const ticker = setInterval(() => {
     const time = shown === 'asked' ? stage.querySelector('.stage__time') : null
     if (time && left()) time.textContent = t('{time} left', { time: left() })
@@ -728,7 +680,6 @@ export function linkWait(ctx) {
   paint()
   return {
     say: '',
-    // The account came: once the identity says ready, the card says you're in
     onIdentity() {
       paint()
     },
@@ -741,7 +692,6 @@ export function linkWait(ctx) {
   }
 }
 
-// Recovery, the warning before any word is asked: Keet's rule, and what Capy really does
 export function recoveryWarning(ctx) {
   const row = (name, tone, title, detail) =>
     h(

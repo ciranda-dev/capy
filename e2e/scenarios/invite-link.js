@@ -1,10 +1,3 @@
-// capy:// invite links. Ana makes a room and copies its link from the invite menu
-// (capy://join/<invite>). Bruno's app is running and signed out when the link reaches it as the
-// system delivers one to a running Capy, a second launch with the link (second-instance): nothing
-// opens until he has signed up, then the Join dialog does, with the invite in the field and Join
-// on, and nothing is joined until he presses it. The same link again, once he's in, says "You’re
-// already in this room"; a link with no invite in it says it isn't one, Join off; the ?invite= form
-// fills the field the same way
 const path = require('path')
 const { spawn } = require('child_process')
 
@@ -21,8 +14,6 @@ module.exports = {
       await h.signUp(`Ana ${h.tag}`)
       await h.createRoom(ROOM(h))
       const invite = await h.inviteOf(ROOM(h))
-      // the invite menu's Copy invite link: what it hands the clipboard, kept in the page (the
-      // computer's own clipboard is the person's at the keyboard, and stays as it is)
       await h.js(() => {
         window.__copied = []
         navigator.clipboard.writeText = (text) => {
@@ -46,7 +37,6 @@ module.exports = {
       const link = await h.untilFile('link', 120000)
       const invite = await h.untilFile('invite')
 
-      // Signed out: the link waits for the chats
       h.check(
         await h.js(() => typeof window.bridge.takeInviteLink === 'function'),
         'the window can take a link'
@@ -75,13 +65,11 @@ module.exports = {
       await h.roomOpen(ROOM(h), 180000)
       h.check(true, 'Join takes him into the room')
 
-      // The same link again: the room he's in
       await deliver(h, link)
       await prefilled(h, invite, 'the same link fills the dialog again')
       await h.clickSelector('.modal-dialog button[type=submit]')
       await calls.expectToast('already in this room', 'and says he’s already in the room')
 
-      // A link with no invite in it
       await deliver(h, 'capy://join/not-an-invite')
       await h.expect(
         (want) => {
@@ -94,7 +82,6 @@ module.exports = {
       )
       await h.click('Cancel', { within: '.modal-dialog' })
 
-      // The ?invite= form
       await deliver(h, 'capy://join?invite=' + invite)
       await prefilled(h, invite, 'capy://join?invite=<invite> fills it the same way')
       await h.click('Cancel', { within: '.modal-dialog' })
@@ -103,8 +90,6 @@ module.exports = {
   }
 }
 
-// The link as the system delivers it to a running Capy: a second launch of the app with the
-// link, which hands it over (second-instance) and quits
 async function deliver(h, link) {
   const app = process.env.CAPY_E2E_APP || path.join(__dirname, '..', '..')
   const env = { ...process.env }

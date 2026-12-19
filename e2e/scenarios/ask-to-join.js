@@ -1,11 +1,3 @@
-// Ask to join: Ana owns the room and Bruno joined. Ana turns Ask to join on from the room's menu
-// (its dialog's switch) and both histories say so. Ana starts the call and is in it at once (an
-// owner joins directly). Bruno's lobby says "Ask to join?"; he asks, and waits ("Waiting to be let
-// in", Ana named as who can let him in) while nothing of the call reaches him. Ana's call shows who
-// waits; she denies: Bruno's lobby says he wasn't let in and counts down a minute before he may ask
-// again, then he asks again and Ana admits him: his lobby joins by itself and they hear each other.
-// Then, with Ana's app closed, Bruno's lobby says honestly that no owner or admin is online, before
-// and after he asks, and Cancel withdraws the ask
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Ask ${h.tag}`
@@ -27,7 +19,6 @@ module.exports = {
         'the members list says she owns the room'
       )
 
-      // The room's menu has Ask to join calls…, and its dialog's switch turns it on
       await openRoomMenu(h, ROOM(h))
       await h.click('Ask to join calls…')
       await h.expect(
@@ -61,11 +52,9 @@ module.exports = {
       await historyLine(h)
       h.signal('switch-on')
 
-      // Ana, the owner, joins her own call directly
       await call.start()
       h.signal('a-in-call')
 
-      // Bruno asks: Ana's call shows it (the card on the panel, or the chip in the header)
       await h.untilFile('b-asking', 240000)
       await h.expect(
         (name) =>
@@ -92,7 +81,6 @@ module.exports = {
       )
       h.signal('denied')
 
-      // He asks again a minute later, and Ana admits him
       await h.untilFile('b-asking-again', 240000)
       await h.expect(
         () => !!document.querySelector('#pane .call-asks__admit, #pane .call-asks-chip'),
@@ -119,7 +107,6 @@ module.exports = {
         'the room says its calls ask to join'
       )
       await historyLine(h)
-      // a member's room menu has no Ask to join calls…
       await openRoomMenu(h, ROOM(h))
       h.check(
         !(await h.js(() =>
@@ -132,8 +119,6 @@ module.exports = {
       await h.key('.menu .menu__item', 'Escape')
       await h.until(() => !document.querySelector('.menu'), 'the menu closed')
 
-      // Ana is in the call: every Join of his says Ask to join (the ring's card, if it rings, and the
-      // header's pill), and the lobby asks first
       await h.untilFile('a-in-call', 240000)
       await h.expect(
         () =>
@@ -147,7 +132,6 @@ module.exports = {
       h.check(
         await h.js(() => {
           const join = document.querySelector('.ring:not([hidden]) .ring__btn--join')
-          // (its round button names it in its label; the words under it are the same)
           return !join || /^Ask to join$/.test(join.getAttribute('aria-label') || '')
         }),
         'the ring’s card, if it rings, says Ask to join, never Join'
@@ -179,7 +163,6 @@ module.exports = {
       )
       h.signal('b-asking')
 
-      // Denied: he can ask again in a minute, counted down in mono
       await h.untilFile('denied', 240000)
       await lobby(
         h,
@@ -211,7 +194,6 @@ module.exports = {
       await lobby(h, 'Waiting to be let in', /can let you in\./, 'he asks again')
       h.signal('b-asking-again')
 
-      // Admitted: the lobby joins by itself, and he hears Ana
       await call.inCall(120000)
       h.check(true, 'let in: the lobby joined the call by itself')
       await call.untilTiles(2, 'Ana and Bruno in the call', 60000)
@@ -223,7 +205,6 @@ module.exports = {
       await h.leaveCall()
     },
 
-    // Ana's app is closed: nobody who lets people in is online, and the lobby says so
     async 'b-alone'(h) {
       const call = require('../lib/calls')(h)
       await h.booted()
@@ -243,7 +224,6 @@ module.exports = {
         'before asking, the lobby says no owner or admin is online'
       )
       await h.clickSelector('#pane .lobby__join')
-      // (nobody of the room is connected either: the line may say that, which is as true)
       await lobby(
         h,
         'Waiting to be let in',
@@ -251,7 +231,6 @@ module.exports = {
         'and while he waits, that nobody can let him in now'
       )
       await h.click('Cancel', { within: '#pane .call__header' })
-      // (the call's pane keeps the lobby's last drawing while it is hidden: the pane is what says)
       await h.expect(
         () => document.getElementById('pane')?.dataset.pane === 'chat',
         'Cancel withdraws the ask and closes the lobby'
@@ -266,7 +245,6 @@ module.exports = {
   }
 }
 
-// The lobby's heading and who line
 async function lobby(h, heading, who, what) {
   await h.expect(
     (want, line) =>
@@ -277,7 +255,6 @@ async function lobby(h, heading, who, what) {
   )
 }
 
-// Both histories say Ana turned it on, the line's tooltip saying what it means
 async function historyLine(h) {
   await h.expect(
     () => {
@@ -293,7 +270,6 @@ async function historyLine(h) {
   )
 }
 
-// The room's right-click menu in the sidebar
 async function openRoomMenu(h, name) {
   await h.until(
     (want) => {

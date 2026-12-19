@@ -2,10 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// The renderer is plain ES modules with no bundler, so a name one of them imports that its
-// module doesn't export, or a module path that isn't there, only fails in the window, when
-// that view first loads (a dead screen). Every static import is checked here against what the
-// file it names really exports.
 const ROOT = path.join(__dirname, '..', 'renderer')
 
 function files(dir) {
@@ -38,8 +34,6 @@ function exportsOf(source) {
   return names
 }
 
-// Static imports: `import { a, b as c } from './x.js'`, `import d from './x.js'`,
-// `import d, { a } from './x.js'`, `import * as m from './x.js'` and `import './x.js'`
 function importsOf(source) {
   const out = []
   const re =

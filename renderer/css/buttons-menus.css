@@ -1,7 +1,3 @@
-/* Controls: the segmented control, menus and chips */
-
-/* ============================================================ segmented ==================== */
-/* A choice of two to four, one on (role=radiogroup); --pills is the loose row (Off · Touch ID · PIN) */
 .seg {
   display: inline-grid;
   grid-auto-flow: column;
@@ -77,8 +73,6 @@
   border-color: var(--btn-on-line);
 }
 
-/* ============================================================ menus ======================= */
-/* .menu: the floating list, over the dialogs (50) since a dialog's buttons open menus too */
 .menu {
   position: fixed;
   z-index: 55;
@@ -194,7 +188,6 @@
   visibility: visible;
 }
 
-/* A checkbox row with a glyph (the call's Captions): the glyph lit while on, the tick at the row's end */
 .menu__item[aria-checked='true'] .menu__icon,
 .menu__item[aria-checked='true'] .menu__icon .icon {
   color: var(--btn-on-ink);
@@ -219,13 +212,11 @@
   margin-top: 4px;
 }
 
-/* A long list of rows (the languages a message translates to) scrolls inside the menu */
 .menu--scroll {
   max-height: 320px;
   overflow-y: auto;
 }
 
-/* A quiet line under a menu's rows that says how they work (the call's header chip) */
 .menu__note {
   max-width: 300px;
   margin: 2px 10px 6px;
@@ -234,7 +225,6 @@
   color: var(--text-4);
 }
 
-/* The + menu's rich rows: an icon tile, a label and one line about it */
 .menu--rich {
   min-width: 300px;
 }
@@ -278,8 +268,6 @@
   color: var(--text-3);
 }
 
-/* ============================================================ chips ======================= */
-/* .chip: a small status (Beta, On a call, Copied); .chip--btn is one you can press */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -362,7 +350,6 @@
   outline-offset: var(--focus-offset);
 }
 
-/* ============================================================ motion ====================== */
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .input,

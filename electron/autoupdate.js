@@ -1,10 +1,3 @@
-// The main process's part of the automatic restart after an update. The schedule is workers/lib/autoupdate.js's;
-// this feeds it the worker's update-status and file-transfers and the window's facts (a call, a call ringing, a
-// recording, the secure room, the window out of sight, idle time, sleep), and does what it says. The countdown goes
-// to the window ('app:command' { type: 'auto-update' }); when it runs out the window runs Restart now itself, or
-// main runs the same apply and relaunch when there is no window or it doesn't.
-// Looks every second on the monotonic clock, so time asleep never counts. Never on Windows: the MSIX registers once
-// the app has quit, and nothing reopens it.
 const { app, ipcMain, powerMonitor } = require('electron')
 const fs = require('fs')
 const path = require('path')
@@ -12,27 +5,25 @@ const guard = require('./guard')
 const A = require('capy-worker/lib/autoupdate')
 
 const LOOK_MS = 1000
-const WINDOW_APPLY_MS = 15 * 1000 // the window's Restart now starts within this, or main applies
+const WINDOW_APPLY_MS = 15 * 1000
 const STATUS = '{"type":"update-status"'
 const TRANSFERS = '{"type":"file-transfers"'
-const UPLOADS = '{"type":"uploads",' // workers/lib/busy.js: uploads, room files, recordings
-// The version a restart by itself went to: written before it, read and removed at the next launch,
-// so the window says once "Updated to … while you were away"
+const UPLOADS = '{"type":"uploads",'
 const BACK_FILE = 'capy-auto-updated.json'
 const MOVING = new Set(['queued', 'downloading', 'checking', 'uploading', 'sending'])
 
-let ctx = null // { getWindow, isProtecting, closing, apply, afterUpdate, platform }
+let ctx = null
 let machine = null
 let timer = null
 let said = ''
 let windowFacts = {}
-let applyingNow = false // an apply is running (Restart now or this)
+let applyingNow = false
 let fallback = null
-let back = null // { version } a restart by itself went to, read at launch
-let uploads = 0 // what the worker is writing into its stores
-let fake = null // the e2e's hook: { idle, hidden } in place of the computer's, and no real status
-let chained = false // this launch's chain was applied (once)
-const transfers = new Map() // room id -> whether one of its files moves
+let back = null
+let uploads = 0
+let fake = null
+let chained = false
+const transfers = new Map()
 
 function make(opts = {}) {
   machine = new A.AutoUpdate({
@@ -52,7 +43,7 @@ function init(opts) {
       call: !!facts.call,
       ringing: !!facts.ringing,
       recording: !!facts.recording,
-      sending: !!facts.sending // the composer has a send on its way
+      sending: !!facts.sending
     }
     look()
   })
@@ -71,7 +62,6 @@ function init(opts) {
   timer = setInterval(look, LOOK_MS)
 }
 
-// The main worker's frames, as main relays them
 function onWorkerData(data) {
   if (!machine || data.length < 24 || data[0] !== 0x7b) return
   const head = data.subarray(0, 26).toString()
@@ -85,9 +75,6 @@ function onWorkerData(data) {
       return
     }
     tell()
-    // A launch right after an update, into a version that still isn't the newest, applies the newest as soon as
-    // it is there (the worker's chain), while the window holds its splash. Once per launch; a failure opens the window,
-    // whose card says why
     if (!chained && !ctx.closing() && A.chainDue(status, { platform: ctx.platform })) {
       chained = true
       run({ back: false })
@@ -121,7 +108,7 @@ function idle() {
 function look() {
   if (!machine) return
   const win = ctx.getWindow()
-  const fromWindow = win && !win.isDestroyed() ? windowFacts : {} // a window gone took its call
+  const fromWindow = win && !win.isDestroyed() ? windowFacts : {}
   machine.see({
     ...fromWindow,
     secure: ctx.isProtecting(),
@@ -136,10 +123,8 @@ function look() {
   tell()
 }
 
-// The window hears of each change, and of each second of a countdown
 function tell(force = false) {
   const view = viewNow()
-  // dueAt moves with time asleep: said again when it moved by a minute
   const key = JSON.stringify({ ...view, dueAt: view.dueAt && Math.round(view.dueAt / 60000) })
   if (!force && key === said) return
   said = key
@@ -149,15 +134,11 @@ function tell(force = false) {
   }
 }
 
-// The schedule, with dueAt: the wall time of the earliest moment it may count down, if the
-// computer stays awake (Settings → About's next planned moment)
 function viewNow() {
   const view = machine.view()
   return { ...view, dueAt: view.dueIn === null ? null : Date.now() + view.dueIn }
 }
 
-// The countdown ran out: the window's Restart now, else main's own. `back`: the next launch says
-// once that it updated while you were away (not for the chain: you were there, on its splash)
 function run({ back = true } = {}) {
   const win = ctx.getWindow()
   clearTimeout(fallback)
@@ -177,7 +158,6 @@ async function applyHere() {
   if (result?.ok) return ctx.afterUpdate()
 }
 
-// main's pear:applyUpdate, whoever asked: the schedule waits, and starts again after a failure
 function applying() {
   applyingNow = true
   clearTimeout(fallback)
@@ -192,8 +172,6 @@ function applied(result) {
   tell()
 }
 
-// The e2e's hook (e2e/scenarios/update-auto.js): shorter times, its own status, idle time and window sight.
-// Only code in this process reaches it
 function test({ timings = {}, status, idle, hidden, came } = {}) {
   fake = { idle, hidden }
   if (came !== undefined) back = came

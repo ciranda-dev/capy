@@ -1,10 +1,3 @@
-// Calls (phase 2, 8.2): ana calls, bruno's app rings and he joins, and ana's ringback stops.
-// Each tile turns green while its person talks (ana's and bruno's speech as their
-// microphones); the live insights give both a talk share adding up to 100% and count bruno
-// cutting in on ana. The header's Messages opens the call's Messages tab; the room in the rail
-// shows the room with the call docked, and the dock goes back. The owner's hang-up menu offers
-// "Leave call" and "End call for everyone": ana leaves (no ring for the call she just left, and
-// "Join call" in her room), joins again, then ends it for everyone.
 const ROOM = (h) => `Call ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -34,7 +27,6 @@ module.exports = {
       h.check(true, 'the ringback plays while nobody else is in')
       h.signal('calling')
 
-      // bruno answers: the ringback stops
       await h.expect(
         (name) =>
           [...document.querySelectorAll('#pane-call .call__tile:not(.is-me) .call__name')].some(
@@ -48,7 +40,7 @@ module.exports = {
         () => !document.querySelector('#pane-call .call__tile.is-me.is-calling'),
         'my tile to stop ringing'
       )
-      await h.sleep(4000) // a ringback round comes every 3 s
+      await h.sleep(4000)
       const late = (await h.tones(answered + 1000)).filter(
         (tone) => tone.hz === 440 || tone.hz === 480
       )
@@ -58,8 +50,6 @@ module.exports = {
       await insights(h, ANA(h), BRUNO(h))
       await h.untilFile('b-insights')
 
-      // The header's panel button (S3): it closes the panel, and opens it again on the tab it
-      // names; the Messages tab is in the panel's row
       const panelOpen = () => h.js(() => !!document.querySelector('#pane-call .call-ins__tabs'))
       if (!(await panelOpen())) await h.clickSelector('#pane-call .call__panel-btn')
       await h.until(() => !!document.querySelector('#pane-call .call-ins__tabs'), 'the panel')
@@ -93,7 +83,6 @@ module.exports = {
         "the Messages tab shows the call's messages"
       )
 
-      // The room in the rail: the room, with the call docked; the dock goes back
       await h.js((name) => {
         const rail = document.querySelector(
           `.rail__rooms button.rail-room[title="${window.CSS.escape(name)}"]`
@@ -121,7 +110,6 @@ module.exports = {
         'the dock goes back to the call'
       )
 
-      // The owner's hang-up menu, while bruno is in the call
       await h.clickSelector('#pane-call .call__leave')
       const items = await h.until(() => {
         const labels = [...document.querySelectorAll('.menu [role=menuitem]')].map((el) =>
@@ -149,7 +137,6 @@ module.exports = {
       const ringtone = (await h.tones(left)).filter((tone) => tone.hz > 600 && tone.hz < 1400)
       h.check(!rang && ringtone.length === 0, 'no ring for the call I just left')
 
-      // Back in, then the call ends for everyone
       await h.joinCall()
       h.check(true, 'joined the call again from the room')
       await h.untilFile('b-sees-a-back')
@@ -188,7 +175,6 @@ module.exports = {
       await insights(h, BRUNO(h), ANA(h))
       h.signal('b-insights')
 
-      // ana leaves: bruno stays, alone
       await h.untilFile('a-left')
       await h.expect(
         (name) =>
@@ -231,7 +217,6 @@ module.exports = {
   }
 }
 
-// Both tiles turn green, each while its person's own voice detector hears them
 async function speaking(h, me, other) {
   await h.poll(async () => (await h.tile(me))?.speaking, `my tile to turn green (${me})`, 60000)
   h.check(true, 'my tile turns green while I talk')
@@ -243,7 +228,6 @@ async function speaking(h, me, other) {
   h.check(true, `${other.split(' ')[0]}'s tile turns green while they talk`)
 }
 
-// Live insights: both have a talk share, adding up to 100%; bruno cut in on ana
 async function insights(h, me, other) {
   const shares = await h.until(
     () => {

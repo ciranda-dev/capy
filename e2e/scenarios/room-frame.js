@@ -1,19 +1,6 @@
-// The room's frame. Nothing resizes or pushes anything.
-//
-// The header never overflows at any width the window allows (720 up): Tasks, Decisions and Meetings
-// are always in the Room menu, Search and then Members join them in one fixed order as the window
-// narrows, and Copy invite stays readable. Every side panel the header opens (Members, Tasks,
-// Decisions, Meetings, Search & ask) has one width (--side-width), so the column of messages and
-// the side's box are the same whichever is open.
-//
-// At 900, 1100 and 1400 px: each panel is opened in turn and the message column, the side's box and
-// the panel's own head are measured; then the window is walked from 1400 down to the minimum to see
-// the header's buttons leave in order and never past the edge.
 const WIDTHS = [900, 1100, 1400]
 const HEIGHT = 780
-// Close is the head's last button (Tasks and Decisions have Export before it)
 const CLOSE = '.members__head > .btn--icon:last-child'
-// the header button (its aria-label starts with this) → the title of the panel it opens
 const PANELS = [
   ['Members', 'Members'],
   ['Tasks', 'Tasks'],
@@ -35,7 +22,6 @@ module.exports = {
         await h.sendMessage(text)
       }
       await resize(h, 1400)
-      // a task whose words don't break: the panel scrolls or truncates, it doesn't grow
       await openPanel(h, 'Tasks')
       await h.type(
         '#pane-chat aside.tasks .tasks__input',
@@ -98,7 +84,6 @@ module.exports = {
           )
         }
 
-        // the same boxes, whichever panel is open
         const first = seen[0].open
         for (const { title, open } of seen) {
           h.check(
@@ -122,7 +107,6 @@ module.exports = {
         }
         boxes[width] = { closed: closed.main, main: first.main, side: first.side }
 
-        // The Room menu, open (the room's records and the buttons the header put in it)
         if (closed.more) {
           await h.clickSelector('.chat-header__room')
           await h.until(() => !!document.querySelector('.menu'), `${width}: the More menu`)
@@ -139,7 +123,6 @@ module.exports = {
       }
       h.log('boxes', JSON.stringify(boxes))
 
-      // ---- Walking the window down: the buttons leave in one order and never overflow
       let before = null
       const order = []
       for (let width = 1400; width >= 720; width -= 20) {
@@ -147,15 +130,12 @@ module.exports = {
         await h.sleep(120)
         const now = await frame(h)
         headerChecks(h, `${width} walking`, now)
-        // narrower header → everything that was in More still is (a window's width isn't the
-        // header's: the sidebar gets narrower at 1040 and 860)
         if (before && now.header.w <= before.header.w) {
           for (const name of before.inMore) {
             h.check(now.inMore.includes(name), `${width}: ${name} stays in More once it went`)
           }
         }
         for (const name of now.inMore) if (!order.includes(name)) order.push(name)
-        // the same buttons in the header, the same padding → each where it was
         if (before && sameList(before.inMore, now.inMore) && before.padR === now.padR) {
           h.check(
             sameEdges(before.edges, now.edges),
@@ -168,7 +148,6 @@ module.exports = {
       h.check(order.length > 0, 'the header put buttons into More at the narrowest')
       await h.shot('walk-min')
 
-      // ---- With the next meeting in the header (its chip, "Join" while it's on) and a call going
       await h.js(() => {
         const chip = document.querySelector('.meeting-chip')
         chip.hidden = false
@@ -196,7 +175,6 @@ async function resize(h, width) {
   })
 }
 
-// Opens the panel of a header button, through More when the header put it there
 async function openPanel(h, label) {
   const direct = await h.js((name) => {
     const button = [
@@ -219,7 +197,6 @@ async function closePanel(h) {
   }, CLOSE)
 }
 
-// The boxes of the frame, measured in the page
 function frame(h) {
   return h.js((close) => {
     const round = (n) => Math.round(n * 10) / 10
@@ -261,12 +238,10 @@ function frame(h) {
         : null,
       more: shown(document.querySelector('.chat-header__room')),
       title: rect(document.querySelector('.chat-header__title')),
-      // the buttons that exist in this room and that the header drew in More
       inMore: [
         ...[...actions.querySelectorAll('[data-more]')]
           .filter((el) => !el.hidden && !shown(el))
           .map(nameOf),
-        // at the compact tier the Call pill's words and caret go (its rows to the Room menu)
         ...(header.classList.contains('chat-header--compact') ? ['call-caret'] : [])
       ],
       edges

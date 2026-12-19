@@ -1,11 +1,3 @@
-// Polls in the room. A poll is a message: Attach → Poll opens the dialog, which says before it is sent that votes are
-// open and named (everyone in the room, now and later, sees who voted for what) and what an older app shows; the poll
-// then sits in its author's bubble with a row per option, its bar, its count and the faces of who voted for it, and can
-// be replied to, put in a thread, pinned, reacted to, reported and deleted like any message. It can't be edited. A click
-// on an option votes (the worker writes a signed vote; your newest counts); the counts are the votes that reached this
-// device until the poll is closed, by its author, the room's owner or an admin, with a close that lists exactly the
-// votes it counts, the same on every device. A close time is the author's: their window writes the close the first time
-// it is open after it (js/ballots.js); nothing closes by a clock. None of it in a secure room.
 import { t, lang } from '../../i18n.js'
 import { getMe } from '../../me.js'
 import { icon } from '../../ui/icons.js'
@@ -23,9 +15,8 @@ import { authorOf, nameOf } from './state.js'
 
 const MAX_OPTIONS = COUNT.roomPollOptionsMax
 const MIN_OPTIONS = COUNT.roomPollOptionsMin
-const FACES = 6 // faces under an option before "+N"
+const FACES = 6
 const HOUR = 60 * 60 * 1000
-// The close times the dialog offers, from this device's clock at the send (no custom one)
 const CLOSES = [
   ['0', 0],
   ['1h', HOUR],
@@ -35,14 +26,12 @@ const CLOSES = [
   ['7d', 7 * 24 * HOUR]
 ]
 let nextRef = 0
-let voters = null // the voters' popover on screen: { element, anchor, close }
+let voters = null
 
-// A poll in one line: the room list, a quote, the pinned bar, a notification's
 export function pollLine(message) {
   return t('Poll · {question}', { question: message.poll.question })
 }
 
-// A poll as text, for Copy text: the question, each option with its count, then where it stands
 export function pollText(room, message) {
   const poll = message.poll
   const state = pollState(room.id, message.id)
@@ -66,13 +55,10 @@ function eyebrowOf(state) {
     : t('POLL · {count} voted · open', { count: state.voted })
 }
 
-// "Thu, Nov 12, 14:00", "Tomorrow, 09:30": in this device's zone
 function whenOf(at) {
   return t('{day}, {time}', { day: dayName(at), time: clockOf(at) })
 }
 
-// room, message (with `poll`) → the card inside the poll's bubble. Painted from the poll's state
-// as the worker sent it; until it comes, the options without their counts
 export function pollCard(room, message) {
   const poll = message.poll
   const state = pollState(room.id, message.id)
@@ -176,8 +162,6 @@ export function pollCard(room, message) {
   return card
 }
 
-// What a click on option `i` makes your vote: one answer moves to it (again takes it back);
-// several toggle it in the set
 function choicesAfter(poll, state, i) {
   const mine = state?.mine || []
   if (!poll.multiple) return mine.includes(i) ? [] : [i]
@@ -185,7 +169,6 @@ function choicesAfter(poll, state, i) {
   return next.sort((a, b) => a - b)
 }
 
-// One answer or several · when it closes · how to take your vote back
 function footOf(room, message, state) {
   const poll = message.poll
   const parts = [poll.multiple ? t('Several answers') : t('One answer')]
@@ -203,7 +186,6 @@ function footOf(room, message, state) {
   } else if (!poll.closesAt) {
     parts.push(t('Open until it’s closed'))
   } else if (poll.closesAt > Date.now()) {
-    // the close is written by the author's Capy, the first time it is open after that time
     parts.push(
       author
         ? t('Closes after {when}, when {name}’s Capy is next open', {
@@ -241,7 +223,6 @@ function footOf(room, message, state) {
   )
 }
 
-// Open: what this device knows of who voted; closed: what the close counts, and yours
 function reachOf(state) {
   if (!state) return null
   if (state.closed) {
@@ -268,7 +249,6 @@ function reachOf(state) {
   return h('p', { class: 'poll-msg__reach' }, lines.join(' · '))
 }
 
-// The faces of who voted for an option (up to six, then +N): a click lists them all
 function facesButton(room, option, people) {
   const me = getMe()
   const button = h(
@@ -299,9 +279,6 @@ function face(room, key, me, size) {
   return personAvatar({ key: author.key, name: author.name || author.tag, look: author.look, size })
 }
 
-// A small card over the faces, after the reactions' "who reacted": who, by name (votes are
-// named), in groups with a heading where there are several (a proposal's Yes, If needed, No). Esc
-// or a click elsewhere closes it, and the focus goes back to the faces
 export function openVoters(anchor, title, groups, room) {
   closeVoters()
   const me = getMe()
@@ -399,7 +376,6 @@ export function confirmClosePoll(room, message) {
   )
 }
 
-// The dialog of Attach → Poll, for `room` (never a secure one: Attach has no Poll there)
 export function openPollDialog(room) {
   if (!room || room.secure) return
   try {
@@ -450,7 +426,6 @@ function drawDialog(room) {
   )
   const counter = h('span', { class: 'poll-form__count mono' })
 
-  // One answer · Several answers (.seg)
   const pick = h('div', {
     class: 'seg poll-form__pick',
     role: 'radiogroup',
@@ -602,12 +577,10 @@ function drawDialog(room) {
         input.addEventListener('keydown', (event) => {
           if (event.key !== 'Enter' || event.isComposing) return
           event.preventDefault()
-          // the next row, or a new one after a filled last row; the last empty one does nothing
           if (index < inputs.length - 1) inputs[index + 1].focus()
           else if (input.value.trim() && state.options.length < MAX_OPTIONS) addRow()
         })
         const row = h('li', { class: 'poll-form__opt' }, input)
-        // the first two can't be removed, only emptied
         if (index >= MIN_OPTIONS) {
           const remove = h(
             'button',
@@ -635,12 +608,10 @@ function drawDialog(room) {
     )
   }
 
-  // The options as they would go: trimmed, the empty ones left out
   function filled() {
     return state.options.map((option) => option.trim()).filter(Boolean)
   }
 
-  // The first option that says what an earlier one says (trimmed, case-folded), by its row
   function repeated() {
     const seen = new Set()
     for (let i = 0; i < state.options.length; i++) {
@@ -719,7 +690,6 @@ function drawDialog(room) {
   }
 }
 
-// Whether a message is a room's poll this window can draw
 export function isPoll(message) {
   const poll = message?.poll
   return (

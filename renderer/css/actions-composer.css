@@ -1,7 +1,3 @@
-/* Message actions over the composer: replying, editing, link previews and the mention list */
-
-/* ---- The composer: "Replying to" over the field, and the people to mention */
-
 .reply-bar {
   flex: 1 0 100%;
   min-width: 0;
@@ -56,12 +52,10 @@
   color: var(--text-2);
 }
 
-/* Cancel reply: a small quiet icon button of the standard */
 .reply-bar__cancel {
   flex: none;
 }
 
-/* ---- "Editing your message" in the reply bar's slot: the same box, the × at the row's end */
 .edit-bar {
   flex: 1 0 100%;
   min-width: 0;
@@ -120,7 +114,6 @@
   color: var(--danger);
 }
 
-/* With a code block in the draft, Enter adds its lines: the line under the composer says its keys */
 .composer--code .edit-bar__keys {
   display: none;
 }
@@ -129,8 +122,6 @@
   flex: none;
   margin-inline-start: auto;
 }
-
-/* ---- Link previews: the bar keeps one height while its card loads and animates it, so the composer never jumps */
 
 .link-bar {
   flex: 1 0 100%;
@@ -145,7 +136,7 @@
 
 .link-bar[data-state='closed'] {
   grid-template-rows: 0fr;
-  margin-block-end: -10px; /* the composer's gap, which a closed bar doesn't take */
+  margin-block-end: -10px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -162,7 +153,6 @@
   position: relative;
 }
 
-/* Its ×: a small quiet icon button of the standard, at the card's end, in the middle */
 .link-bar__cancel {
   position: absolute;
   inset-block: 0;
@@ -192,11 +182,11 @@
 }
 
 .link-card--bar {
-  height: 70px; /* the site, the title and a line of the description, loading or not */
+  height: 70px;
   max-width: none;
   margin: 0;
   padding-block: 6px;
-  padding-inline-end: 46px; /* room for the × */
+  padding-inline-end: 46px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-inline-start: 3px solid var(--accent);
@@ -282,7 +272,6 @@
   display: none;
 }
 
-/* the bar's card is one line of each, to keep its height */
 .link-card--bar .link-card__title,
 .link-card--bar .link-card__desc {
   -webkit-line-clamp: 1;
@@ -335,7 +324,6 @@
   flex: none;
 }
 
-/* Copy link: a small quiet icon button of the standard */
 .link-card__copy {
   flex: none;
   align-self: flex-start;
@@ -378,7 +366,6 @@
   color: var(--text-4);
 }
 
-/* Its rows are the standard's .menu__item; the one the arrows are on is .is-active */
 .mention-list__name {
   min-width: 0;
   overflow: hidden;
@@ -391,8 +378,6 @@
   font-size: 12px;
   color: var(--text-4);
 }
-
-/* ---- The room list: an @ by the count when someone mentioned you (and a pinned room's pin) */
 
 .room-row__badges {
   display: flex;

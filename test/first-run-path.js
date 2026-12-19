@@ -1,10 +1,3 @@
-// After the two-step first run, the sidebar asks to save the 24 words once there is a room (Later:
-// 7 days, then 30; at once when a second device is added; Don't remind me), then "Checked your
-// paper?" once Settings showed them; Lock Capy and Add a device come after, one at a time. Recovery
-// words says where the person is (Not saved yet, Shown, Checked) and its Check 3 words says what's
-// missing. Log out offers "Save my words first" while the words were never checked here, and holds
-// the window under a cover until the worker answers, with a card when it fails. The whole renderer,
-// booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -17,7 +10,7 @@ const ME_FRAME = {
 }
 
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -61,7 +54,6 @@ test('the reminders’ rules, one card at a time', { skip: isBare }, async (t) =
   const later = { since: now, words: { state: 'later', until: now + 7 * DAY, first: now } }
   t.is(nextNudge({ record: later, now: now + DAY, hasRoom: true }), null, 'put off')
   t.is(nextNudge({ record: later, now: now + 7 * DAY, hasRoom: true }), 'save', 'back in 7 days')
-  // the later cards: 3 days after the first run, once the words are settled, the lock first
   const never = { since: now, words: { state: 'never', until: 0, first: null } }
   t.is(nextNudge({ record: never, now: now + DAY, devices: 1 }), null, 'not in the first 3 days')
   t.is(nextNudge({ record: never, now: now + 3 * DAY, devices: 1 }), 'lock')
@@ -112,7 +104,6 @@ test(
     t.ok(nudge().textContent.includes('Save your 24 words'))
     t.ok(nudge().textContent.includes('Nobody can reset them, not even us.'))
 
-    // Later: back in 7 days
     const before = Date.now()
     button('Later', nudge()).click()
     await app.settle(30)
@@ -121,7 +112,6 @@ test(
     t.is(put.state, 'later')
     t.ok(put.until >= before + 7 * DAY && put.until <= Date.now() + 7 * DAY, '7 days')
 
-    // A second device added while it is put off: back at once
     app.frame({ type: 'devices', devices: [{ key: 'd1', me: true, platform: 'darwin' }] })
     await app.settle(30)
     t.ok(nudge().hidden)
@@ -135,7 +125,6 @@ test(
     await app.settle(50)
     t.absent(nudge().hidden, 'a second device: the card again')
 
-    // The words showed in Settings: the second form, which opens the check
     reminders.markShown(ME)
     await app.settle(50)
     t.ok(nudge().textContent.includes('Checked your paper?'))
@@ -144,7 +133,6 @@ test(
     const again = stored().nudges[ME].words
     t.ok(again.until >= Date.now() + 29 * DAY, 'every 30 days after the first Later')
 
-    // Don't remind me: for good on this device
     settings.set('nudges', {
       ...stored().nudges,
       [ME]: { ...stored().nudges[ME], words: { state: 'later', until: 0, first: 1 } }
@@ -198,7 +186,6 @@ test(
     const WORDS = Array.from({ length: 24 }, (_, i) => 'word' + String.fromCharCode(97 + i))
     app.frame({ type: 'words', words: WORDS })
     await app.settle(50)
-    // …and no secure room is why, so main still lets Copy words copy them
     t.alike(shields, [[true, false]], 'out of screenshots while three are asked')
     const quiz = document.querySelector('.words-quiz')
     t.absent(quiz.hidden)
@@ -240,20 +227,18 @@ test(
     reminders.start(ME, { words: 'new' })
     const { confirmLogout } = await app.load('js/views/settings/logout.js')
 
-    // Never shown here: the warning says so, and Save my words first goes to them
     confirmLogout()
     await app.settle(20)
     let dialog = document.querySelector('dialog.set-modal')
     t.ok(dialog.textContent.includes('You haven’t saved your 24 words on this computer.'))
     button('Save my words first', dialog).click()
     t.absent(dialog.open, 'it closes')
-    dialog.dispatchEvent(new Event('close')) // as the browser says it (the fake DOM doesn't)
+    dialog.dispatchEvent(new Event('close'))
     await app.settle(50)
     t.absent(document.querySelector('dialog.set-modal'), 'the dialog went')
     t.is(document.getElementById('app').dataset.view, 'settings', 'to Recovery words')
     t.is(sentOf(app, 'logout').length, 0, 'nothing logged out')
 
-    // Log out: the button turns busy at once, nothing in the dialog answers, then the cover
     confirmLogout()
     await app.settle(20)
     dialog = document.querySelector('dialog.set-modal')
@@ -286,7 +271,6 @@ test(
     await app.settle(10)
     t.is(document.getElementById('app').dataset.view, 'settings', 'the router goes nowhere')
 
-    // The worker couldn't: the card, Back to Capy
     app.frame({ type: 'error', request: 'logout', message: 'Something went wrong. Try again.' })
     await app.settle(20)
     t.ok(splash.classList.contains('splash--failed'))
@@ -304,7 +288,6 @@ test(
     t.absent(document.getElementById('app').hasAttribute('inert'))
     t.is(stored().nudges?.[ME]?.words?.state, 'new', 'still logged in: the path is as it was')
 
-    // Again, and the worker says nobody is signed in: the cover lifts over the first screen
     confirmLogout()
     await app.settle(20)
     dialog = document.querySelector('dialog.set-modal')

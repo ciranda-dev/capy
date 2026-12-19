@@ -1,25 +1,8 @@
-// The app's words in the language picked in Settings → Appearance (a device setting). The
-// English text is the key: t('Copy invite') is English as it stands, and a language's
-// dictionary (js/i18n/<code>.js) maps it. {name} placeholders are filled from `vars`. A text
-// that needs two translations takes a context after a pipe, t('Open|state'), which English
-// drops.
-//
-// A new language applies in place (js/language-switch.js): nothing reloads. `lang`, `words`,
-// `rtl` and `clockLocale` are live bindings (`export let`). Each t() remembers its text and vars,
-// so setLanguage() writes the page's texts and labels again in the new language, then tells the
-// views (onLanguage). What a person wrote is never translated: dir="auto", translate="no",
-// editable, a lang of its own, or a text a view says is someone's (keepTexts). Tables of words
-// built when a module loads go through liveWords(), which builds them again when next read.
 import * as settings from './settings.js'
 import ptBR from './i18n/pt-BR.js'
 import es from './i18n/es.js'
 import ar from './i18n/ar.js'
 
-// The app's languages: `code` is what the setting keeps, the page's lang and the locale
-// for Intl; `name` is the language in itself; `english` and `region` make the muted line on its
-// card ("English · United States"), `latin` is the language's name in English letters, shown
-// beside its own name on the card when that differs (never translated: someone in the wrong
-// language must still find the way back), `rtl` turns the page right to left (dir on <html>, look.js)
 export const LANGUAGES = [
   { code: 'en', name: 'English', english: 'English', region: 'United States', rtl: false },
   {
@@ -59,8 +42,6 @@ export function languageOf(locale) {
   return LANGUAGES.find((item) => item.code.toLowerCase().split('-')[0] === base)?.code || 'en'
 }
 
-// "Match my computer" (Settings → Appearance): the first of the computer's languages that Capy
-// speaks (Chromium's navigator.languages, nothing is requested), or English
 export function computerLanguage() {
   const list = (typeof navigator !== 'undefined' && navigator.languages) || []
   for (const locale of list) {
@@ -70,17 +51,15 @@ export function computerLanguage() {
   return 'en'
 }
 
-// The language this device wants: the computer's when "Match my computer" is on, else the pick
 export function wanted() {
   const code = settings.get('languageAuto') ? computerLanguage() : settings.get('language')
   return LANGUAGES.some((item) => item.code === code) ? code : 'en'
 }
 
-export let lang = 'en' // also the locale for Intl and toLocale* calls
+export let lang = 'en'
 export let words = {}
 export let rtl = false
-export let clockLocale // English keeps the computer's 12 or 24 h (undefined), the others their own
-// Bumped by every switch: what liveWords() built in another language is built again
+export let clockLocale
 let version = 0
 
 function use(code) {
@@ -92,8 +71,6 @@ function use(code) {
 }
 use(wanted())
 
-// A text with a {count} may have six forms in a language that has them (Arabic): [zero, one, two,
-// few, many, other], the order of Intl.PluralRules
 const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other']
 const plurals = new Map()
 export function form(entry, count, code = lang) {
@@ -105,8 +82,6 @@ export function form(entry, count, code = lang) {
   return entry[at] ?? entry[entry.length - 1]
 }
 
-// A name or a title in the middle of a right-to-left sentence is wrapped in isolates, so its own
-// direction can't pull the punctuation or the words around it
 const FSI = '\u2068'
 const PDI = '\u2069'
 const isolate = (value) => (typeof value === 'string' && value ? FSI + value + PDI : value)
@@ -125,16 +100,12 @@ function speak(text, vars) {
   )
 }
 
-// A line made of more than one t(): `make()` writes it, and writes it again after a switch
 export function phrase(make) {
   const out = String(make())
   remember(out, null, null, make)
   return out
 }
 
-// What each text on screen came from: the words t() gave → how to say them again ({ text, vars }
-// or { make }) and in which language, the most recent last. A text said again moves to the end,
-// so the ones that go past MEMORY are those nothing said for longest
 const said = new Map()
 const MEMORY = 50000
 const PER_TEXT = 4
@@ -182,8 +153,6 @@ function again(out, from) {
   return null
 }
 
-// A table of words (or an Intl formatter) a module builds once: built again in the new language
-// the first time it is read after a switch. What is kept of it is the table's own, so it is never written to
 export function liveWords(build) {
   let made = build()
   let at = version
@@ -206,7 +175,7 @@ export function liveWords(build) {
     getOwnPropertyDescriptor(target, key) {
       const found = Reflect.getOwnPropertyDescriptor(now(), key)
       if (!found) return undefined
-      if (list && key === 'length') return found // an array's own length, as the target's
+      if (list && key === 'length') return found
       return { ...found, configurable: true }
     },
     set: () => false,
@@ -221,16 +190,12 @@ export function onLanguage(fn) {
   return () => listeners.delete(fn)
 }
 
-// What a person wrote, from the views that show it: never translated, even when it reads as one of the app's words
 const keepers = new Set()
 export function keepTexts(fn) {
   keepers.add(fn)
   return () => keepers.delete(fn)
 }
 
-// The labels a text can be in: what screen readers say, tooltips, placeholders, a fit.js label's
-// room (data-label, drawn by the CSS), and the labels the privacy screen keeps aside while it is
-// on (js/privacy.js)
 const LABELS = [
   'title',
   'aria-label',
@@ -284,12 +249,9 @@ export function retranslate(node, from, keep = new Set()) {
   }
   if (node.nodeType !== 1 && node.nodeType !== 11) return
   if (node.nodeType === 1) {
-    // a text in a language of its own on purpose (a language's name in itself, a caption, a
-    // translation that only takes its room) is that language's, whatever the page speaks
     if (node.hasAttribute?.('lang')) return
     if (SKIP.has(node.tagName) || SKIP.has(node.localName)) return labels(node, from, keep)
     labels(node, from, keep)
-    // what a person wrote keeps its words: a message, the composer, a name marked so
     if (
       node.getAttribute('dir') === 'auto' ||
       node.getAttribute('translate') === 'no' ||
@@ -320,19 +282,15 @@ function swap(value, from, keep) {
   return text === value ? next : value.replace(text, next)
 }
 
-// A text in another language than the page's (the switch line speaks the language picked)
 export function say(code, text, vars = {}) {
   const words = LANGUAGES.find((item) => item.code === code)?.words || {}
   const out = form(words[text] ?? text.split('|')[0], vars.count, code)
   return out.replace(/\{(\w+)\}/g, (all, name) => vars[name] ?? all)
 }
 
-// Which way an arrow key goes along a row of things: 1 forward, -1 back, 0 for any other key. Right
-// to left the left arrow goes forward, as the row itself runs the other way
 export function arrowStep(key) {
   const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0
   return rtl ? -step : step
 }
 
-// A date that starts a label: Portuguese writes weekdays and months in lowercase
 export const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1)

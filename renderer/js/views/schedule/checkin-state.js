@@ -1,4 +1,3 @@
-// The check-ins the worker sends, as this window holds them, and what they say of a standup
 import * as bus from '../../bus.js'
 import { getMe } from '../../me.js'
 import { toast } from '../../ui/toast.js'
@@ -7,19 +6,19 @@ import { attempt, each, listOf, numberOf, safely, textOf } from '../../safe.js'
 import { meetingOf, person, DAY } from './state.js'
 import { TEXT } from '../../limits.js'
 
-export const MAX_FIELD = TEXT.checkin.max // the worker's (limits.js), as apply takes it
+export const MAX_FIELD = TEXT.checkin.max
 
 export const MAX_LINES = TEXT.checkin.lines
 
-export const AHEAD = 2 * DAY // how long before a standup its check-in is offered
+export const AHEAD = 2 * DAY
 
-const MAX_ENTRIES = 500 // check-ins kept of a room (the worker sends far fewer)
+const MAX_ENTRIES = 500
 
-const MAX_PEOPLE = 200 // people said to be going, read from a meeting
+const MAX_PEOPLE = 200
 
 export const MAX_SHOWN_LINES = 50
 
-export const MAX_TEXT = 4 * MAX_FIELD // a field of a check-in as this window holds it, longer is cut
+export const MAX_TEXT = 4 * MAX_FIELD
 
 export const FIELDS = [
   ['yesterday', () => t('Yesterday')],
@@ -27,13 +26,12 @@ export const FIELDS = [
   ['blockers', () => t('Blockers')]
 ]
 
-const rooms = new Map() // room id -> { entries, closed }, as workers/lib/account.js getCheckins
+const rooms = new Map()
 
 const listeners = new Set()
 
-export const asked = new Set() // 'room:meeting@date:key:text' of the blockers made a task, until the worker says
+export const asked = new Set()
 
-// signed records of other people's apps: every field read as the type it should be, or a throw
 function saneEntry(raw) {
   if (!raw || typeof raw !== 'object') throw new TypeError('a check-in is not an object')
   return {
@@ -62,7 +60,6 @@ bus.on(
     changed()
   })
 )
-// A blocker the worker could not make a task: the sentence says why
 bus.on(
   'error',
   safely(({ request, message }) => {
@@ -86,7 +83,6 @@ export function onCheckins(fn) {
 }
 
 export function changed() {
-  // A listener that throws is reported once; the others still hear it
   for (const fn of [...listeners]) attempt(fn)
 }
 
@@ -94,7 +90,6 @@ export function offers(item) {
   return !!item && item.template === 'standup' && !item.cancelled
 }
 
-// from two days before until the occurrence is over
 export function soon(item, now = Date.now()) {
   return offers(item) && (!!item.callId || (item.start - now <= AHEAD && item.end > now - DAY))
 }
@@ -117,7 +112,6 @@ export function progress(roomId, meetingId, occurrence) {
   for (const entry of entriesOf(roomId, meetingId, occurrence)) {
     if (isFilled(entry)) filled.set(entry.key, entry)
   }
-  // rsvps are a peer's record too: only an own list counts, and 'constructor' is no date
   const all = meetingOf(roomId, meetingId)?.rsvps
   const some =
     all && typeof all === 'object' && Object.hasOwn(all, occurrence) ? all[occurrence] : null
@@ -134,7 +128,6 @@ export function mineOf(roomId, meetingId, occurrence) {
   return me ? entriesOf(roomId, meetingId, occurrence).find((e) => e.key === me.key) : null
 }
 
-// in an order that doesn't change as answers come: by name
 export function ordered(roomId, filled) {
   const label = (key) => textOf(person(roomId, key).name, 100).toLocaleLowerCase()
   return [...filled.keys()].sort((a, b) => label(a).localeCompare(label(b)) || (a < b ? -1 : 1))

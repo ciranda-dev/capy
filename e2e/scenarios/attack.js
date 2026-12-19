@@ -1,17 +1,3 @@
-// Attack: two honest apps and a member running a modified Capy (e2e/attacker, a Node client on the
-// app's own workers/lib, let in with a real invite). The attacker appends ~300 forged or garbage
-// blocks to its core — signatures cut at another newline, takeovers of ana's message id, blocks
-// over the size limit, a pin and minutes signed at the end of time, a room rename and a swapped
-// invite, a forged owner (and the owner's delete and ban), bytes that are no operation, a flood of
-// pins forged as ana — and opens a presence channel of its own with a hello that isn't JSON, a
-// 200-message flood of every kind and oversized datagrams. Both honest apps keep running (their
-// workers never exit), none of the forgeries shows, the room keeps its name, invite and owner, and
-// the attacker's far-future pin and minutes don't freeze anything: ana's next change wins on both
-// screens. Then ana and bruno start a call and the attacker floods it for 40 s as a member (garbage
-// Opus at 50 times a voice's rate, VP8 keyframes that say 16383 x 16383, frames that never get
-// whole, voice states, reactions, live canvas, deck pages nobody asked for, key wants) and reads
-// nothing back: both workers stay under a memory ceiling and so do both windows' heaps, both stay
-// in the call, a message each sends during the flood reaches the other, and neither worker exits.
 const fs = require('fs')
 const path = require('path')
 const kit = require('../lib/kit')
@@ -30,11 +16,6 @@ module.exports = {
   plan: [['a', 'b']],
   timeout: 600000,
   speech: false,
-  // The attacker's garbage Opus reaches a window's voice decoder whenever it got into the call (it
-  // proves the room's key and says hello, as a member does): each packet the decoder can't read
-  // closes that person's decoder, which says so on the console, and a later frame makes a new one,
-  // at most once a second (renderer/js/media/voice.js). That is the app doing what it should with a
-  // peer's garbage, not an error of its own; underFlood counts them
   ignoreErrors: [/^voice decoder: /],
   before(ctx) {
     attacker = ctx.spawn(
@@ -46,8 +27,7 @@ module.exports = {
     ctx.log('the attacker waits for the invite')
   },
   async after(ctx) {
-    // Whatever happened, the attacker goes now; it must have done all it set out to
-    fs.writeFileSync(path.join(ctx.shared, 'done'), 'done') // the attacker waits for content
+    fs.writeFileSync(path.join(ctx.shared, 'done'), 'done')
     const code = await exitOf(attacker, 60000)
     const failed = readSignal(ctx.shared, 'attacker-failed')
     if (failed !== null) throw new Error('the attacker failed: ' + failed)
@@ -72,8 +52,6 @@ module.exports = {
       await h.expectMessage(STILL, 120000)
       h.check(true, "the forged ban didn't take bruno out")
 
-      // The pin signed at the end of time counts, like any member's pin, but doesn't freeze:
-      // ana unpins it, for everyone
       await h.expect(
         (text) =>
           document
@@ -86,7 +64,6 @@ module.exports = {
       await noPin(h, 'ana unpins it: the honest change wins')
       h.signal('unpinned')
 
-      // So do its far-future minutes, until ana's come after them
       await callCard(h, attack.frozen, "the attacker's far-future minutes show")
       await kit.ask(
         h,
@@ -109,7 +86,6 @@ module.exports = {
       keeps(h, roomId, invite)
       await alive(h)
 
-      // a call, flooded by the attacker as a member, while ana and bruno talk and chat
       await h.startCall()
       h.signal('call-on')
       await underFlood(h, roomId, { mine: DURING_A(h), theirs: DURING_B(h) })
@@ -147,30 +123,20 @@ module.exports = {
   }
 }
 
-// what the call's flood may cost each honest app at most, whatever the attacker sends: the worker's
-// resident memory, and the window's JavaScript heap
 const WORKER_CEILING = 1536 * 1024 * 1024
 const WORKER_GROWTH = 400 * 1024 * 1024
 const HEAP_CEILING = 512 * 1024 * 1024
-const ANSWER_CEILING = 150 // ms the worker may take to answer the window under the flood: what
-// the memory the removed live voice filter was allowed, kept as the bar a call's pipe must clear
-const LATE_CEILING = 250 // ms the window's timers may run late
+const ANSWER_CEILING = 150
+const LATE_CEILING = 250
 const DURING_A = (h) => `Ana talks through the flood ${h.tag}`
 const DURING_B = (h) => `Bruno talks through the flood ${h.tag}`
 
-// In the call while the attacker floods it (it proves the room's key, so it is in the call):
-// every couple of seconds the worker's memory and the window's heap are read and must stay under
-// their ceilings, the other honest person stays in the call, a message sent during the flood
-// reaches the other side, and the worker never exits
 async function underFlood(h, roomId, { mine, theirs }) {
   const before = workerMemory()
   const samples = []
   const sample = async () => {
     const worker = workerMemory()
     const heap = await h.js(() => window.performance.memory?.usedJSHeapSize || 0)
-    // How long the worker takes to answer, and how late the window's timers run: a flood that
-    // pins either shows here first
-    // (timed in the page, to the millisecond: the harness polls every 250 ms)
     const answer = await h.js(
       (worker) =>
         new Promise((resolve) => {
@@ -225,8 +191,7 @@ async function underFlood(h, roomId, { mine, theirs }) {
     90000
   )
   h.check(true, "the other's message from during the flood came")
-  // Each broken decoder made again at most once a second (REBUILD_EVERY), however many garbage
-  // packets came: some 40 over the flood's 40 s at most, none when the attacker never got in
+  // a broken decoder is rebuilt at most once a second (REBUILD_EVERY), so at most about 40 over the 40 s flood
   const broken = h.pageErrors.filter((text) => /^voice decoder: /.test(text)).length
   h.check(
     broken <= 60,
@@ -237,7 +202,6 @@ async function underFlood(h, roomId, { mine, theirs }) {
     await h.js(() => document.querySelectorAll('#pane-call .call__tile:not(.is-me)').length >= 1),
     'still in the call with the others'
   )
-  // Neither leaves the call before the other checked it
   h.signal(`${h.role}-flood-ok`)
   await h.untilFile(`${h.role === 'a' ? 'b' : 'a'}-flood-ok`, 120000)
   const peak = samples.reduce((top, s) => (s.worker > top.worker ? s : top), samples[0])
@@ -249,7 +213,6 @@ async function underFlood(h, roomId, { mine, theirs }) {
   await alive(h)
 }
 
-// The resident memory of this app's worker (its Bare process), in bytes
 function workerMemory() {
   const { execFileSync } = require('child_process')
   const [pid] = pids()
@@ -262,8 +225,6 @@ function mb(bytes) {
   return Math.round(bytes / 1024 / 1024) + ' MB'
 }
 
-// Waits for the attacker to have written everything and flooded presence, and for the
-// marker it wrote after all of it: once that shows, the room's view went past every block
 async function attacked(h) {
   await h.poll(
     () => h.hasFile('attacked') || h.hasFile('attacker-failed'),
@@ -281,8 +242,6 @@ async function attacked(h) {
   return attack
 }
 
-// After the attack: none of the forgeries shows, ana's message is as she wrote it, and the
-// room keeps its name, invite and owner
 async function holds(h, roomId, attack, { invite, owner }) {
   const text = await h.js(() => document.body.innerText)
   const shown = attack.forged.filter((lie) => text.includes(lie))
@@ -316,7 +275,6 @@ async function holds(h, roomId, attack, { invite, owner }) {
   )
 }
 
-// The room's name and invite as the worker last listed them
 function keeps(h, roomId, invite) {
   const entry = kit.latest(h, 'rooms').rooms.find((room) => room.id === roomId)
   h.check(entry.name === ROOM(h), 'the room keeps its name')
@@ -349,7 +307,6 @@ function onScreen(h, text) {
   return h.js((want) => document.body.innerText.includes(want), text)
 }
 
-// The worker never exits during the run (the window hears it if it does)
 function watchWorker(h) {
   return h.js(() => {
     window.capyWorkerExit = null
@@ -359,7 +316,6 @@ function watchWorker(h) {
   })
 }
 
-// The worker is still the one this run started, and answers
 async function alive(h) {
   h.check((await h.js(() => window.capyWorkerExit)) === null, 'the worker never exited')
   await kit.ask(h, { type: 'get-blind-peers' }, 'blind-peers')

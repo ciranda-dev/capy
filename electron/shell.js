@@ -1,4 +1,3 @@
-// The app around the window: tray and popover, app menu, badge, notifications and the lock; main stays a broker
 const {
   app,
   BrowserWindow,
@@ -30,11 +29,11 @@ const notifications = require('./notifications')
 const dialogs = require('./dialogs')
 
 const ROOT = path.join(__dirname, '..')
-const POPOVER_WIDTH = 336 // the 320px card and room for its shadow
+const POPOVER_WIDTH = 336
 const isMac = process.platform === 'darwin'
 const isWindows = process.platform === 'win32'
 
-let mainWindow = () => null // returns the chat window, or null
+let mainWindow = () => null
 let showMainWindow = () => {}
 let tray = null
 let popover = null
@@ -47,28 +46,25 @@ let state = {
   currentInvite: null,
   dnd: false,
   badge: true,
-  keep: true // Settings: keep Capy in the tray when the window closes
+  keep: true
 }
-let words = {} // English -> the language picked in Settings → Appearance, from the view
-let language = 'en' // that language's code, for the website's pages and plural forms
-let trayMenuKey = '' // what the tray's menu says now (Windows and Linux), so it is only set again when that changes
-let remembered = null // the language last saved for the next launch's first dialog
-let appMenu = null // the menu bar, so the Edit menu can be shut while a secure room is up
-let secure = false // a secure room is on screen: nothing leaves it
-let shielded = false // the windows are out of screenshots (a secure room, or the recovery words)
+let words = {}
+let language = 'en'
+let trayMenuKey = ''
+let remembered = null
+let appMenu = null
+let secure = false
+let shielded = false
 const wordsClip = createWordsClip({ clipboard, ClipboardItem })
-// The window is behind the PIN or Touch ID until one answers here, or the worker says someone signed in
 const lock = lockstate.createLock()
-let shownLocked = false // what the menus, the badge and the popover say now
-let pins = null // electron/pin.js on <userData>/pin-lock.json, made when first asked
+let shownLocked = false
+let pins = null
 const PIN_FILE = 'pin-lock.json'
 
-// Pages of the website, opened in the person's browser: the app itself loads nothing from the web
 const SITE = siteOf(require('../package.json').capy?.site)
 const LEGAL = ['terms', 'privacy']
 const LANGUAGES = ['en', 'pt-BR', 'es', 'ar']
 
-// an entry with a {count} may be Arabic's six plural forms: [zero, one, two, few, many, other]
 const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other']
 function t(text, vars) {
   let out = words[text] ?? text
@@ -84,7 +80,6 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
   mainWindow = getWindow
   showMainWindow = showWindow
 
-  // the log on disk (electron/log.js): read here, sent nowhere
   ipcMain.handle('app:show-log', (evt) => fromMain(evt) && dialogs.showLog(log))
   ipcMain.handle('app:diagnostics', (evt) => (fromMain(evt) && diagnostics ? diagnostics() : ''))
 
@@ -99,7 +94,6 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
   ipcMain.on('app:open-legal', (evt, doc) => {
     if (fromMain(evt)) openLegal(doc)
   })
-  // none while a secure room is on screen, whose links are text anyway, nor while locked
   ipcMain.handle('app:open-link', (evt, link) => {
     if (!fromMain(evt) || secure || isLocked()) return false
     return openExternalLink(link, (href) => shell.openExternal(href))
@@ -118,12 +112,10 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
     if (ok) unlock()
     return ok
   })
-  // The PIN goes from the window to here and no further; the window may only lock, since nothing proves who asks
   ipcMain.handle('app:lock', (evt, on = true) => {
     if (!fromMain(evt) || on === false) return false
     return lockWindow()
   })
-  // a status that can't be worked out locks, as a damaged record does
   ipcMain.handle('app:pin-status', async (evt) => {
     if (!fromMain(evt)) return null
     const status = await pinCall((pin) => pin.status())
@@ -143,7 +135,6 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
   ipcMain.handle('app:pin-remove', (evt, current) =>
     fromMain(evt) ? pinCall((pin) => pin.remove(current), true) : refused
   )
-  // A page that loads again starts locked while a PIN is set, before its own code runs
   const lockOnLoad = () =>
     pinCall((pin) => pin.status()).then((status) => {
       if (status?.set) lockWindow()
@@ -162,7 +153,6 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
   for (const win of BrowserWindow.getAllWindows()) watchLock(win)
   app.on('browser-window-created', (event, win) => watchLock(win))
   lockOnLoad()
-  // None of these while locked, nor while a secure room is on screen
   ipcMain.handle(
     'app:save-text',
     (evt, file) =>
@@ -186,13 +176,11 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
     'app:copy-words',
     (evt, text) => fromMain(evt) && !isLocked() && !secure && wordsClip.copy(text)
   )
-  // Electron's clipboard reads as a promise: cleared in the quit's first pass, which waits at least 1.5 s
   app.on('before-quit', () => wordsClip.clear())
   app.on('will-quit', () => wordsClip.clear())
   ipcMain.handle('app:save-path', (evt, name) =>
     fromMain(evt) && !isLocked() && !secure ? dialogs.savePath(mainWindow(), name) : null
   )
-  // main puts it there, which a window in the background can't do
   ipcMain.handle(
     'app:write-image',
     (evt, data) => fromMain(evt) && !isLocked() && !secure && dialogs.writeImage(data)
@@ -202,13 +190,11 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
     (evt, link, at) =>
       fromMain(evt) && !isLocked() && !secure && dialogs.shareLink(mainWindow(), link, at)
   )
-  // Main never reads it, the worker does, so the words pass through neither the window nor main
   ipcMain.handle('app:open-words-file', async (evt) => {
     if (!fromMain(evt) || secure) return null
     const file = await dialogs.openWordsFile(mainWindow(), t)
     return secure ? null : file
   })
-  // the worker reads it and keeps a re-encoded copy (never the file itself, never its metadata)
   ipcMain.handle('app:open-image', async (evt) => {
     if (!fromMain(evt) || isLocked() || secure) return null
     const file = await dialogs.openImage(mainWindow(), t)
@@ -244,7 +230,6 @@ function fromPopover(evt) {
   return !!popover && !popover.isDestroyed() && evt.sender === popover.webContents
 }
 
-// What the view sends still crosses a process boundary: keep the shape
 function clean(next) {
   if (!next || typeof next !== 'object') next = {}
   const text = (value, max = 80) => (typeof value === 'string' ? value.slice(0, max) : null)
@@ -281,17 +266,14 @@ function clean(next) {
   }
 }
 
-// Every page load sends the look, so a window that reloads for a new language rebuilds the menu and the popover
 function setLook(look) {
   if (!look || typeof look !== 'object') return
-  // The first dialog of the next launch is drawn before the window: it reads this
   if (LANGUAGES.includes(look.lang) && look.lang !== remembered) {
     remembered = look.lang
     require('./updates').rememberLanguage(look.lang)
   }
   if (LANGUAGES.includes(look.lang) && look.lang !== language) {
     language = look.lang
-    // The popover read its words when it loaded: load it again in the new language
     if (popover && !popover.isDestroyed()) popover.webContents.reloadIgnoringCache()
   }
   if (['dark', 'light', 'system'].includes(look.theme)) {
@@ -329,7 +311,6 @@ function siteOf(value) {
   }
 }
 
-// While anything is out of screenshots the Edit menu's Cut, Copy and Paste are off; a secure room keeps everything in
 function setSecure(on, room = on) {
   shielded = on === true
   secure = shielded && room === true
@@ -346,7 +327,6 @@ function updateEditMenu() {
   }
 }
 
-// the site speaks English and Portuguese: Spanish and Arabic open the English pages
 function openLegal(doc) {
   if (!SITE || !LEGAL.includes(doc)) return
   shell
@@ -354,7 +334,6 @@ function openLegal(doc) {
     .catch((err) => console.error('Could not open the page:', err.message))
 }
 
-// While locked none goes: the menus, the popover and a notification's click only raise the window
 function command(cmd) {
   if (isLocked()) return false
   if (['open-room', 'new-room', 'open-settings'].includes(cmd.type)) {
@@ -369,7 +348,6 @@ function tell(cmd) {
   if (win && !win.isDestroyed()) win.webContents.send('app:command', cmd)
 }
 
-// a window in the background can't write the clipboard itself
 function copyInvite() {
   if (isLocked()) return false
   if (state.currentInvite) {
@@ -384,7 +362,7 @@ function copyInvite() {
 function update() {
   const locked = isLocked()
   const total = lockstate.unreadShown(state, locked)
-  app.setBadgeCount(state.badge ? total : 0) // the Dock on macOS, the launcher on Unity
+  app.setBadgeCount(state.badge ? total : 0)
   if (tray) {
     tray.setImage(trayImage(total > 0))
     tray.setToolTip(total > 0 ? t('Capy · {count} unread', { count: total }) : 'Capy')
@@ -405,7 +383,6 @@ function isDnd() {
   return state.dnd === true
 }
 
-// what this run showed in Notification Center goes: it names people and rooms
 function lockChanged() {
   const now = isLocked()
   if (now !== shownLocked) {
@@ -418,7 +395,6 @@ function lockChanged() {
   update()
 }
 
-// macOS: a template image like the menu bar's other icons; elsewhere the colour capybara at each scale
 function trayImage(unread) {
   const family = isMac ? 'Template' : isWindows ? 'Windows' : 'Linux'
   const file = isMac
@@ -432,7 +408,6 @@ function trayImage(unread) {
 }
 
 function createTray() {
-  // A desktop that can't make one leaves the app with none (Linux): closing the window then quits
   try {
     tray = new Tray(trayImage(false))
   } catch (err) {
@@ -446,12 +421,10 @@ function createTray() {
     tray.on('right-click', () => togglePopover())
     return
   }
-  // on Linux a click would take the person to the window's workspace, so there the icon only has its menu
   if (isWindows) tray.on('click', () => showMainWindow())
   setTrayMenu()
 }
 
-// Linux needs the menu set again for a changed item to show
 function setTrayMenu() {
   if (!tray || tray.isDestroyed() || isMac) return
   const locked = isLocked()
@@ -513,7 +486,6 @@ function createPopover() {
     fullscreenable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
-    // a non-activating panel on every Space: activating Capy would switch to its main window's Space
     type: 'panel',
     transparent: true,
     hasShadow: false,
@@ -562,7 +534,6 @@ function place() {
 
 function onPopoverCommand(cmd) {
   if (!cmd || typeof cmd !== 'object') return
-  // a stale popover's click or the tray's menu changes nothing while locked
   if (!lockstate.popoverAllowed(cmd.type, isLocked())) return
   switch (cmd.type) {
     case 'open-room':
@@ -625,10 +596,8 @@ function say(title, body) {
   notifications.say(title, body, () => showMainWindow())
 }
 
-// Only the packaged app notifies: in dev macOS would show notifications as "Electron"
 function notify(options) {
   if (!options || typeof options !== 'object') return
-  // a secure room's call rings with nothing of who or where: with the window in the tray, it comes up
   const win = mainWindow()
   if (
     !isMac &&
@@ -678,7 +647,6 @@ function pinLock() {
   return pins
 }
 
-// A call that fails answers as a refusal and never opens the lock; nothing of the PIN is logged
 async function pinCall(fn, opens = false) {
   try {
     const result = await fn(pinLock())
@@ -703,7 +671,6 @@ function unlock() {
   lockChanged()
 }
 
-// The main worker's frames: only the first bytes are read, and nothing of them is logged
 function workerSpawned() {
   lock.spawned()
 }
@@ -720,7 +687,6 @@ function onWorkerData(data) {
   if (why) pinReset(why).catch(() => {})
 }
 
-// pin.js's count of tries is untouched until then; the window hears it without coming forward
 async function pinReset(why) {
   const forgot = await pinCall((pin) => pin.forget())
   if (forgot !== true) console.error('The PIN record could not be removed')

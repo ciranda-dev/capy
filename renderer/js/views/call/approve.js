@@ -1,4 +1,3 @@
-// Approving a call's minutes. Only the room's shared minutes are approved, the one record the room holds for the call: each computer's own minutes stay its own. So the Minutes tab says which text is on screen (the room's, or yours, with a switch when they differ), and the Approve block shows only under the room's text. An approval is a signed record that names the digest of exactly that record (the call, who wrote it, the model, the text): it says a member read those words as they are here, never that the minutes are right or that anyone said anything. It can't be taken back. The confirm shows the whole text and turns Approve on only once it was scrolled to its end. Nobody is asked twice, and nothing counts who hasn't approved. None of it in a secure room, which keeps no minutes.
 import * as bus from '../../bus.js'
 import { t, lang } from '../../i18n.js'
 import { getMe } from '../../me.js'
@@ -20,8 +19,6 @@ function el(tag, className, text) {
   return element
 }
 
-// The minutes' own words, keys sorted, without what the worker adds to them (whose, the digest,
-// who approved): two texts that say the same are the same
 function wordsOf(minutes) {
   const sorted = (value) => {
     if (Array.isArray(value)) return value.map(sorted)
@@ -39,10 +36,6 @@ function wordsOf(minutes) {
   return JSON.stringify(sorted(own))
 }
 
-// Which text the Minutes tab shows, and whether it is the room's. shared: the room's minutes (the
-// worker's notes.minutes) or null; mine: this computer's ({ minutes } | null); picked: 'room' or
-// 'mine' (the switch, per view). kind: null (no room's minutes), 'room' (the room's, none of yours
-// here, or yours are the same words) or 'choose' (both, and they differ)
 export function sourceOf(shared, mine, picked) {
   if (!shared) return { kind: null, roomShown: false }
   if (!mine?.minutes || wordsOf(mine.minutes) === wordsOf(shared)) {
@@ -51,8 +44,6 @@ export function sourceOf(shared, mine, picked) {
   return { kind: 'choose', roomShown: picked === 'room' }
 }
 
-// The row over the minutes that says whose they are: "AI on Ana's computer · The room's minutes",
-// "The room's minutes · written on your computer", or Yours · The room's to switch
 export function sourceRow(source, shared, { nameOf, picked, onPick }) {
   if (!source.kind) return null
   const row = el('div', 'notes-source')
@@ -113,7 +104,6 @@ export function sourceRow(source, shared, { nameOf, picked, onPick }) {
   return row
 }
 
-// Names in a line, in the app's language: "Ana and Bruno", "Ana, Bruno and Cris"
 export function listNames(names) {
   try {
     return new Intl.ListFormat(lang === 'en' ? undefined : lang, {
@@ -125,7 +115,6 @@ export function listNames(names) {
   }
 }
 
-// Who approved, you first ("you" in your place)
 function approvers(keys, nameOf) {
   const me = getMe()?.key
   return [...keys]
@@ -133,8 +122,6 @@ function approvers(keys, nameOf) {
     .map((key) => ({ key, name: key === me ? t('you') : nameOf(key) }))
 }
 
-// The Approve block under the room's minutes: who approved these words, what an approval is, your
-// Approve (or that you did), and what an older app does. Null when the worker gave no digest
 export function approveBlock(roomId, callId, shared, { nameOf, lookOf, onApproved }) {
   if (!shared || typeof shared.digest !== 'string' || !HEX.test(shared.digest)) return null
   const me = getMe()?.key
@@ -170,7 +157,6 @@ export function approveBlock(roomId, callId, shared, { nameOf, lookOf, onApprove
   }
   who.append(words)
   block.append(who)
-  // more than two: the rest behind a button that opens the whole list
   if (people.length > 2) {
     const list = el('ul', 'notes-approve__list')
     list.hidden = true
@@ -253,8 +239,6 @@ export function approveBlock(roomId, callId, shared, { nameOf, lookOf, onApprove
   return block
 }
 
-// The minutes as the confirm shows them: the same sections as the Minutes tab, read-only, opening
-// with whose AI wrote them
 function minutesText(minutes, author) {
   const box = el('div', 'approve-dialog__text')
   box.tabIndex = 0
@@ -295,13 +279,10 @@ function minutesText(minutes, author) {
   return box
 }
 
-// "3f9a2c1e…b7d4"
 export function shortDigest(digest) {
   return digest.slice(0, 8) + '…' + digest.slice(-4)
 }
 
-// The confirm: the whole text, scrolled to its end before Approve is on; the approval goes with
-// the digest the minutes came with, which the worker checks against the record it holds
 export function openApprove({ roomId, callId, minutes, author, onApproved = () => {} }) {
   try {
     drawApprove({ roomId, callId, minutes, author, onApproved })
@@ -317,7 +298,6 @@ function drawApprove({ roomId, callId, minutes, author, onApproved }) {
   const text = minutesText(minutes, author)
   const error = el('p', 'input-hint is-invalid modal__error')
   error.setAttribute('role', 'alert')
-  // Cancel first: it has the focus (never Approve)
   const cancel = el('button', 'btn btn--quiet', t('Cancel'))
   cancel.type = 'button'
   cancel.autofocus = true
@@ -336,8 +316,6 @@ function drawApprove({ roomId, callId, minutes, author, onApproved }) {
     approve.title = read ? '' : t('Read to the end first')
     approve.classList.toggle('is-busy', busy)
   }
-  // Read to its end once (or it has no scroll): Approve turns on, and says nothing (its state is
-  // what a screen reader reads)
   const reached = () => {
     if (read) return
     if (text.scrollTop + text.clientHeight >= text.scrollHeight - 2) {
@@ -381,7 +359,6 @@ function drawApprove({ roomId, callId, minutes, author, onApproved }) {
       label.show(t('Approving…'))
       paint()
       const me = getMe()?.key
-      // the worker answers nothing of its own: the approval shows in what it sends next
       offs.push(
         bus.on('approvals', (message) => {
           if (message.roomId !== roomId) return
@@ -417,6 +394,5 @@ function drawApprove({ roomId, callId, minutes, author, onApproved }) {
     modalActions(cancel, approve)
   )
   modal.open(form)
-  // a text that fits has nothing to scroll: it is read as it shows
   setTimeout(safely(reached), 0)
 }

@@ -1,9 +1,4 @@
-// The PIN's six cells, the same everywhere it is asked: the lock screen, the Set, Change
-// and Remove dialogs and the recovery words' gate. One real input lies over the cells, so typing,
-// Backspace, paste and screen readers all work; the cells only draw how many digits there are,
-// never the digits. The sixth digit (or Enter on six) hands the PIN over once; the field is
-// emptied right after, so the PIN doesn't stay in the page. Wrong: red on all six until the next
-// key. Nothing moves: the line under the cells has its height reserved
+// the field is emptied right after the PIN is handed over, so it doesn't stay in the page
 import { t } from '../i18n.js'
 import { PIN_LENGTH, digitsOf } from '../lock.js'
 
@@ -45,7 +40,7 @@ export function pinInput({ label = t('Enter your PIN'), small = false, onComplet
 
   let state = ''
   let handing = false
-  let shown = null // the dots a wrong or a right PIN leaves drawn, once the field is empty
+  let shown = null
 
   const paint = () => {
     const count = shown ?? input.value.length
@@ -62,7 +57,6 @@ export function pinInput({ label = t('Enter your PIN'), small = false, onComplet
     if (handing || input.disabled || input.value.length !== PIN_LENGTH) return
     const value = input.value
     handing = true
-    // the next tick: the sixth dot is drawn before whatever the answer brings
     setTimeout(() => {
       handing = false
       if (onComplete) onComplete(value)
@@ -96,7 +90,6 @@ export function pinInput({ label = t('Enter your PIN'), small = false, onComplet
       line.textContent = text
       return
     }
-    // "Try again in {time}": the time in bold, its digits left to right in every language
     const [before, after = ''] = text.split('{time}')
     line.replaceChildren(before, el('b', '', time), after)
   }
@@ -117,11 +110,9 @@ export function pinInput({ label = t('Enter your PIN'), small = false, onComplet
     focus() {
       if (!input.disabled) input.focus()
     },
-    // '' | 'wrong' | 'ok' | 'off' (waiting: the cells dim and the field takes nothing)
     setState(next) {
       state = next
       input.disabled = next === 'off' || next === 'ok'
-      // wrong or right, the six dots stay drawn in its colour and the field itself is emptied
       shown = next === 'wrong' || next === 'ok' ? PIN_LENGTH : null
       input.value = ''
       paint()

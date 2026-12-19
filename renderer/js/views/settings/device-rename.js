@@ -1,9 +1,3 @@
-// Rename a device, from its row in Settings → Devices, on any of your devices: a name of
-// your own, at most 40 characters, which your devices show with its code ("Work laptop ·
-// i1hp55"); empty, the device goes back to its type ("Mac · i1hp55"). The worker signs it in your
-// account (rename-device), where only your devices read it. Settings' set-modal, the standard's
-// field and footer: Cancel quiet, Save the one primary; Enter saves, Escape cancels. The
-// line under the field says how it will show, and keeps its place while it changes
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { TEXT } from '../../limits.js'
@@ -12,14 +6,12 @@ import { deviceLabel, typeName } from '../../device-label.js'
 import { attempt, report, safely } from '../../safe.js'
 import { el, append, button } from './ui.js'
 
-// The name as the worker will keep it: one line, trimmed
 function nameOf(text) {
   return String(text || '')
     .replace(/[\u0000-\u001f\u007f]+/g, ' ')
     .trim()
 }
 
-// Opens the dialog for `device` (a row of device-list.js); never throws to its row
 export function openRename(device) {
   try {
     build(device)
@@ -51,7 +43,6 @@ function build(device) {
   input.value = device.nickname || ''
   input.placeholder = typeName(device.platform)
   box.append(input)
-  // How it will show, on a line of its own (isolated: a name in any script never pulls the line)
   const shows = el('p', 'input-hint')
   shows.id = 'dev-rename-shows'
   shows.setAttribute('aria-live', 'polite')
@@ -62,7 +53,6 @@ function build(device) {
   save.type = 'submit'
   form.append(label, box, shows, limit, append(el('div', 'actions'), cancel, save))
   dialog.append(title, sub, form)
-  // what is left near its 40, and how much is over past it; Save waits until it fits
   const held = limitField(input, TEXT.deviceName, limit)
 
   const was = (device.nickname || '').trim()

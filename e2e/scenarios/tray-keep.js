@@ -1,29 +1,12 @@
-// 11.27: closing the window keeps Capy running in the tray on Windows and Linux. This runs on a
-// Mac, so what it can prove is limited, and says so:
-//  1. macOS is unchanged: Settings → Notifications has no "Window" panel and no switch for the
-//     tray, and the app's own window has no close, session-end listener of the keep code (the
-//     Mac keeps the app by itself when its window closes: the `reopen` scenario covers that).
-//  2. The Windows branch of electron/keep.js, forced on this Mac against the app's real window,
-//     real Chromium and the real worker: the close button hides the window instead of
-//     destroying it and says once that Capy is still running; it asks Chromium not to throttle
-//     the hidden page, which still talks to the worker (a call in progress would go on); showing it
-//     again puts the throttling back; the switch in Settings (its row drawn as Windows and
-//     Linux draw it, the page told it's on Windows) reaches main and turns it off, and then
-//     the close button closes.
-// What it cannot prove: a real Windows or Linux tray (the icon, its menu, a click on it), a
-// real second launch bringing the window back, and Quit from the tray ending the app. Those are
-// checked by reading the code and by a run on those systems.
 const path = require('path')
 const { BrowserWindow } = require('electron')
 
-// Presses the switch of the tray in the page
 function clickSwitch(name) {
   const button = [...document.querySelectorAll('.set-main [role="switch"]')].find(
     (el) => el.getAttribute('aria-label') === name
   )
   button.click()
 }
-// The app under test's own modules, the ones its main.js loaded (another tree when one is passed)
 const APP = process.env.CAPY_E2E_APP || path.join(__dirname, '..', '..')
 const keep = require(path.join(APP, 'electron', 'keep'))
 const shell = require(path.join(APP, 'electron', 'shell'))
@@ -48,10 +31,7 @@ module.exports = {
       const settings = require('../lib/settings')(h)
       await h.signUp(`Ana ${h.tag}`)
 
-      // 1. macOS: nothing changed
       h.check(process.platform === 'darwin', 'this run is on a Mac')
-      // main's throttle (electron/throttle.js) adds a 'show' listener to the main window, so plain
-      // gets it too
       const plain = new BrowserWindow({ show: false })
       throttle.create({ getWindow: () => plain }).watch(plain)
       h.check(
@@ -78,7 +58,6 @@ module.exports = {
       await h.shot('notifications-mac')
       await settings.close()
 
-      // 2. The Windows branch of keep.js, on the real window
       const said = []
       const marks = new Set()
       const keeper = keep.create({
@@ -96,15 +75,12 @@ module.exports = {
       const win = h.win
       const feedback = () => h.worker.counts['feedback-reports'] || 0
 
-      // The switch is on by default and main knows
       h.check(shell.keepInTray() === true, 'the switch is on by default')
-      await win.webContents.executeJavaScript('0') // the page is up
+      await win.webContents.executeJavaScript('0')
 
-      // The shown page's pace is the baseline: a loaded machine slows every page, so no fixed rate
       const shown = await win.webContents.executeJavaScript(TICKS, true)
       h.log('shown page:', JSON.stringify(shown))
 
-      // The close button hides the window and keeps it
       win.close()
       await h.sleep(300)
       h.check(!win.isDestroyed(), 'the close button did not destroy the window')
@@ -116,11 +92,8 @@ module.exports = {
         'and where to find the icon on Windows'
       )
 
-      // The hidden page runs at its pace and still talks to the worker
       const ticks = await win.webContents.executeJavaScript(TICKS, true)
       h.log('hidden page:', JSON.stringify(ticks))
-      // The harness keeps throttling off (its switches, hidden.js): the first two show the page runs,
-      // the third reads back what keep.js asked
       h.check(
         shown.n >= 10 && ticks.n >= shown.n * 0.6,
         `hidden, its timers keep their pace (${ticks.n} ticks, ${shown.n} shown)`
@@ -135,7 +108,6 @@ module.exports = {
       await h.poll(() => feedback() > before, 'the worker answers the hidden window')
       h.check(true, 'the worker answers the hidden window')
 
-      // Shown again, it is a window like any other
       win.show()
       await h.sleep(300)
       h.check(win.isVisible(), 'shown again')
@@ -146,13 +118,9 @@ module.exports = {
       h.check(said.length === 1, 'and does not say it again')
       win.show()
 
-      // Settings → Notifications → Window, as Windows and Linux draw it: the Mac has no such
-      // panel, so the page builds it from the same function the tab calls on those systems, and
-      // is told this desktop has no tray (what main would say on plain GNOME)
       await settings.open('Notifications')
       await h.js(async () => {
         const tab = await import('./js/views/settings/notifications.js')
-        // where the tab's own render puts its panels
         document
           .querySelector('.set-main > section')
           .append(tab.windowPanel({ keeps: true, tray: false }))
@@ -181,7 +149,6 @@ module.exports = {
       await h.sleep(300)
       await h.shot('notifications-windows')
 
-      // The switch reaches main, and off means the close button closes
       await h.js(clickSwitch, label)
       await h.poll(() => shell.keepInTray() === false, 'main to know the switch is off')
       h.check((await settings.stored()).keepInTray === false, 'the setting is kept on this device')

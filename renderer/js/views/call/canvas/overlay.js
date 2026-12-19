@@ -1,6 +1,3 @@
-// What is drawn over the elements: the marks on them (dots, locks, comments, reactions, notes
-// only you see), what the others have selected, and in pixels your selection with its handles,
-// the marquee, where an arrow would attach and everyone else's cursor
 import { COLORS, LINES, LOOK_COLORS, boundsOf, colorOf, lineEnds } from './model.js'
 import { svg } from './draw.js'
 import { commentsOf, reactionsOf, tally } from './boards.js'
@@ -9,11 +6,10 @@ import { t } from '../../../i18n.js'
 import { ICONS } from './ui.js'
 import { outline, screenBox, toScreen, union } from './view.js'
 
-const CURSOR_FOR = 4000 // ms someone's still cursor stays on screen
-const HANDLE = 7 // px, half a resize handle
+const CURSOR_FOR = 4000
+const HANDLE = 7
 const VOTABLE = new Set(['sticky', 'card', 'rect', 'ellipse', 'diamond', 'component', 'text'])
 
-// The marks on each element; voting() says whether dots are on
 export function paintMarks(marks, root, list, { me, elements, entries, voting }) {
   marks.replaceChildren()
   const votes = voting() ? tally(entries(), me.key) : null
@@ -21,7 +17,6 @@ export function paintMarks(marks, root, list, { me, elements, entries, voting })
   const reactions = reactionsOf(entries(), me.key)
   root.dataset.dotsLeft = votes ? String(votes.left) : ''
   for (const { id, data } of list) {
-    // one element's marks that can't be drawn are left out, the others' still are
     attempt(() => markOf(marks, id, data, elements.get(id)?.local, votes, comments, reactions))
   }
 }
@@ -177,7 +172,6 @@ function markOf(marks, id, data, local, votes, comments, reactions) {
   }
 }
 
-// What the others have selected, outlined in their colour
 export function paintOthers(othersSel, all, { remote, view, who }) {
   othersSel.replaceChildren()
   const now = Date.now()
@@ -206,7 +200,6 @@ export function paintOthers(othersSel, all, { remote, view, who }) {
   }
 }
 
-// remote: identity key -> { x, y, sel, seenAt }; drag: yours, while there is one
 export function paintScreen(
   screen,
   all,

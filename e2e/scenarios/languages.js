@@ -1,21 +1,7 @@
-// Four languages: English, Português, Español and العربية. One person. The first screen offers the
-// four (its select, each with its flag); picked one after the other (Português, Español, then
-// Arabic, which turns the page right to left, the select's flags on the right), each applies in
-// place (no reload), and no box of it moves or changes size against English (the card, its texts
-// and buttons, Capy's bubble, the quests, the select; mirrored right to left), each measured and
-// logged; back in English she signs up, makes a room and says a few things (English, Arabic and a
-// mix), then goes through Settings → Appearance: the language panel is the maintainer's mockup
-// (four cards, flags as SVG, "Match my computer", the preview in the picked language and
-// direction), a pick applies at once and no card changes size; each language, picked there, applies
-// in place (the worker keeps its pid, Settings stays on Appearance) and is checked: <html lang> and
-// dir, the sidebar, the composer and the app menu in the language's words, Arabic with the sidebar
-// on the right and everything reading right to left, no page wider than the window. Screenshots of
-// Appearance and the main views of every language land in <work>/shots (Arabic included), and
-// "Match my computer" is tried at the end
 const fs = require('fs')
 const path = require('path')
 const { Menu } = require('electron')
-const worker = require('../lib/worker') // the Bare worker's pid
+const worker = require('../lib/worker')
 
 const ROOM = (h) => `Idiomas ${h.tag}`
 const SAYS = [
@@ -34,7 +20,6 @@ module.exports = {
     async a(h) {
       const settings = require('../lib/settings')(h)
 
-      // The first screen: the four languages in its select, each named in itself
       h.check((await h.booted()) === 'onboarding', 'a new device opens on the first screen')
       await h.clickSelector('#view-onboarding .ob-lang [role="combobox"]')
       const picker = await firstList(h)
@@ -52,9 +37,6 @@ module.exports = {
       await h.shot('onboarding-en')
       const pids = worker.pids()
 
-      // The first screen moves nothing from one language to the next: the card, its texts and
-      // buttons, Capy's bubble, the quests and the select keep their size and place (mirrored right
-      // to left) in Português, Español and العربية as in English
       const layouts = { en: await firstLayout(h) }
       for (const code of ['pt-BR', 'es', 'ar']) {
         await mark(h)
@@ -82,7 +64,6 @@ module.exports = {
         )
       }
 
-      // Arabic from the first screen: in place, right to left
       const ar = dictionary('ar')
       await h.expect(
         () =>
@@ -94,10 +75,9 @@ module.exports = {
             ?.getAttribute('lang') === 'ar',
         'the first screen is in Arabic, right to left'
       )
-      await h.sleep(600) // the card's entrance
+      await h.sleep(600)
       await h.shot('onboarding-ar-1')
       await assertDirection(h, 'rtl', 'the first screen')
-      // Its select, right to left: the flag on the right of the name, the list by the box
       await h.clickSelector('#view-onboarding .ob-lang [role="combobox"]')
       const rtlList = await firstList(h)
       h.log('first screen list in Arabic: ' + JSON.stringify(rtlList))
@@ -115,8 +95,6 @@ module.exports = {
       await h.sleep(900)
       await h.shot('onboarding-ar-2')
       await assertDirection(h, 'rtl', 'the second screen')
-      // Back to the first screen and to English by the same picker (the quests of the sign up
-      // are driven in English)
       await h.js(() => location.reload())
       await h.booted()
       await h.until(
@@ -140,13 +118,12 @@ module.exports = {
         `the worker has run all along (pid ${worker.pids()})`
       )
 
-      // The language panel in English, as in the mockup
       await settings.open('Appearance')
       await h.expect(
         () => document.querySelectorAll('.lang-card .lang-option').length === 4,
         'four language cards'
       )
-      await h.sleep(900) // the tab fades in and settles a few pixels: measure it once it has
+      await h.sleep(900)
       const panel = await h.js(() => {
         const card = (code) => document.querySelector(`.lang-option[data-code="${code}"]`)
         const rect = (el) => {
@@ -221,7 +198,6 @@ module.exports = {
           panel.send === 'Send',
         'the preview is an English composer, left to right'
       )
-      // Two columns of cards when the panel is wide enough for them (760 px of grid), else one
       const columns = panel.grid.split(' ').map((px) => Number.parseFloat(px))
       const total = columns.reduce((sum, px) => sum + px, 0) + 12 * (columns.length - 1)
       h.check(
@@ -230,7 +206,6 @@ module.exports = {
       )
       await toCards(h)
       await h.shot('appearance-en')
-      // The light theme: the same cards on a light panel
       await h.clickSelector('.theme-card[data-theme="light"]')
       await h.until(() => document.documentElement.dataset.theme === 'light', 'the light theme')
       await h.sleep(400)
@@ -239,8 +214,6 @@ module.exports = {
       await h.clickSelector('.theme-card[data-theme="dark"]')
       await h.until(() => document.documentElement.dataset.theme === 'dark', 'the dark theme')
 
-      // A pick applies at once, in place: the page and the preview speak Arabic, right to left, the
-      // cards mirror and none changes size
       await mark(h)
       await h.clickSelector('.lang-option[data-code="ar"]')
       const picked = await h.expect(() => {
@@ -267,7 +240,6 @@ module.exports = {
           picked.send === ar.Send,
         `the page and the preview are Arabic and right to left ("${picked.composer}" / "${picked.send}")`
       )
-      // Sizes as they are: no card and no preview changes size (their places mirror)
       const sizes = (list) => list.map(([, , w, h_]) => [w, h_])
       h.log(`rects before ${JSON.stringify(panel.rects)} and after ${JSON.stringify(picked.rects)}`)
       h.check(
@@ -277,9 +249,8 @@ module.exports = {
       h.check(picked.current === 'ar', 'Arabic is In use')
       await toCards(h)
       await h.shot('appearance-picked-ar')
-      let current = 'ar' // the language the page speaks
+      let current = 'ar'
 
-      // Every language: switch, check, screenshots
       for (const code of ['es', 'ar', 'pt-BR', 'en']) {
         await switchTo(h, settings, current, code)
         current = code
@@ -291,8 +262,6 @@ module.exports = {
         await settings.open(words.Appearance)
       }
 
-      // Match my computer: on, the language the computer speaks is picked (English here; the
-      // page is told the computer speaks Arabic first)
       await h.js(() => {
         Object.defineProperty(navigator, 'languages', {
           get: () => ['ar-SA', 'en-US'],
@@ -315,7 +284,6 @@ module.exports = {
         'with it on, the computer’s language (Arabic) is picked and its preview shows'
       )
       await h.shot('appearance-match-computer')
-      // A card turns it off and picks that language
       await h.clickSelector('.lang-option[data-code="pt-BR"]')
       await h.expect(
         () =>
@@ -344,7 +312,6 @@ function dictionary(code) {
   })
 }
 
-// Scrolls Settings so the language cards fill the window (for the screenshot)
 async function toCards(h) {
   await h.js(() =>
     document.querySelector('.lang-grid')?.scrollIntoView({ block: 'center', behavior: 'instant' })
@@ -352,9 +319,6 @@ async function toCards(h) {
   await h.sleep(300)
 }
 
-// Where each box of the first screen is: [x, y, width, height], x from the start side (the
-// right one in Arabic, so a mirrored page reads the same), once the fonts are in and the card
-// and Capy's bubble have come in. Capy itself breathes, so its row is measured, not it
 async function firstLayout(h) {
   await h.js(() => document.fonts.ready.then(() => true))
   await h.sleep(900)
@@ -367,7 +331,6 @@ async function firstLayout(h) {
         (n) => Math.round(n * 10) / 10
       )
     }
-    // (one that isn't drawn, as the log's count on a new identity's first screen, is null)
     const one = (selector) => {
       const el = document.querySelector('#view-onboarding ' + selector)
       return el && el.getClientRects().length > 0 ? box(el) : null
@@ -394,7 +357,6 @@ async function firstLayout(h) {
   })
 }
 
-// The boxes of `other` that are not where `base` has them (half a pixel either way is the same)
 function movedBoxes(base, other) {
   const moved = []
   const same = (a, b) =>
@@ -409,9 +371,6 @@ function movedBoxes(base, other) {
   return moved
 }
 
-// The first screen's select, its list open: each row's language, name, pick and flag (and
-// whether the flag is on the right of the name, as right to left puts it), and whether the list
-// lies under the box (or over it, with no room below), as wide as it
 function firstList(h) {
   return h.until(() => {
     const box = document.querySelector('#view-onboarding .ob-lang [role="combobox"]')
@@ -456,7 +415,6 @@ function stillMarked(h) {
   return h.js(() => window.__beforeReload === true)
 }
 
-// No page is wider than the window, and the text runs the way the language does
 async function assertDirection(h, dir, where) {
   const seen = await h.js(() => ({
     dir: document.documentElement.dir,
@@ -468,7 +426,6 @@ async function assertDirection(h, dir, where) {
   h.check(seen.wide <= 1, `${where}: the page is not wider than the window (${seen.wide})`)
 }
 
-// Picks `code` in Appearance: it applies at once, in place, and Settings stays on it
 async function switchTo(h, settings, from, code) {
   const words = dictionary(from)
   await settings.open(words.Appearance)
@@ -531,8 +488,6 @@ async function assertLanguage(h, code, words, pids) {
     `${code}: the panel is in its words`
   )
   h.check(page.inUse === words['In use'], `${code}: "${page.inUse}" on the running card`)
-  // The way back is readable in any language: each card keeps its English name (never
-  // translated), the Arabic title is marked ar / rtl and the Arabic flag is the Arab League's
   const byCode = Object.fromEntries(page.cards.map((card) => [card.code, card]))
   h.check(
     byCode.en.latin === null &&
@@ -561,7 +516,6 @@ async function assertLanguage(h, code, words, pids) {
     page.direction === words[rtl ? 'Right to left' : 'Left to right'],
     `${code}: the preview says ${page.direction}`
   )
-  // Settings has its own column in the sidebar's place
   const [left, right] = page.nav || page.sidebar || [0, 0]
   const width = page.sidebar?.[2] || 1200
   if (rtl) {
@@ -588,7 +542,6 @@ async function assertLanguage(h, code, words, pids) {
   )
 }
 
-// The main views of a language, each saved to <work>/shots, with a width check on each
 async function shots(h, words, code, settings) {
   const wide = async (name) => {
     await h.sleep(500)

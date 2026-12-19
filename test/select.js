@@ -2,11 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// Capy's select: the button that opens a list of Capy's own, the list itself and the keys of the
-// ARIA listbox pattern. The renderer's module is an ES module, so it is read and evaluated here (as
-// test/stickers.js does with the sticker packs) with a small DOM stand-in: the element, the
-// document and the window the module touches.
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'ui', 'select.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8')
 const BODY = SOURCE.replace(/^import .*$/gm, '').replace(/^export /gm, '')
@@ -61,7 +56,6 @@ class El {
     this.text = String(value ?? '')
   }
 
-  // On the page: up to the body
   get isConnected() {
     let at = this
     while (at.parentNode) at = at.parentNode
@@ -198,7 +192,6 @@ function page() {
   }
   const factory = new Function('document', 'window', 'Event', 'icon', `${BODY}\nreturn { select }`)
   const make = factory(doc, win, FakeEvent, icon).select
-  // Every box is on the page, as a view puts it
   const select = (...args) => {
     const button = make(...args)
     doc.body.append(button)
@@ -207,7 +200,6 @@ function page() {
   return { doc, win, select }
 }
 
-// The button, where it sits on the screen, and the list's rows
 function opened(p, button) {
   const list = p.doc.body.children.find((child) => child.classList.contains('capy-select__list'))
   return list
@@ -217,7 +209,6 @@ function rows(list) {
   return list ? list.children : []
 }
 
-// The option the keyboard is on, by its place in the list
 function active(p, button) {
   const list = opened(p, button)
   const id = button.getAttribute('aria-activedescendant')
@@ -225,7 +216,6 @@ function active(p, button) {
   return rows(list).findIndex((row) => row.id === id)
 }
 
-// The check beside the picked one
 function ticked(row) {
   const check = row.children.find((child) => child.classList.contains('capy-select__check'))
   return Boolean(check && check.children.length)
@@ -234,7 +224,6 @@ function ticked(row) {
 function press(p, button, key) {
   const event = makeEvent('keydown', { key })
   event.target = button
-  // The window's own keys come first (the capture phase), then the button's
   for (const fn of p.win.listeners.keydown || []) fn(event)
   if (!event.stopped) for (const fn of button.listeners.keydown || []) fn(event)
   return event
@@ -354,7 +343,6 @@ test("select: Enter picks, and the value and change stay a select's", (t) => {
   t.is(button.textContent, '30 min', 'the box says it')
   t.is(opened(p, button), undefined, 'the list is closed')
   t.is(p.doc.activeElement, button, 'the focus is back on the button')
-  // The same one again changes nothing
   click(button)
   press(p, button, 'Enter')
   t.is(changes.length, 1, 'picking the same one fires no change')
@@ -523,7 +511,6 @@ test('select: a box that left the page lets go of the keys', (t) => {
   place(button, { left: 0, top: 0, width: 200, height: 40 })
   click(button)
   button.remove()
-  // Only the window's listener hears it now: a button off the page gets no keys
   const event = makeEvent('keydown', { key: 'ArrowDown' })
   for (const fn of p.win.listeners.keydown || []) fn(event)
   t.is(opened(p, button), undefined, 'its list is gone')
@@ -642,7 +629,6 @@ test('select: a label in a language of its own, and pick on every pick', (t) => 
     ['en', 'ar', null],
     'each with its own mark'
   )
-  // The one already picked: no change, but a pick
   press(p, button, 'Enter')
   t.alike(changes, [], 'the same one changes nothing')
   t.alike(picks, ['en'], 'and is picked all the same')

@@ -1,17 +1,3 @@
-// The Capy team's inbox for feedback, bug reports and error reports, run with bare or
-// node on a machine that stays on:
-//
-//   bare scripts/feedback-inbox.js [--storage <dir>]            listen, and print the key
-//   bare scripts/feedback-inbox.js list [--storage <dir>]       the reports, newest first
-//   bare scripts/feedback-inbox.js show <id> [--storage <dir>]  one report, opened
-//        [--screenshot <file>]                                   and its screenshot, saved
-//
-// The key it prints goes in package.json#capy.feedbackKey (or, in dev, `npm start --
-// --feedback-key <key>`). The same folder (default ./feedback-inbox) gives the same key: it
-// holds the secret seed and the reports, sealed; keep it private and backed up. It's the docs'
-// "Connect two peers by key with HyperDHT" server; its logic is capy-worker's workers/lib/inbox.js. It logs
-// counts and kinds, never what a report says. --bootstrap <host:port> runs it on a local
-// testnet (hyperdht/testnet), as the tests do.
 const DHT = require('hyperdht')
 const goodbye = require('graceful-goodbye')
 const fs = require('fs')

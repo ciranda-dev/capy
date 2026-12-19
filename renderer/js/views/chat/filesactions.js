@@ -1,5 +1,3 @@
-// What a person does in a room's Files: the ring's action, the More menus, and moving rows by
-// the menu or by dragging them, all sent to the worker over the bus.
 import { t } from '../../i18n.js'
 import { ring } from '../../ui/ring.js'
 import { h, personAvatar } from './dom.js'
@@ -25,7 +23,6 @@ import {
   showVersions
 } from './filesdialogs.js'
 
-// What the ring (or Enter, or a double click) does in each state
 export function act(file, state) {
   const version = file.id + '@' + file.version
   if (state === 'available') send('download-room-file', { id: file.id })
@@ -38,7 +35,6 @@ export function act(file, state) {
   if (state === 'downloaded') saveFile(file)
 }
 
-// The ring of a file (ui/ring.js), wired to what it does
 export function fileRing(file, data) {
   const { state, transfer } = fileState(file, data?.transfers)
   const holder = textOf(transfer?.from || file?.by, 300)
@@ -74,7 +70,6 @@ export function addItems(parent) {
   ]
 }
 
-// A file's More menu, in the design's order; what a person may not do is absent
 export function fileItems(file, state, data, { rename }) {
   const version = file.id + '@' + file.version
   const items = []
@@ -133,7 +128,6 @@ export function fileItems(file, state, data, { rename }) {
     { label: t('Rename'), icon: 'edit', hint: 'F2', run: () => rename(file.id) },
     { label: t('Move to…'), icon: 'folder', run: (button) => moveMenu(button, [file]) }
   )
-  // nobody can delete what is already on someone else's computer: removing says what it clears
   const removals = []
   if (state === 'downloaded') {
     removals.push({
@@ -186,7 +180,6 @@ export function folderItems(folder, data, { rename }) {
   return items
 }
 
-// The folders to move to, in a menu (the keyboard's way; never into a moved folder itself)
 export function moveMenu(anchor, nodes) {
   const tree = readData(room?.id)?.tree
   const moving = new Set(nodes.map((node) => node.id))
@@ -214,12 +207,8 @@ export function moveMenu(anchor, nodes) {
   return false
 }
 
-// ---- moving by dragging: a drag carries the ids of the rows dragged, a drop sends the signed move
-// the menu's "Move to…" sends
-
 export const MOVE_TYPE = 'application/x-capy-room-files'
 
-// The folder a node is in ('' for the top), or null when it isn't in the tree
 export function parentOf(tree, id) {
   const trail = pathTo(tree, id)
   if (!trail) return null
@@ -227,8 +216,6 @@ export function parentOf(tree, id) {
   return last && last.id !== id ? last.id : trail.length > 1 ? trail.at(-2).id : ''
 }
 
-// Whether the nodes can go into a folder ('' for the top): never into one of them or a folder
-// inside one, and not where every one of them already is
 export function canMoveTo(tree, ids, parent) {
   if (!tree || ids.length === 0) return false
   if (parent && !findIn(tree, parent)) return false
@@ -246,7 +233,6 @@ export function moveTo(ids, parent) {
   for (const id of ids) send('move-room-file', { id, parent })
 }
 
-// What the pointer carries: the row's name, or how many rows
 export function dragImage(event, ids, tree) {
   const label =
     ids.length === 1
@@ -258,7 +244,6 @@ export function dragImage(event, ids, tree) {
   setTimeout(() => ghost.remove(), 0)
 }
 
-// A More menu that keeps its row lit while it's open
 export function openMenu(row, anchor, items) {
   row.classList.add('is-menu')
   showMenu(anchor, items, { align: 'end' })

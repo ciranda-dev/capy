@@ -2,10 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/views/call/read-ahead-plan.js: which call is read ahead for a catch-up, and when
-// again. ES modules, read and evaluated here as test/follow-plan.js does; the one import
-// (follow-plan.js's word counts) is given the values that file has
-
 const DIR = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call')
 const evaluate = (file, given = '') => {
   const source = fs

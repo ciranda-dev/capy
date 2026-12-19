@@ -1,4 +1,3 @@
-// The rows of the open room's list: days, room events, message groups, call cards and typing
 import * as settings from '../../settings.js'
 import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
@@ -27,7 +26,6 @@ import { callCards } from './callcards.js'
 
 export function rows(room) {
   const items = []
-  // Nothing from someone you blocked, nor the replies in a thread (they have their own panel)
   const shown = room.history
     .slice(room.first)
     .filter((message) => !isBlocked(room, message) && inMainChat(message))
@@ -40,7 +38,6 @@ export function rows(room) {
     if (inMainChat(room.history[i])) previous = room.history[i]
   }
   let group = null
-  // Rooms keep their whole history for people who join later; a line marks where you came in
   const joined =
     room.joined && room.history.length > 0 && room.history[0].at < room.joined ? room.joined : null
   let joinedShown = false
@@ -51,7 +48,6 @@ export function rows(room) {
     )
   }
 
-  // Calls that ended, oldest first, each placed where it ended among the messages on screen
   const calls = room.calls
     .filter((call) => call.endedAt)
     .sort((a, b) => a.endedAt - b.endedAt)
@@ -63,7 +59,6 @@ export function rows(room) {
       items.push(...callCards(room, calls[nextCall++]))
       group = null
     }
-    // A message in a shape this app can't draw is a line saying so, never the end of the list
     try {
       if (!previous || !sameDay(previous.at, message.at)) {
         items.push(h('li', { class: 'day' }, h('span', {}, dayLabel(message.at))))
@@ -101,7 +96,6 @@ export function rows(room) {
         group = groupFor(message)
         items.push(group.element)
       } else if (group.last?.mine) {
-        // Edited shows in the bubble here; the group's last message says it under the group
         editedInline(group.lastBubble, group.last)
       }
       const drawn = bubble(message)
@@ -120,7 +114,7 @@ export function rows(room) {
       items.push(
         h('li', { class: 'group' }, h('div', { class: 'group__stack' }, brokenBubble(message)))
       )
-      group = null // the next message starts its own group, and reads the last good one
+      group = null
     }
   }
 
@@ -190,7 +184,6 @@ export function rows(room) {
   return items
 }
 
-// Room events are a line, and a meeting or times proposed for one a card, not a bubble
 function lineOf(room, message) {
   const who = () => ({
     name: authorOf(room, message).name || t('Someone'),
@@ -270,7 +263,6 @@ export function typingRow(room) {
     text
   )
 }
-// A fixed height, so a reply that comes changes its words only
 function threadLine(room, root, thread) {
   const count = thread.replies.length
   const unread = threadUnread(room, thread, root.id)
@@ -327,10 +319,8 @@ function threadLabel(count, at, unread) {
   return unread > 0 ? base + ', ' + t('{count} new', { count: unread }) : base
 }
 
-// Under your messages: the time, and for your newest one whether others have it and read it
 function metaOf(room, message, newest) {
   const parts = [timeOf(message.at), ...editedMeta(message)]
-  // A deleted message has nothing left to deliver or read: its time only
   if (!newest || message.deleted) return parts
   const readers =
     settings.get('readReceipts') === false
@@ -338,11 +328,10 @@ function metaOf(room, message, newest) {
       : Object.entries(room.receipts || {}).filter(
           ([key, until]) => until >= message.id && room.members.get(key)?.me !== true
         )
-  // Someone removed or blocked gets nothing from you, so they don't hold "everyone" back
+  // someone removed or blocked gets nothing from you, so they don't hold everyone back
   const others = presentMembers(room).filter(
     (member) => !member.me && !member.banned && !member.blocked
   )
-  // Seen only once everyone has read it: never who has, even in a group
   const read = new Set(readers.map(([key]) => key))
   if (readers.length > 0 && others.length > 0 && others.every((member) => read.has(member.key))) {
     parts.push(
@@ -360,7 +349,6 @@ function metaOf(room, message, newest) {
     parts.push(h('span', { class: 'group__status', title: t('Sent') }, icon('check'), t('Sent')))
     return parts
   }
-  // Only that it's there, and how many have it in a group: not who, and never when
   const label =
     others.length > 1 && holders.length < others.length
       ? t('Delivered to {count} of {total}', { count: holders.length, total: others.length })

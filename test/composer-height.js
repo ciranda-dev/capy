@@ -1,9 +1,3 @@
-// The composer's field is one whole line, its text and placeholder centred in the pill, after a
-// send, a clear, a room switch and a window resize (js/ui/grow.js). A room that opened while the
-// composer wasn't on screen (behind the lock or Settings, in a room that muted you) must not
-// measure the field's text as 0 high, which left the field 18px tall with the placeholder cut in
-// half and low in the pill until a key was typed. The whole renderer, booted on the fake DOM
-// (helpers/boot-app.js), with the room's textarea given the few rules of layout that matter here.
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -11,14 +5,13 @@ const ME = 'a'.repeat(64)
 const BO = 'b'.repeat(64)
 const ROOM = '7'.repeat(64)
 const OTHER = '8'.repeat(64)
-const ROW = 22 // px: a line of the field (16px, line-height 1.4)
-const PAD = 18 // px: its padding, top and bottom
-const ONE = PAD + ROW // the one row the CSS draws (rows="1")
+const ROW = 22
+const PAD = 18
+const ONE = PAD + ROW
 
 const lines = (n, word = 'line') =>
   Array.from({ length: n }, (_, i) => word + ' ' + (i + 1)).join('\n')
 
-// A storage as the window's sessionStorage, where the drafts are kept (drafts.js)
 function memoryStorage() {
   const values = new Map()
   return {
@@ -33,10 +26,6 @@ function memoryStorage() {
   }
 }
 
-// What Chromium does with the room's textarea, as far as its height goes: no box while anything
-// around it isn't shown (the main view, the chat pane, a hidden form), a line per `perLine`
-// characters, a height that is its inline one (its padding at least: border-box) or else its one
-// row, a scrollHeight that is its text's height or its box's, and a scroll that can't pass its end
 function layOut(input, view) {
   const app = document.getElementById('app')
   const pane = document.getElementById('pane')
@@ -78,7 +67,7 @@ function layOut(input, view) {
 }
 
 async function start(t, { before } = {}) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const dom = require('./helpers/fake-dom.js')
   const quiet = console.log
   console.log = (...args) => {
@@ -134,7 +123,6 @@ async function start(t, { before } = {}) {
     input.dispatchEvent(event)
   }
   const send = () => form.dispatchEvent(new window.Event('submit', { cancelable: true }))
-  // The browser's ResizeObserver: the field's box has this width now (after a frame)
   const resized = async (width) => {
     view.width = width
     dom.resize(write, width)
@@ -150,7 +138,6 @@ async function start(t, { before } = {}) {
         }
       })
       .filter((message) => message?.type === 'add-message')
-  // One whole line: one row high, all of its text in view and unscrolled, centred in the pill
   const whole = (message) => {
     t.ok(model.shown(), message + ': on screen')
     t.is(model.box(), ONE, message + ': one row high')
@@ -186,7 +173,6 @@ test(
     t.is(input.placeholder, 'Message Team', 'the open room’s placeholder')
     c.whole('the empty field')
 
-    // A long multi-line paste, scrolled to its end, then sent
     c.type(lines(12), 'insertFromPaste')
     t.is(model.box(), 160, 'the paste grows the field to its most')
     t.ok(form.classList.contains('composer--tall'))
@@ -198,7 +184,6 @@ test(
     t.is(input.value, '')
     c.whole('after the paste was sent')
 
-    // A code block: the draft in mono, on its band, twice as high at most; then sent
     c.type('```js\n' + lines(20, 'const a =') + '\n```')
     t.ok(form.classList.contains('composer--code'), 'a draft with a block')
     t.is(model.box(), 320, 'a block grows to twice the height')
@@ -208,7 +193,6 @@ test(
     t.ok(c.sent().at(-1)?.text.startsWith('```js'), 'it went')
     c.whole('after the code block was sent')
 
-    // Written and cleared by hand
     c.type(lines(5))
     t.ok(form.classList.contains('composer--tall'))
     c.type('', 'deleteContentBackward')
@@ -237,14 +221,12 @@ test('the composer: a room switch mid-draft', { skip: isBare }, async (t) => {
   t.ok(form.classList.contains('composer--tall'))
 })
 
-// The window is on Settings when the rooms come: the first one opens behind it (chat.js), as it
-// does behind the lock screen and the splash
 const behindSettings =
   (draft = '') =>
   async ({ app, store }) => {
     const router = await app.load('js/router.js')
     router.go('settings')
-    if (draft) store.setItem('capy:draft:' + ROOM, draft) // Team's draft, kept by the window
+    if (draft) store.setItem('capy:draft:' + ROOM, draft)
   }
 
 test(
@@ -261,8 +243,8 @@ test(
 
     router.go('main')
     await c.app.settle(10)
-    c.whole('back from Settings, at once') // 18px high, the placeholder cut in half
-    await c.resized(1000) // and once the browser says its box has a width again
+    c.whole('back from Settings, at once')
+    await c.resized(1000)
     c.whole('back from Settings, measured again')
   }
 )
@@ -286,7 +268,6 @@ test(
     c.type('')
     c.whole('cleared')
 
-    // Muted in Team: its composer is hidden as the room opens, and comes back when unmuted
     const list = (muted) => ({
       type: 'rooms',
       rooms: [
@@ -316,7 +297,7 @@ test(
 test('the composer: a window resize', { skip: isBare }, async (t) => {
   const c = await start(t)
   const { input, form, model } = c
-  const long = 'word '.repeat(20).trim() // 99 characters: one line at 1000px, two at 600
+  const long = 'word '.repeat(20).trim()
   c.type(long)
   t.is(model.box(), ONE, 'one line in a wide window')
 

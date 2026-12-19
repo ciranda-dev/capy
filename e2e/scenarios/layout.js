@@ -1,27 +1,10 @@
-// the layout doesn't move. A box keeps its size in every state, so nothing below or beside it is
-// pushed. This measures the boxes of the renderer before and after each toggle: the address and the
-// keys in Settings → Network (revealed, masked again), the buttons whose label changes (Show/Hide,
-// Copy → Copied, Copy link → Copied in Add a device), the recovery words revealed, and the note
-// lines that stay empty until they're needed. Touch ID is taken out of the way, as the onboarding's
-// e2e does, so the words show on a hold. In a call, the bar's More → Breakout rooms brings the
-// breakout card into view in the side panel alone: the call's header, stage and bar keep their
-// places and nothing scrolls the window, at three window sizes, with ana alone in the call and then
-// with bruno in it too; the card's reason wraps, never cut; and More's Captions has its glyph,
-// lined up with the others', and says whether it's on. The room's header sits whole in its box (the
-// avatar, the name and its line, every button shown) at the top of the room, nothing around it
-// scrolled, and the window has nothing to scroll, not even by code: at three window sizes, after
-// sending, after a reply's quote takes the list to its message (the list's scrollIntoView, which
-// can take the window 16 px down with it, the header's top cut under the title bar), after a long
-// paste, with each side panel open and closed, in a room with a picture and after switching rooms.
 const { clipboard, ipcMain, screen } = require('electron')
 
 const ROOM = (h) => `Room ${h.tag}`
 const PHOTO_ROOM = (h) => `Picture ${h.tag}`
 const LINE = (h, n) => `Line ${n} ${h.tag}`
 const INPUT = '#pane-chat form.composer textarea.composer__input'
-// the room's side panels, by the header's names for them (the Room menu holds those it can't)
 const PANELS = ['Search and ask', 'Tasks', 'Decisions', 'Meetings', 'Files', 'Members']
-// content sizes the window is set to (the smallest is the window's least, electron/main.js)
 const SIZES = [
   [1200, 840],
   [960, 640],
@@ -41,14 +24,11 @@ module.exports = {
       await call.joinFromHeader(60000)
       await call.untilTiles(2, 'ana and me on the stage', 120000)
       h.signal('b-in-call')
-      // in the call while ana looks at the breakout card with two people
       await h.untilFile('a-done', 420000)
     },
 
     async a(h) {
       const settings = require('../lib/settings')(h)
-      // The window ana's checks were written for, as the harness places one app alone (bruno's,
-      // beside it, would make it half as wide)
       const area = screen.getPrimaryDisplay().workArea
       h.win.setBounds({
         x: area.x,
@@ -59,7 +39,6 @@ module.exports = {
       await h.signUp(`Layout ${h.tag}`)
       await h.createRoom(`Room ${h.tag}`)
 
-      // ---- Settings → Network: the address and the keys
       await settings.open('Network')
       const net = await h.waitMessage(
         'network',
@@ -77,7 +56,6 @@ module.exports = {
         'the IP address masked',
         { args: [ipValue] }
       )
-      // The mask is as long as the value it hides: the box around it keeps its size
       h.check(
         masked.length === net.ip.length,
         `the mask is as long as the address (${masked.length} characters)`
@@ -107,12 +85,10 @@ module.exports = {
       h.check(same(before.toggle, after.toggle), 'the Show button keeps its width, now Hide')
       h.check(same(before.keys, after.keys), 'the keys keep their box, revealed')
 
-      // Masked again: the same box as before
       await h.clickSelector(ipToggle)
       const hidden = await boxOf(h, ipValue)
       h.check(same(before.value, hidden), 'the address keeps its box, masked again')
 
-      // ---- The test: the button says "Testing…" and the result's line is kept empty
       const testButton = '.net-card .btn--primary'
       const connection = '.net-card'
       const testBefore = await boxOf(h, testButton)
@@ -143,7 +119,6 @@ module.exports = {
       const done = await boxOf(h, connection)
       h.check(same(cardBefore, done), 'the connection card keeps its size, with the result')
 
-      // ---- Settings → Recovery words: the grid keeps its size when the words show
       ipcMain.removeHandler('app:canPromptTouchID')
       ipcMain.handle('app:canPromptTouchID', () => false)
       await settings.open('Recovery words')
@@ -174,8 +149,6 @@ module.exports = {
       h.check(same(words.sheet, revealed.sheet), 'the words sheet keeps its size, revealed')
       h.check(same(words.card, revealed.card), 'the words card keeps its size, revealed')
 
-      // ---- Settings → Devices: Add a device's dialog is one size, and Copy link keeps its width
-      // when it says Copied
       await settings.open('Devices')
       await h.click('Add a device', { within: '.set-main' })
       await h.until(() => !!document.querySelector('dialog.dlink svg[role="img"]'), 'the QR code')
@@ -193,11 +166,9 @@ module.exports = {
         'Copy link keeps its width'
       )
       h.check(same(dialogBefore, await boxOf(h, 'dialog.dlink')), 'the dialog keeps its size')
-      // no Cancel link; closing the dialog ends the link nobody used
       await h.clickSelector('dialog.dlink .set-modal__close')
       await h.until(() => !document.querySelector('dialog.dlink'), 'the dialog to close')
 
-      // ---- The room: Copy invite says "Copied" and the header keeps its size
       await settings.close()
       await h.focus()
       const invite = '.invite__copy'
@@ -217,7 +188,6 @@ module.exports = {
       h.check(same(chatBefore.header, chatAfter.header), 'the header keeps its size')
       await h.shot('layout')
 
-      // ---- the room's header, whole and where it belongs
       const size = await h.js(() => [window.innerWidth, window.innerHeight])
       await roomHeader(h, 'the room as it opened')
       for (const [width, height] of SIZES) {
@@ -245,7 +215,6 @@ module.exports = {
         await h.until(panelIs, `the ${label} panel closed`, { args: [false] })
       }
       await roomHeader(h, 'with the side panels closed again')
-      // a room with a picture, at each size, and a switch between the two rooms
       await h.createRoom(PHOTO_ROOM(h))
       await setPicture(h, PHOTO_ROOM(h), h.fixtures.file('jpeg'))
       await h.click('Save', { within: '.modal-dialog' })
@@ -265,7 +234,6 @@ module.exports = {
       await roomHeader(h, 'after switching back to the room with a picture')
       await h.openRoom(ROOM(h))
 
-      // ---- the call's More → Breakout rooms, alone, then with bruno
       const call = require('../lib/calls')(h)
       await h.startCall()
       await captionsRow(h)
@@ -280,8 +248,6 @@ module.exports = {
   }
 }
 
-// More's Captions: its glyph, lined up with Breakout rooms', and whether it's on, by its tick and
-// its role. The menu is closed again with Escape
 async function captionsRow(h) {
   await h.clickSelector('#pane-call .call__overflow')
   const row = await h.until(() => {
@@ -315,10 +281,6 @@ async function captionsRow(h) {
   await h.until(() => !document.querySelector('.menu'), 'the menu to close')
 }
 
-// At one window size: the side panel on another tab and the breakout card folded, then More →
-// Breakout rooms. The Agenda tab shows the card open and in view in the panel, while the call's
-// header, stage and bar stay where they were and no box around them, the window included, has
-// scrolled; the card's reason is whole
 async function breakoutInView(h, call, width, height, who) {
   const sized = await sizeTo(h, width, height)
   const at = `${sized}, ${who}`
@@ -339,7 +301,6 @@ async function breakoutInView(h, call, width, height, who) {
       if (tab !== 'agenda' || !fold?.classList.contains('is-open') || !panel) return null
       const p = panel.getBoundingClientRect()
       const c = fold.getBoundingClientRect()
-      // whole, or its top at the panel's top when it is taller than the panel
       const inView = c.top >= p.top - 1 && (c.bottom <= p.bottom + 1 || c.top <= p.top + 14)
       return inView ? { panel: p.height, card: c.height } : null
     },
@@ -388,8 +349,6 @@ async function breakoutInView(h, call, width, height, who) {
   await h.shot(`breakout-${who}-${sized.replace('×', 'x')}`)
 }
 
-// (page code) The call's frame: where its header, stage and bar are, and every box from the
-// header up to the page that has scrolled (none should)
 function frameOf() {
   const rect = (sel) => {
     const r = document.querySelector(sel)?.getBoundingClientRect()
@@ -412,11 +371,9 @@ function frameOf() {
   }
 }
 
-// The window's content set to width × height; resolves with the size it got, "W×H" (the one asked
-// for, or the one the screen allows once it changed and stopped changing)
 async function sizeTo(h, width, height) {
   const prev = await h.js(() => {
-    window.__e2eSize = null // the last size seen, from this resize on
+    window.__e2eSize = null
     return [window.innerWidth, window.innerHeight]
   })
   h.win.setContentSize(width, height)
@@ -434,12 +391,7 @@ async function sizeTo(h, width, height) {
   return `${got[0]}×${got[1]}`
 }
 
-// The room's header, at `at`. The window has nothing to scroll, and code can't scroll it either (a
-// scroll asked of it stays at 0); no box around the header has scrolled; the header is at the top
-// of the room's pane, inside the window; and its avatar, its name and line and each button it shows
-// sit whole inside it
 async function roomHeader(h, at) {
-  // (after the panes' redraw: a frame for the layout a resize or a click asked for)
   await h.js(() => new Promise((resolve) => window.requestAnimationFrame(() => resolve(true))))
   const frame = await h.until(headerFrame, `the room's header (${at})`)
   h.check(
@@ -456,8 +408,6 @@ async function roomHeader(h, at) {
   )
 }
 
-// (page code) What roomHeader checks, measured before the window is asked to scroll (then put
-// back where it was)
 function headerFrame() {
   const pane = document.getElementById('pane-chat')
   const header = pane?.querySelector('.chat-header')
@@ -497,7 +447,6 @@ function headerFrame() {
   const room = Math.max(0, page.scrollHeight - page.clientHeight)
   const top = Math.round(box.top * 10) / 10
   const atTop = Math.abs(box.top - pane.getBoundingClientRect().top) <= 0.5 && box.top >= -0.5
-  // code asking the window to scroll: it stays where it was
   const was = page.scrollTop
   page.scrollTop = was + 64
   const moved = page.scrollTop !== was
@@ -505,7 +454,6 @@ function headerFrame() {
   return { room, moved, scrolled, top, atTop, cut }
 }
 
-// (page code) Whether one of the room's side panels is open, as `open` says
 function panelIs(open) {
   const any = [...document.querySelectorAll('#pane-chat .chat-body > aside')].some(
     (el) => !el.hidden && el.getClientRects().length > 0
@@ -513,8 +461,6 @@ function panelIs(open) {
   return any === open
 }
 
-// A reply to `text` from its toolbar, then a click on the reply's quote: the list goes to the
-// message (messages.js, its scrollIntoView) and lights it
 async function quoteJump(h, text, reply) {
   await h.until(
     (want) => {
@@ -544,7 +490,6 @@ async function quoteJump(h, text, reply) {
   )
 }
 
-// A real paste of 40 lines into the room's composer: the field grows to its most
 async function longPaste(h) {
   const lines = Array.from({ length: 40 }, (_, i) => `Pasted line ${i + 1} of a long note`)
   await h.focus()
@@ -564,8 +509,6 @@ async function longPaste(h) {
   )
 }
 
-// The room's picture, from its menu in the sidebar: the system's file dialog, which DevTools
-// intercepts to pick `file` as a person would (room-photo.js), then the preview's dialog
 async function setPicture(h, name, file) {
   const dbg = h.win.webContents.debugger
   if (!dbg.isAttached()) dbg.attach('1.3')
@@ -581,7 +524,6 @@ async function setPicture(h, name, file) {
   })
   await h.until(
     (want) => {
-      // (a menu without it yet, before the members list came, goes as the next one opens)
       const row = [...document.querySelectorAll('#sidebar button.room-row')].find(
         (el) => el.querySelector('.room-row__name')?.textContent.trim() === want
       )
@@ -628,7 +570,6 @@ function sameRect(a, b) {
   )
 }
 
-// The box of an element, in pixels
 function boxOf(h, selector) {
   return h.js((sel) => {
     const element = document.querySelector(sel)
@@ -638,7 +579,6 @@ function boxOf(h, selector) {
   }, selector)
 }
 
-// The same box, within half a pixel
 function same(a, b) {
   return !!a && !!b && Math.abs(a.w - b.w) <= 0.5 && Math.abs(a.h - b.h) <= 0.5
 }

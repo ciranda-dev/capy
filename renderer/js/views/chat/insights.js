@@ -1,10 +1,3 @@
-// The room's insights panel, opened from the header like Tasks: the room's meetings, one by one (a
-// scheduled meeting's occurrence or an ad-hoc call, each its own), and a repeating meeting over
-// time, its latest against the five before it. There is never one number for the whole room, and
-// nothing says when anyone was online beyond the meetings they were in. The worker works all of it
-// out (series.js) from what each person's own voice detector wrote in the room, so the numbers are
-// the same for everybody, with the transcript on or off. "Your speaking" over the meetings is yours
-// alone.
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import { getMe } from '../../me.js'
@@ -18,12 +11,11 @@ import { brokenItem } from '../../ui/broken.js'
 
 let ui = null
 let room = null
-const found = new Map() // room id -> the worker's answer: { meetings, series, you }
-const LATE = 20000 // ms to wait for the worker's answer before saying so
-let waiting = null // the timer of the answer being waited for
-let late = null // the id of the room whose answer never came
+const found = new Map()
+const LATE = 20000
+let waiting = null
+let late = null
 
-// What a peer sent as a list of records: the objects in it
 const records = (items) => listOf(items).filter((item) => item && typeof item === 'object')
 const num = (value) => numberOf(value, 0)
 
@@ -59,7 +51,6 @@ export function mountInsights(element, { close }) {
   )
 }
 
-// The panel is on screen for a room: ask again for what the worker has
 export function showInsights(next) {
   try {
     room = next
@@ -67,7 +58,6 @@ export function showInsights(next) {
     if (room && !room.secure) {
       late = null
       bus.send('get-insights', { roomId: room.id })
-      // a worker that never answers leaves "Reading…" for ever: say so, with a way to ask again
       const roomId = room.id
       clearTimeout(waiting)
       waiting = setTimeout(
@@ -101,7 +91,6 @@ export function resetInsights() {
   found.clear()
 }
 
-// A throw outside the rows keeps what the panel had (a line when it had none)
 function draw() {
   try {
     drawBody()
@@ -165,8 +154,6 @@ function drawBody() {
   ui.body.replaceChildren(...parts)
 }
 
-// A repeating meeting: its latest six as bars (how long each ran, a line where it was planned
-// to end), the latest against the five before it, and who talks and who stays quiet
 function seriesCard(series) {
   const occurrences = records(series.occurrences)
   const plannedMs = num(series.plannedMs)
@@ -282,7 +269,6 @@ function seriesCard(series) {
   )
 }
 
-// One held meeting: what it was, when, how long against what was planned, who talked, tasks
 function meetingRow(item) {
   const facts = [minutes(num(item.durationMs))]
   if (typeof item.plannedMs === 'number') {
@@ -342,7 +328,6 @@ function meetingRow(item) {
   return row
 }
 
-// Your speaking over your latest meetings: yours alone, from your own transcript
 function yourSpeaking(you) {
   const list = h('ul', { class: 'ins-you__list' })
   const rows = each(
@@ -443,7 +428,6 @@ function freqLabel(freq) {
   return t('Repeats')
 }
 
-// 18 min, 1 h 05 min; under a minute, "under a minute" (ui/duration.js)
 function minutes(ms) {
   return lengthOf(ms)
 }

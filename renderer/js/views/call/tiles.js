@@ -1,4 +1,3 @@
-// A tile on the stage: a person, a shared screen or a presented PDF
 import { tagOf } from '../../me.js'
 import { avatar } from '../../ui/avatar.js'
 import { icon } from '../../ui/icons.js'
@@ -18,8 +17,8 @@ import { waiting, rangOut, hands, runsFor } from './people.js'
 import { setShape } from './stage.js'
 import { sharedCorner } from './zoom-tools.js'
 
-export let meTile = null // your tile, where the level shows
-export const drawnCameras = new Set() // identity keys of the people whose tile it drew, as it draws
+export let meTile = null
+export const drawnCameras = new Set()
 
 export function startTiles() {
   meTile = null
@@ -40,12 +39,10 @@ function pinButton(id, label, isPinned) {
   return pin
 }
 
-// size: 'grid', 'main' (pinned) or 'strip' (beside the pinned one)
 export function tile(item, size) {
   try {
     return buildTile(item, size)
   } catch (err) {
-    // one tile that can't be drawn is an empty card; everyone else's is still there
     report(err)
     const card = el('div', 'call__tile call__tile--' + size)
     card.dataset.tile = item.id
@@ -71,7 +68,6 @@ function buildTile(item, size) {
     size: size === 'strip' ? 64 : size === 'main' ? 168 : 132,
     zoom: true
   })
-  // the words in a span of their own, so the privacy screen never hides the crossed-out mic
   const name = el('span', 'call__name')
   name.append(el('span', 'call__name-text', person.me ? t('{name} (you)', { name: label }) : label))
   if (person.me) {
@@ -121,7 +117,6 @@ function buildTile(item, size) {
     })
     card.append(more)
   }
-  // an older Capy seats the call without you: you don't hear each other
   if (person.unheard && !person.me && !person.device) {
     const apart = el('span', 'call__apart', t('Older Capy'))
     const why = t(
@@ -133,7 +128,6 @@ function buildTile(item, size) {
     card.append(apart)
     card.classList.add('is-apart')
   }
-  // a tile drawn is a camera the window takes
   if (!person.me) drawnCameras.add(person.key)
   const picture = person.me ? selfView : person.video ? videoPlayer?.canvasFor(person.key) : null
   if (picture) {
@@ -160,7 +154,7 @@ function screenTile({ id, person }, size) {
     : t('{name}’s screen', { name: person.name || '#' + (person.tag || tagOf(person.key)) })
   const picture = person.me ? screenView : screenPlayer?.canvasFor(person.key)
   if (picture) {
-    if (size !== 'main') picture.style.transform = '' // a zoom shows on the main place only
+    if (size !== 'main') picture.style.transform = ''
     card.append(picture)
   }
   const name = el('span', 'call__name call__name--screen')
@@ -177,15 +171,13 @@ function screenTile({ id, person }, size) {
     card.append(stop)
   }
   const pin = pinButton(id, label, isPinned)
-  // on the main place a double click zooms; elsewhere it pins, as on every tile
   if (size !== 'main') card.addEventListener('dblclick', () => togglePin(id))
   card.append(pin)
-  if (!person.me) addMinimize(card, id) // yours has Stop presenting
+  if (!person.me) addMinimize(card, id)
   sharedCorner(card, id, size)
   return card
 }
 
-// The deck's own element, which keeps the picture across redraws
 function deckTile({ id }, size) {
   const isPinned = pinned === id
   const card = el(
@@ -197,7 +189,6 @@ function deckTile({ id }, size) {
   card.dataset.tile = id
   const body = deck.element(size)
   const hadFocus = body.contains(document.activeElement)
-  // a zoom shows on the main place only
   if (size !== 'main') {
     const page = body.querySelector('.deck__page')
     if (page) page.style.transform = ''
@@ -212,7 +203,6 @@ function deckTile({ id }, size) {
   return card
 }
 
-// On a tile someone else put on your stage
 function addMinimize(card, id) {
   if (!guestOf(shelf, id)) return
   const button = el('button', TILE_BUTTON + ' call__min')

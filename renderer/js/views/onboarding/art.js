@@ -1,6 +1,3 @@
-// Static art for onboarding and the tour, from the design mockup: Capy the capybara (the
-// flat face with cheeks) and the quest log's check. Capy's art is a function: its name
-// for screen readers is in the language of the moment it is drawn (16n)
 import { t } from '../../i18n.js'
 
 export const capyArt =

@@ -1,7 +1,3 @@
-// What the window knows of a room's polls, its find-a-time proposals and who approved its calls' minutes, as the worker works them out from the signed records (capy-worker's votes.js): 'room-polls' (a poll's counts, who voted for what, your vote, its close), 'proposals' (each proposal, its answers, the time picked) and 'approvals' (by call). Votes are open and named: everyone in the room, now and later, sees who voted for what. Open counts are the votes that reached this device; a close lists exactly the votes it counts, the same on every device.
-//
-// No clock closes anything: a poll's close time is a reminder. The one thing this window does by itself is the timed close the poll's author asked for: the first time it is open after that time (the author's window, poll still open, worker says they may close it), it writes the close, as a click on Close poll does.
-// Nothing of this exists in a secure room.
 import * as bus from './bus.js'
 import { t } from './i18n.js'
 import { onMe } from './me.js'
@@ -10,22 +6,20 @@ import { listOf } from './safe.js'
 import { rooms } from './views/chat/state.js'
 
 const HEX = /^[0-9a-f]{64}$/
-const LEVELS = ['no', 'if-needed', 'yes'] // a proposal's answers, as the worker numbers them
-const BUSY_MS = 8000 // how long a vote waits for the room's word before its row lets go
-const CHECK_EVERY = 15 * 1000 // how often a poll whose time came is looked at again
+const LEVELS = ['no', 'if-needed', 'yes']
+const BUSY_MS = 8000
+const CHECK_EVERY = 15 * 1000
 
-const polls = new Map() // room id -> Map(message id -> a poll's state)
-const proposals = new Map() // room id -> [proposal], oldest first
-const approvals = new Map() // room id -> { call id: { digest, by, earlier } }
-const asked = new Set() // rooms this window asked for their state
-const pending = new Map() // `${room}\n${message}` -> when a vote of yours went, until it lands
-const closed = new Set() // `${room}\n${message}`: the timed closes this window wrote
+const polls = new Map()
+const proposals = new Map()
+const approvals = new Map()
+const asked = new Set()
+const pending = new Map()
+const closed = new Set()
 const listeners = new Set()
-let manualClose = 0 // when a Close poll was last clicked here, so its refusal is said
+let manualClose = 0
 let mounted = false
 
-// fn({ roomId, kind }) whenever a room's polls ('polls'), proposals ('proposals') or approvals
-// ('approvals') changed, or a vote of yours went or landed ('pending')
 export function onBallots(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
@@ -51,7 +45,6 @@ export function mountBallots() {
       const state = pollStateOf(raw)
       if (state) map.set(id, state)
     }
-    // a vote that landed lets its row go
     for (const id of map.keys()) pending.delete(roomId + '\n' + id)
     polls.set(roomId, map)
     changed(roomId, 'polls')
@@ -72,7 +65,6 @@ export function mountBallots() {
     approvals.set(roomId, out)
     changed(roomId, 'approvals')
   })
-  // The rooms on the list: each one's proposals (Upcoming lists the open ones of every room) and, once its first messages are here, its polls and approvals. A window opened again finds the worker running, which doesn't push what it sent before, so this window asks once
   bus.on('rooms', ({ rooms: list }) => {
     for (const item of listOf(list)) {
       if (!item || typeof item.id !== 'string' || item.secure) continue
@@ -96,7 +88,6 @@ export function mountBallots() {
       for (const roomId of polls.keys()) changed(roomId, 'pending')
       toast(said || t("Couldn't vote. Try again."))
     }
-    // a timed close another device wrote first says nothing; a click does
     if (request === 'close-room-poll' && Date.now() - manualClose < 10000) {
       toast(said || t("Couldn't close the poll. Try again."))
     }
@@ -124,8 +115,6 @@ function forget(roomId) {
   for (const key of [...asked]) if (key.endsWith('\n' + roomId)) asked.delete(key)
 }
 
-// A room opened: what it holds is asked for again (a page of older messages brings older polls,
-// and the worker pushes those as they change)
 export function askBallots(roomId) {
   if (typeof roomId !== 'string' || isSecure(roomId)) return
   bus.send('get-room-polls', { roomId })
@@ -141,8 +130,6 @@ export function pollState(roomId, messageId) {
   return polls.get(roomId)?.get(messageId) || null
 }
 
-// Your vote on a poll: the options' indexes, [] to take it back. The counts move when the worker
-// applied it (at once on this device); meanwhile the poll's rows say they are busy
 export function vote(roomId, messageId, choices) {
   pending.set(roomId + '\n' + messageId, Date.now())
   changed(roomId, 'pending')
@@ -160,15 +147,11 @@ export function isPending(roomId, messageId) {
   return pending.has(roomId + '\n' + messageId)
 }
 
-// Its author, the room's owner or an admin closes a poll: the close lists the votes that reached
-// this device, and from then on every device counts those
 export function closePoll(roomId, messageId) {
   manualClose = Date.now()
   bus.send('close-room-poll', { roomId, messageId })
 }
 
-// Past its close time, the author's window writes the close the first time it is open (once:
-// another device of theirs may have written it first, which the worker then refuses quietly)
 function timedCloses(roomId) {
   const room = rooms.get(roomId)
   const map = polls.get(roomId)
@@ -192,7 +175,6 @@ export function proposalById(roomId, id) {
   return roomProposals(roomId).find((proposal) => proposal.id === id) || null
 }
 
-// The open proposals of every room, oldest first: [{ roomId, proposal }]
 export function openProposals() {
   const out = []
   for (const [roomId, list] of proposals) {
@@ -204,8 +186,6 @@ export function openProposals() {
   return out.sort((a, b) => a.proposal.at - b.proposal.at)
 }
 
-// Your answers to a proposal's times, one per time (0 no, 1 if needed, 2 yes), or [] to take them
-// back
 export function answerTimes(roomId, proposalId, levels) {
   const answers = levels.map((level) => LEVELS[level])
   bus.send('answer-times', { roomId, proposalId, answers })
@@ -215,7 +195,6 @@ export function cancelProposal(roomId, proposalId) {
   bus.send('cancel-proposal', { roomId, proposalId })
 }
 
-// Who approved a call's minutes as the room has them now ({ digest, by, earlier }), or null
 export function callApprovals(roomId, callId) {
   return approvals.get(roomId)?.[callId] || null
 }
@@ -242,7 +221,6 @@ function closeOf(raw) {
   }
 }
 
-// { counts, voters, voted, missing, everyone, mine, closed, mayClose }, or null
 export function pollStateOf(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.counts)) return null
   const counts = raw.counts.map(count)
@@ -261,7 +239,6 @@ export function pollStateOf(raw) {
   }
 }
 
-// A proposal as the window draws it, or null
 export function proposalOf(raw) {
   if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string') return null
   const slots = listOf(raw.slots).filter(
@@ -274,7 +251,6 @@ export function proposalOf(raw) {
   )
   if (slots.length === 0) return null
   const answers = objectOf(raw.answers)
-  // [no, if needed, yes] of one time
   const levels = (row) => [0, 1, 2].map((level) => (Array.isArray(row) ? row[level] : undefined))
   return {
     id: raw.id,
@@ -310,7 +286,6 @@ export function proposalOf(raw) {
   }
 }
 
-// { digest, by, earlier }, or null
 export function approvalOf(raw) {
   if (!raw || typeof raw !== 'object') return null
   return {

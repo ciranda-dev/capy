@@ -1,9 +1,3 @@
-// The window opened again (macOS): closing Capy's window keeps the app and its worker running
-// (the menu bar's capybara stays), and Open Capy (the File menu, ⌘O) makes a new window. The new
-// window finds the worker already up, which won't say hello or who uses the device again on its
-// own: the window asks ('attach'), so it gets past the capybara's puddle with the same person
-// signed in, the room and its message are there, and a message sent from it lands. View → Reload
-// (a new page on the same worker) comes back the same way
 const { BrowserWindow, Menu } = require('electron')
 
 const ROOM = (h) => `Reopen ${h.tag}`
@@ -75,7 +69,6 @@ module.exports = {
       await until(has, `the message "${AFTER}" lands`, 30000, AFTER)
       h.check(true, `a message sent from the new window lands`)
 
-      // View → Reload: a new page in the same window, on the same running worker
       win.webContents.reload()
       await h.poll(() => !win.webContents.isLoading(), 'the page loads again')
       await until(

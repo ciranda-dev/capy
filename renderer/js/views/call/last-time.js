@@ -1,9 +1,3 @@
-// "Last time": a repeating meeting opens with what its previous occurrence left in the
-// room, on a card at the top of the lobby and of the call's Agenda tab. No AI: the decisions that
-// were marked, the tasks still open, the notes and what the agenda never got to, all read from
-// what the room holds (workers/lib/recap.js). The card keeps one size (its header and a body of
-// a fixed height that scrolls inside), so nothing around it moves while the answer comes. A
-// meeting that is not a repeating one has none, and in a secure room the worker refuses it.
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
 import { h } from '../chat/dom.js'
@@ -14,7 +8,7 @@ import { brokenItem } from '../../ui/broken.js'
 import { aiNotice } from '../../ui/ai-notice.js'
 
 const FOLDED = 'capy:last-time-folded'
-const WAIT = 20000 // ms the room gets to answer before the card says it didn't
+const WAIT = 20000
 
 export function hasLastTime(roomId, meetingId) {
   return attempt(() => {
@@ -23,11 +17,7 @@ export function hasLastTime(roomId, meetingId) {
   }, false)
 }
 
-// The card for one occurrence: { roomId, meetingId, occurrence (YYYY-MM-DD), who(key),
-// agendaTitles() → the titles already on this agenda, onAdd(items) → add the ones left over
-// (only in the call) }. Returns { element, close }, or null for a meeting that doesn't repeat
 export function lastTimeCard(options) {
-  // (a card that can't be made is no card: the lobby and the agenda go on without it)
   return attempt(() => makeCard(options), null)
 }
 
@@ -49,14 +39,10 @@ function makeCard({ roomId, meetingId, occurrence, who, agendaTitles, onAdd }) {
   )
   const body = h('div', { class: 'last-time__body', tabindex: '0' })
   const element = h('section', { class: 'last-time', 'aria-label': t('Last time') }, head, body)
-  // Folded until someone opens it (this device remembers the choice): its header already says
-  // what it holds, so the call's panel and the lobby keep their room for what is on now
   let folded = true
   try {
     folded = localStorage.getItem(FOLDED) !== '0'
-  } catch {
-    // no storage: it stays folded
-  }
+  } catch {}
   const show = () => {
     element.classList.toggle('is-folded', folded)
     fold.setAttribute('aria-expanded', String(!folded))
@@ -65,10 +51,8 @@ function makeCard({ roomId, meetingId, occurrence, who, agendaTitles, onAdd }) {
     folded = !folded
     show()
     try {
-      localStorage.setItem(FOLDED, folded ? '1' : '0') // what this person chose, only
-    } catch {
-      // not kept
-    }
+      localStorage.setItem(FOLDED, folded ? '1' : '0')
+    } catch {}
   })
   show()
 
@@ -97,7 +81,6 @@ function makeCard({ roomId, meetingId, occurrence, who, agendaTitles, onAdd }) {
     }
   }
 
-  // The room's answer didn't come, or was an error: the card says so and asks again on a click
   const failed = (message) => {
     clearTimeout(timer)
     found = null
@@ -145,7 +128,6 @@ function makeCard({ roomId, meetingId, occurrence, who, agendaTitles, onAdd }) {
     )
   ]
   ask()
-  // redraw(): the agenda changed, so what it already has changes what can be added to it
   return {
     element,
     close: () => {
@@ -183,7 +165,6 @@ function sections(last, { who, agendaTitles, onAdd }) {
         ...rows
       )
     )
-  // A part of the card whose records can't be drawn is a line saying so; the others stay
   const part = (draw) => {
     try {
       draw()

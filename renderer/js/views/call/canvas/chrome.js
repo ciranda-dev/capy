@@ -1,5 +1,3 @@
-// The board's bars and panels around the drawing: the tools, the stamps, undo and redo, the system
-// design pieces, the top bar, the zoom, the shortcuts, the timer, and the menus they open
 import { COMPONENTS, GROUPS, TIMER, colorOf, newId } from './model.js'
 import { svg } from './draw.js'
 import { DOTS, STAMPS } from './boards.js'
@@ -8,8 +6,6 @@ import { t } from '../../../i18n.js'
 import { showMenu } from '../../chat/popups.js'
 import { ICONS, MAIN_TOOLS, TOOLS, el, iconButton, iconSvg } from './ui.js'
 
-// The board's SVG: the grid, the elements with the marks and the others' selections over them,
-// and a layer in pixels for handles, the marquee and cursors
 export function surfaceOf() {
   const board = svg('svg', { class: 'cv__svg' })
   const grid = svg('pattern', {
@@ -31,20 +27,16 @@ export function surfaceOf() {
   const world = svg('g', { class: 'cv__world' })
   const layer = svg('g', { class: 'cv__elements' })
   const othersSel = svg('g', { class: 'cv__others' })
-  const marks = svg('g', { class: 'cv__marks' }) // dot votes, locks, "only you"
+  const marks = svg('g', { class: 'cv__marks' })
   world.append(layer, marks, othersSel)
-  const screen = svg('g', { class: 'cv__screen' }) // handles, marquee, cursors, in pixels
+  const screen = svg('g', { class: 'cv__screen' })
   board.append(defs, background, world, screen)
   return { board, grid, world, layer, othersSel, marks, screen }
 }
 
-// The bar's everyday tools; the others are in More tools, whose slot shows the tool in use when it
-// is one of them, lit, and keeps its size
 export function toolbarOf({ readOnly, setTool, openMore }) {
   const toolbar = el('div', 'cv__toolbar')
   const toolButtons = new Map()
-  // More tools: the other tools, then the pieces, the dot vote and the model's help. The
-  // slot shows the tool in use when it is one of them, lit, and keeps its size
   const moreTools = el('button', 'btn btn--sm btn--icon btn--quiet cv__btn cv__btn--more-tools')
   moreTools.type = 'button'
   moreTools.setAttribute('aria-haspopup', 'menu')
@@ -64,7 +56,6 @@ export function toolbarOf({ readOnly, setTool, openMore }) {
   return { toolbar, toolButtons, moreTools, moreIcon }
 }
 
-// The stamp the stamp tool puts down, picked over the toolbar; tool() is the one in use
 export function createStamps(root, tool) {
   let stampKind = 'yes'
   const stampBar = el('div', 'cv-stamps')
@@ -111,7 +102,6 @@ export function historyOf(readOnly, undo, redo) {
     undoButton.addEventListener('click', undo)
     const redoButton = iconButton('redo', t('Redo (⇧⌘Z)'), ICONS.redo)
     redoButton.addEventListener('click', redo)
-    // they point back and forward in time: the other way in an Arabic window
     for (const button of [undoButton, redoButton]) button.firstChild.classList.add('icon--dir')
     history.append(undoButton, redoButton)
   }
@@ -147,8 +137,6 @@ export function paletteOf(readOnly, addComponent) {
   return palette
 }
 
-// The problem and the pieces down the left; Templates, the timer and Share the board on the right,
-// where they are always in view
 export function topBarOf({ readOnly, palette, onTemplates, onShare, onHelp, onMinimize }) {
   const problem = el('div', 'cv__problem')
   const timer = el('div', 'cv__timer')
@@ -156,9 +144,6 @@ export function topBarOf({ readOnly, palette, onTemplates, onShare, onHelp, onMi
   left.append(problem)
   if (!readOnly) left.append(palette)
   const right = el('div', 'cv__right')
-  // Templates, by name at the top, where it is always in view: the picker, to add one or start
-  // over. Then the timer, and Share the board: Follow me and Present, the exports
-  // and the room's library, one menu, lit while everyone follows you or you present
   const templatesButton = el('button', 'btn cv__export cv__templates')
   templatesButton.type = 'button'
   templatesButton.append(iconSvg(ICONS.templates), el('span', '', t('Templates')))
@@ -182,8 +167,6 @@ export function topBarOf({ readOnly, palette, onTemplates, onShare, onHelp, onMi
     helpButton.addEventListener('click', () => onHelp())
     right.append(helpButton)
   }
-  // While someone else leads the board (Follow me, Present) it folds into the call's header
-  // as a guest's tile does, from the top end corner; Esc stops following first, then folds it
   const minimizeButton = el('button', 'btn btn--icon cv__help-btn cv__minimize')
   minimizeButton.type = 'button'
   minimizeButton.hidden = true
@@ -200,7 +183,6 @@ export function topBarOf({ readOnly, palette, onTemplates, onShare, onHelp, onMi
   return { top, problem, timer, right, shareButton, minimizeButton }
 }
 
-// The zoom's readout, a menu
 export function zoomCornerOf(openMenu) {
   const corner = el('div', 'cv__corner')
   const zoomButton = el('button', 'btn btn--sm btn--quiet cv__btn cv__zoom')
@@ -242,7 +224,6 @@ export function shortcutsOf() {
   return help
 }
 
-// More tools: the other tools, then the pieces, the dot vote and the model's help
 export function moreToolsMenu(
   button,
   { tool, paletteOpen, voting, ai, onTool, onPieces, onDots, onThemes, onMindmap }
@@ -283,7 +264,6 @@ export function moreToolsMenu(
   showMenu(button, items, { above: true })
 }
 
-// The More tools slot: the tool in use when it is one of More's, else More's own dots
 export function paintMoreTools(moreTools, moreIcon, tool) {
   const inMore = !MAIN_TOOLS.has(tool) && TOOLS.find(([id]) => id === tool)
   moreIcon.replaceChildren(iconSvg(inMore ? ICONS[inMore[0]] : ICONS.dots))
@@ -295,8 +275,6 @@ export function paintMoreTools(moreTools, moreIcon, tool) {
   moreTools.title = label
 }
 
-// Share the board: Follow me and Present for an editor, then the exports (Markdown only for a
-// board with lanes) and the room's library
 export function shareMenu(
   button,
   {
@@ -353,8 +331,6 @@ export function shareMenu(
   showMenu(button, items, { align: 'end' })
 }
 
-// Zooming in and out, fitting, 100%, and for an editor snapping to the grid (yours, this device)
-// and the board's lock (for everyone); look() says you moved the view yourself
 export function zoomMenu(
   button,
   { readOnly, snap, locked, lockedOut, lockNote, look, zoomBy, zoomTo, fit, onSnap, onLock }
@@ -385,8 +361,6 @@ export function zoomMenu(
   showMenu(button, items, { above: true, align: 'end' })
 }
 
-// The interview's timer, kept with the board like its elements: it runs on this device's clock,
-// from when its change was made here or reached it
 export function paintTimer(timer, { live, elements, me, readOnly, lockedOut, batch }) {
   const data = live(TIMER)
   if (readOnly && !data) {

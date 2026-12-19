@@ -1,11 +1,3 @@
-// A call takes a limited number of people at once (workers/lib/seats.js): a technical bound of 64
-// nobody meets, here lowered to 2 (`callLimit`) so the full call's path is still seen end to end.
-// Ana and Bruno are in the call: Cris's room says it's full ("This call is full · 2 of 2", Join off
-// and saying why) and Join only says so. Bruno leaves and Cris joins. Then Bruno and Cris join at
-// the same moment for the one seat left: exactly one of them stays (the other's app finds the call
-// filled up just before it, or sees it full in the lobby). Last, all three start again and Cris
-// plays an app that ignores the limit (`forceCall`): it joins the full call anyway and sends audio,
-// and Ana and Bruno give it nothing: no tile, none of its audio played, none of theirs sent to it.
 const kit = require('../lib/kit')
 
 const ROOM = (h) => `Seats ${h.tag}`
@@ -73,7 +65,6 @@ async function first(h, me) {
   } else {
     await h.openRoom(ROOM(h))
     await h.untilFile('b-in', 240000)
-    // The room says the call is full, and its Join says why instead of joining
     const label = await h.expect(
       (sel) => {
         const pill = document.querySelector(sel)
@@ -105,7 +96,6 @@ async function first(h, me) {
     h.signal('c-left')
   }
 
-  // The race: bruno and cris join at once for the one seat next to ana
   await h.untilFile('c-left', 240000)
   await call.record()
   await h.expect(
@@ -118,11 +108,10 @@ async function first(h, me) {
   h.signal('ready-' + me)
   await h.untilFile('ready-' + (me === 'b' ? 'c' : 'b'), 120000)
   await h.js(() => {
-    window.__e2e.toasts = [] // the full call's toast from before is not this one
+    window.__e2e.toasts = []
     return true
   })
   await h.clickSelector('#pane .lobby__join')
-  // In and staying, or told the call filled up (by the worker's seat rule or in the lobby)
   const outcome = await h.until(
     () => {
       const toasts = (window.__e2e?.toasts || []).join(' | ')
@@ -135,7 +124,6 @@ async function first(h, me) {
     'in the call with ana, or told it filled up',
     60000
   )
-  // Settled: an app that stays stays past the settling time
   await h.sleep(outcome === 'in' ? 16000 : 2000)
   const still = await h.js(
     () =>
@@ -159,7 +147,6 @@ async function first(h, me) {
   }
 }
 
-// All three again; cris's app ignores the limit and joins the full call through the worker
 async function forced(h, me) {
   const call = require('../lib/calls')(h)
   await h.booted()
@@ -179,7 +166,6 @@ async function forced(h, me) {
   } else {
     h.signal('c-ready')
     await h.untilFile('b-in-2', 240000)
-    // Past the limit, by force: the worker joins the full call and sends audio
     await h.js(async (id) => {
       const bus = await import('./js/bus.js')
       bus.send('join-call', { roomId: id })
@@ -237,7 +223,6 @@ async function forced(h, me) {
   if (me !== 'c') await h.leaveCall()
 }
 
-// Counts, per person, the audio and video frames the worker hands this window
 function countMedia(h) {
   return h.js(async () => {
     const bus = await import('./js/bus.js')

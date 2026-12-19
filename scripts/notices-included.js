@@ -1,4 +1,3 @@
-// What is vendored into the window or included with it, checked against fixed.json's `included`
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -69,7 +68,6 @@ function included(root, list, { app, hosts, sections, problems, addText, standar
   }
 }
 
-// its manifest.json's version must be package.json's, and its files exactly the ones the manifest records
 function copyOf(root, entry, { app, hosts, sections, problems, addText }) {
   const dir = path.join(root, entry.vendored)
   const manifest = readJSON(path.join(dir, 'manifest.json'))

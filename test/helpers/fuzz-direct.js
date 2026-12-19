@@ -1,6 +1,3 @@
-// The functions that draw peer data, called straight with one record each by the renderer fuzz
-// (test/renderer-fuzz.js). `draw(mods, value)` returns what the function returned and the
-// container it drew into, if any
 const { ME, BO, ROOM, CALL, NOW, who, el, messageOf } = require('./fuzz-frames.js')
 
 const DIRECT = {
@@ -150,9 +147,9 @@ const DIRECT = {
       const board = boardOf(mods)
       board.load(value)
       board.cursor(BO, { x: 5, y: 5, sel: ['n2'], lead: { x: 0, y: 0, w: 100, h: 100 } })
-      const live = attemptRead(() => value[0].data) // a Proxy's read throws in the test, not the board
+      const live = attemptRead(() => value[0].data)
       board.applyRemote(BO, [{ id: 'live', data: live, at: NOW }])
-      return {} // what it drew is checked after each seed: drawing waits for the next frame
+      return {}
     }
   },
   'check-in reader': {
@@ -216,7 +213,6 @@ const DIRECT = {
   }
 }
 
-// A read of a hostile value the test itself makes (not the code under test)
 function attemptRead(read) {
   try {
     return read()
@@ -225,7 +221,6 @@ function attemptRead(read) {
   }
 }
 
-// One board for the whole run, its elements loaded again and again
 let board = null
 function boardOf(mods) {
   if (!board) {
@@ -241,7 +236,6 @@ function boardOf(mods) {
   return board
 }
 
-// A dialog that opened is never an empty veil, and Escape always takes it away
 function modalCheck() {
   const overlay = document.querySelector('.modal-overlay')
   if (!overlay) return {}

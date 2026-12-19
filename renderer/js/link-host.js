@@ -1,13 +1,3 @@
-// What the "Open this link?" dialog says of an address: its host as the browser will ask for it,
-// and whether that host is one a lookalike site would use. The URL parser writes a host with
-// letters outside A-Z in punycode ("xn--pple-43d.com" for "аpple.com", whose first letter is
-// Cyrillic), so the host shown is always the real one; decoded, it says what it pretends to read
-// as, and a label mixing alphabets (Latin with Cyrillic or Greek, say) is the usual trick. Pure,
-// no imports: test/link-host.js runs it.
-
-// { host, href, shown, punycode, mixed } for an http or https address, or null. `shown` is the host
-// decoded (as it reads), `punycode` whether any label is written in punycode, `mixed` whether a
-// label mixes the letters of different alphabets
 export function describeLink(href) {
   let url
   try {
@@ -28,13 +18,11 @@ export function describeLink(href) {
   return { host, href: url.href, shown, punycode, mixed }
 }
 
-// Whether opening it should always ask, whatever "Don't ask again" said: a lookalike's host
+// a lookalike host (punycode or mixed alphabets) always asks, whatever Don't ask again said
 export function looksLikeAnother(info) {
   return !!info && (info.punycode || info.mixed)
 }
 
-// The alphabets a label's letters come from. Han, Hiragana and Katakana are one (Japanese writes
-// them together), as Han and Hangul are (Korean); digits and hyphens belong to none
 const SCRIPTS = [
   ['latin', /\p{Script=Latin}/u],
   ['cyrillic', /\p{Script=Cyrillic}/u],
@@ -60,7 +48,6 @@ export function mixesScripts(label) {
   return false
 }
 
-// RFC 3492's decoding of one label's punycode (what follows "xn--"), or null when it isn't valid
 const BASE = 36
 const T_MIN = 1
 const T_MAX = 26
@@ -82,7 +69,7 @@ function adapt(delta, points, first) {
 }
 
 function digitOf(code) {
-  if (code >= 0x30 && code <= 0x39) return code - 22 // 0-9 → 26-35
+  if (code >= 0x30 && code <= 0x39) return code - 22
   if (code >= 0x41 && code <= 0x5a) return code - 0x41
   if (code >= 0x61 && code <= 0x7a) return code - 0x61
   return BASE

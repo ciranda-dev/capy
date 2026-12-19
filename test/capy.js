@@ -3,15 +3,9 @@ const fs = require('fs')
 const path = require('path')
 const { CAPY: WORKER_CAPY, isCapyEmoji, isReactionEmoji } = require('capy-worker/lib/actions')
 
-// Capy's own emoji: the renderer's data and art are ES modules, so they are read and evaluated here
-// (as test/emoji.js does), once in each language. Every id must have art and a name, search must
-// find it in English and Portuguese, and the worker's set must be the same thirty names the picker
-// offers, or a reaction would be refused on the way in.
 const DATA = path.join(__dirname, '..', 'renderer', 'js', 'data', 'capy.js')
 const ART = path.join(__dirname, '..', 'renderer', 'js', 'data', 'capy-art.js')
 
-// The art module takes the pieces it draws with from the stickers' parts, so they are read
-// and evaluated here too
 const PIECES = [
   'BOOK',
   'BULB',

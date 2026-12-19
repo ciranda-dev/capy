@@ -1,4 +1,3 @@
-// The meeting dialog's templates and limits, and the state it starts from
 import { icon } from '../../ui/icons.js'
 import { select as uiSelect } from '../../ui/select.js'
 import { h } from '../chat/dom.js'
@@ -68,7 +67,6 @@ export const WEEKDAY_NAMES = liveWords(() => [
   t('Saturday')
 ])
 
-// What capy-worker's rules.js takes of a meeting: a peer's record is read against it
 export const MAX_AGENDA = COUNT.agendaItems
 
 const MAX_TITLE = TEXT.meetingTitle.max
@@ -89,11 +87,9 @@ export const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
 const FREQS = ['none', 'daily', 'weekdays', 'weekly', 'biweekly', 'monthly']
 
-export const MAX_SLOTS = COUNT.proposalSlotsMax // find a time's 2 to 8 times
+export const MAX_SLOTS = COUNT.proposalSlotsMax
 
 export const MIN_SLOTS = COUNT.proposalSlotsMin
-
-// What a peer's record may say is read as the type it should be, else the default (never a throw)
 
 export function templateOf(id) {
   return typeof id === 'string' && Object.hasOwn(TEMPLATES, id) ? id : 'meeting'
@@ -208,11 +204,10 @@ export function initialState({
     description: '',
     agenda: [],
     agendaTouched: false,
-    mode: 'one', // or 'propose', with its times
+    mode: 'one',
     slots: [],
     slotsTouched: false
   }
-  // "Schedule the next one": the call's meeting a week on; nothing is saved until Schedule is pressed
   if (seed && typeof seed === 'object') {
     const seedTitle = textOf(seed.title, MAX_TITLE)
     if (seedTitle) {
@@ -321,7 +316,6 @@ export function shortDate(date) {
   )
 }
 
-// the worker works the real dates out, the same on every peer
 export function instantOf(date, time, tz) {
   const [y, m, d] = date.split('-').map(Number)
   const [hh, mm] = time.split(':').map(Number)

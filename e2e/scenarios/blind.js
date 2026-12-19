@@ -1,12 +1,3 @@
-// Blind peers: a local blind peer (scripts/blind-peer.js) keeps the room while nobody is online. a
-// and b chat and send each other a photo, and each app says the blind peer holds everything it was
-// given (`get-blind-peers`: connected, mirrored === bytes) while nothing on screen shows its key. b
-// leaves; a writes alone and sends a PDF, the blind peer takes it all, and a quits. b comes back
-// with only the blind peer online: a's two messages arrive from it and, with the key box in the
-// log, open there, with nobody else online. When a comes back, the PDF saves with the original's
-// sha256. a also sends an 8 MB file while b is away, under the 10 MB the team's machines carry, so
-// it's an ordinary file: the blind peer takes all of it, and b saves it whole from the blind peer
-// alone, its sha256 the original's.
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -19,7 +10,7 @@ const ANA_PHOTO = "Ana's photo"
 const BRUNO_PHOTO = "Bruno's photo"
 const AWAY = 'while you were away'
 const PDF = 'notes.pdf'
-const EIGHT = 'dataset-8mb.bin' // an ordinary file, under 10 MB
+const EIGHT = 'dataset-8mb.bin'
 const EIGHT_SIZE = 8e6
 
 module.exports = {
@@ -51,7 +42,6 @@ module.exports = {
       await keyHidden(h)
       h.signal('a-synced')
 
-      // b quits: a is alone in the room, writes and sends a PDF
       await h.untilFile('b-leaving', 180000)
       await h.poll(() => kit.othersOnline(h, roomId) === 0, 'bruno to go offline', 60000)
       h.check(true, 'bruno is offline')
@@ -66,7 +56,6 @@ module.exports = {
         'the PDF is in the room',
         { args: [PDF], ms: 60000 }
       )
-      // 8 MB, an ordinary file, goes to the blind peer like the PDF
       const eight = path.join(h.work, EIGHT)
       fs.writeFileSync(eight, crypto.randomBytes(EIGHT_SIZE))
       await kit.sendFiles(h, eight)
@@ -83,8 +72,7 @@ module.exports = {
       h.check(away && pdf && big, 'the three messages have ids')
       h.check(!big.files[0].big, 'the 8 MB file is not a big file')
       const hash = kit.sha256(eight)
-      fs.rmSync(eight, { force: true }) // the work dir keeps the logs, not this
-      // room ids are each device's own
+      fs.rmSync(eight, { force: true })
       h.signal('away', { away: away.id, pdf: pdf.id, ordinary: big.id, hash })
     },
 
@@ -102,7 +90,6 @@ module.exports = {
       h.signal('b-leaving')
     },
 
-    // Only the blind peer is online: a quit before this step began
     async 'b-again'(h) {
       h.check((await h.booted()) === 'main', 'opens signed in')
       await h.roomOpen(ROOM(h), 60000)
@@ -120,10 +107,8 @@ module.exports = {
       await h.poll(async () => (await blindPeer(h)).connected, 'the blind peer to connect', 60000)
       h.check(true, 'the blind peer is connected')
       h.check(kit.othersOnline(h, roomId) === 0, 'nobody else is online')
-      // The key box in the log opens them with no one else online
       await h.expectMessage(AWAY, 60000)
       await pdfCard(h, 'the PDF is here, from the blind peer alone')
-      // The 8 MB file comes whole from the blind peer, nobody else online
       await fileCard(h, EIGHT, 'the 8 MB file is here, from the blind peer alone')
       const saved = await saveFile(h, EIGHT, 240000)
       h.check(kit.sha256(saved) === hash, 'the 8 MB file saved whole from the blind peer alone')
@@ -141,7 +126,6 @@ module.exports = {
     async 'b-back'(h) {
       h.check((await h.booted()) === 'main', 'opens signed in')
       await h.roomOpen(ROOM(h), 60000)
-      // a is back: its key reaches this device, and the messages open
       await h.expectMessage(AWAY, 180000)
       await pdfCard(h, 'the PDF opens')
       const saved = await saveFile(h, PDF)
@@ -155,14 +139,11 @@ module.exports = {
   }
 }
 
-// What the worker says of the blind peer, asked again
 async function blindPeer(h) {
   const answer = await kit.ask(h, { type: 'get-blind-peers' }, 'blind-peers')
   return answer.peers[0] || { connected: false, bytes: 0, mirrored: -1 }
 }
 
-// The blind peer is connected and holds every byte this device gave it (more than `above`);
-// resolves with what it says
 async function mirrored(h, what, above = 0) {
   const peer = await h.poll(
     async () => {
@@ -177,7 +158,6 @@ async function mirrored(h, what, above = 0) {
   return peer
 }
 
-// The blind peer's key is nowhere on screen, in z32 or hex
 async function keyHidden(h) {
   const flags = JSON.parse(process.env.CAPY_E2E_FLAGS || '[]')
   const key = flags[flags.indexOf('--blind-peer-key') + 1]
@@ -186,7 +166,6 @@ async function keyHidden(h) {
   h.check(!page.includes(key) && !page.includes(hex), 'nothing on screen shows the blind key')
 }
 
-// A photo message with this caption shows its photo, loaded from the blob server
 function photoShows(h, caption, what, ms = 60000) {
   return h.expect(
     (text) =>
@@ -202,7 +181,6 @@ function photoShows(h, caption, what, ms = 60000) {
   )
 }
 
-// A file's card with this name in the room
 function fileCard(h, name, what, ms = 180000) {
   return h.expect(
     (file) =>
@@ -214,7 +192,6 @@ function fileCard(h, name, what, ms = 180000) {
   )
 }
 
-// The card's Save, once its file is all here: resolves with where the download went
 async function saveFile(h, name, ms = 120000) {
   const downloads = kit.catchDownloads(h)
   try {

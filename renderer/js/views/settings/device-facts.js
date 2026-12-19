@@ -1,15 +1,7 @@
-// What Settings → Devices, the device link and the remove confirm say of each device: only what is truly known. Its name
-// is its label (device-label.js: its type and the code from its writer key, or the name you gave it, never the
-// computer's own), the platform what it gave of itself; "Added" is when it came in, and "from" the device that added it
-// (a linked one's); "Last open" is the hour mark that device writes while it's open, as far as it has reached this one,
-// so it can lag and it never says online (the account has no presence). Pure but for t() and the page's language
-// (test/devices-settings.js loads it on the fake DOM)
 import { t, lang } from '../../i18n.js'
 
 const HOUR = 60 * 60 * 1000
 const PHONES = new Set(['ios', 'android'])
-// The systems a device reports (os.platform() in the worker), by their own names: not words to
-// translate
 const PLATFORMS = {
   darwin: 'macOS',
   win32: 'Windows',
@@ -18,7 +10,6 @@ const PLATFORMS = {
   android: 'Android'
 }
 
-// laptop or phone: what the platform says; anything else is a computer
 export function iconOf(platform) {
   return PHONES.has(platform) ? 'smartphone' : 'laptop'
 }
@@ -28,7 +19,6 @@ export function platformName(platform) {
   return PLATFORMS[platform] || platform
 }
 
-// "May 3, 2026", or a dash when the date isn't one (Intl throws on a date that isn't)
 export function dateOf(time, language = lang) {
   if (time === null || time === undefined) return '—'
   const date = new Date(time)
@@ -40,7 +30,6 @@ export function dateOf(time, language = lang) {
   }
 }
 
-// "3 days ago" and the like, as the Settings tabs say it
 export function agoOf(time, now = Date.now()) {
   const seconds = Math.max(0, Math.round((now - time) / 1000))
   const units = [
@@ -57,8 +46,6 @@ export function agoOf(time, now = Date.now()) {
   return t('just now')
 }
 
-// "Open now" (this device), "Open in the last hour", "Last open 3 days ago", or nothing for a
-// device that was added and never opened (its pill says so)
 export function openText(device, now = Date.now()) {
   if (device.me) return t('Open now')
   if (!device.opened) return ''
@@ -67,7 +54,6 @@ export function openText(device, now = Date.now()) {
   return t('Last open {when}', { when: agoOf(device.seen, now) })
 }
 
-// "macOS · Added May 3, 2026 from Mac · i1hp55 · Open in the last hour"
 export function lineOf(device, now = Date.now(), language = lang) {
   const date = dateOf(device.at, language)
   const added = device.by
@@ -76,28 +62,21 @@ export function lineOf(device, now = Date.now(), language = lang) {
   return [platformName(device.platform), added, openText(device, now)].filter(Boolean).join(' · ')
 }
 
-// This device's row first, then the others oldest first
 export function ordered(devices) {
   const list = devices.filter((device) => device && !device.broken)
   return [...list.filter((d) => d.me), ...list.filter((d) => !d.me).sort((a, b) => a.at - b.at)]
 }
 
-// Where devices are added from: 'words' (this device keeps the 24 words), 'linked' (another
-// device on the list does) or 'none' (no device on the list keeps them)
 export function addStateOf(devices) {
   const me = devices.find((device) => device.me)
   if (me?.words) return 'words'
   return devices.some((device) => device.words && !device.me) ? 'linked' : 'none'
 }
 
-// The device that keeps the words, other than this one, or null
 export function wordsDeviceOf(devices) {
   return devices.find((device) => device.words && !device.me && !device.broken) || null
 }
 
-// What the remove confirm says of a device: a current one is signed out and erases itself, an
-// older one forgets the words and keeps its data; one that keeps the words gets the warning and
-// the tick. { body, warning, check }
 export function removeTextOf(device) {
   const name = device.name
   const body = device.current
@@ -125,8 +104,6 @@ export const REMOVE_FOOT = () =>
     'A room’s key can’t be changed, so a copy of Capy changed to ignore this could still see what your rooms keep besides messages (names, members, tasks, meetings, transcripts).'
   )
 
-// The quiet notices of another device that signed in with the words after this one came in
-// the ones not dismissed here: [device]
 export function signInsOf(devices, dismissed = {}) {
   const me = devices.find((device) => device.me)
   if (!me) return []
@@ -141,7 +118,6 @@ export function signInsOf(devices, dismissed = {}) {
   )
 }
 
-// The one-time card of a words device that sees another words device: that device, or null
 export function twoWordsOf(devices, dismissed = {}) {
   const me = devices.find((device) => device.me)
   if (!me?.words) return null
@@ -149,8 +125,6 @@ export function twoWordsOf(devices, dismissed = {}) {
   return other && !dismissed[other.key] ? other : null
 }
 
-// A device link's state in the dialog or a card: 'live' (it works and waits), 'asked' (a device
-// asks: the person decides), 'busy' (accepted, going over), or the end it came to
 export function phaseOf(state) {
   if (state === 'open' || state === 'taken') return 'live'
   if (state === 'asked') return 'asked'

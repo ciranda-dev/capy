@@ -1,9 +1,5 @@
-// The boards a canvas starts from, and the parts a model's answer becomes (a mind map, the
-// stickies grouped by theme). No DOM: the templates take `t`, so the tests run it as it is.
 import { FRAME_HEAD, RETRO } from './boards.js'
 
-// The boards a canvas can start from, in the picker's order. Each is a list of elements made
-// at an origin: { key, data } where a line's `start` and `end` name other keys
 export function templates(t) {
   const list = [
     ['blank', t('Blank'), t('An empty board to draw on'), () => []],
@@ -161,7 +157,6 @@ function retro([x, y], t, kind) {
           ['improve', t('To improve'), t('What got in the way?'), 'honey'],
           ['actions', t('Action items'), t('What will we do next?'), 'sky']
         ]
-  // three columns that fit the board's view together, notes stacked in each
   const w = 460
   const out = columns.map(([key, text, hint, stroke], i) =>
     frame(key, x + i * (w + GAP), y, w, 720, text, stroke, { hint, column: true })
@@ -346,7 +341,6 @@ function storymap([x, y], t) {
   return out
 }
 
-// A template's elements with their ids: `idFor(key)` names each one (and the lines' ends)
 export function instantiate(parts, idFor) {
   return parts.map(({ key, data }) => {
     const out = { ...data }
@@ -356,7 +350,6 @@ export function instantiate(parts, idFor) {
   })
 }
 
-// Where a template's elements reach, from its origin: { w, h }
 export function extentOf(parts) {
   let w = 0
   let h = 0
@@ -374,12 +367,8 @@ export function extentOf(parts) {
   return { w, h }
 }
 
-// ---- With a model
-
 const BRANCH_COLORS = ['mint', 'sky', 'honey', 'rose', 'lilac', 'teal']
 
-// A mind map the model made of a call ({ center, branches: [{ title, points }] }) as a
-// template's parts at an origin: the center, its branches around it, their points beyond
 export function mindmapParts({ center, branches }, [x, y]) {
   const cx = x + 700
   const cy = y + 520
@@ -480,8 +469,6 @@ export function mindmapParts({ center, branches }, [x, y]) {
   return parts
 }
 
-// Stickies grouped by theme ([{ theme, ids }]) as frames side by side from an origin, each
-// note in a grid in its frame: { frames: [{ key, data }], places: [{ id, x, y }] }
 export function themeLayout(groups, [x, y], { w = 190, h = 150, gap = 14, across = 3 } = {}) {
   const frames = []
   const places = []

@@ -1,23 +1,16 @@
-// The AI that follows a call on a computer with Whisper but no LLM: this device's ~/.qvac/models
-// holds only the transcription model, so people are transcribed and the notes model is missing. Ana
-// talks in a call; Bruno joins late. Where an AI would write, the app says so plainly and offers
-// Settings: the Catch me up card, the "So far" view next to the transcript and the chapters of the
-// call's notes each say a model is needed on this computer, "Open Settings" goes to Settings →
-// Notes & AI, and nothing downloads by itself.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
 
 const ROOM = (h) => `Nomodel ${h.tag}`
 const WHISPER = '349b783b1e1a0ebc_ggml-base-q8_0.bin'
-const VAD = 'dd850e3b81539045_ggml-silero-v5.1.2.bin' // the voice activity model Whisper loads with
+const VAD = 'dd850e3b81539045_ggml-silero-v5.1.2.bin'
 
 module.exports = {
   order: 43,
   plan: [['a', 'b']],
   timeout: 900000,
   before(ctx) {
-    // A device with Whisper on it and nothing else: QVAC's models live in ~/.qvac/models
     const models = path.join(ctx.work, 'home', '.qvac', 'models')
     fs.mkdirSync(models, { recursive: true })
     for (const file of [WHISPER, VAD]) {
@@ -59,7 +52,6 @@ module.exports = {
       await h.openRoom(ROOM(h))
       await h.joinCall()
 
-      // Catch me up: no model, said plainly, with a way to Settings
       const card = await h.until(
         () => {
           const box = document.querySelector('#pane-call .follow:not([hidden]) .follow-card')
@@ -88,7 +80,6 @@ module.exports = {
         'Not now closes the card'
       )
 
-      // So far: the same
       await h.clickSelector('.call-ins__tabs [data-panel-tab="transcript"]')
       await h.clickSelector('#pane-call .follow-mode__btn[data-view="sofar"]')
       const sofar = await h.until(
@@ -121,17 +112,14 @@ module.exports = {
       const downloading = await h.js(() => document.querySelectorAll('.ai-model.is-busy').length)
       h.check(downloading === 0, 'nothing downloaded by itself')
 
-      // Back to the call from the dock, and out of it
       await require('../lib/settings')(h).close()
       const onCall = await h.js(() => document.getElementById('pane')?.dataset.pane === 'call')
       if (!onCall) await h.clickSelector('#call-dock .call-dock__back')
       await h.leaveCall()
       h.signal('b-left')
 
-      // The call's notes: chapters need a model too
       await h.clickSelector('#pane-chat li.call-card button.call-card__open', { timeout: 120000 })
       await h.click('Transcript', { within: '#pane-notes .notes__tabs' })
-      // this computer's own run waits a few seconds after the call, then finds no model
       const chapters = await h.until(() => {
         const box = document.querySelector('#pane-notes .notes-chapters')
         if (!box || box.querySelector('.notes-chapters__after')) return null

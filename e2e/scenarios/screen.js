@@ -1,15 +1,3 @@
-// Sharing a screen in a call. macOS gives a dev Electron no Screen Recording, so desktopCapturer
-// lists nothing here: the harness's fakeScreen() lists one fake screen in the picker and answers
-// getDisplayMedia with ana's own window (which needs no permission). From the picker on it's the
-// app's own path: the pick goes to main (screen:choose), the window's getDisplayMedia, VP8 frames
-// to the room. Bruno's app gives the screen a tile of its own that takes the stage, and its frames
-// arrive; ana stops presenting and the tile goes. Bruno's header names what is shared ("Screen ·
-// Ana", lit while it is on his stage); he zooms into it, makes it full screen and leaves full
-// screen with Esc, the zoom staying through it; when ana stops, the chip goes with the tile. While
-// ana's call is on, main keeps her window unthrottled (the harness switched throttling off at the
-// start, so it is switched on here first: only main turns it off), her window minimized for a few
-// seconds while she shares is said to her page (the call log's `minimized`), her screen goes on
-// reaching Bruno, and once the call is over main throttles the window again.
 const ROOM = (h) => `Screen ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -29,7 +17,7 @@ module.exports = {
       await h.createRoom(ROOM(h))
       await h.shareInvite(ROOM(h))
       await h.untilFile('joined-room')
-      h.win.webContents.setBackgroundThrottling(true) // as any window with no call (throttle.js)
+      h.win.webContents.setBackgroundThrottling(true)
       await h.startCall()
       await h.poll(
         () => h.win.webContents.getBackgroundThrottling() === false,
@@ -60,8 +48,6 @@ module.exports = {
       )
       h.signal('sharing')
       await h.untilFile('b-saw-screen')
-      // minimized while sharing: the page, which still says it is visible, is told so by main, and
-      // the call's diagnostics say it (workers/lib/calllog.js); the share goes on for Bruno
       const sight = []
       await h.js(() => {
         window.__sight = []
@@ -140,7 +126,6 @@ module.exports = {
         })
       const first = await h.poll(sample, "the screen's frames", 30000)
       h.check(first.lit > 0, `the screen's frames arrive (${first.size})`)
-      // ana's window is the screen: her call clock ticks every second, so a later frame differs
       await h.poll(
         async () => {
           const now = await sample()
@@ -150,7 +135,6 @@ module.exports = {
         20000
       )
       h.check(true, "the screen's picture changes")
-      // 10: the header names what is shared and whose, lit while it is on the stage
       const shared = await h.expect(() => {
         const chip = document.querySelector(
           '#pane-call .call__header .shelf-share[data-guest^="screen:"]'
@@ -162,13 +146,11 @@ module.exports = {
         shared.text === `Screen · ${ANA(h)}` && shared.on === 'true',
         `the chip says "${shared.text}", lit while it is on the stage`
       )
-      // a zoom into it, on this stage only
       await h.clickSelector('#pane-call .call__tile--main [data-zoom="in"]')
       await h.expect(
         () => !!document.querySelector('#pane-call .call__tile--main.is-zoomed'),
         'the screen zooms in'
       )
-      // 9: full screen, the screen alone, and Esc out of it
       await h.clickSelector('#pane-call .call__tile--main .call__full')
       await h.expect(
         () =>
@@ -186,7 +168,6 @@ module.exports = {
         'the zoom stayed through full screen'
       )
       h.signal('b-saw-screen')
-      // ana's window minimized for a while, her screen still comes, and changes
       await h.untilFile('was-minimized')
       const before = await h.poll(sample, "the screen's frames after ana's window came back", 30000)
       await h.poll(

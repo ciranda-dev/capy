@@ -1,11 +1,6 @@
-// Replies: Reply on a message (or R on it) puts a "Replying to" bar over the composer,
-// and what you send next answers it, text, files or a sticker; Esc or × lets it go. A reply's
-// bubble quotes what it answers, one line, as it is in the room now (or as the worker
-// quoted it, when it isn't loaded here); clicking the quote jumps to it.
 import { icon } from '../../ui/icons.js'
 import { h } from './dom.js'
 import { nameOf } from './state.js'
-// still loaded here, so every module loads in the order it did
 import './files.js'
 import { lineNodes } from './codeblock.js'
 import { capyAsText } from '../../data/capy.js'
@@ -13,10 +8,9 @@ import { t } from '../../i18n.js'
 import { textOf } from './filewords.js'
 
 let ui = null
-let replying = null // { roomId, message } while the composer answers a message
-let before = null // what the composer does first (an edit open there closes)
+let replying = null
+let before = null
 
-// The bar over the composer's field
 export function mountReplyBar(form, field, input) {
   const name = h('strong', { class: 'reply-bar__name' })
   const text = h('span', { class: 'reply-bar__text' })
@@ -50,7 +44,6 @@ export function mountReplyBar(form, field, input) {
   })
 }
 
-// The composer's edit and its reply are never open together: `fn` runs as a reply starts
 export function beforeReply(fn) {
   before = fn
 }
@@ -64,7 +57,6 @@ export function startReply(room, message) {
   ui.input.focus()
 }
 
-// The id of the message the composer answers in this room, or undefined
 export function replyTo(room) {
   return replying && room && replying.roomId === room.id ? replying.message.id : undefined
 }
@@ -78,18 +70,15 @@ export function clearReply() {
   if (ui) ui.element.hidden = true
 }
 
-// What a message says, in one line: its text, or what it is
 export function summaryOf(message) {
-  if (message.deleted) return t('Message deleted') // the original was deleted
-  if (message.locked) return t('Waiting for this message…') // its key hasn't come yet
+  if (message.deleted) return t('Message deleted')
+  if (message.locked) return t('Waiting for this message…')
   if (message.sticker) return 'Sticker · ' + message.text
   if (message.voice) return 'Voice message'
   if (message.clip) return 'Video message'
   return textOf(message)
 }
 
-// The quote at the top of a reply's bubble: the message it answers, live from the room
-// when it's loaded here
 export function quoteBlock(room, message, jumpTo) {
   const original = findMessage(room, message.reply) || message.quote
   if (!original) {
@@ -114,8 +103,6 @@ export function quoteBlock(room, message, jumpTo) {
   return quote
 }
 
-// What a quote or the Replying-to bar says: a text message's code as a chip without its
-// backticks, a block as its first line, on the one line; anything else as summaryOf says it
 function lineOf(original, summary) {
   const plain =
     typeof original.text === 'string' &&
@@ -129,7 +116,6 @@ function lineOf(original, summary) {
   return plain ? lineNodes(original.text, capyAsText) : [summary]
 }
 
-// A loaded message by id: the history is sorted by id
 function findMessage(room, id) {
   const history = room.history
   let lo = 0

@@ -1,26 +1,3 @@
-// One photo at a time, full size, over the window: the room's photos (chat/files.js) and
-// profile photos (ui/avatar.js). A photo is { src, alt, name, meta }: name and meta show in the
-// bar (as `index of total` when there are more), and caption(photo) adds a line under it (a
-// string, or an element). Actions are { icon, label, title, onClick(photo, button) }. Escape,
-// the close button, a click outside the photo, and ArrowLeft/ArrowRight (with more than one)
-// work as in the room's viewer.
-//
-// It zooms: the wheel and the trackpad (scroll and pinch) towards the pointer, + / − / 0,
-// a double click between fit and 100%, a drag to pan and the arrow keys while zoomed (not zoomed,
-// they go to the next photo). Only a CSS transform on the photo changes, so the frame never
-// moves; the maths is in ui/zoom.js. A toolbar in the bar has zoom out (−), the level (a button
-// back to fit), zoom in (+) and Actual size (1:1, the picture's own pixels one to one with the
-// screen's CSS pixels, which is 100%), each disabled at its limit and with its key in the
-// tooltip; the first time a viewer opens on a device, a quiet hint says how to scroll, pinch and
-// drag. It goes back to fit when the photo changes. Fit is the whole picture in the space under
-// the bar, by the smaller of its two scales, a tall phone screenshot by its height (the
-// stylesheet's one grid cell), and zoom out goes from there to half of it (zoom.MIN).
-//
-// It is a native modal <dialog>: it goes in the top layer, so it shows over a card or a dialog
-// that is already open, the page behind it is inert and Tab stays inside. A profile photo
-// (`profile: true`) is shown as its own picture, as large as the window allows, with a soft glow
-// of itself behind it and nothing to save, copy or drag out; `tint` is the CSS colour of its
-// ring (the person's look). The privacy screen coming on closes it (js/privacy.js).
 import { t, arrowStep } from '../i18n.js'
 import { icon } from './icons.js'
 import * as zoom from './zoom.js'
@@ -49,9 +26,6 @@ export function openViewer({
   const glow = node('img', 'viewer__glow')
   glow.alt = ''
   glow.draggable = false
-  // The standard's buttons. The viewer is dark in both themes, so its stylesheet gives its
-  // quiet buttons the dark theme's tokens; the arrows sit over the picture once it is zoomed, so
-  // they are the stage's round (as over a video)
   const NAV = 'btn btn--icon btn--round btn--lg btn--stage viewer__nav'
   const prev = button(NAV + ' viewer__nav--prev', t('Previous photo'), icon('chevronLeft'))
   const next = button(NAV + ' viewer__nav--next', t('Next photo'), icon('chevronRight'))
@@ -75,7 +49,7 @@ export function openViewer({
   const tools = node('div', 'viewer__tools')
   tools.setAttribute('role', 'group')
   tools.setAttribute('aria-label', t('Zoom'))
-  tools.dir = 'ltr' // − 100% + reads the same in every language
+  tools.dir = 'ltr'
   tools.append(out, level, into, actual)
   const hint = node('p', 'viewer__hint', t('Scroll or pinch to zoom · drag to move'))
   hint.hidden = true
@@ -123,9 +97,9 @@ export function openViewer({
     }
   }
   const apply = (next, { ease = false } = {}) => {
-    if (next.scale !== view.scale) hideHint() // any zoom shows how it is done
+    if (next.scale !== view.scale) hideHint()
     view = next
-    const zoomed = zoom.isZoomed(view) // in: it pans, and the arrows move it
+    const zoomed = zoom.isZoomed(view)
     const fitted = zoom.isFit(view)
     clearTimeout(easing)
     img.classList.toggle('is-easing', ease)
@@ -148,7 +122,6 @@ export function openViewer({
     out.disabled = view.scale <= zoom.MIN + 0.001
     into.disabled = view.scale >= max - 0.001
     actual.disabled = Math.abs(view.scale - zoom.actualScale(fit, natural, max)) < 0.005
-    // A button that turns off must not take the keyboard's place with it
     if (inTools && document.activeElement.disabled) close.focus()
   }
   const zoomTo = (scale, point, options) => {
@@ -157,13 +130,10 @@ export function openViewer({
     apply(zoom.zoomAt(view, scale, at, fit, frame, zoom.maxScale(fit, natural)), options)
   }
 
-  // The level and the buttons depend on the picture's own size and on the window's, which are
-  // known only once it has loaded, and change when the window does
   img.addEventListener('load', () => apply(view))
   const onResize = () => apply(view)
   window.addEventListener('resize', onResize)
 
-  // The hint: once per device, for a few seconds or until the first zoom
   let hintTimer = 0
   function hideHint() {
     clearTimeout(hintTimer)
@@ -260,11 +230,10 @@ export function openViewer({
   })
   const onKey = (event) => {
     if (event.key === 'Escape') {
-      event.preventDefault() // not the dialog under it too
+      event.preventDefault()
       event.stopPropagation()
       closeViewer()
     } else if (zoom.isZoomed(view) && event.key.startsWith('Arrow') && !event.shiftKey) {
-      // Zoomed, the arrows pan; the next photo is one zoom out away
       event.preventDefault()
       const { fit, frame } = sizes()
       apply(zoom.panBy(view, event.key, fit, frame))
@@ -285,7 +254,6 @@ export function openViewer({
       event.preventDefault()
     }
   }
-  // The window sees a key before any menu or dialog the photo was opened from does
   window.addEventListener('keydown', onKey, true)
   element.addEventListener('cancel', (event) => {
     event.preventDefault()
@@ -302,16 +270,12 @@ export function openViewer({
   viewer = { element, onKey, onResize, returnTo, hideHint }
   show()
   close.focus()
-  // The photo shows once it is drawn, so the box never grows from nothing under the glance
   img
     .decode()
     .catch(() => {})
     .then(() => element.classList.add('is-ready'))
 }
 
-// `{ refocus: false }` leaves the keyboard's focus where the window puts it: the privacy screen
-// closing it mustn't hand the focus back to the avatar or the photo it came from, which
-// the focus would show again
 export function closeViewer(options) {
   if (!viewer) return
   const { element, onKey, onResize, returnTo, hideHint } = viewer

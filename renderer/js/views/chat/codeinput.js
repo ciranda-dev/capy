@@ -1,20 +1,3 @@
-// Writing code in a composer: the room's, a thread's and the call's Messages tab. There is
-// no control for it in the composer's pill. A selection in the field brings up the format bar
-// over it (Code, Code block), Attach's menu ends with a Code block row, a paste of indented lines
-// offers "Paste as code" in the reply bar's slot, and the keys do the same anywhere: ⌘E (Ctrl+E)
-// Code, ⇧⌘E (Ctrl+Shift+E) Code block, each taking a selection that already is code out of it
-// again, and a backtick typed over a selection wraps it. ⇧⌘E is the View menu's privacy screen
-// everywhere else: in the field it is Code block, taken before the menu sees it. Not ⇧⌘C,
-// Chromium's inspect chord.
-//
-// The field stays one textarea. While its draft holds a block it is written in JetBrains Mono and
-// a mirror behind it draws the text: the fence lines dim, the block's lines on a band of the
-// block's own shape (the textarea's own text is transparent, its caret and selection show). In a
-// block (its fence lines too) Enter adds a line indented as the one before, Tab and Shift+Tab
-// indent and outdent by a tab, and Esc leaves it (closing a block left open); ⌘↩ (Ctrl+Enter)
-// sends from anywhere, and outside a block Enter sends as always. While the caret is in a block,
-// the line under the room's composer says those keys, in the encrypted note's place. Every edit
-// goes through the field's own undo (insertText), and the rules are js/code.js's, pure and tested.
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { safely } from '../../safe.js'
@@ -33,16 +16,14 @@ import {
 import { h } from './dom.js'
 
 const mac = window.bridge?.platform === 'darwin'
-// The keys as the app writes them (the sidebar's "Ctrl K")
 export const KEYS = mac
   ? { code: '⌘E', block: '⌘⇧E', send: '⌘↩' }
   : { code: 'Ctrl E', block: 'Ctrl⇧E', send: 'Ctrl↩' }
 const ARIA = mac
   ? { code: 'Meta+E', block: 'Meta+Shift+E' }
   : { code: 'Control+E', block: 'Control+Shift+E' }
-const SETTLE = 120 // ms a selection rests before the format bar comes
-const BLEED = 6 // px the band stands out of the text on each side
-// What the mirror takes from the textarea, so that its lines fall exactly under the textarea's
+const SETTLE = 120
+const BLEED = 6
 const METRICS = [
   'fontFamily',
   'fontSize',
@@ -65,11 +46,8 @@ const METRICS = [
   'paddingTop',
   'paddingBottom'
 ]
-// Keys that move a selection: the format bar may come after them
 const SELECTING = /^(Shift|Arrow\w+|Home|End|PageUp|PageDown)$/
 
-// Replaces input.value.slice(from, to) with `text` as typing would (the field's undo keeps it, and
-// 'input' fires), then selects [start, end). False when it would go over the field's length
 export function applyEdit(input, edit) {
   if (!edit) return false
   const value = input.value
@@ -91,12 +69,6 @@ export function applyEdit(input, edit) {
   return true
 }
 
-// The code keys for one composer, and with its parts the rest: `write` (the box around the
-// textarea, for the mirror), `field` (the pill, for the format bar and the paste strip), `note`
-// (the line under the composer, for the hint), `send` (its title says ⌘↩ in a block), `strip`
-// and `bar` (the paste offer and the format bar), `picking()` (the emoji picker is open: Esc is
-// its). The form hears the keys first (capturing, after the mention list, which takes Enter, Tab
-// and Esc while it's open). Returns { reset(), sync(), insertBlock(), isCode() }
 export function bindCode(
   form,
   input,
@@ -110,9 +82,9 @@ export function bindCode(
     picking = () => form.classList.contains('composer--picking')
   } = {}
 ) {
-  let left = null // { value, caret }: Esc put the caret at the end of a closing fence, which is out
-  let pasted = null // { start, end, text } while "Paste as code" is offered
-  let pasting = null // { start, text } between a paste and its input
+  let left = null
+  let pasted = null
+  let pasting = null
   let codeMode = false
 
   const run = (edit, place) => {
@@ -120,8 +92,6 @@ export function bindCode(
     if (place !== undefined) input.setSelectionRange(place, place)
     return true
   }
-  // A wrap with a selection leaves the caret after a block it made, or the code selected (so the
-  // same key takes it out again); with nothing selected the caret is in the new code
   const wrapped = (edit, hadSelection) =>
     run(edit, edit?.block && hadSelection && edit.after !== undefined ? edit.after : undefined)
 
@@ -132,11 +102,10 @@ export function bindCode(
     return blockAt(input.value, caret)
   }
 
-  // ---- The mirror and code mode
   const mirror = write ? h('div', { class: 'composer__mirror', 'aria-hidden': 'true' }) : null
   if (mirror) write.append(mirror)
   let drawn = null
-  let starts = [] // where each of the mirror's lines starts in the draft
+  let starts = []
   const render = () => {
     const value = input.value
     const lines = draftLines(value)
@@ -144,7 +113,7 @@ export function bindCode(
     if (code !== codeMode) {
       codeMode = code
       form.classList.toggle('composer--code', code)
-      input.spellcheck = !code // no squiggles under code
+      input.spellcheck = !code
       if (send) {
         if (code) send.title = t('Send ({key})', { key: KEYS.send })
         else send.removeAttribute('title')
@@ -162,7 +131,6 @@ export function bindCode(
     }
     const style = window.getComputedStyle(input)
     for (const name of METRICS) mirror.style[name] = style[name]
-    // A scrollbar the textarea shows takes its width from the text, on its end side
     const scrollbar = Math.max(0, input.offsetWidth - input.clientWidth)
     const rtl = style.direction === 'rtl'
     mirror.style.paddingLeft = parseFloat(style.paddingLeft) + BLEED + (rtl ? scrollbar : 0) + 'px'
@@ -174,7 +142,6 @@ export function bindCode(
     input.addEventListener('scroll', () => (mirror.scrollTop = input.scrollTop))
   }
 
-  // ---- The hint under the room's composer
   const main = note?.querySelector('.composer-note__main') || null
   const hint = note
     ? h('span', { class: 'composer-hint is-off', id: 'composer-hint', 'aria-live': 'polite' })
@@ -212,7 +179,7 @@ export function bindCode(
     main?.classList.toggle('is-off', on)
     hint.classList.toggle('is-off', !on)
     if (on) {
-      fillHint() // said once, as it comes
+      fillHint()
       input.setAttribute('aria-describedby', hint.id)
     } else input.removeAttribute('aria-describedby')
   }
@@ -226,7 +193,6 @@ export function bindCode(
     })
   )
 
-  // ---- The format bar, over a selection
   const formatBar = bar && field && mirror ? mountBar() : null
   function mountBar() {
     const item = (name, label, keys, aria, action) => {
@@ -242,7 +208,7 @@ export function bindCode(
         label,
         h('span', { class: 'menu__hint format-bar__key', 'aria-hidden': 'true' }, keys)
       )
-      button.addEventListener('mousedown', (event) => event.preventDefault()) // keeps the selection
+      button.addEventListener('mousedown', (event) => event.preventDefault())
       button.addEventListener(
         'click',
         safely(() => {
@@ -266,7 +232,7 @@ export function bindCode(
     return { element, code, sep }
   }
   let barTimer = null
-  let pressed = false // a selection being made with the pointer, from the field
+  let pressed = false
   const hideBar = () => {
     clearTimeout(barTimer)
     if (formatBar) formatBar.element.hidden = true
@@ -288,7 +254,7 @@ export function bindCode(
     const start = Math.min(input.selectionStart, input.selectionEnd)
     const end = Math.max(input.selectionStart, input.selectionEnd)
     const lines = input.value.slice(start, end).replace(/\n+$/, '').includes('\n')
-    code.hidden = lines // inline code can't span lines
+    code.hidden = lines
     sep.hidden = lines
     element.hidden = false
     const box = form.getBoundingClientRect()
@@ -301,7 +267,6 @@ export function bindCode(
     element.style.left = x - box.left + 'px'
     element.style.top = pill.top - box.top - 6 - element.offsetHeight + 'px'
   }
-  // Where the selection's first line is on screen, from the mirror's copy of the text
   function selectionBox(start, end) {
     let line = starts.length - 1
     while (line > 0 && starts[line] > start) line--
@@ -340,7 +305,6 @@ export function bindCode(
     window.addEventListener('resize', hideBar)
   }
 
-  // ---- "Looks like code", after a paste
   const offer = strip && field ? mountStrip() : null
   function mountStrip() {
     const accept = h(
@@ -406,7 +370,7 @@ export function bindCode(
   }
   const openStrip = (range) => {
     pasted = range
-    offer.say() // announced as it comes
+    offer.say()
     offer.element.dataset.state = 'open'
   }
   function pasteAsCode() {
@@ -419,9 +383,6 @@ export function bindCode(
     const edit = wrapCode(input.value, shown.start, shown.end, { block: true })
     run(edit, edit.after)
   }
-  // Text pasted with blank lines at its ends (a page's own copy writes them around what
-  // was selected) goes in without them, through the field's undo; every space, tab and line
-  // inside it stays, and inside a code block nothing is touched
   input.addEventListener(
     'paste',
     safely((event) => {
@@ -432,7 +393,7 @@ export function bindCode(
       const raw = (data?.getData('text/plain') || '').replace(/\r\n?/g, '\n')
       const start = Math.min(input.selectionStart, input.selectionEnd)
       const end = Math.max(input.selectionStart, input.selectionEnd)
-      if (inCodeAt(input.value, start)) return // in a block it already is code
+      if (inCodeAt(input.value, start)) return
       const text = withoutBlankEnds(raw)
       if (offer && looksLikeCode(text)) pasting = { start, text }
       if (text === raw || text === '') return
@@ -449,7 +410,6 @@ export function bindCode(
   )
   if (offer) form.addEventListener('submit', closeStrip, true)
 
-  // ---- Every change to the draft
   input.addEventListener(
     'input',
     safely((event) => {
@@ -457,7 +417,6 @@ export function bindCode(
       hideBar()
       const came = pasting
       pasting = null
-      // a paste, or one this field put in itself without its blank ends (above)
       if (came && (event.inputType === 'insertFromPaste' || came.typed)) {
         const end = came.start + came.text.length
         if (input.value.slice(came.start, end) === came.text) {
@@ -469,7 +428,6 @@ export function bindCode(
     })
   )
 
-  // ---- The keys
   function codeKey(block) {
     const start = input.selectionStart
     const end = input.selectionEnd
@@ -494,7 +452,7 @@ export function bindCode(
     }
     if (event.metaKey || event.ctrlKey || event.altKey) return null
     if (event.key === 'Escape') {
-      if (picking()) return null // the picker's
+      if (picking()) return null
       if (formatBar && !formatBar.element.hidden) return hideBar
       if (pasted) return closeStrip
       const out = inside() ? leaveBlock(value, start) : null
@@ -512,7 +470,7 @@ export function bindCode(
     if (event.key === 'Tab') {
       return () => run(indentLines(value, start, end, { out: event.shiftKey }))
     }
-    if (event.shiftKey) return null // a line break, as everywhere
+    if (event.shiftKey) return null
     return () => run(newLine(value, start, end))
   }
   form.addEventListener(

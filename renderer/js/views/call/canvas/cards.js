@@ -1,5 +1,3 @@
-// Lanes, cards and the room's tasks: a card's change keeps its lane tidy and tells its task, a card
-// or a sticky becomes a task, and a card follows its task when that changes elsewhere
 import { LINES, cardHeight, defaults, lineEnds, newId } from './model.js'
 import {
   CARD_GAP,
@@ -21,8 +19,6 @@ import {
 import { t, lang } from '../../../i18n.js'
 import { clone } from './view.js'
 
-// tasks: the room's tasks by id; onTask(task) makes or changes one; boardId names the call, and
-// the tasks its cards become
 export function createCards({
   me,
   who,
@@ -52,7 +48,6 @@ export function createCards({
     batch((set) => set(id, { ...data, ...props }))
   }
 
-  // A card's change, its height to fit, its lane tidied, and its task told
   function updateCard(id, props) {
     const data = live(id)
     if (!data || frozen(id)) return
@@ -75,7 +70,6 @@ export function createCards({
     }
   }
 
-  // A card or a sticky becomes a task of the room's, named after it so it's made once
   function makeTask(id) {
     const data = live(id)
     if (!data || !boardId || data.task) return
@@ -97,7 +91,6 @@ export function createCards({
     flash(t('Added to the room’s Tasks'))
   }
 
-  // Lanes' cards one under another, the lane growing to hold them; set(id, data) of a batch
   function restack(laneIds, set) {
     const list = ordered()
     for (const laneId of new Set(laneIds)) {
@@ -119,7 +112,6 @@ export function createCards({
     }
   }
 
-  // The rest of an element's group, and what a frame or a lane holds, go with it
   function withMembers(ids) {
     const out = new Set(ids)
     const list = ordered()
@@ -138,7 +130,6 @@ export function createCards({
     return [...out].filter((id) => !live(id)?.locked)
   }
 
-  // How a due date reads on a card: "Oct 24", red once it's past
   function dueLabel(date) {
     const [y, m, d] = String(date).split('-').map(Number)
     if (!y || !m || !d) return { text: String(date), late: false }
@@ -147,8 +138,6 @@ export function createCards({
     return { text, late: endOfDay(date) < Date.now() }
   }
 
-  // Cards dropped in a lane line up in it (and the lane they left closes up); a card's task is
-  // checked off when it lands in Done, and opened again when it leaves
   function afterMove(before) {
     const list = ordered()
     const lanes = []
@@ -172,7 +161,6 @@ export function createCards({
     }
   }
 
-  // A card at the end of a lane, its title to type
   function addCard(laneId) {
     const lane = laneId && live(laneId)
     if (!lane || lane.type !== 'lane') return
@@ -192,7 +180,6 @@ export function createCards({
     startEditing(id)
   }
 
-  // A sticky in a column, under the ones there; a retro's stays yours until the notes show
   function addNote(frameId) {
     const frameData = frameId && live(frameId)
     if (!frameData) return
@@ -209,8 +196,6 @@ export function createCards({
     startEditing(id)
   }
 
-  // What drawing an element takes besides its data: a lane's count, a card's owner,
-  // due date and task
   function extraOf(id, data, list) {
     const extra = {
       who,
@@ -236,8 +221,6 @@ export function createCards({
     return JSON.stringify(parts)
   }
 
-  // A card whose task was checked off elsewhere goes to Done (unchecked: out of it); a card
-  // you moved tells its task, if that hadn't reached the room yet
   function syncWithTasks() {
     if (readOnly || tasks.size === 0) return
     const list = entries().filter((item) => !item.local)
@@ -282,7 +265,6 @@ export function createCards({
   }
 }
 
-// A due date's end, on this computer's clock
 function endOfDay(date) {
   const [y, m, d] = String(date).split('-').map(Number)
   if (!y || !m || !d) return 0

@@ -1,13 +1,7 @@
-// Editing a message (renderer/js/views/chat/edit-rules.js): which messages their author is offered
-// Edit on, what the edit bar says it edits, what Save does with the field, what an edit sends and
-// how its draft is kept. The worker (capy-worker account.js toView `editable`, apply) decides
-// again: these are only what the window offers
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 
-// The renderer's ES modules, copied where Node reads them as modules (as helpers/boot-app.js does)
-// (Node's fs, os, path and url: never loaded in Bare, where these tests are skipped)
 async function load(file) {
   const fs = require('fs')
   const os = require('os')

@@ -1,7 +1,3 @@
-// Building blocks the settings tabs share. The page structure follows Lario's dashboard
-// (pageHero with badge and meta pills, surfacePanel sections, flat rows with an icon and
-// actions, key badges, help cards); the type and voice follow Capy's onboarding (mono
-// accent eyebrow, big 800 title, Capy's speech bubble now and then).
 import * as settings from '../../settings.js'
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
@@ -22,8 +18,6 @@ export function append(parent, ...children) {
   return parent
 }
 
-// The top of every tab: SETTINGS · PROFILE, a big title with an optional badge, a lede,
-// a row of meta pills, and actions on the right. `lead` goes left of the copy (an avatar).
 export function hero({ eyebrow, title, badge, lede, meta = [], actions = [], lead = null }) {
   const head = el('header', 'set-hero')
   const copy = el('div', 'set-hero__copy')
@@ -46,10 +40,8 @@ export function hero({ eyebrow, title, badge, lede, meta = [], actions = [], lea
   return { head, heading, metaRow, copy }
 }
 
-// The chip's tone for each of the pill's (a pill is the standard's .chip); 'soon' is plain
 const CHIP_TONES = { accent: 'accent', ok: 'ok', warm: 'warn', warn: 'warn', danger: 'danger' }
 
-// A small rounded label: tone '' | 'accent' | 'ok' | 'warm' | 'soon'
 export function pill(text, tone = '', { mono = false } = {}) {
   const chip = CHIP_TONES[tone]
   const element = el(
@@ -66,7 +58,6 @@ export function soonPill() {
   return element
 }
 
-// A section card with a title and a line under it, like Lario's surfacePanel
 export function panel({ title, description, tone, aside } = {}, ...body) {
   const element = el('section', 'set-card' + (tone ? ' set-card--' + tone : ''))
   if (title || description || aside) {
@@ -81,12 +72,10 @@ export function panel({ title, description, tone, aside } = {}, ...body) {
   return element
 }
 
-// Rows inside a panel, split by hairlines
 export function rows(...items) {
   return append(el('div', 'set-rows'), ...items)
 }
 
-// A rounded icon tile tinted with one of the five looks (0-4) or 'danger'
 export function tile(name, tone = 0, className = 'set-tile') {
   const element = el('span', className)
   element.dataset.tone = String(tone)
@@ -95,7 +84,6 @@ export function tile(name, tone = 0, className = 'set-tile') {
   return element
 }
 
-// Icon tile, name and one line, badges after the name, actions on the right
 export function row({
   icon: iconName,
   tone,
@@ -119,25 +107,20 @@ export function row({
   return element
 }
 
-// Capy says something, sparingly: a small capybara and a speech bubble
 export function capyTip(text) {
   const element = el('div', 'set-tip')
   const art = el('span', 'set-tip__capy')
-  art.innerHTML = capyArt() // static art, no peer data
+  art.innerHTML = capyArt()
   element.append(art, el('p', 'set-tip__say', text))
   return element
 }
 
-// An avatar whose letter is inked to match its look, like the chat's
 export function inkedAvatar({ key, photo, name, look = 0, size, online, zoom, who }) {
   const element = avatar({ key, photo, name, look, size, online, zoom, who })
   element.dataset.look = String(look)
   return element
 }
 
-// A switch bound to a key of the settings store; `fallback` is its value until first set.
-// onBeforeChange(next, button) can veto the change by returning false. A switch that is
-// disabled (the view turned it off) stays off until the view says otherwise
 export function settingSwitch(key, label, { onBeforeChange, fallback = false } = {}) {
   const value = () => Boolean(settings.get(key) ?? fallback)
   const button = el('button', 'switch')
@@ -159,7 +142,6 @@ export function settingSwitch(key, label, { onBeforeChange, fallback = false } =
   return button
 }
 
-// A row whose switch writes a settings key
 export function switchRow({ key, title, onBeforeChange, fallback, ...rest }) {
   return row({
     title,
@@ -175,18 +157,14 @@ export function button(text, className = 'btn') {
   return element
 }
 
-// The Copy button every settings tab shares: a check for a moment, keeping its width
 export { copyButton } from '../../copy.js'
 
-// ⌘ K, as key badges
 export function keys(...names) {
   const element = el('span', 'set-keys')
   for (const name of names) element.append(el('kbd', 'set-key', name))
   return element
 }
 
-// When the recovery words of an identity were last tested, kept per identity key so
-// another identity on this device doesn't inherit it
 export function backupCheckedAt(key) {
   return (settings.get('backupChecked') || {})[key] || null
 }
@@ -195,7 +173,6 @@ export function markBackupChecked(key) {
   settings.set('backupChecked', { ...(settings.get('backupChecked') || {}), [key]: Date.now() })
 }
 
-// "3 minutes ago", "12 days ago"
 export function ago(time) {
   const seconds = Math.max(0, Math.round((Date.now() - time) / 1000))
   const units = [

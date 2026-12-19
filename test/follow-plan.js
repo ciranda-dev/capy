@@ -2,10 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/views/call/follow-plan.js: who is worth a catch-up and what they missed, the
-// transcript as the AI worker reads it, and the pace of the live summary. It is an ES module with
-// no imports, so it is read and evaluated here, as test/models.js does
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'call', 'follow-plan.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const names = [...SOURCE.matchAll(/^(?:async function|function|const) (\w+)/gm)].map((m) => m[1])
@@ -51,7 +47,6 @@ test('should catch up only someone who joined late after enough was said', (t) =
     plan.catchUpPlan({ segments: [seg('a', 1000, words(20))], joinedMs: 200000 }).worth,
     'too few words'
   )
-  // somebody who left and came back is caught up from when they left
   const again = plan.catchUpPlan({ segments: said, joinedMs: 120000, fromMs: 30000 })
   t.is(again.words, 40)
   t.absent(again.worth, '40 words are not enough')
@@ -83,11 +78,9 @@ test('should pace the live summary: every few minutes, on new words, slower when
     { due: false, waitMs: Infinity },
     'too few new words'
   )
-  // a run that took 60 s waits 8 minutes, not 3
   const slow = plan.livePlan({ ...base, lastAt: now - 4 * 60000, lastRunMs: 60000 })
   t.absent(slow.due)
   t.is(slow.waitMs, 60000 * plan.LIVE_BACKOFF - 4 * 60000)
-  // asked for: no wait, no new words, but not twice in a row
   t.ok(plan.livePlan({ ...base, manual: true, words: 100, lastAt: now - 30000 }).due)
   const hurry = plan.livePlan({ ...base, manual: true, lastAt: now - 5000 })
   t.alike(hurry, { due: false, waitMs: plan.LIVE_NOW_MS - 5000 })

@@ -1,7 +1,3 @@
-// Calls: the lobby first (call/lobby.js), then the call's screen and the dock that keeps it while
-// the pane shows something else. The parts live in ./call/; this file joins and leaves a call,
-// wires the worker's messages to them and draws the call.
-// The bare imports keep the order the call's modules load in
 import * as bus from '../bus.js'
 import * as events from '../events.js'
 import * as router from '../router.js'
@@ -171,30 +167,25 @@ import {
 } from './call/transcript.js'
 import { stageView, endFullScreen, resetStageView, zoomable, applyZoom } from './call/zoom-tools.js'
 
-// what the worker answers a join of the call you were taken out of, while it goes on
 const TAKEN_OUT = 'You were taken out of this call. You can join the next one'
-// what it answers a join before an owner or an admin let you in, while Ask to join is on
 const ASK_FIRST = 'Ask to join first: an owner or admin lets you into this call'
 export let root = null
-export let roomId = null // the call you're in
+export let roomId = null
 export let joinedAt = 0
-export let insights = null // the worker's latest numbers for your call
-let ticker = null // the timers in the header and the dock
-// `call__control` stays a hook
+export let insights = null
+let ticker = null
 export const BAR_BUTTON = 'btn btn--icon btn--round btn--xl btn--stage call__control'
-// one dark fill over a picture in both themes
 export const TILE_BUTTON = 'btn btn--sm btn--icon btn--stage'
-export const floats = createFloats() // where reactions float, over the whole call
+export const floats = createFloats()
 export const deck = createDeck({
   roomId: () => roomId,
   who: (key) => who(roomId, key),
   changed: () => presentDeck(),
-  moved: () => guestsMoved() // a folded presentation's page, in its chip
+  moved: () => guestsMoved()
 })
 export const captions = createCaptions({ who: (key) => who(roomId, key) })
 export const messages = messagesTab({ onChange: () => paintDots() })
-export const askPast = askTab() // ask the room's earlier calls, from the call
-// the AI that follows the call, on this computer
+export const askPast = askTab()
 export const follow = createFollow({
   who: (key) => who(roomId, key),
   names: () =>
@@ -209,8 +200,8 @@ export const follow = createFollow({
     if (roomId && panelTab === 'transcript' && follow.mode() === 'sofar') renderPanel()
   }
 })
-const leftAt = new Map() // room id -> { callId, moment }: when you left the call you were in
-let barDrawn = null // what the break's bar over the stage showed when last drawn
+const leftAt = new Map()
+let barDrawn = null
 
 export function mount(element) {
   root = element
@@ -219,7 +210,6 @@ export function mount(element) {
   mountGuests()
   mountRecording({ onChange: () => roomId && render() })
   onRule((id) => id === roomId && render())
-  // a new language, in place: the call and its media go on, drawn again in it
   onLanguage(() => {
     attempt(render)
     attempt(renderPanel)
@@ -228,10 +218,8 @@ export function mount(element) {
   mountJoin()
   mountPanel()
   mountPeople()
-  // a join refused: a secure room alone, a call you were taken out of, or not let in yet
   bus.on('error', ({ request, roomId: id, message }) => {
-    if (request === 'call-control') removing.clear() // refused: nobody is taken out
-    // the worker refused your ask: the lobby goes back to the start and says why
+    if (request === 'call-control') removing.clear()
     if (request === 'ask-to-join' && lobby?.roomId === id) lobby.handle?.refused(message)
     if (request !== 'join-call' || id !== roomId) return
     if (message !== START_ALONE && message !== TAKEN_OUT && message !== ASK_FIRST) return
@@ -244,7 +232,6 @@ export function mount(element) {
           : t(TAKEN_OUT)
     )
   })
-  // a presented PDF: its state, a page somebody wants of yours and a page that came
   for (const type of ['deck', 'deck-want', 'deck-page']) {
     bus.on(
       type,
@@ -252,7 +239,6 @@ export function mount(element) {
     )
   }
 
-  // A secure room was erased, or you left a room: its lobby and its call go, the worker left it
   for (const type of ['room-erased', 'room-left']) {
     bus.on(type, ({ roomId: id }) => {
       if (lobby?.roomId === id) closeLobby()
@@ -260,7 +246,6 @@ export function mount(element) {
     })
   }
 
-  // the worker has left a call ended for everyone already
   bus.on('call-ended', ({ roomId: id, by }) => {
     if (id !== roomId) return
     leave({ tell: false, toChat: true })
@@ -269,7 +254,6 @@ export function mount(element) {
   })
 
   mountTranscript()
-  // after the handlers above, so it reads who is in each call once they have kept it
   const profileName = (id, key) => {
     const profile = who(id, key) || {}
     return textOf(profile.name, 80) || '#' + textOf(profile.tag, 16)
@@ -293,7 +277,6 @@ export function mount(element) {
     const person = who(id, from)
     floats.float(tileOf(from), emoji, person.name || '#' + person.tag)
   })
-  // the worker obeyed only the room's owner, and has already lowered the hand or left
   bus.on('call-control', ({ roomId: id, by, action }) => {
     if (id !== roomId) return
     const owner = who(id, by)
@@ -312,7 +295,6 @@ export function mount(element) {
       toast(t('{name} took you out of this call. You can join the next one', { name }))
     }
   })
-  // The call filled up just before you joined it: the worker left it already
   bus.on('call-full', ({ roomId: id }) => {
     if (id !== roomId) return
     leave({ tell: false, toChat: true })
@@ -331,7 +313,6 @@ export function mount(element) {
 
   mountMic()
   mountVideo()
-  // From the room's call buttons and the dock; from a meeting, the call is that occurrence
   events.on('open-call', ({ roomId: id, camera: withCamera, meeting = null }) =>
     prepare(id, { camera: withCamera, meeting })
   )
@@ -342,7 +323,6 @@ export function mount(element) {
   events.on('show-call', () => {
     if (roomId) show()
   })
-  // "Mark a decision" from the room's Decisions panel: the call, and the mark's box
   events.on('call-mark', ({ roomId: id, kind } = {}) => {
     if (!roomId || id !== roomId || secureOf(roomId) || !MARK_KEYS[kind]) return
     show()
@@ -351,24 +331,20 @@ export function mount(element) {
   events.on('leave-call', () => {
     if (roomId) leave()
   })
-  // Another pane takes the window: the call goes on, but the lobby closes as Cancel does
   router.onPane((name) => {
-    // full screen is the call's: another pane comes back in the window
     if (name !== 'call' && stageView.expanded) attempt(endFullScreen)
     const left = name !== 'call' && lobby !== null
     if (left) closeLobby()
     if (name !== 'call' && (roomId || left)) events.emit('sidebar', { restore: true })
     renderDock()
   })
-  // Settings or onboarding taking the window closes the lobby too; coming back shows the chat
   router.onView((name) => {
     if (name === 'main' || !lobby) return
     closeLobby()
-    if (roomId) return show() // back to the call you're in, as Cancel does
+    if (roomId) return show()
     router.setPane('chat')
     events.emit('sidebar', { restore: true })
   })
-  // Quitting or logging out: the mic stops sending at once, nothing of the call over the goodbye
   for (const type of ['app-closing', 'leaving']) {
     events.on(type, () => {
       closeMenu()
@@ -380,7 +356,7 @@ export function mount(element) {
   onMe((me) => {
     if (me !== false) return
     closeLobby()
-    if (roomId) leave({ quiet: true, tell: false }) // logged out: the worker closed the rooms
+    if (roomId) leave({ quiet: true, tell: false })
     calls.clear()
     devices.clear()
     resetRing()
@@ -388,7 +364,6 @@ export function mount(element) {
   })
 }
 
-// Join a room's call with what the lobby opened: { mic, camera }. One call at a time
 export function open(id, { mic: openMic = null, camera: openCam = null } = {}, meeting = null) {
   if (roomId === id) return show()
   if (roomId) leave({ quiet: true })
@@ -404,7 +379,6 @@ export function open(id, { mic: openMic = null, camera: openCam = null } = {}, m
   startConnections()
   startWaiting(id)
   resetWarnings()
-  // this window holds Ask to join: the worker lets it join only once let in, while that is on
   bus.send(
     'join-call',
     meeting
@@ -417,36 +391,31 @@ export function open(id, { mic: openMic = null, camera: openCam = null } = {}, m
   )
   if (meeting) pickTab('agenda')
   if (!secureOf(id)) bus.send('get-recording-rule', { roomId: id })
-  bus.send('call-load', ai.busy()) // the call's diagnostics start with the AI's work now
+  bus.send('call-load', ai.busy())
   ai.resetStrain()
   callChanged(id, calls.get(id) || [], { here: true })
   startPlayer(id)
   startPlayers(id)
-  // Someone already sharing when you join: their screen is what you see first
   syncGuests()
   if (waiting) startRingback()
   ticker = setInterval(tick, 1000)
   resetLive()
-  // "Catch me up" looks at what you missed, from the start or from when you left
   const before = leftAt.get(id)
   const catching = follow.begin({
     joinedMs: callMoment(),
     fromMs: before && before.callId === callIds.get(id) ? before.moment : 0
   })
-  // …and the transcript so far is asked for at once, not left to the next change in the room
   if (catching && callIds.get(id)) bus.send('get-notes', { roomId: id, callId: callIds.get(id) })
   messages.start(id)
   captioned.clear()
   captions.reset()
   captions.setOn(settings.get('captions') === true)
-  // Whisper ready before the first thing you say (it downloads once, 82 MB)
   if (settings.get('transcribe') !== false && !secureOf(id)) ai.load('asr').catch(() => {})
   if (openMic) adoptMic(openMic)
   if (openCam) startCamera(openCam)
   show()
 }
 
-// the video's bitrate follows your worst link, and the AI's jobs wait while the call struggles
 export function followLoad(me) {
   if (!me) return
   const level = me.quality?.level ?? null
@@ -457,7 +426,6 @@ export function followLoad(me) {
   screenOut?.noteAudience(me.audience?.screen)
 }
 
-// what the AI worker has waiting or running goes to the call's diagnostics
 ai.onBusy((busy) => {
   if (roomId) bus.send('call-load', busy)
 })
@@ -466,14 +434,11 @@ export function show() {
   closeLobby()
   render()
   router.setPane('call')
-  // the bar's one-time line stays off the other panes
   if (roomId && !secureOf(roomId)) attempt(markHint)
-  // The call screen has the narrow sidebar; leaving it gives back the one the user chose
   events.emit('sidebar', { collapsed: true, temporary: true })
   root.querySelector('.call__leave')?.focus()
 }
 
-// One draw for a burst of call events; a timer, since animation frames stop behind another window
 let renderQueued = false
 export function scheduleRender() {
   if (renderQueued) return
@@ -484,7 +449,6 @@ export function scheduleRender() {
   }, 16)
 }
 
-// quiet: no hang-up sound; tell: say so to the worker; toChat: back to the room's messages
 export function leave({ quiet = false, tell = true, toChat = tell } = {}) {
   const id = roomId
   const callId = callIds.get(id)
@@ -492,7 +456,7 @@ export function leave({ quiet = false, tell = true, toChat = tell } = {}) {
   const prepare = tell || !quiet
   // each step on its own, so one that throws never leaves the mic on in a call you can't leave
   const step = (fn) => attempt(fn)
-  removing.clear() // out of the call, nobody's going is yours to say
+  removing.clear()
   step(() => follow.reset())
   step(closeCanvas)
   step(closeNotes)
@@ -509,7 +473,6 @@ export function leave({ quiet = false, tell = true, toChat = tell } = {}) {
   step(() => stopCamera({ tell: false }))
   step(() => stopScreen({ tell: false }))
   step(() => deck.close())
-  // what you folded and chose to look at is this call's, and goes with it
   endGuests()
   resetStageView()
   resetView()
@@ -533,7 +496,6 @@ export function leave({ quiet = false, tell = true, toChat = tell } = {}) {
   step(() => setShown('call', null))
   if (tell) bus.send('leave-call', { roomId: id })
   if (!quiet) step(() => chime('leave'))
-  // your notes of it, made on this computer once the last segments land
   if (prepare && callId && !secureOf(id)) step(() => afterCall.ended(id, callId))
   if (router.currentPane() === 'call') {
     events.emit('sidebar', { restore: true })
@@ -544,7 +506,6 @@ export function leave({ quiet = false, tell = true, toChat = tell } = {}) {
 }
 
 function tick() {
-  // each part on its own: one that throws doesn't stop the others for the rest of the call
   attempt(() => {
     const text = clock(Date.now() - callStart())
     for (const element of document.querySelectorAll('.call__time, .call-dock__time')) {
@@ -553,30 +514,25 @@ function tick() {
   })
   if (panelTab === 'agenda') attempt(() => tickAgenda(panels.insights, callIds.get(roomId)))
   attempt(() => tickRound(roomId))
-  attempt(() => feedFound()) // the AI looks again when there is enough new talk and time
+  attempt(() => feedFound())
   attempt(() => tickBreakout(roomId))
-  // someone's minute on the canvas with no move ran out, or they left the call
   attempt(() => {
     if (canvasSign() !== canvasSaid) paintShelf()
   })
-  // a zoom's level that couldn't be measured yet (no page or frame had come): again
   attempt(() => {
     for (const id of zoomable()) {
       const level = root.querySelector(`[data-tile="${window.CSS.escape(id)}"] .call__zoom-level`)
       if (level?.textContent === '—') applyZoom(id)
     }
   })
-  // a line to every group went
   attempt(() => {
     if (barDrawn !== null && barDrawn !== barState(roomId)) scheduleRender()
   })
-  // someone off the page has been talking long enough to come onto it
   attempt(() => {
     const speaking = speakingIds()
     const now = Date.now()
     if (stagePages.due(speaking, now) || stripPages.due(speaking, now)) scheduleRender()
   })
-  // for the call's diagnostics: what your camera and share did, and whether the window was hidden
   attempt(() => {
     if (!roomId || secureOf(roomId)) return
     bus.send('call-frames', {
@@ -598,17 +554,15 @@ export function el(tag, className, text) {
 }
 
 export function ordinal(n) {
-  if (lang === 'ar') return String(n) // Arabic counts without a suffix
-  if (lang !== 'en') return n + 'º' // 1º, 2º: the English suffixes are English only
+  if (lang === 'ar') return String(n)
+  if (lang !== 'en') return n + 'º'
   const tens = n % 100
   const suffix = tens >= 11 && tens <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'
   return n + suffix
 }
 
 export function render() {
-  // something that throws while drawing is reported, and the next change draws again
   attempt(draw)
-  // the dock says what the call is too
   attempt(() => {
     const kind = document.querySelector('#call-dock .call-dock__kind')
     const text = callKind() + ' · '
@@ -621,7 +575,7 @@ function callKind() {
 }
 
 function draw() {
-  if (!roomId || lobby) return // the lobby has the pane
+  if (!roomId || lobby) return
   const room = rooms.get(roomId)
   const list = tiles()
   unpinGone(list)
@@ -650,7 +604,6 @@ function draw() {
   const open = panelOpen()
   const shownTabs = visibleTabs()
   const toggle = panelToggle(shownTabs)
-  // your group in a break and its time left, between the name and the panel's button
   const bar = attempt(() => breakoutBar(roomId, { onGroups: () => showTab('agenda') }), null)
   const focused = shelfFocus()
   const shelfBox = attempt(shelfView, null)
@@ -671,12 +624,10 @@ function draw() {
 
   const stage = drawStage(list)
   const body = el('div', 'call__body')
-  // Captions sit over the stage, under the tiles' names
   const scene = el('div', 'call__scene')
   scene.append(stage, captions.element, follow.element)
   const note = attempt(backdropNote, null) || attempt(poorNote, null)
   if (note) scene.append(note)
-  // the latest line to every group of a break, over the stage
   const line = attempt(() => breakoutLine(roomId, { who: (key) => who(roomId, key) }), null)
   if (line) {
     scene.append(line)
@@ -684,14 +635,12 @@ function draw() {
   }
   barDrawn = bar || line ? barState(roomId) : null
   body.append(scene)
-  // full screen: the stage alone, the panel stays shut until it ends
   const panel = panelView(open && !layout.expanded, shownTabs)
   if (panel) body.append(panel)
   showLevel(mic ? level : 0)
 
   root.replaceChildren(header, body, controlsBar(), floats.element)
   attempt(restorePanelScroll)
-  // the zooms, on the new tiles, once they have their size
   for (const id of zoomable()) attempt(() => applyZoom(id))
   if (!secureOf(roomId)) attempt(markHint)
   attempt(placeMarksNote)
@@ -705,7 +654,6 @@ function draw() {
   attempt(syncView)
 }
 
-// The call you're in while the pane shows something else: a bar in the sidebar, a phone in the rail
 export function renderDock() {
   const full = document.getElementById('call-dock')
   const rail = document.getElementById('call-dock-rail')

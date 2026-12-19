@@ -1,13 +1,3 @@
-// Where a room opens, and how a photo fits the viewer. Ana fills a room with messages, a tall phone
-// screenshot (1080×2400), a wide picture (2400×1080), two photos side by side and the cards of two
-// calls; Bruno, in the room, writes while she is in another room, and the room opens at its NEW
-// MESSAGES line, a third of the way down, and keeps it there; then her newest message goes last.
-// The viewer fits each picture whole under its bar, the tall one by its height and the wide one by
-// its width, again after the window changes size, and zooms out from there (the − button, the
-// wheel) to a little under fit and back. The room opens at its newest message, also from another
-// room and once the photos on screen have loaded, with no jump-down arrow until she scrolls up
-// herself. Ana quits Capy and opens it again: the room, which opens behind the splash, is at its
-// newest message too, and switching rooms keeps it so
 const fs = require('fs')
 const path = require('path')
 const { nativeImage } = require('electron')
@@ -34,7 +24,7 @@ module.exports = {
       await h.shareInvite(ROOM(h))
       await h.untilFile('joined', 240000)
       await pair.online(h)
-      await h.focus() // what she sees is read, so what Bruno writes while she is away is unread
+      await h.focus()
       const tall = path.join(h.work, 'tall.png')
       const wide = path.join(h.work, 'wide.png')
       picture(tall, 1080, 2400)
@@ -58,7 +48,6 @@ module.exports = {
       )
       await kit.sendFiles(h, [h.fixtures.file('png'), h.fixtures.file('jpeg')])
 
-      // Unread: Bruno writes while Ana is in another room
       await h.openRoom(OTHER(h))
       h.signal('away')
       await h.untilFile('sent', 240000)
@@ -76,14 +65,12 @@ module.exports = {
 
       await h.sendMessage(NEWEST)
       await photosLoaded(h)
-      h.signal('read') // Bruno's photo is here
+      h.signal('read')
       await atNewest(h, 'after sending, the room is at its newest message')
 
       await viewer(h, 'tall.png', 'tall')
       await viewer(h, 'wide.png', 'wide')
 
-      // Another room and back: it opens at its newest message, and stays there while what is
-      // above it takes its size
       await h.openRoom(OTHER(h))
       await h.openRoom(ROOM(h))
       await photosLoaded(h)
@@ -98,11 +85,10 @@ module.exports = {
       await kit.sendFiles(h, [h.fixtures.file('jpeg')])
       await h.sendMessage(UNREAD)
       h.signal('sent')
-      await h.untilFile('read', 300000) // online until Ana has his photo
+      await h.untilFile('read', 300000)
     },
 
     async 'a-again'(h) {
-      // Where the room was drawn first: behind the splash, before the window was handed over
       await h.js(() => {
         const look = () => {
           const list = document.querySelector('#pane-chat ol.messages')
@@ -129,7 +115,6 @@ module.exports = {
       await photosLoaded(h)
       await atNewest(h, 'and from another room again')
 
-      // Scrolled up by the reader: the arrow shows, and the list stays where they put it
       const box = await h.js((sel) => {
         const r = document.querySelector(sel).getBoundingClientRect()
         return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
@@ -158,7 +143,6 @@ module.exports = {
         ms: 10000,
         args: [LIST]
       })
-      // (the wheel's scroll is animated: where it ends is where the reader put it)
       for (let i = 0; i < 20; i++) {
         await h.sleep(250)
         const next = await h.js(gapNow, LIST)
@@ -180,7 +164,6 @@ module.exports = {
   }
 }
 
-// A PNG of `width` × `height`, a gradient so it isn't one colour
 function picture(file, width, height) {
   const bitmap = Buffer.alloc(width * height * 4)
   for (let y = 0; y < height; y++) {
@@ -195,8 +178,6 @@ function picture(file, width, height) {
   fs.writeFileSync(file, nativeImage.createFromBitmap(bitmap, { width, height }).toPNG())
 }
 
-// Every photo the open room has on screen has its full picture drawn (a message's photos come
-// only while their bubble is on screen, so the ones far above stay their previews), at least one
 function photosLoaded(h) {
   return h.until(
     (sel) => {
@@ -219,7 +200,6 @@ function photosLoaded(h) {
   )
 }
 
-// The NEW MESSAGES line a third of the way down the list, the list not at its bottom
 async function atDivider(h, what) {
   const state = await h.until(
     (sel) => {
@@ -241,7 +221,6 @@ async function atDivider(h, what) {
   )
 }
 
-// The list is at its bottom, the newest message in view, and no jump-down arrow
 async function atNewest(h, what) {
   const read = () =>
     h.js(
@@ -264,7 +243,6 @@ async function atNewest(h, what) {
       NEWEST
     )
   let state = await read()
-  // what loads above settles within a moment; give it one before the verdict
   for (let i = 0; i < 10 && !(state.gap <= 8 && state.shown && !state.jump); i++) {
     await h.sleep(300)
     state = await read()
@@ -275,9 +253,6 @@ async function atNewest(h, what) {
   )
 }
 
-// The viewer on a picture of the room: whole under its bar, the smaller of the two scales; the −
-// button and the wheel take it under fit, to its floor, and the level brings it back; the same
-// after the window changes size
 async function viewer(h, name, shape) {
   await h.js(
     (sel, file) => document.querySelector(`${sel} .files-cell[title="${file}"]`).click(),
@@ -321,8 +296,6 @@ async function viewer(h, name, shape) {
       v.img.h <= v.frame.h + 1 &&
       v.img.top >= v.bar - 1 &&
       v.img.bottom <= v.window
-    // the side that limits it fills the frame: the height for a tall picture, the width for a
-    // wide one
     const full = shape === 'tall' ? v.img.h >= v.frame.h - 2 : v.img.w >= v.frame.w - 2
     const level = Math.round((v.fit.w / v.natural.w) * 100) + '%'
     return inside && full && v.level === level
@@ -353,7 +326,6 @@ async function viewer(h, name, shape) {
   v = await tool('.viewer__zoom')
   h.check(fits(v) && v.levelOff, `the level goes back to fit (${said(v)})`)
 
-  // The wheel zooms out too, from fit
   const point = {
     x: Math.round(v.frame.left + v.frame.w / 2),
     y: Math.round(v.frame.top + v.frame.h / 2)
@@ -365,7 +337,7 @@ async function viewer(h, name, shape) {
       type: 'mouseWheel',
       ...point,
       deltaX: 0,
-      deltaY: -120, // the page sees +120: down, zooming out
+      deltaY: -120,
       wheelTicksY: 1,
       hasPreciseScrollingDeltas: true
     })
@@ -377,7 +349,6 @@ async function viewer(h, name, shape) {
   await h.key('.viewer', '0')
   await h.sleep(300)
 
-  // A smaller window: it fits again
   const [width, height] = h.win.getSize()
   h.win.setSize(width - 120, height - 160)
   await h.sleep(600)

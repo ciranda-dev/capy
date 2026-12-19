@@ -1,16 +1,8 @@
-// The AI models whose licenses ask more of the people who use them than a credit (16aa, R7):
-// Meta's Llama 3.2 (its Community License and Acceptable Use Policy) and Google's EmbeddingGemma
-// (the Gemma Terms of Use and Prohibited Use Policy). Before this computer downloads one (Llama
-// from Settings → Notes & AI, EmbeddingGemma the first time Search & ask reads a room) its person
-// reads the one line the license asks for and accepts it, or not; what they accepted is kept on
-// this device (the modelTerms setting). The texts come with Capy (Settings → About → Open-source
-// licenses, "Read them"): nothing is fetched.
 import * as settings from './settings.js'
 import { t } from './i18n.js'
 import { openLicenses } from './views/settings/licenses.js'
 import { attempt, report, safely } from './safe.js'
 
-// kind -> the registry name of its model, as licenses.json and ai.js name it
 export const MODELS = {
   llama: 'LLAMA_3_2_1B_INST_Q4_0',
   gemma: 'EMBEDDINGGEMMA_300M_Q4_0'
@@ -26,8 +18,6 @@ function accept(kind) {
   settings.set('modelTerms', { ...(all && typeof all === 'object' ? all : {}), [kind]: true })
 }
 
-// Resolves true once the terms are accepted here (at once when they were before), false when the
-// person says no or the dialog can't be shown
 export function askTerms(kind) {
   if (accepted(kind)) return Promise.resolve(true)
   return new Promise((resolve) => {
@@ -68,8 +58,6 @@ function words(kind) {
   }
 }
 
-// The settings' modal: the license's line, "Read them" (the texts, in Open-source licenses), and
-// Cancel or accept. Escape and a click beside it are a no
 function show(kind, done) {
   const { title, lines, confirm } = words(kind)
   const returnFocus = attempt(() => document.activeElement, null)
@@ -94,7 +82,6 @@ function show(kind, done) {
     element.textContent = text
     return element
   }
-  // Read them is an aside, at the row's start; Cancel then the one that commits at its end
   const read = make(t('Read them'), 'btn btn--quiet')
   const cancel = make(t('Cancel'), 'btn btn--quiet')
   const yes = make(confirm, 'btn btn--primary')

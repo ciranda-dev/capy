@@ -2,12 +2,7 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// A job the AI worker never finishes must not leave a panel on "writing…" for ever, and a long one
-// that is still going must not be cut (renderer/js/ai.js). The window's client is plain ES modules,
-// so it is read and evaluated here with its imports handed in, as test/deck-state.js does, on a
-// clock the test moves.
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'ai.js')
-// media/adapt.js, the real one (pure, no imports): ai.js's createStrain
 const ADAPT = path.join(__dirname, '..', 'renderer', 'js', 'media', 'adapt.js')
 
 function adapt() {
@@ -15,7 +10,6 @@ function adapt() {
   return new Function(source + '\nreturn { createStrain }')()
 }
 
-// ai-models.js, the real one: what ai.js imports of it
 function models() {
   const file = path.join(__dirname, '..', 'renderer', 'js', 'ai-models.js')
   const source = fs.readFileSync(file, 'utf8')
@@ -72,7 +66,7 @@ function load() {
     window: { bridge, btoa: (text) => text },
     settings: { get: () => '', set() {}, onChange() {} },
     t: (text) => text,
-    liveWords: (build) => build(), // js/i18n.js's tables in one language here
+    liveWords: (build) => build(),
     attempt: (fn, fallback) => {
       try {
         return fn()
@@ -83,7 +77,6 @@ function load() {
     setInterval: clock.setInterval,
     clearInterval: clock.clearInterval,
     Date: { now: () => now },
-    // frames go in as text here (Bare and Node alike)
     TextDecoder: class {
       decode(text) {
         return text
@@ -130,7 +123,6 @@ test('a long job that keeps saying something is never cut, and a word ends a sta
   const job = ai.askMeetings('space', 'what did we decide?')
   const result = settled(job.promise)
   const id = 'ask:1'
-  // ten minutes of an answer coming slowly, a token every 20 s
   for (let i = 0; i < 30; i++) {
     clock.advance(20000)
     say({ t: 'answer-delta', id, text: 'word ' })
@@ -140,7 +132,6 @@ test('a long job that keeps saying something is never cut, and a word ends a sta
   t.absent(error, 'not failed')
   t.is(value.text, 'done', 'the answer came')
 
-  // A worker that answers its status between the steps of a long job keeps it alive too
   const quiet = settled(ai.translate('x', { to: 'en' }))
   clock.advance(ai.WATCH.QUIET_MS + ai.WATCH.EVERY_MS)
   say({ t: 'status', asr: {}, llm: {}, memory: null })
@@ -148,7 +139,6 @@ test('a long job that keeps saying something is never cut, and a word ends a sta
   say({ t: 'translated', id: 'nmt:2', text: 'x' })
   t.absent((await quiet).error, 'a worker that answered the question is not stalled')
 
-  // after a stall, anything the worker says clears it
   const lost = settled(ai.translate('y', { to: 'en' }))
   clock.advance(ai.WATCH.QUIET_MS + ai.WATCH.PROBE_MS + 3 * ai.WATCH.EVERY_MS)
   t.ok((await lost).error?.stalled, 'stalled')

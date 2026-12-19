@@ -1,5 +1,3 @@
-// Typing on the board: an element's text in a box on it, at the board's zoom, and the interview's
-// problem in its card. What is typed goes to the board as it is typed, one step of undo when done
 import { HOLDERS, LINES, PROBLEM, colorOf, lineEnds, textBox } from './model.js'
 import { t } from '../../../i18n.js'
 import { TEXT } from '../../../limits.js'
@@ -7,7 +5,6 @@ import { limitNote } from '../../../ui/limit.js'
 import { ICONS, el, iconButton } from './ui.js'
 import { clone, outline, screenBox } from './view.js'
 
-// problem: the problem's card; updateCard(id, props) tidies a card once its text changed
 export function createEditor({
   root,
   problem,
@@ -25,7 +22,7 @@ export function createEditor({
   schedule,
   updateCard
 }) {
-  let editing = null // { id, input, before, note }
+  let editing = null
   let problemOpen = true
 
   function paintProblem() {
@@ -83,8 +80,6 @@ export function createEditor({
     input.placeholder = t('Design a URL shortener…')
     input.rows = 4
     const before = clone(live(PROBLEM))
-    // 2000 at most, and it goes to the board as it's typed: it takes no more, a paste that
-    // wouldn't fit doesn't go in, and the line under it says what is left
     const note = el('span', 'cv__problem-limit')
     limitNote(note).watch(input, TEXT.canvasProblem, { hard: true })
     editing = { id: PROBLEM, input, before, note }
@@ -109,8 +104,6 @@ export function createEditor({
     const input = el('textarea', 'cv__editor')
     input.value = data.text || ''
     input.spellcheck = false
-    // An element's text is 4000 at most, and it goes to the board as it's typed: the field
-    // takes no more, a paste that wouldn't fit doesn't go in, and a line under it says what is left
     const note = el('span', 'cv__editor-limit')
     editing = { id, input, before: clone(data), note }
     selection.clear()
@@ -142,7 +135,6 @@ export function createEditor({
     })
   }
 
-  // The text box sits on the element, at the board's zoom
   function placeEditor() {
     if (!editing || editing.id === PROBLEM) return
     const data = live(editing.id)
@@ -174,7 +166,6 @@ export function createEditor({
         ? '#1a1030'
         : colorOf(['text', 'frame'].includes(data.type) ? data.stroke : 'ink')
     input.dataset.type = data.type
-    // Its limit's line, right under it
     const note = editing.note
     if (note) {
       note.style.left = s.x + 'px'
@@ -198,7 +189,7 @@ export function createEditor({
     note?.remove()
     const data = live(id)
     if (data && data.type === 'text' && !data.text.trim()) {
-      change(id, null) // empty text goes away
+      change(id, null)
       record([{ id, before, after: null }])
     } else if (data) {
       record([{ id, before, after: clone(data) }])

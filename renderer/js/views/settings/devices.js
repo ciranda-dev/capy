@@ -1,10 +1,3 @@
-// Devices: the devices your account is on, each with only what is truly known (device-facts.js):
-// its type and the code from its key, or the name you gave it (Rename, device-rename.js), the
-// platform it gave of itself, when it was added and from where, when it last wrote that it was open
-// (never "online"), whether it keeps the 24 words. New devices are added from the device that keeps
-// the words, with a link it uses once within 10 minutes and that you accept there (device-link.js);
-// any device removes another, and the confirm says what removing really does. Shaped after Lario's
-// "Sync to another device" panel.
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { t } from '../../i18n.js'
@@ -37,7 +30,7 @@ export const blurb = () => t("Where you're logged in")
 export const navIcon = 'laptop'
 export const tone = 3
 
-const NOTICES = 'deviceNotices' // the notices and the card dismissed here: { signIns, twoWords }
+const NOTICES = 'deviceNotices'
 
 export const render = guardPane(build)
 
@@ -48,15 +41,12 @@ function build(root) {
   const top = hero({ eyebrow: t('Devices'), title: t('Devices'), lede: '' })
   const lede = top.copy.querySelector('.set-hero__lede')
   const list = rows()
-  // the ones that were added and never opened, out in one click. The button keeps its place whether
-  // or not there are any: it only turns off and goes quiet
   const cleanup = button(t('Remove the ones never opened'), 'btn')
   cleanup.addEventListener(
     'click',
     safely(() => confirmCleanup())
   )
 
-  // Add a device: the line under the title keeps two lines in every state
   const addLine = el('p', 'set-card__desc set-card__desc--2')
   addLine.id = 'devices-add-line'
   const add = button('', 'btn btn--primary')
@@ -149,8 +139,6 @@ function build(root) {
     attempt(paint, null)
   }
 
-  // Above the hero: the one-time card of a second words device, then a quiet line for each device
-  // that signed in with the words since this one came in
   function paintNotices(known) {
     const gone = dismissed()
     const items = []
@@ -217,13 +205,11 @@ function build(root) {
   }
 
   function deviceRow(device) {
-    // a name of your own for any of them, this one too (a record with no key can't be named)
     const rename = button(t('Rename'), 'btn btn--quiet')
     rename.addEventListener(
       'click',
       safely(() => openRename(device))
     )
-    // Remove keeps the width of Removing…
     const removeLabel = fitLabel([t('Remove'), t('Removing…')])
     const remove = button('', 'btn btn--quiet')
     remove.append(removeLabel.element)
@@ -246,10 +232,8 @@ function build(root) {
       description: lineOf(device),
       ok: device.me,
       badges,
-      // (a record with no key can't be asked to go: nothing to remove it by)
       actions: !device.key ? [] : device.me ? [rename] : [rename, remove]
     })
-    // the name you gave a device, in any script: isolated, so it never pulls the line
     element.querySelector('.set-item__name > span')?.classList.add('dev-name')
     return element
   }
@@ -298,7 +282,6 @@ function build(root) {
     attempt(paint, null)
   })
   bus.on('unopened-removed', () => askDevices())
-  // A removal the worker refused (the device was gone already, say): the list says what is
   bus.on('error', (message) => {
     if (message?.request === 'remove-device' || message?.request === 'rename-device') askDevices()
   })
@@ -316,13 +299,11 @@ function build(root) {
     show(intent) {
       askDevices()
       askLinkState()
-      // from the sidebar's Add a device card, its dialog at once
       if (intent === 'add') attempt(() => openDeviceLink(), null)
     }
   }
 }
 
-// The ones added that never opened the account (never this device)
 function unopened(devices) {
   return devices.filter((device) => !device.broken && !device.opened && !device.me)
 }

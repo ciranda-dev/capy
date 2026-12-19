@@ -2,13 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/language-switch.js: a pick, "Match my computer" and the computer's language under it
-// apply at once, with no reload and nothing held back by a call or a secure room; Arabic's font
-// loads first; main hears the new words. The renderer's module is an ES module, so it is read and
-// evaluated here (as test/avatar.js does) with stand-ins for what it imports: the device settings
-// and js/i18n.js (its live `lang` and `words` included), the bridge, the page's fonts and its
-// window events
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'language-switch.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8')
 const BODY = SOURCE.replace(/^import [^]*? from .*$/gm, '').replace(/^export /gm, '')
@@ -48,7 +41,6 @@ function page({ saved = 'en', computer = 'en', font = () => Promise.resolve() } 
     'window',
     'document',
     'switched',
-    // js/i18n.js's live bindings, as the module reads them
     "let lang = 'en'\nlet words = {}\n" +
       'const setLanguage = (code) => {\n' +
       '  if (code === lang) return false\n' +
@@ -64,7 +56,6 @@ function page({ saved = 'en', computer = 'en', font = () => Promise.resolve() } 
     looks,
     fonts,
     switched,
-    // Saves a language on this device, as Settings does
     async pick(code) {
       state.saved = code
       await fire('language')

@@ -1,5 +1,3 @@
-// The live transcript: it follows the newest line only while you are at its bottom, and the
-// others' new lines become captions
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { icon } from '../../ui/icons.js'
@@ -14,15 +12,13 @@ import { captions, roomId, follow, root, el } from '../call.js'
 import { callBegan, callStart, hearsNow, callIds, feedFound, foundContext, who } from './people.js'
 import { panelTab, renderPanel, panelOpen, panelContext } from './side-panel.js'
 
-const CAPTION_FRESH = 20000 // ms: a line older than this when it lands is no caption
-export let live = { callId: null, segments: [], marks: [] } // the transcript of your call so far, and its marked moments
-export const captioned = new Set() // 'key:startMs' of the lines captions were made of
-// where the side panel was scrolled to, kept across the call's redraws, and the transcript's reader
+const CAPTION_FRESH = 20000
+export let live = { callId: null, segments: [], marks: [] }
+export const captioned = new Set()
 let panelScroll = { tab: null, top: 0 }
 const liveRead = { callId: null, bottom: true, lines: 0, unseen: 0 }
-const LIVE_LINES = 2000 // lines of the live transcript drawn at most (a long call's are in its notes)
+const LIVE_LINES = 2000
 
-// Only fresh lines: a whole transcript read on joining isn't captions
 function captionOthers(id) {
   const began = callBegan.get(id) ?? callStart()
   const now = Date.now()
@@ -37,7 +33,6 @@ function captionOthers(id) {
 }
 
 export function mountTranscript() {
-  // Everyone's segments replicate: read the transcript again when the room's call list has more
   bus.on('calls', ({ roomId: id, calls: list }) => {
     if (id !== roomId) return
     const call = (list || []).find((item) => item.id === callIds.get(id))
@@ -56,7 +51,6 @@ export function mountTranscript() {
 }
 
 export function mountFollow() {
-  // Follow, from the tab's head or from Settings, at once
   settings.onChange('autoScroll', () => {
     if (!roomId || panelTab !== 'transcript') return
     if (following()) liveRead.unseen = 0
@@ -69,7 +63,6 @@ export function resetLive() {
   live = { callId: null, segments: [], marks: [] }
 }
 
-// Another tab starts at its top; the transcript at its newest line
 export function scrollFor(id) {
   panelScroll = { tab: id, top: 0 }
   if (id === 'transcript') Object.assign(liveRead, { bottom: true, unseen: 0 })
@@ -130,7 +123,6 @@ function keepSeen(panel, seen) {
   panel.scrollTop += now - seen.offset
 }
 
-// The chip's slot is always there, a line of no height, so nothing moves when it shows
 function paintJump() {
   const button = root?.querySelector('.call-live__jump-btn')
   if (!button) return
@@ -148,7 +140,6 @@ function paintJump() {
   if (button.textContent !== label) button.textContent = label
 }
 
-// The same switch as Settings', lit while on
 function followToggle() {
   const on = following()
   const button = el('button', 'chip chip--btn call-live__follow')
@@ -232,7 +223,6 @@ export function renderTranscript(content) {
   liveRead.unseen = step.unseen
   const list = el('ol', 'call-live')
   for (const segment of spoken.slice(-LIVE_LINES)) {
-    // A line from a peer that can't be drawn is left out; the others still show
     const line = attempt(() => {
       const person = who(roomId, segment.key)
       const item = el('li', 'call-live__line')
@@ -261,7 +251,6 @@ export function renderTranscript(content) {
   slot.append(jump)
   content.replaceChildren(head, list, slot)
   if (shown) {
-    // following: the newest line in view; else the line the reader was on stays where it was
     if (step.follow) scroller.scrollTop = scroller.scrollHeight
     else attempt(() => keepSeen(scroller, seen))
     liveRead.bottom = follower.atBottom(boxOf(scroller))

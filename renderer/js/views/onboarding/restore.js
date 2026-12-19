@@ -1,11 +1,3 @@
-// Restore: type or paste the 24 words, after Lario's restore grid. Pasting several words into any box fills the boxes
-// from there; 24 at once fill all of them. Nothing here knows the word list or says anything about a word while it's
-// typed (privacy first): no suggestion, no box that turns green or red, no count of words that aren't on it. The count
-// is of boxes with something in them, and Restore asks the worker once all 24 have; its only verdict is one sentence,
-// the same whatever was wrong.
-// Recovery's second step, after its warning. The words can also come from the text file Capy saved them in: main's open
-// dialog gives its path (bridge.openWordsFile) and the worker reads and checks the file itself, so the words never pass
-// through this window (the grid stays empty, its boxes off, while it reads).
 import {
   h,
   card,
@@ -24,23 +16,19 @@ import { icon } from '../../ui/icons.js'
 import { baseName } from './linking.js'
 import { t } from '../../i18n.js'
 
-// What the worker answers for words that make no identity (workers/lib/identity.js
-// checkWords): it names the boxes, which this screen never repeats
 const WORDS_REFUSED = /^(Not a recovery word|Type all \d+ words)/
-// ...and what it answers for a file it couldn't read (workers/lib/session.js restoreFromFile)
 const FILE_UNREAD = 'That file could not be read'
 
 export function restore(ctx) {
   const { state } = ctx
   if (!state.typed) state.typed = Array(24).fill('')
-  // The button keeps the width of its longest label, so the card's row doesn't move
   const restoreLabel = fitLabel([t('Restore identity'), t('Restoring…')])
   const restoreButton = primaryButton(restoreLabel.element, () => send())
   const pasteButton = secondaryButton(t('Paste 24 words'), () => pasteFromClipboard())
   const feedback = hintLine({ 'aria-live': 'polite' })
-  let kind = '' // what the line says: 'error' or ''
+  let kind = ''
   let busy = false
-  let reading = false // the worker reads a saved file: the grid stays empty and off
+  let reading = false
   const openFile = h(
     'button',
     { class: 'btn btn--lg', type: 'button', onclick: () => fromFile() },
@@ -74,7 +62,6 @@ export function restore(ctx) {
 
   const filled = () => state.typed.filter((word) => word.length > 0).length
 
-  // What the line under the grid says, and how: an error, or a plain line
   function say(text, as = '') {
     kind = as
     hintTone(feedback, as)
@@ -85,7 +72,6 @@ export function restore(ctx) {
     const count = filled()
     restoreButton.disabled = busy || count < 24
     restoreLabel.show(busy ? t('Restoring…') : t('Restore identity'))
-    // off while the worker reads the file: each box takes its off colours (no fading)
     for (const { field } of cells) {
       field.input.disabled = reading
       field.root.classList.toggle('is-off', reading)
@@ -119,11 +105,10 @@ export function restore(ctx) {
     input.addEventListener('input', () => {
       const value = input.value.toLowerCase()
       clearWorkerError()
-      if (/\s/.test(value.trim())) return fillFrom(i, splitWords(value)) // several at once
+      if (/\s/.test(value.trim())) return fillFrom(i, splitWords(value))
       const word = value.replace(/[^a-z]/g, '')
       set(i, word)
       paint()
-      // A space after a word goes on to the next box
       if (word && /\s$/.test(value) && i < 23) cells[i + 1].field.input.focus()
     })
     input.addEventListener('paste', (event) => {
@@ -172,7 +157,6 @@ export function restore(ctx) {
     paint()
   }
 
-  // The saved file: its path from main's dialog, read by the worker. Cancelled, nothing happens
   async function fromFile() {
     if (busy) return
     const path = await window.bridge?.openWordsFile?.().catch(() => null)
@@ -193,8 +177,7 @@ export function restore(ctx) {
   function refused(result) {
     if (!result || !result.error) return
     feedback.dataset.from = 'worker'
-    // One sentence for any words that open nothing: never which box, never whether a word is
-    // a word. Anything else the worker says (it can't open its store) is said as it is
+    // one sentence for any wrong words, so the screen never reveals which word or box is wrong
     const message = result.message || ''
     say(
       WORDS_REFUSED.test(message)
@@ -221,7 +204,6 @@ export function restore(ctx) {
       body: [aside, grid, feedback],
       actions: actions({
         aside: [pasteButton],
-        // (back to the card that said the words here didn't open, when it led here)
         back: secondaryButton(t('Back'), () => ctx.go(state.locked ? 'locked' : 'recovery')),
         primary: restoreButton
       })

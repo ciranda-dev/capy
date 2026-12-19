@@ -1,7 +1,3 @@
-/* Settings: Notes & AI models, translation models and the update facts */
-
-/* ---------- Notes & AI: the language picker, model cards and whether each is downloaded ---------- */
-
 .ai-hint {
   margin: -6px 0 0;
 }
@@ -23,7 +19,6 @@
 .ai-models {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* Every card as tall as the tallest, so one with an extra line (Parakeet) keeps the grid square */
   grid-auto-rows: 1fr;
   gap: 12px;
 }
@@ -66,7 +61,6 @@
   gap: 10px;
 }
 
-/* A radio's dot: a ring, filled with the accent once picked */
 .ai-model__dot {
   flex: none;
   width: 16px;
@@ -99,7 +93,6 @@
   color: var(--text-3);
 }
 
-/* Which model and the memory it needs, whether it's here or too big, and the languages it knows */
 .ai-model__tongues,
 .ai-model__about,
 .ai-model__flags {
@@ -119,7 +112,6 @@
   display: none;
 }
 
-/* A model that knows only some languages keeps room for its note, so the cards don't move when it shows */
 .ai-model[data-limited] .ai-model__flags,
 .ai-model[data-limited] .ai-model__flags.is-empty {
   display: flex;
@@ -127,7 +119,6 @@
   min-height: 4.2em;
 }
 
-/* The Download of a model that isn't on this computer yet: the card's one primary */
 .ai-model__action {
   display: flex;
   justify-content: flex-end;
@@ -155,7 +146,6 @@
   color: var(--warning);
 }
 
-/* The text button that asks QVAC whether a model fits: its answer lands in its place, in the flags row */
 .ai-model__check {
   display: inline-flex;
   align-items: center;
@@ -193,19 +183,16 @@
   height: 13px;
 }
 
-/* While QVAC is asked: the same words, not a link (nothing moves: the label keeps its width) */
 .ai-model__check[aria-busy='true'] {
   color: var(--text-4);
   text-decoration: none;
   cursor: progress;
 }
 
-/* QVAC couldn't say, or wasn't asked: a note in the flags' own grey, neither ok nor a warning */
 .ai-model__flag--note {
   color: var(--text-4);
 }
 
-/* Downloaded, not yet, or on its way */
 .ai-status {
   display: flex;
   align-items: center;
@@ -233,7 +220,6 @@
   color: var(--success);
 }
 
-/* One line beside the mark in a row of one height, so the field doesn't change size with the state */
 .ai-status__text {
   flex: 1;
   min-width: 0;
@@ -275,7 +261,7 @@
 
 .ai-status__actions {
   flex: none;
-  margin-top: 0; /* the row is .actions (buttons-fields.css); here only its place */
+  margin-top: 0;
 }
 
 .ai-status__actions:empty {
@@ -289,7 +275,6 @@
   color: var(--text-4);
 }
 
-/* Translation models, one row per way, its state and its one button */
 .ai-pairs {
   display: flex;
   flex-direction: column;
@@ -360,7 +345,6 @@
   }
 }
 
-/* The text says how far it got as well, so a narrow window gives the bar's room to it */
 @media (max-width: 600px) {
   .ai-status__bar {
     display: none;
@@ -374,7 +358,6 @@
   }
 }
 
-/* Settings → About → Updates: one fixed line per fact, numbers and paths in mono, so nothing moves */
 .update-facts {
   display: grid;
   margin: 4px 0 0;
@@ -418,7 +401,7 @@
   color: var(--text);
   white-space: nowrap;
   text-overflow: ellipsis;
-  direction: rtl; /* the end of a long path, where the app's name is, stays in sight */
+  direction: rtl;
   text-align: left; /* rtl-ok: a path reads left to right in any language */
 }
 
@@ -437,7 +420,6 @@
   display: none;
 }
 
-/* The conditions of the restart by itself, under its plan */
 .update-facts__hint {
   display: block;
   font-size: 12.5px;

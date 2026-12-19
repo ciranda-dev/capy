@@ -1,16 +1,10 @@
-// the AppImage keeps updating itself; the Snap Store has Capy too, on its beta channel (its stable
-// channel is closed). On the AppImage a quiet card says so once, with the install command and Copy,
-// and Got it; it names no store that doesn't list Capy (Flathub) and opens no page. Settings →
-// About's words for how a Linux copy updates say the same. The whole renderer, booted on the fake
-// DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const ME = 'a'.repeat(64)
 
 async function start(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
-  // the app's own console lines stay out of the test's output
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -82,7 +76,7 @@ test(
   async (t) => {
     const app = await start(t)
     const card = () => document.querySelector('.side__update--stores')
-    localStorage.setItem('capy:linux-stores-seen', '1') // the "now comes from the stores" note was seen
+    localStorage.setItem('capy:linux-stores-seen', '1')
 
     app.frame(place('snap', { writable: false, reason: 'store' }))
     app.frame(place('flatpak', { writable: false, reason: 'store' }))

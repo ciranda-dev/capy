@@ -1,26 +1,18 @@
-// One restart reaches the newest version: a launch right after an update, into a version that still isn't the
-// newest, goes on to the newest before the rooms (or the lock screen) show. The worker looks for it, downloads it
-// and says when it is there (workers/lib/updates.js), and main applies it and relaunches (electron/autoupdate.js).
-// Meanwhile the splash says what is happening, as the worker measures it. "Open Capy now" lets the person in at
-// once, and the update goes on in the sidebar's card. The hold lasts only while the worker says the chain is on,
-// and the worker gives up on the look after 20 s and on the download after 10 min.
 import { t } from '../i18n.js'
 import * as events from '../events.js'
 import { versionOf, downloadDetail } from '../update.js'
 
 const HOLDING = new Set(['checking', 'downloading', 'ready'])
 
-// Whether the worker's chain keeps the splash up
 export function holds(chain) {
   return !!chain && HOLDING.has(chain.state)
 }
 
-// skip(): tells the worker the person opened Capy (bus 'update-chain-skip')
 export function mount(splash, { skip = () => {} } = {}) {
   const line = splash.querySelector('#splash-status')
   let chain = null
-  let update = null // the 'update' events: the download's percent and bytes
-  let release = null // ends the hold
+  let update = null
+  let release = null
   let box = null
 
   events.on('update-status', (status) => {
@@ -34,7 +26,6 @@ export function mount(splash, { skip = () => {} } = {}) {
     if (release) draw()
   })
 
-  // Resolves at once when nothing holds, else once the chain is over (or skipped)
   function hold() {
     if (!holds(chain)) return Promise.resolve()
     return new Promise((resolve) => {
@@ -43,7 +34,6 @@ export function mount(splash, { skip = () => {} } = {}) {
     })
   }
 
-  // go: false when the app quits (the restart into the newest): the box goes, and nothing opens
   function end({ go = true } = {}) {
     if (!release) return
     const done = release
@@ -83,12 +73,10 @@ export function mount(splash, { skip = () => {} } = {}) {
       bar.removeAttribute('aria-valuenow')
       bar.firstElementChild.style.width = ''
     }
-    // bytes of the whole, speed and time left, as the worker measured them (nothing while unknown)
     const words = downloading && update?.state === 'updating' ? downloadDetail(update) : ''
     detail.textContent = words
     if (words) bar.setAttribute('aria-valuetext', words)
     else bar.removeAttribute('aria-valuetext')
-    // Restarting: nothing left to skip
     box.querySelector('.splash__chain-open').hidden = state === 'ready'
   }
 

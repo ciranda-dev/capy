@@ -6,10 +6,9 @@ import { fitLabel } from '../../ui/fit.js'
 import { showMenu } from '../chat/popups.js'
 import { el } from './state.js'
 
-// What the Export button says lasts through the pane's redraws
 let exportSaid = { text: null, copied: false, busy: false, timer: null }
 
-let exportShown = null // { button, label } on screen
+let exportShown = null
 
 function paintExport() {
   if (!exportShown || !exportShown.button.isConnected) return
@@ -38,7 +37,6 @@ export function exportButton(offers) {
   const button = el('button', 'btn notes__copy notes__export')
   button.type = 'button'
   button.setAttribute('aria-haspopup', 'menu')
-  // its label is its name: a screen reader hears Copied, Saving… or Couldn't save
   button.setAttribute('aria-live', 'polite')
   button.append(icon('download'), label.element, icon('chevronDown'))
   exportShown = { button, label }
@@ -65,7 +63,7 @@ export function exportButton(offers) {
       )
   }
   button.addEventListener('click', () => {
-    if (exportSaid.busy) return // a PDF is being drawn
+    if (exportSaid.busy) return
     showMenu(
       button,
       offers.map((offer) => ({ label: offer.label, run: () => run(offer) })),

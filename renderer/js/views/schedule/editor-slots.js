@@ -1,4 +1,3 @@
-// The meeting dialog's Propose times: 2 to 8 times in the meeting's own time zone
 import { icon } from '../../ui/icons.js'
 import { h } from '../chat/dom.js'
 import { t } from '../../i18n.js'
@@ -73,7 +72,6 @@ export function slotsEditor(state, ref, paint) {
     ready: slotsReady
   }
 
-  // '' when the time can go
   function slotProblem(index) {
     const slot = state.slots[index]
     if (!slot || !dateOr(slot.date, '') || !TIME.test(slot.time)) return ''

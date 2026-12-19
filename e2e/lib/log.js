@@ -1,6 +1,3 @@
-// What a role prints: `[role] PASS what`, `[role] FAIL what`, `[role] RESULT: PASS|FAIL`, and
-// `[role] ...` notes. The runner shows only these lines; everything else the app logs stays in
-// the role's log file in the work dir
 function createLog(role) {
   const started = Date.now()
   const out = {
@@ -10,7 +7,6 @@ function createLog(role) {
     log(...parts) {
       for (const line of parts.join(' ').split('\n')) console.log(`[${role}] ` + line)
     },
-    // Lines the runner keeps in the log file only
     file(text) {
       console.log(`  ${seconds()} ${text}`)
     },
@@ -23,7 +19,6 @@ function createLog(role) {
     fail(what) {
       return out.check(false, what)
     },
-    // A wait that ran out: printed as a FAIL, thrown so the role stops there
     timeout(what, ms) {
       out.fail(`${what} (waited ${Math.round(ms / 1000)}s)`)
       const err = new Error(`stopped at: ${what}`)

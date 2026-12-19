@@ -1,14 +1,9 @@
-// A board as a PDF: one page holding the board's picture, a JPEG the page drew, which
-// a PDF carries as it is (DCTDecode), so nothing has to be decoded or compressed here and no
-// library is needed. The page is the picture's size, in points (a CSS pixel is 0.75 pt), kept
-// under the 200 inches a PDF page may be.
-const MAX_SIDE = 14400 // pt
+const MAX_SIDE = 14400
 
-// pdfOfJpeg(bytes: Uint8Array, width, height (CSS px)) → Blob of application/pdf
 export function pdfOfJpeg(jpeg, pixelsWide, pixelsHigh, { width, height } = {}) {
   let w = (width || pixelsWide) * 0.75
   let h = (height || pixelsHigh) * 0.75
-  if (!(w > 0) || !Number.isFinite(w)) w = 1 // no size (NaN, 0) is a point, not a broken page
+  if (!(w > 0) || !Number.isFinite(w)) w = 1
   if (!(h > 0) || !Number.isFinite(h)) h = 1
   const scale = Math.min(1, MAX_SIDE / w, MAX_SIDE / h)
   w = Math.round(w * scale * 100) / 100

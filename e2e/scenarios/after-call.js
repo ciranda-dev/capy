@@ -1,15 +1,3 @@
-// Every AI helper runs by itself after the call, on each person's own computer, with a FAKE QVAC
-// worker (e2e/lib/fake-qvac.js, `fakeQvac`: the app's own prompts, parsers and checks over a
-// "model" that is a few rules). ana and bruno talk in a call (their talk given to the room as the
-// transcript would be; nothing is looked for while it goes on), then both hang up at the same
-// moment, which is what left a 23-minute call with no minutes when only "the last one out" wrote
-// them. Without a single click, each one's notes then have: their own minutes ("Written on your
-// computer", or the room's that the other wrote first in the same words), the decision and the task the talk holds waiting with their Add buttons (and none of
-// what the model made up), the question nobody answered, a count on the Minutes tab, and the
-// chapters of the transcript. The recap of the call, where nothing was marked, shows no tiles of
-// zeros but one plain line, and the suggestions waiting on this computer with a Review that opens
-// them. The call has one card, the recap grown from the call's line, and the notes say what this
-// computer prepared, a row per helper, each done.
 const ROOM = (h) => `After ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -71,21 +59,18 @@ module.exports = {
   }
 }
 
-// Nothing is looked for while the call goes on: what the notes show was made after it
 async function quietInCall(h) {
   await h.js(() =>
     localStorage.setItem('capy:found-timing', JSON.stringify({ minLines: 1000, followLines: 1000 }))
   )
 }
 
-// Both say they are ready, then both hang up at once
 async function hangUpTogether(h, me, other) {
   h.signal(me + '-ready')
   await h.untilFile(other + '-ready')
   await h.leaveCall()
 }
 
-// The notes, opened with no click on anything that writes, look for or adds
 async function notesWaiting(h) {
   await h.expect(
     () =>
@@ -95,14 +80,11 @@ async function notesWaiting(h) {
     'the call’s card says the minutes are ready, with no click',
     { ms: 120000 }
   )
-  // wait for this computer to be done preparing (the chapters come last)
   await h.poll(
     () => h.js(() => !document.querySelector('#pane-chat .call-card__chip.is-writing')),
     'this computer finished preparing the notes',
     120000
   )
-  // the recap of a call where nothing was marked: no tiles of zeros, one plain line, and what this
-  // computer's AI found waiting, with a way to it
   const recap = await h.expect(
     () => {
       const box = document.querySelector('#pane-chat .recap-card__box')
@@ -126,7 +108,6 @@ async function notesWaiting(h) {
     `the suggestions, as this computer's: “${recap.line}”`
   )
   h.check(/Schedule the next one/.test(recap.text) && /Open notes/.test(recap.text), 'its actions')
-  // one card for the call, its line (the chip) at the top of the recap
   const one = await h.js(() => ({
     calls: document.querySelectorAll('#pane-chat li.call-card').length,
     lined: !!document.querySelector('#pane-chat li.call-card.recap-card .call-card__chip')
@@ -143,12 +124,10 @@ async function notesWaiting(h) {
   const source = await h.js(
     () => document.querySelector('#pane-notes .notes-source')?.textContent || null
   )
-  // the first device to write them gives them to the room; the other's own are the same words
   h.check(
     !source || /written on your computer|The room’s minutes$/.test(source),
     `they are this person’s own, or the room’s in the same words: “${source || 'no row: only yours'}”`
   )
-  // what this computer prepared, a row per helper, each with what it did
   const steps = await h.expect(
     () => {
       const rows = [...document.querySelectorAll('#pane-notes .notes-steps .notes-step')]
@@ -183,7 +162,6 @@ async function notesWaiting(h) {
   )
   h.check(Number(badge) >= 3, `the Minutes tab counts what waits: ${badge}`)
   await h.shot('notes-waiting')
-  // the chapters, written by themselves too
   await h.js(() =>
     [...document.querySelectorAll('#pane-notes .notes__tab')]
       .find((tab) => /Transcript/.test(tab.textContent))
@@ -196,7 +174,6 @@ async function notesWaiting(h) {
   h.check(chapter === 'Shipping the beta', `a chapter: “${chapter}”`)
 }
 
-// A person's lines of the talk, given to the room as their transcript would be
 async function talk(h, who) {
   const call = h.worker.messages.filter((m) => m.type === 'call' && m.callId).at(-1)
   await h.js(

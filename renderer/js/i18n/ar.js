@@ -1,8 +1,4 @@
-// العربية (الفصحى، للقارئ السعودي): every text of the app, keyed by the English the code writes (see
-// js/i18n.js), grouped by where it shows. A key missing here shows in English. Plural keys (with
-// {count}) are arrays of six forms in Intl.PluralRules('ar') order: zero, one, two, few, many, other.
 export default {
-  // ---- App shell, splash and the main process (electron/shell.js) ----
   'Set up Capy': 'إعداد Capy',
   'Voice call': 'مكالمة صوتية',
   'Video call': 'مكالمة فيديو',
@@ -62,7 +58,6 @@ export default {
   'Mark as read': 'تحديد كمقروءة',
   Join: 'انضمام',
 
-  // ---- Menu-bar popover (tray/) ----
   'Set up your identity to start': 'أنشئ هويتك للبدء',
   '1 peer': 'نظير واحد',
   '{count} peers': [
@@ -83,7 +78,6 @@ export default {
   Copied: 'تم النسخ',
   'Quit Capy': 'إنهاء Capy',
 
-  // ---- Settings → Appearance ----
   Appearance: 'المظهر',
   'Theme and language': 'السمة واللغة',
   Dark: 'داكن',
@@ -125,7 +119,6 @@ export default {
   'Spanish · Spain': 'الإسبانية · إسبانيا',
   'Arabic · Modern Standard': 'العربية · الفصحى',
 
-  // ---- Onboarding, the tour and shared bits (ui/, data/) ----
   'Pick your name': 'اختر اسمك',
   'How others see you': 'كيف يراك الآخرون',
   'Type your 24 words': 'اكتب كلماتك الـ24',
@@ -139,7 +132,6 @@ export default {
   Help: 'المساعدة',
   'Terms of Use': 'شروط الاستخدام',
   'Privacy Policy': 'سياسة الخصوصية',
-  // 16aa: Open-source licenses, the models' licenses and terms
   'Open-source licenses': 'تراخيص البرمجيات مفتوحة المصدر',
   'What Capy includes, and the licenses it comes under.':
     'ما يتضمنه Capy، والتراخيص التي يأتي بموجبها.',
@@ -283,7 +275,6 @@ export default {
   'Welcome back. Type your words and I’ll find your identity.':
     'أهلًا بعودتك. اكتب كلماتك وسأجد هويتك.',
   'Restore · 24 words': 'الاستعادة · 24 كلمة',
-  // 15.12: the restore grid offers nothing and says nothing about a word until Restore
   'Paste all 24 at once into any box, or type them one by one.':
     'الصق الكلمات الـ24 دفعة واحدة في أي خانة، أو اكتبها واحدة واحدة.',
   'Hmm, I couldn’t open an identity with those. Check your paper, no rush.':
@@ -344,7 +335,6 @@ export default {
   Symbols: 'الرموز',
   Flags: 'الأعلام',
 
-  // ---- Chat: the sidebar, a room, the composer, new rooms, secure rooms ----
   'Encrypted so only this room can read it · peer to peer':
     'مشفّرة بحيث لا تقرؤها إلا هذه الغرفة · من نظير إلى نظير',
   Members: 'الأعضاء',
@@ -493,7 +483,6 @@ export default {
   'For 2 to 16 people, erased when its call ends': 'من 2 إلى 16 شخصًا، وتُمحى عند انتهاء مكالمتها',
   'Join a room': 'الانضمام إلى غرفة',
   'Waiting for someone to let you in': 'بانتظار أن يسمح لك أحد بالدخول',
-  // 13.18, 13.19: an invite of a room you're in, and a join called off or waiting long
   'Cancel joining': 'إلغاء الانضمام',
   'You’re already in this room': 'أنت في هذه الغرفة بالفعل',
   'You’re back in {room}': 'عدت إلى {room}',
@@ -580,7 +569,6 @@ export default {
     'شاهدها {count} شخص'
   ],
   Seen: 'تمت المشاهدة',
-  // 10.6: who has a message and who read it
   'Delivered to {count} of {total}': 'تم التسليم إلى {count} من {total}',
   Attach: 'إرفاق',
   'Photos and videos': 'الصور والفيديوهات',
@@ -698,7 +686,6 @@ export default {
   Today: 'اليوم',
   Yesterday: 'أمس',
 
-  // ---- Files, voice and video messages, Search & ask, Tasks, a call’s notes ----
   Add: 'إضافة',
   Clear: 'مسح',
   'Files to send': 'الملفات المراد إرسالها',
@@ -740,7 +727,6 @@ export default {
   'Close (Esc)': 'إغلاق (Esc)',
   Photos: 'الصور',
   '{index} of {total}': '{index} من {total}',
-  // Big files (13.20)
   '{name} is over {size}, which only a file on this computer can be.':
     'حجم {name} يتجاوز {size}، ولا يُسمح بذلك إلا لملف موجود على هذا الكمبيوتر.',
   'Downloading {name}': 'جارٍ تنزيل {name}',
@@ -915,7 +901,6 @@ export default {
   'The picture is very dark. Turn on a light, or pick another camera.':
     'الصورة معتمة جدًا. أضئ المكان، أو اختر كاميرا أخرى.',
   "This computer can't record {format}": 'لا يستطيع هذا الكمبيوتر التسجيل بصيغة {format}',
-  // The camera panel: a photo or a video message, and holding the button to record
   'Photo or video message': 'رسالة صورة أو فيديو',
   'Photo or video message (hold to record)': 'رسالة صورة أو فيديو (اضغط مطولًا للتسجيل)',
   'Photo or video': 'صورة أو فيديو',
@@ -1004,7 +989,6 @@ export default {
   Uneven: 'غير متوازن',
   'One voice mostly': 'صوت واحد في الغالب',
 
-  // ---- Calls: the lobby, the stage, the panel, captions, reactions, Canvas ----
   'No microphone found. Plug one in and try again.':
     'لم يُعثر على ميكروفون. وصّل واحدًا وحاول مرة أخرى.',
   'No camera found.': 'لم يُعثر على كاميرا.',
@@ -1176,7 +1160,6 @@ export default {
   'Live insights': 'رؤى مباشرة',
   'this meeting · {time}': 'هذا الاجتماع · {time}',
   'Talk share': 'حصة الحديث',
-  // 10.18: the connection quality in a call
   'Your connection': 'اتصالك',
   'Connection is good': 'الاتصال جيد',
   'Connection is so-so': 'الاتصال متوسط',
@@ -1313,7 +1296,6 @@ export default {
   Stream: 'تدفق',
   'Third-party API': 'API لطرف ثالث',
 
-  // ---- Meetings: Upcoming, the editor, reminders; the AI models (ai.js); devices ----
   "Couldn't cancel the meeting": 'تعذّر إلغاء الاجتماع',
   "Couldn't save your answer": 'تعذّر حفظ إجابتك',
   "Couldn't make the calendar file": 'تعذّر إنشاء ملف التقويم',
@@ -1534,7 +1516,6 @@ export default {
   'System default ({device})': 'الافتراضي للنظام ({device})',
   'System default': 'الافتراضي للنظام',
 
-  // ---- Settings ----
   Account: 'الحساب',
   Preferences: 'التفضيلات',
   'Back to rooms': 'العودة إلى الغرف',
@@ -1703,7 +1684,6 @@ export default {
     'لون اسمك وما حول صورتك، في كل غرفة.',
   'A photo instead': 'صورة بدلًا من ذلك',
   Status: 'الحالة',
-  // 10.7: your status: Active, Away or Busy, or Automatic
   'Your status': 'حالتك',
   Active: 'نشط',
   Away: 'غائب',
@@ -1849,7 +1829,6 @@ export default {
   ],
   'just now': 'الآن',
 
-  // ---- What the worker answers when it refuses something (workers/lib) ----
   'No words to save yet': 'لا توجد كلمات للحفظ بعد',
   'Already logged in': 'أنت مسجَّل الدخول بالفعل',
   'No identity on this device': 'لا توجد هوية على هذا الجهاز',
@@ -1888,7 +1867,6 @@ export default {
   'Not a reaction Capy sends': 'ليس تفاعلًا يرسله Capy',
   'key must be an identity key': 'يجب أن يكون key مفتاح هوية',
   'action must be mute, lower or remove': 'يجب أن تكون قيمة action هي mute أو lower أو remove',
-  // 9.9: roles, and what the worker refuses
   "Only the room's owner or an admin can do that": 'لا يستطيع ذلك إلا مالك الغرفة أو مسؤول',
   "Only the room's owner or an admin can end the call for everyone":
     'لا يستطيع إنهاء المكالمة للجميع إلا مالك الغرفة أو مسؤول',
@@ -2067,7 +2045,6 @@ export default {
   'question must be 1 to 1000 characters': 'يجب أن يتراوح طول question بين 1 و1000 حرف',
   'kind must be asr, llm or embed': 'يجب أن تكون قيمة kind هي asr أو llm أو embed',
 
-  // ---- Help & feedback (9.7): the strip, the report dialog, Settings → Help & feedback ----
   'Something went wrong. Send a report?': 'حدث خطأ ما. هل تريد إرسال تقرير؟',
   Review: 'مراجعة',
   'Sending…': 'جارٍ الإرسال…',
@@ -2141,7 +2118,6 @@ export default {
   'Only the Capy window, as it was a moment ago. Remove it if it shows something private.':
     'نافذة Capy فقط، كما كانت قبل لحظة. أزلها إن كانت تعرض شيئًا خاصًا.',
   'Optional. You see it here before anything is sent.': 'اختياري. تراها هنا قبل إرسال أي شيء.',
-  // What the worker answers when it won't take a report (workers/lib/feedback.js)
   'This build of Capy has no inbox for reports yet':
     'هذا الإصدار من Capy ليس له صندوق وارد للتقارير بعد',
   'Capy sent enough error reports for now': 'أرسل Capy ما يكفي من تقارير الأخطاء حاليًا',
@@ -2153,7 +2129,6 @@ export default {
   'The screenshot is too big': 'لقطة الشاشة كبيرة جدًا',
   'A screenshot is a JPEG or a PNG': 'لقطة الشاشة بصيغة JPEG أو PNG',
 
-  // ---- Strings 9.1, 9.3 and 9.5 added after the translation ----
   '{name} mentioned you': 'أشار إليك {name}',
   'Mentioned you': 'أشار إليك',
   "Couldn't react. Try again.": 'تعذّر التفاعل. حاول مرة أخرى.',
@@ -2167,7 +2142,6 @@ export default {
   'The room’s owner removed you from this room. You can still read what was said here.':
     'أزالك مالك الغرفة منها. لا يزال بإمكانك قراءة ما قيل هنا.',
 
-  // ---- Deleting a message (9.2) ----
   'Delete for everyone': 'حذف للجميع',
   'Delete this message': 'حذف هذه الرسالة',
   'Delete this message?': 'هل تريد حذف هذه الرسالة؟',
@@ -2183,7 +2157,6 @@ export default {
   'Download again': 'التنزيل مرة أخرى',
   "Couldn't delete the message. Try again.": 'تعذّر حذف الرسالة. حاول مرة أخرى.',
 
-  // ---- Roles and freeing up space (9.9) ----
   'Free up space on this device': 'تحرير مساحة على هذا الجهاز',
   'Free up space on this device?': 'هل تريد تحرير مساحة على هذا الجهاز؟',
   'Removed from Files': 'أُزيل من الملفات',
@@ -2212,13 +2185,11 @@ export default {
   'Make moderator': 'تعيين كمشرف',
   'Remove role': 'إزالة الدور',
 
-  // ---- Identity and trust (9.3): the invite's QR code ----
   'Invite to {name}': 'دعوة إلى {name}',
   'Scan with another device, or copy the invite': 'امسحه بجهاز آخر، أو انسخ الدعوة',
   'Drawing the code…': 'جارٍ رسم الرمز…',
   'QR code of the invite': 'رمز QR للدعوة',
   'Couldn’t copy': 'تعذّر النسخ',
-  // Settings: the profile's photo, and nothing from the web (9.5)
   'Change photo': 'تغيير الصورة',
   'Your rooms see this photo instead of the letter.': 'تعرض غرفك هذه الصورة بدلًا من الحرف.',
   'Pick a picture: PNG, JPG, WebP or GIF.': 'اختر صورة بصيغة PNG أو JPG أو WebP أو GIF.',
@@ -2227,7 +2198,6 @@ export default {
   'That picture has too much detail to make small enough. Try a plainer one.':
     'تحتوي هذه الصورة على تفاصيل كثيرة لا يمكن تصغيرها بما يكفي. جرّب صورة أبسط.',
 
-  // ---- One account on many devices (5.0): the restore that waits for your other devices, Settings → Devices, rooms still coming over ----
   'Your rooms come over': 'تنتقل غرفك إليك',
   'Your words are right! I’m looking for your other devices, if you have any.':
     'كلماتك صحيحة! أبحث عن أجهزتك الأخرى إن كانت لديك.',
@@ -2280,7 +2250,6 @@ export default {
   'Its owner keeps you out. Your other devices keep what they had of it.':
     'يمنعك مالكها من الدخول. وتحتفظ أجهزتك الأخرى بما كان لديها منها.',
   'Didn’t let this device in': 'لم يُسمح لهذا الجهاز بالدخول',
-  // ---- Settings → Network: what this device sees of the network, its address and keys ----
   Network: 'الشبكة',
   'Connection and peers': 'الاتصال والنظراء',
   'Test again': 'اختبار مرة أخرى',
@@ -2319,7 +2288,6 @@ export default {
   'None in the way': 'لا عوائق',
   Consistent: 'ثابت',
   Random: 'عشوائي',
-  // ---- Muting, removing and leaving (9.10) ----
   muted: 'مكتوم',
   'Muted|chat': 'مكتوم',
   'Can post': 'يمكنه الكتابة',
@@ -2332,7 +2300,6 @@ export default {
   'They’re taken out of the room and can’t come back, even with the invite. What they wrote stays.':
     'يُخرَج من الغرفة ولا يستطيع العودة، حتى بالدعوة. ويبقى ما كتبه.',
   'You can let them back in from their card.': 'يمكنك السماح له بالعودة من بطاقته.',
-  // ---- A person's card (1.0.11) ----
   'Change role': 'تغيير الدور',
   'Made this room and runs it. Names admins and moderators.':
     'أنشأ هذه الغرفة ويديرها. يعيّن المسؤولين والمشرفين.',
@@ -2366,24 +2333,18 @@ export default {
     'لن يبقى أحد لإدارة هذه الغرفة: لن يستطيع أحد إزالة الأشخاص أو كتمهم أو إنهاء مكالمة للجميع. عيّن مسؤولًا أولًا، من بطاقته في «الأعضاء».',
   'You’re muted in this room. You can still read it, and write again once you’re unmuted.':
     'تم كتمك في هذه الغرفة. لا يزال بإمكانك قراءتها، ويمكنك الكتابة مجددًا بعد إلغاء كتمك.',
-  // what the worker answers
   'You’re muted in this room': 'تم كتمك في هذه الغرفة',
   'That’s you: leave the room instead': 'هذا أنت: غادر الغرفة بدلًا من ذلك',
   'A secure room ends with its call: erase it instead':
     'تنتهي الغرفة الآمنة بانتهاء مكالمتها: امحُها بدلًا من ذلك',
-  // 1.0.4: Onboarding language picker and saving the recovery words as a file
   'Capy recovery words': 'كلمات استعادة Capy',
   'Anyone with these 24 words can take over your Capy account. Keep the file somewhere safe and never share it.':
     'يستطيع أي شخص يملك هذه الكلمات الـ24 الاستيلاء على حسابك في Capy. احتفظ بالملف في مكان آمن ولا تشاركه أبدًا.',
   'Save as a text file': 'حفظ كملف نصي',
   'Saved ✓': 'تم الحفظ ✓',
   "Couldn't save": 'تعذّر الحفظ',
-  // the save dialog's file type (electron/shell.js)
   'Text file': 'ملف نصي',
-  // 1.0.4: Room list: order, times and joins in the background
-  // 'now' (the list's time under a minute) is the meetings' entry above
   'Wait in the background': 'الانتظار في الخلفية',
-  // 1.0.4: Video messages recorded, then sent: the camera panel's Stop, check and Send
   'Up to {size}. Nothing is sent until you press Send.':
     'حتى {size}. لا يُرسَل شيء حتى تضغط «إرسال».',
   'Recording… nothing is sent yet': 'جارٍ التسجيل… لم يُرسل شيء بعد',
@@ -2391,7 +2352,6 @@ export default {
   'The video you recorded': 'الفيديو الذي سجلته',
   'Let go to stop and check it, Escape to cancel': 'أفلِت للإيقاف والمراجعة، أو اضغط Esc للإلغاء',
   "Couldn't send the video message. Try again.": 'تعذّر إرسال رسالة الفيديو. حاول مرة أخرى.',
-  // 1.0.4: Notes & AI: more minutes models, and the transcript taken elsewhere
   Lightest: 'الأخف',
   'Faster, lighter notes, for a computer short on memory':
     'ملاحظات أسرع وأخف، لكمبيوتر قليل الذاكرة',
@@ -2402,7 +2362,6 @@ export default {
   'Needs about {size} of memory': 'يحتاج إلى نحو {size} من الذاكرة',
   'This computer has {size} of memory: it may be slow, or not load':
     'يملك هذا الكمبيوتر {size} من الذاكرة: قد يكون بطيئًا، أو قد يتعذّر تحميله',
-  // 1.0.18 (20.4): QVAC's own answer, on each model's card
   'Fits this computer': 'يتّسع له هذا الكمبيوتر',
   'May not fit this computer': 'قد لا يتّسع له هذا الكمبيوتر',
   'May not fit: {free} of memory free': 'قد لا يتّسع له: المتاح من الذاكرة {free}',
@@ -2416,7 +2375,6 @@ export default {
     'يتّسع له وحده، لكن قد لا يتّسع له مع نموذج المحضر',
   'Fits alone, but may not beside Search & ask’s model':
     'يتّسع له وحده، لكن قد لا يتّسع له مع نموذج «البحث والسؤال»',
-  // 1.0.19: a model that isn't here is checked only on a click, from QVAC's registry
   'Check if it fits': 'تحقّق إن كان هذا الكمبيوتر يتّسع له',
   'Fetches this model’s description (not the model) from QVAC’s registry, over the network a download uses, and measures it against the memory free right now.':
     'يجلب وصف هذا النموذج (لا النموذج نفسه) من سجلّ QVAC، عبر الشبكة نفسها التي يستخدمها التنزيل، ويقيسه مقابل الذاكرة المتاحة الآن.',
@@ -2427,7 +2385,6 @@ export default {
   'Capy has a model in memory, for a call or the minutes, and QVAC would count it against the memory free. Try again once it’s done.':
     'لدى Capy نموذج في الذاكرة، لمكالمة أو للمحضر، وسيحسبه QVAC من الذاكرة المتاحة. حاول مرة أخرى عند انتهائه.',
   '{model}: {result}': '{model}: {result}',
-  // 1.0.18b: QVAC's own fitter decides in a call too, and a Mac's Parakeet counts its encoder
   'Right now this model may not fit beside the transcription, so it may be slow, or not load. A lighter one is in Settings → Notes & AI.':
     'قد لا يتّسع هذا الكمبيوتر الآن لهذا النموذج مع التفريغ النصي، لذا قد يكون بطيئًا أو يتعذّر تحميله. يوجد نموذج أخف في الإعدادات ← الملاحظات والذكاء الاصطناعي.',
   'Right now this model may not fit in this computer’s free memory, so it may be slow, or not load. A lighter one is in Settings → Notes & AI.':
@@ -2445,23 +2402,19 @@ export default {
   'Copy transcript': 'نسخ النص المفرَّغ',
   'Save transcript…': 'حفظ النص المفرَّغ…',
   '{title} transcript': 'النص المفرَّغ لـ{title}',
-  // 1.0.4: who reacted
   '{name} reacted with {emoji}': 'تفاعل {name} بـ{emoji}',
   '{names} reacted with {emoji}': 'تفاعل {names} بـ{emoji}',
   'Add a reaction': 'إضافة تفاعل',
   'React to this message': 'التفاعل مع هذه الرسالة',
   'More emoji': 'المزيد من الإيموجي',
-  // 1.0.4: rename a room
   'Rename room': 'إعادة تسمية الغرفة',
   'Everyone in the room sees the new name.': 'يرى كل من في الغرفة الاسم الجديد.',
   '{name} renamed the room to {room} · {time}': 'غيّر {name} اسم الغرفة إلى {room} · {time}',
   'renamed the room to {room}': 'غيّر اسم الغرفة إلى {room}',
-  // what the worker answers
   'Only the room’s owner or an admin can rename it':
     'لا يستطيع تغيير اسم الغرفة إلا مالكها أو مسؤول',
   'Only the room’s owner can rename it': 'لا يستطيع تغيير اسم الغرفة إلا مالكها',
   'Renaming needs an identity': 'تغيير الاسم يحتاج إلى هوية',
-  // 1.0.8: a room's picture
   'Set a picture': 'تعيين صورة',
   'Change picture': 'تغيير الصورة',
   'Remove picture': 'إزالة الصورة',
@@ -2471,22 +2424,18 @@ export default {
   '{name} removed the room’s picture · {time}': 'أزال {name} صورة الغرفة · {time}',
   'changed the room’s picture': 'غيّر صورة الغرفة',
   'removed the room’s picture': 'أزال صورة الغرفة',
-  // what the worker answers
   'Only the room’s owner or an admin can change its picture':
     'لا يستطيع تغيير صورة الغرفة إلا مالكها أو مسؤول',
   'Only the room’s owner can change its picture': 'لا يستطيع تغيير صورة الغرفة إلا مالكها',
   'Changing the picture needs an identity': 'تغيير الصورة يحتاج إلى هوية',
-  // 1.0.4: network diagnostics
   'Versions, your system, a few settings, how this device connects (counts and error codes) and the recent errors on this device. Never messages, names, rooms, keys, addresses or your 24 words.':
     'الإصدارات، ونظامك، وبعض الإعدادات، وكيف يتصل هذا الجهاز (أعداد ورموز أخطاء)، والأخطاء الأخيرة على هذا الجهاز. ولا رسائل ولا أسماء ولا غرف ولا مفاتيح ولا عناوين ولا كلماتك الـ24 أبدًا.',
-  // 1.0.5: copying is easy (10.9): the right-click menu and the copy buttons
   'Copy link': 'نسخ الرابط',
   "Couldn't open the link in your browser.": 'تعذّر فتح الرابط في متصفحك.',
   'Copy image': 'نسخ الصورة',
   'Copy text': 'نسخ النص',
   'Copy line': 'نسخ السطر',
   'Copy {name}': 'نسخ {name}',
-  // 1.0.5: the privacy screen (10.15): the eye in the sidebar, the popover and the shortcut
   'Privacy screen': 'شاشة الخصوصية',
   'Privacy mode on · hover a message to peek':
     'وضع الخصوصية مفعّل · مرّر المؤشر على رسالة لإلقاء نظرة',
@@ -2510,7 +2459,6 @@ export default {
     'تبقى شاشة الخصوصية مفعّلة أثناء وجود Capy في الخلفية.',
   'The privacy screen stays on while you share your screen.':
     'تبقى شاشة الخصوصية مفعّلة أثناء مشاركة شاشتك.',
-  // 11.4: the room's meetings and a repeating one over time
   'Close meetings': 'إغلاق الاجتماعات',
   '1 held': 'اجتماع واحد معقود',
   '{count} held': [
@@ -2584,9 +2532,8 @@ export default {
   'Every two weeks': 'كل أسبوعين',
   Monthly: 'شهريًا',
   Daily: 'يوميًا',
-  // 11.7: the call's shared notes
   Done: 'تم',
-  'A note holds up to 200 lines': 'تتسع الملاحظة لـ200 سطر كحد أقصى', // the worker's own sentence,
+  'A note holds up to 200 lines': 'تتسع الملاحظة لـ200 سطر كحد أقصى',
   'Daily|meeting': 'الاجتماع اليومي',
   'Yesterday, today, blockers': 'أمس، اليوم، العوائق',
   'Topics, feedback, next steps': 'المواضيع، التغذية الراجعة، الخطوات التالية',
@@ -2706,7 +2653,6 @@ export default {
   'Check-in': 'التحديث اليومي',
   'Edit yours': 'تعديل تحديثك',
   'Fill in yours': 'املأ تحديثك',
-  // A rodada da call, com tempo para cada pessoa (11.6)
   Round: 'الجولة',
   ROUND: 'الجولة',
   'ROUND · DONE': 'الجولة · انتهت',
@@ -2773,19 +2719,15 @@ export default {
   'From the {day} call, at {time}': 'من مكالمة {day}، عند {time}',
   'marked by {name}': 'سجّله {name}',
 
-  // ---- Merged from feat/1.0.7 (translated by the languages task) ----
-
   'More ways to call': 'طرق أخرى للاتصال',
   'Tasks, decisions and meetings': 'المهام والقرارات والاجتماعات',
   '{label}, {count} tasks open for you': '{label}، المهام المفتوحة لك: {count}',
   'Join with camera': 'الانضمام بالكاميرا',
-  // ---- Merged from feat/1.0.7 (batch 2) ----
   Move: 'نقل',
   'Not now': 'ليس الآن',
   'Capy couldn’t move itself': 'تعذّر على Capy نقل نفسه',
   'Capy couldn’t move itself. Try again in a moment.':
     'تعذّر على Capy نقل نفسه. حاول مرة أخرى بعد قليل.',
-  // 1.0.18: an update that needs a newer macOS than this Mac's
   'Capy {version} needs macOS {min} or later': 'يحتاج Capy {version} إلى macOS {min} أو أحدث',
   'Capy is running from its disk image, which can’t be changed.':
     'يعمل Capy من صورة القرص الخاصة به، ولا يمكن تعديلها.',
@@ -2796,7 +2738,6 @@ export default {
     'لا يستطيع حساب المستخدم لديك تعديل Capy في مكانه الحالي.',
   'Capy is on a different disk from its data.': 'يوجد Capy على قرص غير القرص الذي فيه بياناته.',
   'This computer is almost out of space.': 'تكاد المساحة تنفد على هذا الكمبيوتر.',
-  // 16z: how a Linux copy updates, and the AppImage's one card about the snap
   'This copy of Capy updates through the Snap Store’s beta channel.':
     'تُحدَّث هذه النسخة من Capy عبر القناة التجريبية (beta) في Snap Store.',
   'This copy of Capy updates through Flatpak.': 'تُحدَّث هذه النسخة من Capy عبر Flatpak.',
@@ -2809,9 +2750,6 @@ export default {
   'Capy is also in the Snap Store': 'يتوفر Capy أيضًا في Snap Store',
   'This AppImage keeps updating itself, so nothing needs to change. If you’d rather have the snap, add it as a new device from the one that keeps your 24 words (Settings → Devices → Add a device), once it’s installed with this command:':
     'تواصل نسخة AppImage هذه تحديث نفسها، فلا داعي لتغيير أي شيء. إن كنت تفضّل حزمة snap، فأضِفها كجهاز جديد من الجهاز الذي يحتفظ بكلماتك الـ24 (الإعدادات ← الأجهزة ← إضافة جهاز)، بعد تثبيتها بهذا الأمر:',
-  // 15.2: a snap whose microphone or camera plug isn't connected (ui/snap-note.js). Ubuntu's
-  // Settings and its Apps panel are in Arabic there, but its two switches aren't translated
-  // (Launchpad, noble), so they keep their English names, in quotes
   'Capy can’t use your microphone yet.': 'لا يستطيع Capy استخدام الميكروفون بعد.',
   'Capy can’t use your camera yet.': 'لا يستطيع Capy استخدام الكاميرا بعد.',
   'Capy can’t use your microphone or camera yet.':
@@ -2967,7 +2905,6 @@ export default {
   Following: 'تتابع',
   'Stop presenting the PDF': 'إيقاف عرض ملف PDF',
 
-  // ---- Merged from feat/1.0.7 (batch 3) ----
   'The break is over: everyone is back': 'انتهت الغرف الفرعية: عاد الجميع',
   'Break: you are in group {n}': 'الغرف الفرعية: أنت في المجموعة {n}',
   'You moved to group {n}': 'انتقلت إلى المجموعة {n}',
@@ -3020,7 +2957,6 @@ export default {
   'A line is 1 to 200 characters': 'يتراوح طول الرسالة بين 1 و200 حرف',
   'A secure room has no breakouts': 'لا تحتوي الغرفة الآمنة على غرف فرعية',
 
-  // ---- Merged from feat/1.0.7 (batch 4) ----
   'About 100 languages': 'نحو 100 لغة',
   Sharp: 'دقيق',
   '25 European languages, among them English, Portuguese, Spanish, French, German, Italian, Dutch, Polish, Russian and Ukrainian. Not Turkish, Japanese, Chinese, Korean, Hindi or Arabic.':
@@ -3461,7 +3397,6 @@ export default {
   'Lock, unlock': 'قفل، فتح القفل',
   'Next frame while presenting': 'الإطار التالي أثناء العرض',
 
-  // ---- Merged from feat/1.0.7 (batch 5) ----
   '{length} of {planned} planned': '{length} من {planned} المخطَّط لها',
   '{done} of {total} covered': 'تم تناول {done} من {total}',
   '{minutes} min planned. If it runs over, anyone can ask to move on.':
@@ -3515,7 +3450,6 @@ export default {
     'ستُعرض في الاجتماع القادم، تحت «المرة الماضية».',
   'With {names}': 'مع {names}',
 
-  // 11.13, 11.21, 11.22: what the AI finds in a call
   '{name} · {time} said': 'قال {name} · {time}',
   '{name} · {time} asked': 'سأل {name} · {time}',
   'A decision needs words': 'القرار يحتاج إلى كلمات',
@@ -3579,7 +3513,6 @@ export default {
   'What worked for us?': 'ما الذي نجح معنا؟',
   'What got in the way?': 'ما الذي أعاقنا؟',
   'What will we do next?': 'ماذا سنفعل بعد ذلك؟',
-  // ---- 1.0.7: a cleaner UI (shorter lines, no plumbing on screen) ----
   'Check the connection again': 'التحقق من الاتصال مجددًا',
   'Checking the network…': 'جارٍ التحقق من الشبكة…',
   'Not on the network yet. Try again soon.': 'لست على الشبكة بعد. حاول مرة أخرى بعد قليل.',
@@ -3674,9 +3607,7 @@ export default {
     'تصل غرفك ورسائلك من أجهزتك الأخرى. افتح Capy على أحدها، الآن أو لاحقًا: يجب أن يكون الجهازان مفتوحين في الوقت نفسه.',
   'A secure room this computer could no longer open was erased here':
     'مُحيت هنا غرفة آمنة لم يعد هذا الكمبيوتر قادرًا على فتحها',
-  // ---- Link previews (13.17) ----
   'Remove link preview': 'إزالة معاينة الرابط',
-  // 15.5: code in messages
   Code: 'كود',
   'Copy code': 'نسخ الكود',
   'Paste as code': 'لصق ككود',
@@ -3718,7 +3649,6 @@ export default {
   'Remove preview': 'إزالة المعاينة',
   'Hide preview': 'إخفاء المعاينة',
   "Couldn't remove the preview. Try again.": 'تعذّرت إزالة المعاينة. حاول مرة أخرى.',
-  // 13.21: a room's Files
   Files: 'الملفات',
   'Close Files': 'إغلاق الملفات',
   'Find in Files': 'البحث في الملفات',
@@ -3850,7 +3780,6 @@ export default {
     'توقفت مشاركة الشاشة عن العمل. شاركها مجددًا.',
   "This part couldn't be shown.": 'تعذّر عرض هذا الجزء.',
   "Couldn't list the devices.": 'تعذّر عرض قائمة الأجهزة.',
-  // ---- After a call: the notes this computer prepares by itself, and the prompt-size guard ----
   'This is too long for the model on this computer to read, even in parts.':
     'هذا أطول من أن يقرأه النموذج على هذا الكمبيوتر، حتى على أجزاء.',
   'Suggestions waiting: {number}': 'اقتراحات بانتظارك: {number}',
@@ -3858,18 +3787,15 @@ export default {
   'They are being written on this computer.': 'يُكتب الآن على هذا الكمبيوتر.',
   'Couldn’t prepare all of your notes: {error}': 'تعذّر تجهيز كل ملاحظاتك: {error}',
   'Preparing your notes…': 'جارٍ تجهيز ملاحظاتك…',
-  // ---- The recap card: only what the call has, and what waits on this computer ----
   'Nothing was marked in this call': 'لم يُسجَّل شيء في هذه المكالمة',
   'AI on this computer': 'الذكاء الاصطناعي على هذا الكمبيوتر',
   '1 suggestion from the call is waiting': 'اقتراح واحد من المكالمة بانتظارك',
   '{number} suggestions from the call are waiting': 'اقتراحات من المكالمة بانتظارك: {number}',
-  // 1.0.10: a chat message's files coming in
   'Downloading · {done} of {size}': 'جارٍ التنزيل · {done} من {size}',
   'Waiting for {name} to be online': 'بانتظار أن يتصل {name}',
   'Waiting for someone who has it to be online': 'بانتظار أن يتصل شخص لديه الملف',
   "Waiting for the message's key": 'بانتظار مفتاح الرسالة',
   "Couldn't download": 'تعذّر التنزيل',
-  // 1.0.10: the update that restarts by itself
   'Left alone, it restarts by itself at a quiet moment after {time}.':
     'إن لم تفعل شيئًا، يُعاد التشغيل تلقائيًا في لحظة هادئة بعد {time}.',
   'Waiting for a quiet moment to restart by itself.':
@@ -3909,7 +3835,6 @@ export default {
     'من {count} شخصًا',
     'من {count} شخص'
   ],
-  // 14.27: minimizing what someone else puts on your stage
   'Minimize to the header': 'تصغير إلى الشريط العلوي',
   'Show it on my stage': 'عرضه على شاشتي',
   '{name} is presenting': '{name} يعرض',
@@ -3932,13 +3857,11 @@ export default {
   '{name} is sharing their screen. Minimized; Show is in the header.':
     '{name} يشارك شاشته. تم تصغيرها؛ زر «عرض» في الشريط العلوي.',
   '{name} stopped presenting.': 'توقف {name} عن العرض.',
-  // 1.0.10: someone this computer stopped taking in, in their room
   'Remove {name} from the room': 'إزالة {name} من الغرفة',
   'Capy stopped taking in what {name} sends in this room on this computer: something they sent can’t be read.':
     'توقّف Capy على هذا الكمبيوتر عن استقبال ما يرسله {name} في هذه الغرفة: أرسل شيئًا لا يمكن قراءته.',
   'Capy stopped taking in what one device sends in this room on this computer: something it sent can’t be read.':
     'توقّف Capy على هذا الكمبيوتر عن استقبال ما يرسله أحد الأجهزة في هذه الغرفة: أرسل شيئًا لا يمكن قراءته.',
-  // 1.0.11: "Capy couldn't start" and the log on disk
   'Capy’s data folder looks copied or restored from a backup, so Capy won’t open it: two copies of it would split your rooms.':
     'يبدو أن مجلد بيانات Capy منسوخ أو مستعاد من نسخة احتياطية، لذلك لن يفتحه Capy: نسختان منه ستقسمان غرفك.',
   'The part of Capy that keeps your rooms stopped as it started (exit code {code}).':
@@ -3955,7 +3878,6 @@ export default {
   'Starting again…': 'جارٍ البدء من جديد…',
   'Couldn’t open on this device': 'تعذّر فتحها على هذا الجهاز',
   'The log on this computer': 'السجل على هذا الكمبيوتر',
-  // ---- Lock Capy (15.14): Off, Touch ID or a PIN; the lock screen and the words' gate ----
   '1 second': 'ثانية واحدة',
   '{count} seconds': [
     'لا ثوانٍ',
@@ -4010,7 +3932,6 @@ export default {
   'Set a PIN': 'تعيين رمز PIN',
   'Six digits, kept on this computer only. It locks Capy here and doesn’t encrypt your files; your recovery words are sealed by this computer’s keychain where it has one, not by the PIN.':
     'ستة أرقام، محفوظة على هذا الكمبيوتر فقط. يقفل Capy هنا ولا يشفّر ملفاتك؛ أمّا كلمات الاستعادة فيختمها مخزن مفاتيح هذا الكمبيوتر إن وُجد، لا الرمز.',
-  // 1.0.15: the 24 words sealed by the keychain, Copy words, and leaving the lock in use
   'Trying…': 'جارٍ المحاولة…',
   'Type your 24 words, or open their saved file. Capy seals them here again.':
     'اكتب كلماتك الـ24 أو افتح الملف الذي حفظتها فيه. يختمها Capy هنا من جديد.',
@@ -4050,7 +3971,6 @@ export default {
   'Capy keeps the PIN protected by your Windows account. You will not see any prompt.':
     'يحفظ Capy الرمز محميًا بحسابك في Windows. لن ترى أي طلب.',
   'Enter your PIN to see the words': 'أدخل رمز PIN لعرض الكلمات',
-  // ---- 1.0.12: the room's Files (16.4, 5a to 5e, the audit's D17, D69, D79) ----
   'Show it': 'إظهاره',
   'Where an upload goes': 'إلى أين يذهب ما تضيفه',
   'Add to:': 'الإضافة إلى:',
@@ -4131,7 +4051,6 @@ export default {
   'For every file of this room. Older versions stay in the history, and their bytes leave this computer; a Download brings one back from a device that has it.':
     'لكل ملفات هذه الغرفة. تبقى الإصدارات الأقدم في السجل، وتغادر بياناتها هذا الكمبيوتر؛ والتنزيل يعيد أيًا منها من جهاز لديه.',
   'Its space is freed at the next start.': 'تُحرَّر مساحته عند فتح Capy في المرة القادمة.',
-  // 1.0.12, wave A3: transcription, and the call’s tasks and decisions
   'Nothing transcribed yet. The summary starts once there is something to sum up.':
     'لم يُفرَّغ شيء بعد. يبدأ الملخص عندما يكون هناك ما يُلخَّص.',
   'Added as a task for the next meeting': 'أُضيف كمهمة للاجتماع القادم',
@@ -4365,7 +4284,6 @@ export default {
   'scheduled now': 'مجدولة الآن',
   'started over someone': 'قاطع غيره',
   'talked over': 'قاطعه غيره',
-  // 1.0.12, wave A1: deletes that free the disk (5e), voice messages (16q), Download automatically (16s)
   '{count} photos': [
     'لا صور',
     'صورة واحدة',
@@ -4405,7 +4323,6 @@ export default {
   'Download automatically': 'التنزيل تلقائيًا',
   'Photos, videos, voice messages and files come to this device as you see them. Off, only messages, stickers and GIFs of up to 8 MB come by themselves; everything else waits for you to press Download. Files over {size} always wait.':
     'تصل الصور ومقاطع الفيديو والرسائل الصوتية والملفات إلى هذا الجهاز عندما تراها. عند إيقافه، لا يصل وحده إلا الرسائل والملصقات وصور GIF حتى 8 ميغابايت، وكل ما عدا ذلك ينتظر أن تضغط «تنزيل». أما الملفات التي تتجاوز {size} فتنتظر دائمًا.',
-  // 1.0.12, wave B1: the device flow (16.1), Recovery (2), the lock: Touch ID first and a PIN reset with proof (16d, 16e)
   'A device asks to reset its PIN': 'جهاز يطلب إعادة تعيين رمز PIN الخاص به',
   'A device is waiting to be added': 'جهاز ينتظر أن تضيفه',
   'A device took the link and is connecting…': 'استخدم جهازٌ الرابط ويجري الاتصال الآن…',
@@ -4774,7 +4691,6 @@ export default {
     'تُمحى هذه الغرفة عند انتهاء مكالمتها، أو بعد 24 ساعة من إنشائها.',
   'Secure room · erased in {time}, on every device in it · nothing kept but this chat':
     'غرفة آمنة · تُمحى بعد {time} من كل الأجهزة فيها · لا يُحفظ سوى هذه المحادثة',
-  // ---- 16w: the limits of what is typed, said before they are reached ----
   '{count} left': [
     'لم يتبقَّ شيء',
     'تبقّى واحد',
@@ -4842,7 +4758,6 @@ export default {
   'This message is longer than a message can be, so Capy didn’t take it in':
     'هذه الرسالة أطول مما يمكن أن تكون عليه رسالة، لذا لم يقبلها Capy',
 
-  // ---- 1.0.12, the call: what is shared (9, 9b, 10), the live transcript (11), your hand (13), the breakout rooms (14), what the AI prepares (16g), Decision and Task (16l), one card per call (16m) ----
   'The chapters are written on this computer after the minutes.':
     'تُكتب الفصول على هذا الكمبيوتر بعد المحضر.',
   'Writing the chapters on this computer · {done} of {total} parts':
@@ -4939,7 +4854,6 @@ export default {
   'Waiting its turn': 'بانتظار دوره',
   'The AI on this computer looks for decisions and tasks in the call next.':
     'سيبحث الذكاء الاصطناعي على هذا الكمبيوتر عن القرارات والمهام في المكالمة بعد ذلك.',
-  // 16v: the test before a call that looks like a call (views/call/connection.js)
   'Not tested': 'لم يُختبَر',
   'Capy can’t reach the network. Check your connection.':
     'لا يستطيع Capy الوصول إلى الشبكة. تحقّق من اتصالك.',
@@ -4979,7 +4893,6 @@ export default {
   Direct: 'مباشر',
   'Relay|route': 'عبر مرحِّل',
   'Direct and relay': 'مباشر وعبر مرحِّل',
-  // 1.0.12 (D73): a board locked for everyone, enforced by every device
   'The board is locked: only you, the room’s owner and its admins can change or unlock it':
     'اللوحة مقفلة: لا يستطيع تغييرها أو فتحها إلا أنت ومالك الغرفة ومسؤولوها',
   'Locked from an older version of Capy: anyone can unlock it':
@@ -4990,7 +4903,6 @@ export default {
     'قفلها {name}. لا يستطيع تغييرها أو فتحها إلا من قفلها ومالك الغرفة ومسؤولوها',
   'Only whoever locked the board, the room’s owner or an admin can unlock it':
     'لا يستطيع فتح اللوحة إلا من قفلها أو مالك الغرفة أو مسؤول',
-  // 1.0.12: the Invisible status, and Online status as its lasting form
   Invisible: 'غير مرئي',
   'Others see you as not connected, with no typing or Seen. Your messages still go, and joining a call shows you in it':
     'يراك الآخرون غير متصل، بلا مؤشر كتابة ولا «تمت المشاهدة». تظل رسائلك تُرسَل، والانضمام إلى مكالمة يُظهرك فيها',
@@ -4998,7 +4910,6 @@ export default {
     'متوقف: حالتك «غير مرئي» على كل أجهزتك، فيراك الآخرون غير متصل.',
   'Show when you are online. Off makes your status Invisible on every device of yours until you change it.':
     'إظهار أنك متصل. عند إيقافه تصبح حالتك «غير مرئي» على كل أجهزتك حتى تغيّرها.',
-  // 1.0.12: every device by its type and a code from its key, and the name you give one
   Device: 'جهاز',
   'Rename this device': 'إعادة تسمية هذا الجهاز',
   'Your devices show this name with the device’s code. Only your devices see it.':
@@ -5010,14 +4921,12 @@ export default {
     'يعرض Capy هناك «إضافة هذا الجهاز؟» أعلى قائمة غرفه، مع نوع هذا الجهاز.',
   'A device’s name is at most 40 characters': 'اسم الجهاز 40 حرفًا على الأكثر',
   'name must be text': 'يجب أن يكون name نصًا',
-  // 1.0.12 (16bb): muting someone deletes all their messages in the room, asked first
   'Mute {name} and delete all their messages in this room for everyone?':
     'كتم {name} وحذف كل رسائله في هذه الغرفة للجميع؟',
   'This can’t be undone.': 'لا يمكن التراجع عن ذلك.',
   'People who already saved a copy outside Capy keep it.':
     'من حفظ نسخة خارج Capy بالفعل يحتفظ بها.',
   'Mute and delete': 'كتم وحذف',
-  // 1.0.15: the device link says each step on both sides, Add a device's Share and Copy all
   'Copy all': 'نسخ الكل',
   '{name} hasn’t answered yet.': 'لم يردّ {name} بعد.',
   'Keep Capy open on both devices, on a network. If nothing comes, make a new link.':
@@ -5067,7 +4976,6 @@ export default {
     'وصلت {count} غرفةً حتى الآن. أبقِ الجهازين مفتوحين: يجب أن يكونا مفتوحين في الوقت نفسه.',
     'وصلت {count} غرفة حتى الآن. أبقِ الجهازين مفتوحين: يجب أن يكونا مفتوحين في الوقت نفسه.'
   ],
-  // 1.0.15: calls without the 16-person cap, and secure rooms of up to 16
   'Older Capy': 'Capy أقدم',
   '{name} is on an older Capy, which holds 16 people in a call: you don’t hear each other. Updating Capy fixes it.':
     'يستخدم {name} إصدارًا أقدم من Capy يتّسع لـ 16 شخصًا في المكالمة: لا يسمع أحدكما الآخر. تحديث Capy يحلّ ذلك.',
@@ -5077,7 +4985,6 @@ export default {
   'Someone asked to join {room} with an older Capy, which can’t open a secure room of more than 8 people. Once they update Capy, the invite lets them in.':
     'طلب أحدهم الانضمام إلى {room} بإصدار أقدم من Capy لا يفتح غرفة آمنة لأكثر من 8 أشخاص. بعد تحديث Capy تُدخله الدعوة.',
   'your secure room': 'غرفتك الآمنة',
-  // 1.0.16: one restart reaches the newest version (the splash, and Settings → About)
   'Looking for a newer version…': 'جارٍ البحث عن إصدار أحدث…',
   'Updating to {version}…': 'جارٍ التحديث إلى {version}…',
   'Restarting into {version}…': 'جارٍ إعادة التشغيل بالإصدار {version}…',
@@ -5087,8 +4994,6 @@ export default {
   'Version {version} is out. Capy downloads it by itself.':
     'صدر الإصدار {version}. يُنزّله Capy من تلقاء نفسه.',
   '{version} is out': 'صدر {version}',
-  // 1.0.16: a call with someone who has no link to you, and a device that reaches nobody
-  // (call/limit.js, chat/reach.js)
   '{count} not connected to you': [
     'لا أحد غير متصل بك',
     'شخص واحد غير متصل بك',
@@ -5115,8 +5020,6 @@ export default {
     'تأكّد أن جدار حماية Windows يسمح لـ Capy: أمان Windows ← جدار الحماية وحماية الشبكة ← السماح لتطبيق عبر جدار الحماية.',
   'If a VPN is on, turn it off, or try another network.':
     'إن كانت شبكة VPN مفعّلة فأوقفها، أو جرّب شبكة أخرى.',
-  // ---- 1.0.17: the first run's two steps, the sidebar's reminders (save the words, Lock Capy, add a
-  // device), Recovery words' Check 3 words, and the log out's cover (views/leaving.js) ----
   'Hi! I’m Capy. Two short steps and you’re in.': 'مرحبًا! أنا Capy. خطوتان قصيرتان وتكون معنا.',
   'Welcome · 2 short steps': 'أهلًا بك · خطوتان قصيرتان',
   'Your messages, rooms and meetings are encrypted end to end and go straight between people whenever they can. No sign-up and no account on a server: Capy makes your identity on this computer.':
@@ -5180,7 +5083,6 @@ export default {
   'This is how people see you in your rooms. You can change it later in Settings.':
     'هكذا يراك الناس في غرفك. يمكنك تغيير ذلك لاحقًا من الإعدادات.',
   'Almost there. How should people in your rooms see you?': 'اقتربنا. كيف تريد أن يراك من في غرفك؟',
-  // mobile 0.0.4 (D2): the reports the room's owner and admins read
   Reports: 'البلاغات',
   'Close reports': 'إغلاق البلاغات',
   'Spam or ads': 'رسائل مزعجة أو إعلانات',
@@ -5200,7 +5102,6 @@ export default {
     'يزيله من القائمة على هذا الكمبيوتر. يبقى لدى المسؤولين الآخرين وعلى أجهزتك الأخرى.',
   'Dismissed on this computer.': 'تم تجاهله على هذا الكمبيوتر.',
   "Couldn't dismiss the report. Try again.": 'تعذّر تجاهل البلاغ. حاول مرة أخرى.',
-  // mobile 0.0.4 (D2): a report sent from a message or a person’s card, the phone’s words
   'Report|abuse': 'إبلاغ',
   'Only the room’s owner and admins see it': 'لا يراه إلا مالك الغرفة ومسؤولوها',
   'Report message': 'الإبلاغ عن رسالة',
@@ -5215,7 +5116,6 @@ export default {
     'لا أحد ممّن يديرون هذه الغرفة، غير الشخص الذي تُبلّغ عنه، يمكنه تلقّي البلاغ. اطلب من المالك أن يعيّن مسؤولًا.',
   'That message isn’t theirs, or it was deleted': 'هذه الرسالة ليست له، أو حُذفت',
   'That isn’t a report Capy sends': 'هذا ليس بلاغًا يرسله Capy',
-  // ---- 1.0.20: a call's notes, the Tasks and the Decisions panels saved as files (js/export.js) ----
   'Save as Markdown…': 'حفظ بصيغة Markdown…',
   'Save as PDF…': 'حفظ بصيغة PDF…',
   'Save as CSV…': 'حفظ بصيغة CSV…',
@@ -5256,7 +5156,6 @@ export default {
   'Markdown document': 'مستند Markdown',
   'CSV file': 'ملف CSV',
   'PDF document': 'مستند PDF',
-  // ---- Ask to join (1.0.20): the switch, the lobby while you wait, the hosts' card and chip ----
   'Admit all': 'قبول الجميع',
   'Admit {name}': 'السماح لـ{name} بالدخول',
   Admit: 'قبول',
@@ -5343,7 +5242,6 @@ export default {
     'على إصدار أقدم من Capy: لا يستطيع الطلب، لكن يمكنك السماح له بالدخول',
   'People on a phone or on a Capy before 1.0.20 can’t ask: their app doesn’t know this switch. They wait too, until one of you lets them in.':
     'من يستخدمون هاتفًا أو إصدارًا من Capy أقدم من 1.0.20 لا يستطيعون الطلب: فتطبيقهم لا يعرف هذا الخيار. وهم أيضًا ينتظرون حتى يسمح لهم أحدكم بالدخول.',
-  // ---- الخلفية في المكالمات (1.0.20) ----
   Background: 'الخلفية',
   'Background in calls': 'الخلفية في المكالمات',
   'Light blur': 'تمويه خفيف',
@@ -5722,7 +5620,6 @@ export default {
   'An AI wrote this and can make mistakes.': 'كتب هذا ذكاءٌ اصطناعي، وقد يخطئ.',
   'Heard at {time}, {name}': 'قيل عند {time}، على لسان {name}',
   'Open the transcript at this moment': 'فتح النص المفرَّغ عند هذه اللحظة',
-  // ---- Recording a call (CAPY 3) ----
   'You’re recording': 'أنت تسجّل',
   'You and {names} are recording': 'أنت و{names} تسجّلون',
   '{name} is recording': '{name} يسجّل',

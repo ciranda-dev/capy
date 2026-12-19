@@ -1,7 +1,3 @@
-// The pointer on the board: select, move, resize, draw each kind of element, pan, erase, stamp,
-// dot votes and a lane's or a column's "+", double-click to type, the wheel to pan and zoom, and a
-// piece dropped from the palette. A peer's element or cursor that some step here can't handle ends
-// that one event, reported once: the next pointer or key event works as usual
 import {
   LINES,
   PROBLEM,
@@ -19,8 +15,6 @@ import { containerAt, laneOf } from './boards.js'
 import { safely } from '../../../safe.js'
 import { clone, moved, resized, round, snapTo, toScreen } from './view.js'
 
-// currentTool() and toolTo(tool) read and pick the tool; snap() whether to snap to the grid;
-// panning() whether Space is held; stayPut() keeps the board where you moved it
 export function createPointer({
   board,
   root,
@@ -56,7 +50,7 @@ export function createPointer({
   const { hidden: retroHidden } = retro
   const { sendCursor, looked } = follow
   let drag = null
-  let candidate = null // the shape an arrow's end would attach to
+  let candidate = null
 
   function topAt(point) {
     const list = ordered()
@@ -68,8 +62,6 @@ export function createPointer({
     return null
   }
 
-  // A peer's element or cursor that some step here can't handle ends that one event, reported
-
   board.addEventListener('pointerdown', safely(pointerDown))
   function pointerDown(event) {
     if (event.button === 2) return
@@ -80,10 +72,9 @@ export function createPointer({
     if (typing && typing !== PROBLEM) stopEditing()
     const point = toWorld(event.clientX, event.clientY)
     try {
-      board.setPointerCapture(event.pointerId) // the drag goes on outside the board
-    } catch {} // a pointer that isn't down any more
+      board.setPointerCapture(event.pointerId)
+    } catch {}
 
-    // A dot, a lane's "+ Add a card", a column's "+ Note"
     const act = event.target?.closest?.('[data-act], [data-vote], [data-comments], [data-react]')
     if (act && !readOnly && event.button === 0) {
       if (act.dataset.comments) {
@@ -103,7 +94,7 @@ export function createPointer({
       if (!boardLocked() && act.dataset.act === 'add-note') return addNote(owner)
     }
     if (event.button === 1 || panning() || tool === 'hand' || readOnly || boardLocked()) {
-      stayPut() // you're looking somewhere: the board stays put
+      stayPut()
       looked()
       drag = { kind: 'pan', sx: event.clientX, sy: event.clientY, vx: view.x, vy: view.y }
       root.classList.add('is-panning')
@@ -162,7 +153,7 @@ export function createPointer({
           for (const { id, data } of ordered()) if (data.group === groupOf) selection.add(id)
         }
         let ids = [...selection]
-        if (event.altKey) ids = duplicate(null, 0) // ⌥-drag moves a copy
+        if (event.altKey) ids = duplicate(null, 0)
         ids = withMembers(ids)
         const before = new Map(ids.map((id) => [id, clone(live(id))]))
         drag = { kind: 'move', start: point, before, ids, moved: false }
@@ -356,7 +347,6 @@ export function createPointer({
 
     if (current.kind === 'move') {
       if (!current.moved) {
-        // a click on something already among several picks just it
         const hit = topAt(point)
         if (hit && !event.shiftKey && selection.size > 1) {
           selection.clear()
@@ -383,7 +373,7 @@ export function createPointer({
       const data = live(current.id)
       const [a, b] = data.points
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) * view.zoom < 8 && !data.end) {
-        change(current.id, null) // a click, not an arrow
+        change(current.id, null)
         unsettle(current.id)
       } else {
         record([{ id: current.id, before: null, after: clone(data) }])
@@ -423,7 +413,6 @@ export function createPointer({
     change(hit, null)
   }
 
-  // The pointer over a shape while drawing an arrow shows where it would attach
   function hover(point) {
     const tool = currentTool()
     const next = LINES.has(tool) ? shapeAt(point, ordered(), 4 / view.zoom) : null

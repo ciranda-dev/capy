@@ -1,8 +1,3 @@
-// The next meeting, from where a call ends: what was left undiscussed goes on the
-// next occurrence of a repeating meeting, and "Schedule the next one" opens the schedule dialog with the
-// same agenda and the people who came. Only the meeting's organizer or the room's owner changes
-// a meeting (apply checks it), so the first is offered to them; for anyone else the leftovers
-// wait in the next occurrence's "Last time", where anyone in the call can add them to the agenda.
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import { toast } from '../../ui/toast.js'
@@ -12,9 +7,6 @@ import { t, clockLocale, capital } from '../../i18n.js'
 const MAX_AGENDA = 30
 const DAY = 24 * 60 * 60 * 1000
 
-// The meeting's occurrence after `occurrence` that this person can put items on: a repeating
-// meeting they organize (or own the room of) and a next occurrence that isn't cancelled. Returns
-// { meeting, next } or null
 export function nextToEdit(roomId, meetingId, occurrence) {
   const meeting = meetingId ? meetingOf(roomId, meetingId) : null
   if (!meeting || !repeats(meeting) || !meeting.canEdit) return null
@@ -28,7 +20,6 @@ export function nextToEdit(roomId, meetingId, occurrence) {
   return next ? { meeting, next } : null
 }
 
-// Agenda items as the schedule keeps them: a fresh id each, no progress
 export function plainItems(items) {
   return items.map((item) => ({
     id: Math.random().toString(36).slice(2, 10),
@@ -39,8 +30,6 @@ export function plainItems(items) {
   }))
 }
 
-// Puts items on the agenda of the next occurrence, the ones whose title is not there already.
-// Returns whether it asked the worker to
 export function putOnNext(roomId, meetingId, occurrence, items) {
   const found = nextToEdit(roomId, meetingId, occurrence)
   if (!found) return false
@@ -65,9 +54,6 @@ export function putOnNext(roomId, meetingId, occurrence, items) {
   return true
 }
 
-// Opens the schedule dialog for the next one: the same title, length and kind, a week later at
-// the same time, with the same agenda (the ones nobody got to added last) and the people who
-// came in its description. seed: { title, minutes, template, date, time, tz, agenda, people }
 export function scheduleNext(roomId, seed) {
   const { people = [], ...rest } = seed
   const description = people.length > 0 ? t('With {names}', { names: list(people) }) : ''
@@ -77,7 +63,6 @@ export function scheduleNext(roomId, seed) {
   })
 }
 
-// A date a week on from YYYY-MM-DD, or null
 export function weekAfter(day) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return null
   const [y, m, d] = day.split('-').map(Number)

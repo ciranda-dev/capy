@@ -1,4 +1,3 @@
-// What the notices read from disk: the shipped npm packages, their license files and copyright lines
 const fs = require('fs')
 const path = require('path')
 
@@ -23,7 +22,6 @@ function installed(modules) {
   return [...found.values()]
 }
 
-// as forge prunes it; optional ones not installed here (another platform's) are left out
 function production(root) {
   const found = new Map()
   const queue = [{ dir: root, pkg: readJSON(path.join(root, 'package.json')) }]
@@ -105,7 +103,7 @@ function isBinary(file) {
     return (
       [0xfeedface, 0xfeedfacf, 0xcefaedfe, 0xcffaedfe, 0xcafebabe, 0x7f454c46].includes(word) ||
       head.subarray(0, 2).toString('latin1') === 'MZ' ||
-      word === 0x0061736d // WebAssembly ('\0asm'): compiled code too
+      word === 0x0061736d
     )
   } catch {
     return false
@@ -129,7 +127,6 @@ function fileName(name) {
   return name.replace(/[^A-Za-z0-9._-]+/g, '_')
 }
 
-// not a license's own words about copyright, nor the copyright of the license text itself
 function copyrightLines(text) {
   return String(text || '')
     .split('\n')
@@ -158,7 +155,6 @@ function authorOf(pkg) {
     .trim()
 }
 
-// npm's shorthands through fixed.json's hosts, and git's own forms as the https page they are
 function repositoryOf(pkg, hosts = {}) {
   let url = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url || ''
   if (!url && typeof pkg.homepage === 'string') url = pkg.homepage

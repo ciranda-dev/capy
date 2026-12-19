@@ -1,5 +1,3 @@
-/* A call's notes: the header, the tabs and the minutes */
-
 .pane__notes.notes {
   flex-direction: column;
   min-width: 0;
@@ -15,7 +13,6 @@
   border-bottom: 1px solid var(--surface-2);
 }
 
-/* Back to the room: the standard's secondary */
 .notes__back {
   flex: none;
 }
@@ -47,7 +44,6 @@
   color: var(--text-3);
 }
 
-/* The faces and Export: the standard's .actions at the header's end, wrapping when they don't fit */
 .notes__actions {
   flex: 0 1 auto;
   gap: 10px 14px;
@@ -141,7 +137,6 @@
   color: var(--text-3);
 }
 
-/* Minutes */
 .notes-minutes {
   display: flex;
   flex-direction: column;
@@ -196,7 +191,6 @@
   color: var(--accent);
 }
 
-/* An action item reads like a to-do: a box, the task, who, by when */
 .notes-action {
   display: flex;
   align-items: center;
@@ -214,7 +208,6 @@
   color: var(--text);
 }
 
-/* One the minutes list: the AI's words, no task, so no box to tick and no due that warns */
 .notes-action--ai .icon {
   flex: none;
   width: 18px;
@@ -226,7 +219,6 @@
   color: var(--text-3);
 }
 
-/* Where the minutes' decision or action item was said: opens the transcript there */
 .notes-item__moment {
   flex: none;
   margin-inline-start: auto;
@@ -331,7 +323,6 @@
   transition: width 0.3s var(--ease);
 }
 
-/* A bar with no measure to show: it slides back and forth (follow-slide, follow.css) */
 .notes-progress__fill--busy {
   width: 35%;
   transition: none;

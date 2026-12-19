@@ -1,11 +1,3 @@
-// The cards that ask, at the top of the room list: a device that used this device's link waits
-// to be added, or another device of yours asks to reset its PIN. The update card's shape, above
-// the search box, never over the pane or a call's stage; each comes on an event the person caused
-// on their other device and keeps its place until it is answered or dismissed, so the list under
-// it doesn't move meanwhile. A device's request shows here only while the Add-a-device dialog is
-// closed (it shows there otherwise, never twice). No lock is asked before Accept: the open,
-// unlocked app is enough. A window in the back gets a notification (main's says only "Capy"
-// while locked).
 import { t } from '../../i18n.js'
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
@@ -27,9 +19,8 @@ import { iconOf, phaseOf, agoOf } from '../settings/device-facts.js'
 import { deviceLabel, isCode } from '../../device-label.js'
 
 const bridge = window.bridge
-const MAX_ASKS = 8 // PIN resets shown at once: more than anyone's devices
+const MAX_ASKS = 8
 
-// onReveal: opens the sidebar when the rail's dot is clicked
 export function mountAskCards({ onReveal = () => {} } = {}) {
   const element = h('div', { class: 'ask-cards' })
   const live = h('p', { class: 'visually-hidden', role: 'status', 'aria-live': 'polite' })
@@ -51,14 +42,11 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
     })
   )
 
-  // The device link's card: null, or the state it shows ('asked'; after Accept 'busy', 'adding' or
-  // 'stuck': the new device hasn't answered for a while; or how it ended)
   let link = null
   let linkElement = null
-  let notifiedLink = 0 // the link (by its end) a notification already said waits
-  // The PIN resets: nonce -> { ask, state: 'asked' | 'busy' | 'approved' | 'failed', element, text }
+  let notifiedLink = 0
   const resets = new Map()
-  const dismissed = new Set() // nonces declined here: Decline only puts the card away
+  const dismissed = new Set()
   const notifiedResets = new Set()
 
   function say(text) {
@@ -111,7 +99,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
     return clock(Math.max(0, expires - Date.now()))
   }
 
-  // The device that used the link, as it says it is (its type, never a name)
   function saysItIs(state) {
     return h(
       'div',
@@ -139,7 +126,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
       openDeviceLink({ fresh: true })
     }
     if (link === 'stuck') {
-      // accepted, and the new device hasn't answered for a while: what to try
       return card({
         tile: 'alert',
         tone: 'warn',
@@ -161,7 +147,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
         answer(true)
       })
       decline.disabled = accept.disabled = busy
-      // after Accept, the step the worker is on
       const line =
         link === 'adding'
           ? t('Adding it to your account…')
@@ -219,7 +204,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
         ]
       })
     }
-    // expired or failed while the question was here
     return card({
       status: true,
       tile: link === 'expired' ? 'clock' : 'alert',
@@ -288,8 +272,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
     paint()
   }
 
-  // Draws what there is; a card already there is drawn again in its place only when its state
-  // changed, so the list under the cards stays where it is
   function paint() {
     const state = linkState()
     const children = []
@@ -321,7 +303,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
   function onLink(state) {
     const phase = phaseOf(state.state)
     if (isDialogOpen()) {
-      // the dialog asks instead; what this card would have said is said there
       link = null
     } else if (phase === 'asked') {
       if (link !== 'asked') say(t('A device is waiting to be added'))
@@ -335,10 +316,9 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
         link = state.state === 'adding' ? 'adding' : state.slow ? 'stuck' : 'busy'
       }
     } else if (['added', 'declined', 'two', 'expired', 'failed'].includes(state.state)) {
-      // How it ended, said where it was asked; two devices are said even if it wasn't asked yet
       if (link || state.state === 'two') link = state.state
     } else if (['asked', 'busy', 'adding', 'stuck'].includes(link)) {
-      link = null // cancelled, or a new link: nothing waits any more
+      link = null
     }
     paint()
   }
@@ -348,7 +328,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
       .slice(0, MAX_ASKS)
       .map((raw) => ({
         nonce: textOf(raw?.nonce, 64),
-        // the asking device by its label (device-label.js)
         name: deviceLabel({
           name: textOf(raw?.name, 100),
           platform: textOf(raw?.platform, 20),
@@ -360,8 +339,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
       }))
       .filter((ask) => /^[0-9a-f]{64}$/.test(ask.nonce))
     const open = new Set(asks.map((ask) => ask.nonce))
-    // an ask that's gone (approved on another device, or its time ran out) goes, but an answer
-    // shown here stays until it is dismissed
     for (const [nonce, entry] of resets) {
       if (!open.has(nonce) && (entry.state === 'asked' || entry.state === 'busy')) {
         resets.delete(nonce)
@@ -401,7 +378,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
     }
     paint()
   })
-  // Signed in (or the window loaded again): where the link stands, and the asks open now
   onMe((me) => {
     if (!me) {
       link = null
@@ -413,7 +389,6 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
     bus.send('get-pin-resets')
   })
 
-  // The time left, once a second, in the cards that ask
   const tick = setInterval(
     safely(() => {
       if (['asked', 'busy', 'adding', 'stuck'].includes(link)) {

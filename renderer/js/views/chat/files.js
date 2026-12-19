@@ -1,11 +1,7 @@
-// Sending photos, videos and files into a room, one after the other, shown with their progress
-// as your message until it's in the room
 import * as bus from '../../bus.js'
-// still loaded here, so every module loads in the order it did
 import '../../settings.js'
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
-// still loaded here, so every module loads in the order it did
 import '../../data/capy.js'
 import '../../code.js'
 import '../../ui/fit.js'
@@ -14,24 +10,21 @@ import '../../privacy.js'
 import { veil } from '../../ui/veil.js'
 import { h } from './dom.js'
 import { measuredParts, sizeOf } from './incoming.js'
-// still loaded here, so every module loads in the order it did
 import './popups.js'
 import { BYTES, COUNT } from '../../limits.js'
 import { PHOTO, VIDEO, fileIcon, gridCount, kindOf, moreBadge } from './filewords.js'
 
-// The most the team's machines carry for a room: over it a file is a big one, with no cap of its own
 export const MAX_FILE = BYTES.file
 export const MAX_FILES = COUNT.filesPerMessage
 
-const CHUNK = 768 * 1024 // bytes of a pasted file per pipe frame (1 MB in base64)
+const CHUNK = 768 * 1024
 
-const jobs = [] // sends, oldest first: { ref, roomId, caption, items, total, sent, state, messageId, row }
+const jobs = []
 let running = false
 let nextRef = 0
 const listeners = new Set()
 const sharedListeners = new Set()
 
-// A file picked, dropped or pasted in the page, ready to send
 export function fileItem(file, name = file.name) {
   return {
     id: ++nextRef,
@@ -40,11 +33,10 @@ export function fileItem(file, name = file.name) {
     size: file.size,
     type: file.type || 'application/octet-stream',
     url: URL.createObjectURL(file),
-    record: null // what the worker answered once it has the file
+    record: null
   }
 }
 
-// A file still on this computer: the photo, the video's first frame, or its icon
 export function localThumb(item) {
   if (PHOTO.test(item.type)) {
     return h('img', { class: 'local-thumb', src: item.url, alt: '', decoding: 'async' })
@@ -57,8 +49,6 @@ export function localThumb(item) {
   return h('span', { class: 'local-thumb local-thumb--file' }, fileIcon(item.name, item.type))
 }
 
-// Sends at once, without the tray: files picked in the page, or files on this computer by their
-// path ({ path, name, size, type, preview }), which the worker reads itself
 export function sendFiles(room, files, caption = '', extras = {}) {
   if (!room || files.length === 0) return false
   const list = files.slice(0, MAX_FILES).map((file) =>
@@ -71,7 +61,7 @@ export function sendFiles(room, files, caption = '', extras = {}) {
           name: file.name,
           size: file.size,
           type: file.type,
-          url: file.preview || '', // a data: URL, nothing to revoke
+          url: file.preview || '',
           record: null
         }
   )
@@ -79,7 +69,6 @@ export function sendFiles(room, files, caption = '', extras = {}) {
   return true
 }
 
-// A file over MAX_FILE goes in a send of its own, after the others, which keep the caption
 export function queue(room, list, caption, extras) {
   const rest = list.filter((item) => item.size <= MAX_FILE)
   const sends = [
@@ -95,7 +84,7 @@ export function queue(room, list, caption, extras) {
       items,
       total: items.reduce((sum, item) => sum + item.size, 0),
       sent: 0,
-      state: 'sending', // then 'sent' (waiting for the message in the room) or 'failed'
+      state: 'sending',
       big: items.some((item) => item.size > MAX_FILE),
       messageId: null,
       row: null
@@ -105,14 +94,11 @@ export function queue(room, list, caption, extras) {
   run()
 }
 
-// fn({ roomId, messageId, items: [{ name, type, size, path, record }] }): files sent from
-// this device are in a message. path is '' for a pasted file
 export function onShared(fn) {
   sharedListeners.add(fn)
   return () => sharedListeners.delete(fn)
 }
 
-// Sends go one after the other, so every reply belongs to the one running
 async function run() {
   if (running) return
   running = true
@@ -120,7 +106,7 @@ async function run() {
     try {
       const records = []
       for (const item of job.items) {
-        item.record ||= await upload(job, item) // a retry doesn't send a file twice
+        item.record ||= await upload(job, item)
         records.push(item.record)
       }
       const added = answer('files-added', job.ref, 'add-files')
@@ -147,12 +133,10 @@ function next() {
   return jobs.find((job) => job.state === 'sending')
 }
 
-// A send of files still on its way into the worker: a restart waits for it
 export function isSending() {
   return jobs.some((job) => job.state === 'sending')
 }
 
-// A big file's send given up while it's read: the worker stops the read and drops what it wrote
 function cancelSend(job) {
   job.cancelled = true
   bus.send('file-cancel', { roomId: job.roomId, draft: job.ref })
@@ -160,14 +144,12 @@ function cancelSend(job) {
   changed()
 }
 
-// One file to the worker; resolves with its record for the message
 async function upload(job, item) {
   const before = sentBefore(job, item)
   const ref = job.ref + '-' + item.id
   const off = bus.on('file-progress', (message) => {
     if (message.ref !== ref) return
     job.sent = before + message.bytes
-    // a time left is said only when the worker's read was steady
     job.speed = message.speed ?? null
     job.steady = message.steady === true
     changed(job)
@@ -177,11 +159,9 @@ async function upload(job, item) {
     item.path = path
     if (path) {
       const done = answer('file-done', ref, 'file-add')
-      // every file of a send goes in the same core, which the message's delete shreds
       bus.send('file-add', { roomId: job.roomId, ref, path, draft: job.ref })
       return (await done).file
     }
-    // Not on disk (pasted): its bytes, in pieces
     const started = answer('file-started', ref, 'file-start')
     const { roomId } = job
     const { name, type: mime, size } = item
@@ -215,7 +195,6 @@ function sentBefore(job, item) {
   return bytes
 }
 
-// The worker's answer with `ref`, or its error for `request`
 function answer(type, ref, request) {
   return new Promise((resolve, reject) => {
     const offAnswer = bus.on(type, (message) => {
@@ -235,7 +214,6 @@ function answer(type, ref, request) {
   })
 }
 
-// Progress redraws the send's own row; anything else, the room
 function changed(job = null, started = false) {
   if (job?.row) {
     drawPending(job)
@@ -244,14 +222,11 @@ function changed(job = null, started = false) {
   for (const fn of listeners) fn(started)
 }
 
-// fn(started): your sends changed (one started, finished or failed): the room draws again,
-// and follows a send you just started
 export function onSendsChange(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
 }
 
-// Your sends not in the room's history yet; `thread`: a thread's id, for its panel's own
 export function pendingRows(room, thread = null) {
   for (const job of [...jobs]) {
     if (job.state === 'sent' && room.known.has(job.messageId)) forget(job)
@@ -327,7 +302,6 @@ function pendingRow(job) {
   return { element, bubble, bar, meta, state: null }
 }
 
-// "42%", and once the worker measures the read: "42% · 3.2 of 7.6 MB · 38 MB/s · about 5 s left"
 function sendText(job, percent) {
   if (!(job.speed > 0)) return percent + '%'
   const left = job.steady ? Math.ceil((job.total - job.sent) / job.speed) : null
@@ -369,12 +343,10 @@ function drawPending(job) {
       remove
     )
   } else {
-    // the percent is what this device read into the room's store, which nobody has yet: "adding"
     const what =
       job.items.length === 1
         ? t('Adding {name}', { name: job.items[0].name })
         : t('Adding {count} files', { count: job.items.length })
-    // made once, so the progress that redraws the row doesn't swap it under the pointer
     let cancel = ''
     if (job.big && job.state === 'sending') {
       if (!job.row.cancel) {

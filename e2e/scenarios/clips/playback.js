@@ -2,14 +2,12 @@ const kit = require('../../lib/kit')
 const { ROOM, AFTER, MAX_CLIP, LEAST_SECONDS } = require('./consts')
 const { fmt, install } = require('./panel')
 
-// After a restart: the poster (a frame of it), then it plays from the start
 async function again(h, sel) {
   h.check((await h.booted()) === 'main', 'opens signed in')
   await h.roomOpen(ROOM(h), 60000)
   await h.focus()
   await install(h)
   await h.expectMessage(AFTER, 60000)
-  // a poster is asked for once its bubble is on screen
   await h.js((clip) => document.querySelector(clip)?.scrollIntoView({ block: 'center' }), sel)
   await h.expect(
     (clip) => {
@@ -30,7 +28,6 @@ async function again(h, sel) {
   await notBlack(h, sel, 'its picture')
 }
 
-// The clip's video plays: it has a picture and its time goes on
 async function playing(h, sel, what) {
   const first = await h.until(
     (clip) => {
@@ -52,13 +49,11 @@ async function playing(h, sel, what) {
   )
 }
 
-// A frame of the playing video, drawn on a canvas, isn't black
 async function notBlack(h, sel, what) {
   const light = await h.js((clip) => window.lumaOf(document.querySelector(clip + ' video')), sel)
   h.check(light.max > 30 && light.mean > 8, `${what} isn't black (${fmt(light)})`)
 }
 
-// The bubble is as wide as its video (with its padding), and the video fills the player
 async function fits(h, sel) {
   const box = await h.js((clip) => {
     const element = document.querySelector(clip)
@@ -83,8 +78,6 @@ async function fits(h, sel) {
   )
 }
 
-// The clip's pieces as the worker serves them, their bytes over its length: at that rate the
-// 10 MB a video message can be last at least LEAST_SECONDS
 async function underLimit(h, { roomId, clipId }) {
   const clip = await h.poll(
     async () => {
@@ -97,7 +90,6 @@ async function underLimit(h, { roomId, clipId }) {
     30000,
     1000
   )
-  // Each piece from the blob server, as the player fetches it
   const bytes = await h.js(
     async (links) => {
       let total = 0
@@ -106,7 +98,7 @@ async function underLimit(h, { roomId, clipId }) {
     },
     clip.fragments.map((piece) => piece.link)
   )
-  const seconds = clip.fragments.length // one-second pieces
+  const seconds = clip.fragments.length
   const rate = bytes / seconds
   h.log(`video message: ${bytes} bytes in ${seconds} pieces, ${Math.round(rate / 1000)} kB/s`)
   h.check(bytes > 0 && bytes <= MAX_CLIP, `it holds at most 10 MB (${bytes} bytes)`)

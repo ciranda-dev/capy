@@ -2,9 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// The links in a message's text (renderer/js/links.js): an ES module with no imports, read and
-// evaluated here as test/zoom.js does. It reads links as the link previews do
-// (workers/lib/linkpreview.js), every one of them, and only what electron/links.js would open
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'links.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 // eslint-disable-next-line no-new-func
@@ -62,7 +59,6 @@ test('the same rules as the link previews and the main process', (t) => {
   t.is(l.URL_IN_TEXT.source, /\bhttps?:\/\/[^\s<>"'`]+/gi.source)
   t.is(l.MAX_URL, main.MAX_URL)
   const text = 'a https://example.com/one. b https://example.org/two) c https://example.net'
-  // the first link the window shows is the one a card may be of
   t.is(l.linksIn(text)[0].text, preview.firstLink(text))
   for (const link of l.linksIn(text)) t.is(main.externalUrl(link.href), link.href)
 })

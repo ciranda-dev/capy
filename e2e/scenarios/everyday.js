@@ -1,12 +1,3 @@
-// The everyday flows of two people who just installed Capy, in one run: ana signs up (two steps)
-// and creates a room (the sidebar then asks her to save her 24 words), bruno signs up and joins it
-// by its invite, they exchange messages, ana sends a file and bruno saves it (the same bytes), ana
-// starts a video call and bruno answers its ring (each sees the other's camera move and hears the
-// other's voice frames), and then both quit and open Capy again: still signed in, the room, its
-// messages and the file there, and a message each way lands. Each step leaves a screenshot in the
-// work dir's shots/. CI runs it against the installed snap, strictly confined (CAPY_E2E_SNAP_BIN,
-// .github/workflows/linux-stores.yml); here it runs against this tree's app like every other
-// scenario
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -34,7 +25,6 @@ module.exports = {
       await h.signUp(ANA(h))
       await h.shot('1-signed-up')
       await h.createRoom(ROOM(h))
-      // the first room brings the sidebar's reminder to save the 24 words
       await h.until(
         () =>
           document
@@ -58,7 +48,6 @@ module.exports = {
       await h.shot('4-file')
       await h.untilFile('b-saved', 240000)
 
-      // A video call: Start video call, the lobby with the camera on
       await h.header('Start video call')
       await h.lobbyJoin({ camera: true })
       h.check(true, 'started a video call from the lobby')
@@ -104,7 +93,6 @@ module.exports = {
       await h.shot('4-file')
       h.signal('b-saved')
 
-      // Ana's call rings here: Join, the lobby with the camera on
       await h.untilFile('calling', 240000)
       await h.answerRing({ camera: true })
       h.check(true, "answered ana's ring with the camera on")
@@ -129,8 +117,6 @@ module.exports = {
   }
 }
 
-// In the call: the other person's tile, their camera's frames moving on it, and their voice
-// frames arriving
 async function media(h, other) {
   await h.expect(
     (name) =>
@@ -174,8 +160,6 @@ async function media(h, other) {
   h.check(true, `${other.split(' ')[0]}'s voice frames arrive`)
 }
 
-// After quitting: Capy opens signed in, with the room, its messages and the file, and a message
-// each way lands
 async function reopened(h, me, other) {
   const view = await h.booted()
   h.check(view === 'main', 'Capy opens again signed in')
@@ -199,8 +183,6 @@ async function reopened(h, me, other) {
   await h.shot('8-after-restart')
 }
 
-// Saves the file through its card's Save, as the window's download (the save dialog skipped:
-// the harness gives the path). Resolves with the saved file's path
 async function save(h, caption, name) {
   const dir = path.join(h.work, 'saved-' + h.role)
   fs.mkdirSync(dir, { recursive: true })

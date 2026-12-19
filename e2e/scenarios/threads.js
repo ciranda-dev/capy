@@ -1,12 +1,3 @@
-// Threads on messages, two people. Bruno opens a thread on ana's message from its hover toolbar,
-// and replies in it: the reply is not in the room's list, and the message has a line under it ("1
-// reply") that ana sees appear, with "1 new", without the list moving under her eyes; her room row
-// counts the reply as unread. She opens the thread from the line (the news goes), replies in it and
-// mentions bruno, who is away in another room that he muted: the mention notifies him all the same,
-// and his room row shows the "@". Back in the room his line says "2 replies · 1 new"; in the thread
-// he sends a reply "also to the room" and it shows in the list too, quoting the message. Ana
-// deletes his first reply: the thread says "Message deleted" for both and the line counts one less.
-// Ana's app restarts and all of it is there.
 const { ipcMain } = require('electron')
 const pair = require('../lib/pair')
 
@@ -18,7 +9,6 @@ const FIRST = 'On it, one minute'
 const MENTION = 'please share the link'
 const ALSO = 'Also here, for everyone'
 const FILLERS = 5
-// Tall enough that the list scrolls, so the message can stay where it is while one comes
 const FILL = (i) => `Line ${i}` + '\nmore'.repeat(9)
 const THREAD = '#pane-chat .thread'
 const INPUT = `${THREAD} form.composer textarea.composer__input`
@@ -38,7 +28,6 @@ module.exports = {
       for (let i = 1; i <= FILLERS; i++) await h.sendMessage(FILL(i))
       h.signal('ready')
 
-      // The list is scrolled to the message, and its place noted before the reply comes
       await h.untilFile('b-opened', 120000)
       const before = await h.until(
         (root) => {
@@ -53,7 +42,6 @@ module.exports = {
       h.check(!before.line, 'no line under a message nobody replied to')
       h.signal('a-measured')
 
-      // The reply comes: a line appears under the message, and nothing the eye is on moves
       await h.expect(
         (root) => window.lineOf(root)?.count === '1 reply',
         'a line under the message says "1 reply"',
@@ -80,7 +68,6 @@ module.exports = {
         { args: [ROOM(h)] }
       )
 
-      // The line opens the thread: the message, the reply, and the news is gone
       await h.js((root) => window.lineOf(root).element.click(), ROOT)
       await h.expect(
         (root, first) => {
@@ -114,7 +101,6 @@ module.exports = {
       )
       await h.shot('thread-open')
 
-      // A reply with a mention: '@' lists the room's people, Enter picks bruno
       await h.untilFile('b-away', 120000)
       await h.type(INPUT, '@')
       const people = await h.expect(() => {
@@ -146,7 +132,6 @@ module.exports = {
       )
       h.signal('mentioned')
 
-      // His reply "also to the room" shows in the list too, quoting the message
       await h.untilFile('b-also', 180000)
       await h.expect(
         (text) => window.threadPanel()?.replies.includes(text),
@@ -172,7 +157,6 @@ module.exports = {
         `the panel's head and composer didn't move when it came (${JSON.stringify(frame)} → ${JSON.stringify(again)})`
       )
 
-      // Delete his first reply, from the thread (the owner may): "Message deleted" for both
       await h.js((text) => window.hoverThread(text), FIRST)
       await h.until(
         () => !!document.querySelector('#pane-chat .thread .bubble-actions:not([hidden])'),
@@ -204,7 +188,6 @@ module.exports = {
       await h.expectMessage(ROOT, 60000)
       await h.expectMessage(FILL(FILLERS), 60000)
 
-      // "Reply in thread" from the hover toolbar's More opens the panel
       await h.until(
         (text) => window.hover(text) && !!document.querySelector('.bubble-actions:not([hidden])'),
         `the toolbar on "${ROOT}"`,
@@ -230,7 +213,6 @@ module.exports = {
       )
       h.signal('b-opened')
 
-      // The reply stays out of the room's list; the message gets its line
       await h.untilFile('a-measured', 120000)
       await h.type(INPUT, FIRST)
       await h.js((sel) => document.querySelector(sel).requestSubmit(), FORM)
@@ -249,7 +231,6 @@ module.exports = {
         { args: [ROOT] }
       )
 
-      // Away in another room, which I mute: a mention in a thread still notifies
       await h.createRoom(ELSEWHERE(h))
       await h.until(
         (name) => {
@@ -287,9 +268,8 @@ module.exports = {
         `a mention in a thread notifies in a muted room ("${mention?.title}")`
       )
 
-      // Back in the room: the line has the news; the thread shows the mention, lit
       await h.openRoom(ROOM(h))
-      await h.focus() // reading needs the window in front
+      await h.focus()
       await h.expect(
         (root) => {
           const line = window.lineOf(root)
@@ -307,7 +287,6 @@ module.exports = {
         args: [ROOT]
       })
 
-      // Also send to the room
       await h.clickSelector(`${THREAD} .thread-also__box`)
       await h.type(INPUT, ALSO)
       await h.js((sel) => document.querySelector(sel).requestSubmit(), FORM)
@@ -325,7 +304,6 @@ module.exports = {
       await h.shot('thread-also')
       h.signal('b-also')
 
-      // Ana deleted my first reply
       await h.untilFile('a-deleted', 180000)
       await h.expect(
         () => window.threadPanel()?.gone === 1,
@@ -364,7 +342,6 @@ module.exports = {
   }
 }
 
-// Notifications the window asks main for (bridge.notify → app:notify), as they're asked
 function listenNotifications(h) {
   const notes = []
   ipcMain.on('app:notify', (event, options) => {
@@ -375,7 +352,6 @@ function listenNotifications(h) {
   return notes
 }
 
-// Page helpers: the room's list and the thread's panel, as they read on screen
 function install(h) {
   return h.js(
     `window.mainBubble = ${mainBubble}; window.lineOf = ${lineOf}; window.listMetrics = ${listMetrics};` +
@@ -389,7 +365,6 @@ function mainBubble(text) {
     (el) => el.querySelector('.bubble__text')?.textContent.trim() === text
   )
 }
-// The line under a message of the room's list: { element, count, fresh, faces, height }
 function lineOf(text) {
   const line = window.mainBubble(text)?.parentElement.querySelector('.thread-line')
   if (!line) return null
@@ -413,8 +388,6 @@ function listMetrics(text) {
     line: line && { height: line.height, fresh: line.fresh, faces: line.faces }
   }
 }
-// What the thread's panel shows: { hidden, title, count, root (text), replies (texts), gone,
-// empty, composer, also }
 function threadPanel() {
   const panel = document.querySelector('#pane-chat .thread')
   if (!panel) return null
@@ -448,7 +421,6 @@ function hoverThread(text) {
   bubble?.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }))
   return !!bubble
 }
-// The panel's fixed parts: where its head and its composer are
 function frameRects() {
   const box = (sel) => {
     const r = document.querySelector(sel).getBoundingClientRect()

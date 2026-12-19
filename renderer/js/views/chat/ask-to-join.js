@@ -1,9 +1,3 @@
-// Ask to join, from the room's menu in the sidebar: its owner or an admin gets a small dialog
-// with one switch, as Settings' rows have it, and the honest line about the apps that don't
-// know it (a phone, or an older Capy). The switch flips at once and asks the worker, which
-// signs a set-ask-to-join record every member's device checks in apply; the dialog stays open,
-// the switch busy until the worker answers, and goes back with the worker's sentence if it
-// refuses. Never in a secure room (the worker refuses it there too)
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
@@ -12,9 +6,8 @@ import { Modal, modalHead, modalActions } from './modal.js'
 import { safely } from '../../safe.js'
 import { runsRoom } from './state.js'
 
-const ANSWER_FOR = 1500 // ms after the switch flips before a worker that said nothing counts as yes
+const ANSWER_FOR = 1500
 
-// Whether you may turn it on or off: the room's owner or an admin, an open room you're still in
 export function mayAskToJoin(room) {
   return !!room && !room.secure && !room.banned && runsRoom(room)
 }
@@ -62,7 +55,7 @@ export function openAskToJoin(room) {
   )
   const done = h('button', { type: 'button', class: 'btn btn--quiet' }, t('Done'))
   const modal = new Modal({ label: t('Ask to join calls') })
-  let pending = null // { on, timer, off }: the flip the worker hasn't answered yet
+  let pending = null
   const settle = () => {
     if (!pending) return
     clearTimeout(pending.timer)
@@ -80,8 +73,6 @@ export function openAskToJoin(room) {
       toggle.setAttribute('aria-busy', 'true')
       toggle.disabled = true
       error.textContent = ''
-      // the worker answers only a refusal ({ type: 'error', request: 'set-ask-to-join' }): then
-      // the switch goes back and says its sentence; the room's list says it once it took
       const off = bus.on('error', ({ request, roomId, message }) => {
         if (request !== 'set-ask-to-join' || roomId !== room.id) return
         toggle.setAttribute('aria-checked', String(!on))

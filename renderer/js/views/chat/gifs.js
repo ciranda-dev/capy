@@ -1,10 +1,3 @@
-// The picker's GIFs tab, peer to peer only: GIFs come from this computer and go to the
-// room as files (files.js): the worker reads each one by its path into the room's
-// Hyperblobs core, and everyone's app plays it from the room. There is no GIF search and
-// nothing is fetched from the web. The GIFs this identity sent from this device are offered
-// again under Recent: kept in this device's settings with their path and the preview the worker
-// made, sent again by their path, and shown moving from the room they were sent in while it's
-// open here.
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { getMe } from '../../me.js'
@@ -17,21 +10,18 @@ import { BYTES, COUNT } from '../../limits.js'
 
 const GIF = 'image/gif'
 const RECENT_MAX = 24
-const MAX_PREVIEW = 96 * 1024 // characters, as the worker's limit
-const MAX_FILES = COUNT.filesPerMessage // as every device takes them (limits.js)
-// bytes: the most a file goes as an ordinary one (the worker's SEND_FILE); a bigger GIF would go as a big file,
-// a card to download rather than a GIF that plays in the room
+const MAX_PREVIEW = 96 * 1024
+const MAX_FILES = COUNT.filesPerMessage
 const MAX_FILE = BYTES.file
 
-let host = null // { room(), close() } from the picker
-let input = null // the hidden file picker, GIFs only
-let body = null // where the tab draws, while it's the one on screen
+let host = null
+let input = null
+let body = null
 let query = ''
 let notice = ''
-const links = new Map() // room id + message id -> [link], from the worker's get-files
+const links = new Map()
 const asked = new Set()
 
-// host: { room(): the room the composer writes to, close(): close the picker }
 export function mountGifs(element, callbacks) {
   host = callbacks
   input = h('input', { type: 'file', accept: '.gif,image/gif', multiple: true, hidden: true })
@@ -44,31 +34,26 @@ export function mountGifs(element, callbacks) {
   })
 }
 
-// The picker went to another composer
 export function bindGifs(callbacks) {
   host = callbacks
 }
 
-// The tab, drawn into `target` (the picker's body); `search` filters Recent by name
 export function renderGifs(target, search = '') {
   body = target
   query = search.trim().toLowerCase()
   draw()
 }
 
-// The tab is gone from screen
 export function leaveGifs() {
   body = null
   notice = ''
 }
 
-// Enter in the search: the first recent GIF that matches goes
 export function sendFirst() {
   const first = matching()[0]
   if (first) sendRecent(first)
 }
 
-// What this device remembers: the GIFs sent from it, newest first, by identity
 function recents() {
   const key = getMe()?.key
   const all = settings.get('recentGifs') || {}
@@ -83,7 +68,6 @@ function keep(list) {
   settings.set('recentGifs', all)
 }
 
-// A GIF sent from here with its path joins Recent (once per path, newest first)
 onShared(({ roomId, messageId, items }) => {
   const sent = items
     .map((item, index) => ({ item, index }))
@@ -113,7 +97,6 @@ onShared(({ roomId, messageId, items }) => {
   if (body) draw()
 })
 
-// Links to the GIFs as the rooms serve them, so Recent moves
 bus.on('files', ({ roomId, messageId, files }) => {
   const key = roomId + '/' + messageId
   if (!asked.has(key) || !Array.isArray(files)) return
@@ -163,7 +146,6 @@ function sendRecent(gif) {
   const room = host?.room()
   if (!room || room.secure) return
   if (gif.size > MAX_FILE) {
-    // a Recent GIF saved earlier can be bigger than today's limit
     notice = t('A GIF can be up to {size}.', { size: sizeOf(MAX_FILE) })
     if (body) draw()
     return
@@ -171,7 +153,6 @@ function sendRecent(gif) {
   sendFiles(room, [
     { path: gif.path, name: gif.name, size: gif.size, type: GIF, preview: gif.preview }
   ])
-  // It goes to the front of Recent once it's in the room
   host.close()
 }
 
@@ -236,7 +217,6 @@ function tile(gif) {
   const img = h('img', { class: 'gif-tile__img', alt: '', decoding: 'async', draggable: 'false' })
   img.src = link || gif.preview
   img.hidden = !img.src
-  // The room's copy failed to load (the room is gone): the still preview instead
   img.addEventListener('error', () => {
     if (img.src !== gif.preview && gif.preview) img.src = gif.preview
     else img.hidden = true
@@ -257,7 +237,6 @@ function tile(gif) {
     'button',
     {
       type: 'button',
-      // over the GIF: a small round of the standard on a picture (.btn--stage)
       class: 'btn btn--sm btn--icon btn--round btn--stage gif-tile__remove',
       'aria-label': 'Remove ' + gif.name + ' from recent',
       title: 'Remove from recent'

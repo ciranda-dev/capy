@@ -1,4 +1,3 @@
-// Comments on an element, in a panel beside it while it's open
 import { newId } from './model.js'
 import { commentsOf } from './boards.js'
 import { each, numberOf, textOf } from '../../../safe.js'
@@ -10,7 +9,7 @@ import { ICONS, el, iconButton, iconSvg } from './ui.js'
 
 export function createComments({ me, who, root, live, entries, boardLocked, change, settle }) {
   let commentsFor = null
-  let commentsHeld = null // The comment field's limit
+  let commentsHeld = null
   const commentsBox = el('div', 'cv-comments')
   commentsBox.hidden = true
   commentsBox.setAttribute('role', 'dialog')
@@ -47,7 +46,6 @@ export function createComments({ me, who, root, live, entries, boardLocked, chan
     head.append(close)
     const items = el('div', 'cv-comments__list')
     if (list.length === 0) items.append(el('p', 'cv-comments__empty', t('No comments yet')))
-    // a comment that can't be shown is a note in its place, the others still show
     const rows = each(
       list,
       (item) => {
@@ -101,7 +99,6 @@ export function createComments({ me, who, root, live, entries, boardLocked, chan
     send.type = 'button'
     send.disabled = boardLocked()
     send.addEventListener('click', () => addComment(input.value))
-    // A comment is 1000 at most, said near it and past it; one past it isn't added
     const limit = el('span', 'cv-comments__limit')
     commentsHeld = limitField(input, TEXT.canvasComment, limit)
     commentsBox.append(head, items, input, limit, send)

@@ -1,5 +1,3 @@
-// The camera panel's camera: opening the one picked, waiting for a real picture, and watching it
-// while the panel is open.
 import * as settings from '../../settings.js'
 import { t } from '../../i18n.js'
 import { openCameraStream, listDevices, chosen, choose, cameraOf } from '../../media/devices.js'
@@ -8,14 +6,13 @@ import { micDenied, cameraDenied, cameraBusy } from '../../media/denied.js'
 import { ui, mode, hold, still, isBusy, setState, endHold, dropPhoto } from './recorder.js'
 import { begin, dropTake } from './recorder-video.js'
 
-const FIRST_FRAME_MS = 5000 // no picture by then: the camera is busy, off or broken
-const SETTLE_MS = 800 // after the first picture, for the camera to adjust to the light
-const DARK = 14 // mean brightness (0–255) under this reads as "very dark"
+const FIRST_FRAME_MS = 5000
+const SETTLE_MS = 800
+const DARK = 14
 
 export let stream = null
-export const camera = { turn: 0, sampler: null, off: null, count: 0 } // the open camera
+export const camera = { turn: 0, sampler: null, off: null, count: 0 }
 
-// A photo opens the camera alone, at its bigger size; a video message with the microphone
 export async function reopen() {
   stopStream()
   dropPhoto()
@@ -28,8 +25,6 @@ export async function reopen() {
     next = await openCameraStream(mode === 'photo' ? { still: true } : { audio: true })
   } catch (err) {
     if (turn !== camera.turn) return
-    // the system's no doesn't say whether it holds back the camera or the microphone: the camera
-    // alone, asked again, tells
     const micHeld = err.name === 'NotAllowedError' && mode === 'video' && (await cameraOpens())
     if (turn !== camera.turn) return
     endHold()
@@ -44,13 +39,11 @@ export async function reopen() {
             : t("Couldn't open the camera.")
     )
     fillCameras()
-    // a snap without its camera (or microphone) plug: its line in place of the error
     if (!unavailable(err)) return
     const held = await ui.snap.check(mode === 'photo' ? ['camera'] : ['camera', 'microphone'])
     if (held && turn === camera.turn) setState('error', snapLine(held.kinds))
     return
   }
-  // Closed while macOS was asking, or another camera was picked meanwhile
   if (turn !== camera.turn || ui.panel.hidden) {
     for (const track of next.getTracks()) track.stop()
     return
@@ -63,7 +56,6 @@ export async function reopen() {
   await watchCamera(turn)
 }
 
-// Whether the camera alone opens (and it closes again at once)
 async function cameraOpens() {
   try {
     const probe = await openCameraStream()
@@ -74,21 +66,16 @@ async function cameraOpens() {
   }
 }
 
-// A camera that faces you is shown as a mirror; one that faces away (a phone's back camera,
-// Continuity Camera's Desk View) as it is
 function facesYou(track) {
   if (!track) return true
   return track.getSettings().facingMode !== 'environment' && !/desk view/i.test(track.label)
 }
 
-// Whether the shutter and the recorder send what the panel shows: a camera that faces you, and
-// the switch on. Off, or a camera that faces away, sends the camera's own frame
 export function asSeen() {
   const [track] = stream?.getVideoTracks() || []
   return !!track && facesYou(track) && settings.get('sendAsSeen') !== false
 }
 
-// The cameras to pick from, the one in use selected
 export async function fillCameras() {
   const lists = await listDevices().catch(() => null)
   if (!lists) return
@@ -101,12 +88,11 @@ export async function fillCameras() {
   showFlip()
 }
 
-// The next camera in the list, as picking it in the list below does
 export async function switchCamera() {
   if (isBusy()) return
   const lists = await listDevices().catch(() => null)
   const all = lists?.videoinput || []
-  const named = all.filter((device) => device.id) // the system default is one of the others
+  const named = all.filter((device) => device.id)
   const ring = named.length >= 2 ? named : all
   if (ring.length < 2 || isBusy()) return
   const inUse = cameraOf(stream) || chosen('videoinput')
@@ -123,8 +109,6 @@ export function showFlip() {
   ui.flip.disabled = isBusy()
 }
 
-// Record opens once the camera shows a real picture and had a moment to adjust to the light: a
-// Mac camera gives black frames while it wakes up
 async function watchCamera(turn) {
   const [track] = stream.getVideoTracks()
   if (!track) {
@@ -171,11 +155,9 @@ async function watchCamera(turn) {
   }
   if (track.muted) off()
   camera.sampler = setInterval(() => showLight(sampleLight(ui.preview)), 700)
-  // held down (hold.js): it records now
   if (hold && mode === 'video' && ui.panel.dataset.state === 'ready') begin()
 }
 
-// Resolves true at the camera's first decoded frame, false if none comes in time
 function firstFrame(video, timeout) {
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(false), timeout)
@@ -188,7 +170,6 @@ function firstFrame(video, timeout) {
   })
 }
 
-// The preview's mean and brightest brightness (0–255), from a tiny copy of the picture
 const probe = document.createElement('canvas')
 probe.width = 32
 probe.height = 18

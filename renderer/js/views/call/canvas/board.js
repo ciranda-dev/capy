@@ -1,10 +1,3 @@
-// The canvas: a whiteboard drawn with SVG. Shapes, system design pieces, arrows that stay attached
-// to what they connect, text, sticky notes and a pen; select, move, resize, undo, zoom; templates,
-// Kanban lanes, a retro's hidden round, dot votes and comments; the interview's problem and a
-// shared timer. Everyone in the call edits at once: each change is an element with the time it
-// was made, and the newest change of an element wins everywhere. The board knows nothing of the
-// network: it hands out changes (onOps as they happen, onSettle once an edit is done) and takes
-// others' (applyRemote, load, cursor). Not covered by the Pear docs.
 import { PROBLEM, TIMER, cleanCursor } from './model.js'
 import { drawElement, exportSvg } from './draw.js'
 import { RETRO, laneOf } from './boards.js'
@@ -43,17 +36,6 @@ import { createPointer } from './pointer.js'
 import { createKeys } from './keys.js'
 import { createModelHelp } from './ai.js'
 
-// createBoard({ me, readOnly, who, onOps, onSettle, onLock, onCursor, onClose, boardId, people,
-// members, onTask, onLeader, onMinimize, onSaveBoard, onRemoveBoard, onOpenBoard, ai, drafts })
-// → { element, load, applyRemote, cursor, leader, focus, fit, exportPng, exportSvgFile, exportPdf,
-// exportMarkdown, count, setLibrary, useSaved, setLock, setTasks, destroy }
-// me: { key, name, look }; who(key) → { name, look } for remote cursors; people() the keys of
-// everyone in the call (a retro waits for all of them to be ready); members() the room's people
-// (a card's owner); onTask(task) makes or changes a task of the room ({ id, title?, owner?, due?,
-// dueAt?, done?, callId }); drafts the localStorage key under which a retro's notes wait, on this
-// device only, until they're shown; onLock(locked) locks or unlocks the board for everyone, and
-// setLock(lock) says the room's lock (null, or { by, at, may }: who locked it and whether this
-// identity may change and unlock it)
 export function createBoard({
   me,
   readOnly = false,
@@ -75,19 +57,19 @@ export function createBoard({
   ai = null,
   drafts = ''
 }) {
-  const tasks = new Map() // task id -> { id, done, at, title } of the room
-  const nodes = new Map() // id -> { node, key } drawn on the board
-  const remote = new Map() // identity key -> { x, y, sel, seenAt }
+  const tasks = new Map()
+  const nodes = new Map()
+  const remote = new Map()
   const selection = new Set()
-  const view = { x: 0, y: 0, zoom: 1 } // screen = world * zoom + (x, y)
+  const view = { x: 0, y: 0, zoom: 1 }
   let snap = readSnap()
   let tool = 'select'
   let frame = 0
-  let fitted = false // the view was set once the board had a size
-  let contentFitted = false // …and again once the kept board arrived, unless you moved it
+  let fitted = false
+  let contentFitted = false
   let destroyed = false
   let paletteOpen = !readOnly
-  let paletteChosen = false // you opened or closed the pieces yourself
+  let paletteChosen = false
 
   const store = createChanges({
     me,
@@ -161,7 +143,6 @@ export function createBoard({
   })
   root.append(follow.bar)
 
-  // A short line over the board that goes by itself
   const note = el('div', 'cv__flash')
   note.setAttribute('role', 'status')
   root.append(note)
@@ -312,15 +293,13 @@ export function createBoard({
     showAll
   })
 
-  // Each part on its own: one that throws is reported once and the others (the follow, the
-  // timer, the cursors fading) go on ticking
   const ticker = setInterval(() => {
     attempt(retro.tick)
     attempt(follow.tick)
     attempt(() => {
       if (live(TIMER)?.running) paintClock()
     })
-    if (remote.size > 0) schedule() // still cursors fade out
+    if (remote.size > 0) schedule()
   }, 250)
 
   const pointer = createPointer({
@@ -381,7 +360,6 @@ export function createBoard({
     root.focus()
   }
 
-  // The tool, and nothing else that picking one does
   function toolTo(next) {
     tool = next
   }
@@ -390,7 +368,6 @@ export function createBoard({
     help.hidden = !help.hidden
   }
 
-  // You're looking somewhere: the board stays put
   function stayPut() {
     contentFitted = true
   }
@@ -400,13 +377,11 @@ export function createBoard({
     fit()
   }
 
-  // A template or a saved board on the board: all of it in view
   function placed() {
     showAll()
     root.focus()
   }
 
-  // Every element drawn again
   function repaint() {
     for (const entry of nodes.values()) entry.key = ''
     schedule()
@@ -475,8 +450,6 @@ export function createBoard({
     return !!meta()?.dots || !!live(RETRO)?.revealed
   }
 
-  // ---- Coordinates
-
   function rect() {
     return board.getBoundingClientRect()
   }
@@ -501,7 +474,6 @@ export function createBoard({
     zoomAt(zoom, [box.width / 2, box.height / 2])
   }
 
-  // Everything in view, not bigger than 100%
   function fit() {
     const all = drawn()
     const list = ordered()
@@ -510,7 +482,6 @@ export function createBoard({
     schedule()
   }
 
-  // The pieces start open, except on a narrow board that already holds a diagram
   function roomForPieces() {
     if (readOnly || paletteChosen) return
     const template = meta()?.template
@@ -519,7 +490,7 @@ export function createBoard({
   }
 
   function freeAreas(box) {
-    palette.hidden = readOnly || !paletteOpen // measured before the next paint
+    palette.hidden = readOnly || !paletteOpen
     return openAreas(box, {
       problem,
       palette,
@@ -531,19 +502,15 @@ export function createBoard({
     })
   }
 
-  // ---- Drawing
-
   function schedule() {
     if (frame || destroyed) return
     frame = requestAnimationFrame(() => {
       frame = 0
-      // Whatever paint() throws, the next schedule() still draws: the board is not frozen
       attempt(paint)
     })
   }
 
   function paint() {
-    // a view that went to NaN (a size of nothing divided by) comes back to the middle
     if (![view.x, view.y, view.zoom].every(Number.isFinite) || view.zoom <= 0) {
       Object.assign(view, { x: 0, y: 0, zoom: 1 })
     }
@@ -552,14 +519,10 @@ export function createBoard({
     world.setAttribute('transform', transform)
     grid.setAttribute('patternTransform', transform)
 
-    // The elements: a node stays while its data doesn't change; lines follow what they're bound to
     const seen = new Set()
     const list = ordered()
     for (const { id, data } of list) {
       seen.add(id)
-      // An element a peer sent that can't be drawn (a shape with a missing field, an unknown
-      // kind) is left out, or stays as it was drawn; the others on the board still paint, and
-      // so does every frame after this one. It is reported once
       try {
         const key = cards.keyOf(id, data, all, list)
         let entry = nodes.get(id)
@@ -571,7 +534,7 @@ export function createBoard({
           entry = { node, key }
           nodes.set(id, entry)
         }
-        layer.append(entry.node) // in order, bottom first
+        layer.append(entry.node)
         if (data.type === 'card') entry.node.dataset.lane = laneOf(data, list)?.data.text || ''
         if (data.task) entry.node.dataset.task = data.task
         entry.node.classList.toggle('is-editing', editor.editing() === id)
@@ -585,8 +548,6 @@ export function createBoard({
       nodes.delete(id)
     }
 
-    // Each layer on its own: one that throws (a malformed mark, a cursor) is reported and the
-    // rest of the board still paints
     attempt(() => paintMarks(marks, root, list, { me, elements, entries, voting }))
     attempt(() => paintOthers(othersSel, all, { remote, view, who }))
     attempt(() =>
@@ -619,10 +580,9 @@ export function createBoard({
     zoomLabel.textContent = Math.round(view.zoom * 100) + '%'
     zoomButton.setAttribute('aria-label', t('Zoom: {percent}', { percent: zoomLabel.textContent }))
     root.dataset.tool = keys.panning() ? 'hand' : tool
-    root.dataset.count = String(all.size) // for tests
+    root.dataset.count = String(all.size)
     root.dataset.template = meta()?.template || ''
     root.classList.toggle('is-locked', boardLocked())
-    // the zoom's menu holds snap and the lock: the lock shows on it while it is on
     zoomButton.classList.toggle('is-locked', boardLocked())
     if (!readOnly) attempt(() => paintMoreTools(moreTools, moreIcon, tool))
   }
@@ -647,7 +607,6 @@ export function createBoard({
     )
   }
 
-  // The first time the board has something, everyone sees all of it (until they look elsewhere)
   function firstFit() {
     if (contentFitted || rect().width === 0 || ordered().length === 0) return
     fitted = true
@@ -671,7 +630,6 @@ export function createBoard({
 
   return {
     element: root,
-    // The kept board, from the room: [{ id, data, at, deleted, by }]
     load(list) {
       let changed = false
       for (const item of listOf(list)) {
@@ -685,10 +643,8 @@ export function createBoard({
         schedule()
       }
     },
-    // Live changes from someone in the call
     applyRemote(from, ops) {
       let changed = false
-      // a live message carries at most a couple hundred; more is a flood, not an edit
       for (const op of listOf(ops).slice(0, 1000)) {
         if (!op || typeof op !== 'object') continue
         changed =
@@ -700,14 +656,10 @@ export function createBoard({
       }
       return changed
     },
-    // Someone's pointer and selection; null when they left the board. What any of these is
-    // handed that it can't take is reported, never thrown at the caller
     cursor: safely((from, cursor) => {
       if (cursor === null) {
         remote.delete(from)
       } else {
-        // a point that isn't on the board, a view of no size, a selection that isn't a list:
-        // left out, so no paint and no "follow me" works with NaN
         cursor = cleanCursor(cursor)
         if (!cursor) return
         remote.set(from, { ...cursor, seenAt: Date.now() })
@@ -716,7 +668,6 @@ export function createBoard({
       attempt(follow.syncLeader)
       schedule()
     }),
-    // Who leads the board now, or null
     leader: follow.leader,
     focus() {
       root.focus({ preventScroll: true })
@@ -729,19 +680,16 @@ export function createBoard({
     count() {
       return ordered().length
     },
-    // The room's library, and a saved board's elements to put on this one
     setLibrary: safely((list) => {
       library.setLibrary(list)
       schedule()
     }),
     useSaved: safely(library.useSaved),
-    // The room's lock of the board, as the worker says it: null, or { by, at, may }
     setLock: safely((lock) => {
       if (!setLock(lock)) return
       if (lockedOut()) selection.clear()
       schedule()
     }),
-    // The room's tasks: cards follow them, and they follow the cards
     setTasks: safely((list) => {
       tasks.clear()
       for (const task of listOf(list)) {
@@ -764,7 +712,6 @@ export function createBoard({
   }
 }
 
-// Snapping to the grid is this device's choice, kept with its other conveniences
 function readSnap() {
   try {
     return window.localStorage.getItem('capy:canvas-snap') === '1'

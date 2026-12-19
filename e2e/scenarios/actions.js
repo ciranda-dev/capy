@@ -1,10 +1,3 @@
-// Message actions: bruno reacts to ana's message and both see the count and who, ana adds hers,
-// bruno takes his back. Who reacted: ana rests the mouse on the chip and a card names bruno; her
-// click goes through to the chip, and the card follows each change. Ana replies to bruno's message
-// and the quote jumps to it. '@' lists the room's people; ana mentions bruno, whose bubble and room
-// list show it, and the mention notifies him though he muted the room (a plain message there
-// doesn't). Ana sends a capybara sticker from the picker. Both restart and all of it is still
-// there; bruno's app restarts in Portuguese and reads who reacted in it, on the chip and from More.
 const fs = require('fs')
 const path = require('path')
 const { ipcMain } = require('electron')
@@ -39,7 +32,6 @@ module.exports = {
       await h.sendMessage(LUNCH)
       h.signal('lunch')
 
-      // Reactions: bruno's 👍, then mine on it too, then bruno takes his back
       await h.untilFile('b-reacted')
       await h.expect(
         (text, who) => {
@@ -49,7 +41,6 @@ module.exports = {
         "bruno's 👍 shows on my message, with his name",
         { ms: 60000, args: [LUNCH, BRUNO(h)] }
       )
-      // Who reacted: the mouse rests on the chip and a card over its row names him
       const at = await pointAt(h, LUNCH, '👍')
       const card = await h.expect(
         (text, who) => {
@@ -68,7 +59,6 @@ module.exports = {
       )
       h.check(card.above, 'the card sits above the chips, not over them')
       await shotCard(h, 'who-reacted')
-      // A real click on the chip under the card adds mine
       mouseClick(h, at)
       await h.expect(
         (text, who) => {
@@ -99,14 +89,10 @@ module.exports = {
         () => window.whoCard()?.names.join('|') === 'You',
         'the card follows again: only me'
       )
-      // (bruno's next message moves the list under the pointer, which closes the card: he waits)
       h.signal('card-again')
-      // (the header's name has no width when its buttons fill the bar: any part of the header will
-      // do)
       await pointAt(h, null, null, '#pane-chat .chat-header')
       await h.expect(() => !document.querySelector('.who'), 'the card goes with the mouse')
 
-      // A reply to bruno's message, far up the room by then; its quote jumps back to it
       await h.expectMessage(SURE, 60000)
       for (let i = 1; i <= FILLERS; i++) await h.sendMessage(`Filler line ${i}`)
       await h.until(
@@ -140,7 +126,6 @@ module.exports = {
         'my reply quotes his message',
         { args: [REPLY, BRUNO(h), SURE] }
       )
-      // In one go, since any redraw makes new bubbles: where it was, the click, where it is
       const jump = await h.js(
         (reply, original) => {
           const before = window.inView(window.bubbleOf(original))
@@ -163,7 +148,6 @@ module.exports = {
       )
       h.signal('replied')
 
-      // '@' lists the room's people (not me); Enter picks bruno
       await h.untilFile('b-away', 120000)
       await h.sendMessage(PLAIN)
       await h.type(INPUT, '@')
@@ -194,7 +178,6 @@ module.exports = {
       )
       h.signal('mentioned')
 
-      // A capybara sticker from the picker, sent as it's picked
       await h.clickSelector('#pane-chat form.composer .composer__emoji')
       await h.click('Stickers', { within: '#pane-chat .picker' })
       await h.until(() => {
@@ -224,7 +207,6 @@ module.exports = {
       await h.untilFile('lunch')
       await h.expectMessage(LUNCH, 60000)
 
-      // React with 👍 from the hover toolbar
       await h.until(
         (text) => window.hover(text) && !!document.querySelector('.bubble-actions:not([hidden])'),
         `the toolbar on "${LUNCH}"`,
@@ -256,7 +238,6 @@ module.exports = {
         "ana's 👍 joins mine: 2",
         { ms: 60000, args: [LUNCH, ANA(h)] }
       )
-      // Toggled off: a click on my lit chip takes mine back
       await h.js((text) => window.chipOf(text, '👍').element.click(), LUNCH)
       await h.expect(
         (text, who) => {
@@ -283,7 +264,6 @@ module.exports = {
         { ms: 60000, args: [REPLY, SURE] }
       )
 
-      // Away from the room, which I mute: a mention still notifies, a plain message doesn't
       await h.createRoom(ELSEWHERE(h))
       await h.until(
         (name) => {
@@ -296,13 +276,11 @@ module.exports = {
       )
       await h.click('Mute notifications', { within: '.menu' })
       await h.expect(
-        // the muted mark, or with unread messages (no focus, no read) the muted count
         (name) => !!window.roomRow(name)?.querySelector('.room-row__side svg, .badge--muted'),
         'the room shows muted in the list',
         { args: [ROOM(h)] }
       )
-      notes.length = 0 // from now on: what the muted room still notifies (a window in the back
-      // notified every message before, as it should)
+      notes.length = 0
       h.signal('b-away')
       await h.untilFile('mentioned', 120000)
       await h.expect(
@@ -345,7 +323,6 @@ module.exports = {
         "ana's capybara sticker shows",
         60000
       )
-      // The next start speaks Portuguese (the setting the restart reads)
       const language = await h.js(async () => {
         const settings = await import('./js/settings.js')
         settings.set('language', 'pt-BR')
@@ -387,7 +364,6 @@ module.exports = {
         (await h.js(() => document.documentElement.lang)) === 'pt-BR',
         'this start speaks Portuguese'
       )
-      // The chip names the emoji in the app's language, so the word for it is in the label
       const said = pt['{name} reacted with {emoji}']
         .replace('{name}', ANA(h))
         .replace('{emoji}', '👍')
@@ -405,7 +381,6 @@ module.exports = {
         { ms: 60000, args: [LUNCH, ANA(h)] }
       )
 
-      // Who reacted, in Portuguese: on the chip, then every emoji from the message's More
       await pointAt(h, LUNCH, '👍')
       const card = await h.expect(
         (text, who) => {
@@ -456,7 +431,6 @@ module.exports = {
         { args: ['@' + BRUNO(h) + ' ' + ASK] }
       )
       await h.expect(
-        // the muted mark, or with unread messages (no focus, no read) the muted count
         (name) => !!window.roomRow(name)?.querySelector('.room-row__side svg, .badge--muted'),
         'the room is still muted',
         { args: [ROOM(h)] }
@@ -480,7 +454,6 @@ async function reopened(h) {
   )
 }
 
-// Notifications the window asks main for (bridge.notify → app:notify), as they're asked
 function listenNotifications(h) {
   const notes = []
   ipcMain.on('app:notify', (event, options) => {
@@ -491,7 +464,6 @@ function listenNotifications(h) {
   return notes
 }
 
-// Page helpers, as window.bubbleOf, chipOf, whoCard, hover, inView and roomRow
 function install(h) {
   return h.js(
     `window.bubbleOf = ${bubbleOf}; window.chipOf = ${chipOf}; window.whoCard = ${whoCard};` +
@@ -499,8 +471,6 @@ function install(h) {
   )
 }
 
-// The real mouse (Chromium input events, so pointer events are a mouse's) moved onto the
-// `emoji` chip under the message `text`, or onto the element `selector`. Resolves with { x, y }
 async function pointAt(h, text, emoji, selector) {
   const at = await h.until(
     (text, emoji, selector) => {
@@ -515,14 +485,11 @@ async function pointAt(h, text, emoji, selector) {
     selector || `the ${emoji} chip under "${text}"`,
     { args: [text, emoji, selector || null] }
   )
-  // A window that is not the front one gets no hover (macOS): bring it forward first
   await h.focus()
   h.win.webContents.sendInputEvent({ type: 'mouseMove', x: at.x, y: at.y })
   return at
 }
 
-// A screenshot of the window with the who-reacted card on it, once it's in front and the
-// card has faded in
 async function shotCard(h, name) {
   await h.focus()
   const card = await h.until(() => {
@@ -534,28 +501,24 @@ async function shotCard(h, name) {
   h.log(`screenshot ${await h.shot(name)} (card at ${card})`)
 }
 
-// A real click where the mouse is
 function mouseClick(h, { x, y }) {
   const contents = h.win.webContents
   contents.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 })
   contents.sendInputEvent({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 })
 }
 
-// The app's own Portuguese, keyed by the English (renderer/js/i18n/pt-BR.js)
 function dictionary() {
   const app = process.env.CAPY_E2E_APP || path.join(__dirname, '..', '..')
   const source = fs.readFileSync(path.join(app, 'renderer', 'js', 'i18n', 'pt-BR.js'), 'utf8')
   return new Function(source.replace(/^[\s\S]*?export default/, 'return '))()
 }
 
-// In the page: the bubble whose text is `text`
 function bubbleOf(text) {
   return [...document.querySelectorAll('#pane-chat .bubble[data-id]')].find(
     (el) => el.querySelector('.bubble__text')?.textContent.trim() === text
   )
 }
 
-// In the page: the reaction chip with `emoji` under the bubble whose text is `text`
 function chipOf(text, emoji) {
   const bubble = window.bubbleOf(text)
   const row = bubble?.nextElementSibling
@@ -572,8 +535,6 @@ function chipOf(text, emoji) {
   }
 }
 
-// In the page: the who-reacted card on screen, and with `text` whether it sits above the chips
-// under that message
 function whoCard(text) {
   const card = document.querySelector('.who')
   if (!card) return null
@@ -590,23 +551,19 @@ function whoCard(text) {
   }
 }
 
-// In the page: the pointer over the bubble whose text is `text` (its toolbar moves there)
 function hover(text) {
   const bubble = window.bubbleOf(text)
-  // As a person would: scrolled to first (the toolbar shows only on a bubble in sight)
   bubble?.scrollIntoView({ block: 'nearest' })
   bubble?.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }))
   return !!bubble
 }
 
-// In the page: the element is inside the message list's visible part
 function inView(el) {
   const list = document.querySelector('#pane-chat ol.messages').getBoundingClientRect()
   const box = el.getBoundingClientRect()
   return box.top >= list.top && box.bottom <= list.bottom
 }
 
-// In the page: the sidebar's row of the room named `name`
 function roomRow(name) {
   return [...document.querySelectorAll('#sidebar button.room-row')].find(
     (el) => el.querySelector('.room-row__name')?.textContent.trim() === name

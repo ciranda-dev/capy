@@ -1,5 +1,3 @@
-// Laser pointers, Follow me and Present: whose view this board follows, or that everyone follows
-// yours, and the presenter's steps through the board's frames
 import { HOLDERS, boundsOf } from './model.js'
 import { svg } from './draw.js'
 import { attempt, textOf } from '../../../safe.js'
@@ -7,10 +5,8 @@ import { t } from '../../../i18n.js'
 import { ICONS, el, iconButton } from './ui.js'
 import { inView, round1, showArea, toScreen } from './view.js'
 
-const CURSOR_EVERY = 50 // ms between your cursor's updates
+const CURSOR_EVERY = 50
 
-// tool() is the tool in use; onCursor(cursor) sends yours, onLeader(key) says who leads now;
-// stayPut() keeps the board where it is shown when something new arrives
 export function createFollow({
   me,
   who,
@@ -30,14 +26,14 @@ export function createFollow({
   onCursor,
   onLeader
 }) {
-  const trails = new Map() // identity key -> [{ x, y, at }] of a laser pointer
-  const leaders = new Map() // identity key -> { lead, at, since }: someone asks everyone to follow
-  let leaderKey = null // the one leading who started last, for the call's header
-  const declined = new Set() // leaders you stopped following
-  let following = null // whose view this board follows
-  let leading = false // everyone follows your view
-  let presenting = null // { steps, at } while you present the board's frames
-  let pointer = null // where your pointer last was on the board, for the leader's heartbeat
+  const trails = new Map()
+  const leaders = new Map()
+  let leaderKey = null
+  const declined = new Set()
+  let following = null
+  let leading = false
+  let presenting = null
+  let pointer = null
   let leadAt = 0
   let cursorAt = 0
   const followBar = el('div', 'cv-follow')
@@ -61,7 +57,6 @@ export function createFollow({
     onCursor(cursor)
   }
 
-  // Someone's cursor, or null when they left the board: their laser, and whether they lead
   function heard(from, cursor) {
     if (cursor === null) {
       leaders.delete(from)
@@ -114,12 +109,10 @@ export function createFollow({
     if (any) schedule()
   }
 
-  // The part of the board you see, in its units
   function viewRect() {
     return inView(view, rect())
   }
 
-  // Shows a part of the board, as big as it fits
   function showRect(area, margin = 0) {
     if (!showArea(view, rect(), area, margin)) return
     stayPut()
@@ -136,7 +129,6 @@ export function createFollow({
     paintFollow()
   }
 
-  // You moved the view yourself: you stop following
   function looked() {
     if (!following) return
     declined.add(following)
@@ -165,8 +157,6 @@ export function createFollow({
     syncLeader()
   }
 
-  // Who leads now: the one who started last (a heartbeat doesn't reorder them), said to the call
-  // when it changes, and the Minimize button while there is one
   function syncLeader() {
     let next = null
     for (const [key, item] of leaders) {
@@ -226,7 +216,6 @@ export function createFollow({
     followBar.append(stop)
   }
 
-  // The board's frames and lanes one by one, top to bottom, left to right; everyone follows
   function present() {
     const steps = ordered()
       .filter(({ data }) => HOLDERS.has(data.type))

@@ -2,10 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// Avatars and their photos: which ones open their photo big, how the keyboard and screen readers
-// see them, and what the viewer is told. The renderer's module is an ES module, so it is read and
-// evaluated here (as test/select.js does) with a small DOM stand-in.
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'ui', 'avatar.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8')
 const BODY = SOURCE.replace(/^import .*$/gm, '').replace(/^export /gm, '')
@@ -53,7 +49,7 @@ class El {
 
   removeAttribute(name) {
     delete this.attributes[name]
-    if (name === 'tabindex') this.tabIndex = -1 // as a span's does
+    if (name === 'tabindex') this.tabIndex = -1
   }
 
   prepend(child) {
@@ -70,7 +66,6 @@ class El {
     this.parent.children = this.parent.children.filter((child) => child !== this)
   }
 
-  // Only the selectors the module asks for
   querySelector(selector) {
     const photo = selector.includes('avatar__photo')
     return photo ? this.children.find((child) => child.classes.has('avatar__photo')) || null : null
@@ -99,7 +94,6 @@ const page = { avatars: [] }
 
 function load() {
   const listeners = {}
-  // the privacy screen (js/privacy.js) hangs a class on <html>: off unless a test turns it on
   const screen = { on: false }
   const document = {
     documentElement: {
@@ -113,7 +107,6 @@ function load() {
     querySelectorAll: () => page.avatars.filter((element) => element.dataset.key),
     addEventListener: (type, fn) => (listeners[type] = fn)
   }
-  // an avatar's look as the page computes it: the pastel and the ink of the stylesheet
   const window = {
     getComputedStyle: () => ({
       backgroundColor: 'rgb(242, 196, 122)',

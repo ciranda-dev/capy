@@ -1,15 +1,9 @@
-// The 24 words on the clipboard: Settings → Recovery words' Copy words goes through main
-// (electron/wordsclip.js), which clears the clipboard a minute later if it still holds them, and
-// when Capy quits before that; something copied meanwhile is left alone. They go with the markers
-// that keep them out of clipboard managers and histories, in the same write (Electron 45's promise
-// clipboard)
 const test = require('brittle')
 const { createWordsClip, CLEAR_AFTER, MARKERS } = require('../electron/wordsclip')
 
 const WORDS = Array.from({ length: 24 }, (_, i) => 'word' + String.fromCharCode(97 + i)).join(' ')
 const raw = (name) => `electron application/osclipboard;format="${name}"`
 
-// Electron 45's ClipboardItem: the types and what each holds
 class FakeItem {
   constructor(items) {
     this.items = { ...items }
@@ -20,7 +14,6 @@ class FakeItem {
   }
 }
 
-// Electron 45's clipboard, which answers in promises, and timers moved by hand
 function fakes() {
   const clipboard = { text: '', types: [], cleared: 0, writes: [] }
   clipboard.writeText = async (text) => {
@@ -97,22 +90,17 @@ test('should clear them when Capy quits first, and count the minute from the las
   await clip.copy(WORDS)
   await clip.copy(WORDS)
   t.is(timers.due.size, 1, 'one timer, for the last copy')
-  // main.js's quit has two passes, and shell.js clears at both: the first does it, the second
-  // finds nothing left
   const [first, second] = await Promise.all([clip.clear(), clip.clear()])
   t.ok(first, 'the quit clears them')
   t.absent(second)
   t.is(clipboard.text, '')
   t.is(timers.due.size, 0)
-  // A clipboard that can't be read keeps what it has: nothing is cleared blindly
   await clip.copy(WORDS)
   clipboard.readText = () => Promise.reject(new Error('no clipboard'))
   t.absent(await clip.clear())
   t.is(clipboard.cleared, 1)
 })
 
-// Each write is a new clipboard (Chromium's ScopedClipboardWriter commits once per write), so
-// the markers go in the words' own write, one ClipboardItem, and nothing follows it
 test('should put the words there in one write, with the markers beside them', async (t) => {
   const concealed = raw('org.nspasteboard.ConcealedType')
   const transient = raw('org.nspasteboard.TransientType')
@@ -140,8 +128,6 @@ test('should put the words there in one write, with the markers beside them', as
 })
 
 test('should still copy the words alone where the markers can’t go', async (t) => {
-  // A system with none, a clipboard with no write(), or a write() that refuses them: the words
-  // go by writeText, still one write
   const other = fakes()
   t.ok(await make(other.clipboard, other.timers, 'freebsd').copy(WORDS))
   t.alike(other.clipboard.writes, ['writeText'])

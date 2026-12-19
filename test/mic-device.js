@@ -2,12 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// The microphone picked in Capy is the one that opens (renderer/js/media/devices.js). It used to
-// be asked for as `ideal`, which Electron 40's Chromium took as a hint and ignored: a picked
-// MacBook Pro Microphone, or a virtual one, opened as the system's default (measured 2026-10-29).
-// Now it is asked for exactly, and only a microphone that went away gives way to the default.
-// The renderer is plain ES modules, so the file is read and evaluated here with its imports
-// handed in, as test/renderer-resilience.js does.
 const ROOT = path.join(__dirname, '..', 'renderer', 'js')
 
 function load(scope) {
@@ -29,7 +23,6 @@ function devicesWith({ micId = '', cameraId = '', getUserMedia }) {
     liveWords: (fn) => fn(),
     navigator: {
       mediaDevices: {
-        // Rejects as the browser's does: a throw comes back as a rejected promise
         getUserMedia: (constraints) => {
           asked.push(JSON.parse(JSON.stringify(constraints)))
           try {

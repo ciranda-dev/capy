@@ -1,10 +1,3 @@
-// Translate a message: More → Translate asks the AI worker (translate-message, `secure` false) and
-// the translation shows under the text, marked as made on this computer, with Show original; Hide
-// translation and Translate to… once it shows; a missing model says the way to Settings and
-// downloads nothing; an edit drops the translation; a secure room has none of it; and Settings →
-// Notes & AI lists the Bergamot models the worker knows, downloads one on a click and removes one.
-// The whole renderer, booted on the fake DOM (helpers/boot-app.js), the AI worker's pipe in the
-// test's hands
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -16,7 +9,7 @@ const NOW = Date.now()
 const id = (n) => '00176000000000' + n + '-0a0b0c0d'
 
 async function start(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -157,7 +150,6 @@ test(
     t.is(foot().querySelector('.bubble__translation-toggle').textContent, 'Show translation')
     t.is(foot().querySelector('.bubble__translation-toggle').getAttribute('aria-pressed'), 'true')
 
-    // Hide translation and Translate to… once it shows
     rows = await c.more(1)
     t.ok(rows.some((row) => c.label(row) === 'Hide translation'))
     const to = rows.find((row) => c.label(row) === 'Translate to…')
@@ -178,7 +170,6 @@ test(
     const settings = await app.load('js/settings.js')
     t.is(settings.get('translateTo'), 'es', 'and so do the next ones, on this device')
 
-    // The model isn't here: the way to Settings, and no download from the bubble
     ai({
       t: 'error',
       id: again.id,
@@ -194,7 +185,6 @@ test(
     t.ok(foot().querySelector('button').textContent === 'Open Settings')
     t.is(toAi('nmt-load').length, 0, 'nothing downloads by itself')
 
-    // Can't tell its language: Pick it…
     await c.pick(1, 'Hide translation')
     t.absent(c.bubble(1).querySelector('.bubble__translation'), 'Hide translation takes it away')
     await c.pick(1, 'Translate')
@@ -225,7 +215,6 @@ test(
     await app.settle(20)
     t.is(foot().textContent, 'Nothing to translate: this message is code, links or names.')
 
-    // Edited since: the translation goes with the old text
     app.frame({
       type: 'messages-changed',
       roomId: ROOM,
@@ -238,7 +227,6 @@ test(
       'Translate is offered again'
     )
 
-    // A secure room: no Translate
     const events = await app.load('js/events.js')
     events.emit('open-room', { roomId: SECURE })
     app.frame({ type: 'messages', roomId: SECURE, messages: [{ ...said, id: id(2) }] })
@@ -343,7 +331,6 @@ test(
       'Not downloaded · 23 MB'
     )
 
-    // A download that stops says why, with Try again
     row('BERGAMOT_ES_EN').querySelector('button').click()
     await app.settle(10)
     ai({

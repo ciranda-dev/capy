@@ -1,6 +1,3 @@
-// `npm start` runs Electron's own Electron.app, so macOS's Dock and app switcher say
-// "Electron". This names that dev copy after package.json#productName before it starts
-// (macOS only; packaged builds are named by Forge). It never stops the start
 const { execFileSync } = require('child_process')
 const path = require('path')
 const { productName } = require('../package.json')
@@ -20,7 +17,6 @@ if (process.platform === 'darwin') {
       else buddy(plist, `Set :${field} ${productName}`)
       changed = true
     }
-    // Launch Services caches the old name until the bundle is registered again
     if (changed) execFileSync(LSREGISTER, ['-f', app], { stdio: 'ignore' })
   } catch (err) {
     console.warn('dev-name: the dev app keeps its name (' + err.message + ')')

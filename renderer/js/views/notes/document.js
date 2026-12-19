@@ -1,4 +1,3 @@
-// The notes copied and saved: the minutes and the transcript as text, the whole call as one document
 import { getMe } from '../../me.js'
 import { t, rtl } from '../../i18n.js'
 import { attempt, listOf } from '../../safe.js'
@@ -100,7 +99,6 @@ export function saveMarkdown(docOf) {
   )
 }
 
-// Drawn in main (electron/savepdf.js): Saving… until the system's dialog opens
 export async function savePdf(docOf, { busy, ready }) {
   const save = window.bridge?.savePdf
   if (typeof save !== 'function') throw new Error('Saving needs the app')
@@ -114,11 +112,9 @@ export async function savePdf(docOf, { busy, ready }) {
   busy()
   const result = await save(file, ready)
   if (result?.ok) return 'saved'
-  // a failure is in the main process's error log already
   return result?.reason === 'cancelled' || result?.reason === 'busy' ? 'cancelled' : 'failed'
 }
 
-// Not the insights: talk share and overlaps are about other people, and "Your speaking" is yours alone
 export function documentOf(notes, roomId, callId, { open, shared, chapters }) {
   const room = rooms.get(roomId)
   const meeting = notes.meeting || null
@@ -166,7 +162,6 @@ export function documentOf(notes, roomId, callId, { open, shared, chapters }) {
   }
 }
 
-// the room's minutes' approvals, when they are the text shown; null when nobody approved them
 function approvedOf(open, notes, roomId) {
   const shared = notes.minutes
   if (!shared || !sourceNow(open, notes).roomShown || shownMinutes(open, notes) === null) {
@@ -181,7 +176,6 @@ function approvedOf(open, notes, roomId) {
   return { names: keys.map((key) => nameOf(roomId, key)), digest: shared.digest }
 }
 
-// [{ chapter } | { at, name, words, next }], `next` when the speaker changed
 function transcriptItems(notes, roomId, titled) {
   const items = []
   let last = null
@@ -193,7 +187,7 @@ function transcriptItems(notes, roomId, titled) {
     while (next < titled.length && titled[next].startMs <= segment.startMs) {
       if (titled[next].title) items.push({ chapter: titled[next].title })
       next++
-      last = null // the line after a chapter starts a turn of its own
+      last = null
     }
     if (!last || last.key !== segment.key || segment.startMs - last.endMs > 1500) {
       turn = {

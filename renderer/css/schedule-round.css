@@ -1,5 +1,3 @@
-/* ---------- The call's round: both bodies share one grid cell, so the card's size never changes ---------- */
-
 .round {
   --round-tone: var(--success);
   --round-tint: color-mix(in oklab, var(--success-soft) 55%, var(--surface));
@@ -44,7 +42,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 32px; /* End round's height (the standard's sm), kept while it is hidden */
+  min-height: 32px;
 }
 
 .round__eyebrow {
@@ -82,7 +80,6 @@
   color: var(--text-2);
 }
 
-/* the time for each: the standard's segmented control, across the card */
 .round__times {
   display: grid;
 }
@@ -119,7 +116,6 @@
   color: var(--text-4);
 }
 
-/* Two lines are always kept for the blocker from the check-in, filled or not */
 .round-blocker {
   margin: 0;
   min-height: 34px;
@@ -192,7 +188,6 @@
   gap: 6px;
 }
 
-/* pause (an icon button), Skip and Next: the standard's small buttons, Next taking the rest */
 .round__next {
   flex: 1;
 }
@@ -235,7 +230,6 @@
   }
 }
 
-/* Under the call agenda's field, what is left of an item's title; and when it is full */
 .agenda-add__limit.limit-note {
   margin: 2px 4px 0;
 }

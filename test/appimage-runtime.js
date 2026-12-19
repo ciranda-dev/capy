@@ -1,14 +1,8 @@
-// 16z: the AppImage needs no libfuse2. scripts/appimage-runtime.js puts the AppImage project's
-// static runtime in front of the squashfs app-builder made, in place of the libfuse2 one, and leaves
-// the squashfs byte for byte. Here on small ELF files of the shape the runtimes have (a 64-bit
-// little-endian header, its section headers at the end, "AI\x02" at byte 8)
 const test = require('brittle')
 const runtime = require('../scripts/appimage-runtime.js')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 
-// An ELF of `size` bytes whose section header table (shnum entries of 64 bytes) ends the file, the
-// last section ending at `lastEnd` (default: before the table)
 function elf(size, { shnum = 3, lastEnd = 64, type2 = true } = {}) {
   const bytes = new Uint8Array(size)
   bytes.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1], 0)
@@ -19,8 +13,8 @@ function elf(size, { shnum = 3, lastEnd = 64, type2 = true } = {}) {
   view.setUint16(0x3a, 64, true)
   view.setUint16(0x3c, shnum, true)
   const last = shoff + 64 * (shnum - 1)
-  view.setBigUint64(last + 0x18, BigInt(lastEnd - 16), true) // sh_offset
-  view.setBigUint64(last + 0x20, 16n, true) // sh_size
+  view.setBigUint64(last + 0x18, BigInt(lastEnd - 16), true)
+  view.setBigUint64(last + 0x20, 16n, true)
   for (let i = 64; i < shoff; i++) bytes[i] = i % 251
   return bytes
 }
@@ -28,7 +22,7 @@ function elf(size, { shnum = 3, lastEnd = 64, type2 = true } = {}) {
 const squashfs = (size) => {
   const bytes = new Uint8Array(size)
   for (let i = 0; i < size; i++) bytes[i] = (i * 7) % 256
-  bytes.set([0x68, 0x73, 0x71, 0x73], 0) // "hsqs"
+  bytes.set([0x68, 0x73, 0x71, 0x73], 0)
   return bytes
 }
 
@@ -143,7 +137,7 @@ test(
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-appimage-'))
     t.teardown(() => fs.rmSync(dir, { recursive: true, force: true }))
     const file = path.join(dir, 'Capy-1.0.12-x64.AppImage')
-    const payload = squashfs(6 * 1024 * 1024) // past the head the swap reads
+    const payload = squashfs(6 * 1024 * 1024)
     fs.writeFileSync(file, join(elf(2048), payload), { mode: 0o755 })
     const next = elf(3072)
 
@@ -167,7 +161,6 @@ test(
   }
 )
 
-// app-builder's lib/x64, which it copies into usr/lib of an x64 AppImage: none of it ships (16z)
 const LISTING = [
   'drwxr-xr-x root/root                39 2026-10-23 21:13 squashfs-root',
   'lrwxrwxrwx root/root                45 2026-10-23 21:13 squashfs-root/.DirIcon -> usr/share/icons/hicolor/512x512/apps/Capy.png',
@@ -259,8 +252,6 @@ test('squashfs-tools missing says what to install', { skip: isBare }, async (t) 
   await t.exception(runtime.withoutBundledLibraries(file), /no squashfs where/)
 })
 
-// The real tools on a small AppImage: where squashfs-tools is (a Linux build machine, Homebrew).
-// There, not whether -version exits 0, which unsquashfs 4.7's doesn't
 const hasTools =
   !isBare &&
   ['mksquashfs', 'unsquashfs'].every(
@@ -350,7 +341,6 @@ test(
     t.alike(fs.readdirSync(dir).sort(), ['Capy-1.0.12-x64.AppImage', 'made.squashfs', 'stage'])
     t.alike(await runtime.withoutBundledLibraries(file), { changed: false, removed: [] }, 'once')
 
-    // a pack that comes out with anything more or less than the old tree is refused
     fs.writeFileSync(file, join(head, fs.readFileSync(path.join(dir, 'made.squashfs'))))
     const before = fs.readFileSync(file)
     const wrong = path.join(dir, 'mksquashfs-wrong')
@@ -367,7 +357,6 @@ test(
       'and nothing of the work'
     )
 
-    // a library in usr/lib that isn't one of the six stops it before anything is unpacked
     fs.writeFileSync(path.join(stage, 'usr/lib/libfoo.so.1'), 'foo')
     pack(stage, path.join(dir, 'made.squashfs'))
     fs.writeFileSync(file, join(head, fs.readFileSync(path.join(dir, 'made.squashfs'))))

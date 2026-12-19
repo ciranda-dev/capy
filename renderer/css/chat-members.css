@@ -1,4 +1,3 @@
-/* Members panel */
 .members {
   flex: none;
   width: var(--side-width);
@@ -6,7 +5,6 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px 18px;
-  /* A panel that needs more room scrolls or truncates inside its box, it never grows it */
   overflow: hidden auto;
   background: var(--sidebar);
   border-inline-start: 1px solid var(--border);
@@ -88,7 +86,6 @@
   background: var(--warning-soft);
 }
 
-/* An admin, and a moderator in a quieter tone */
 .member__role {
   color: var(--accent);
   background: var(--accent-soft);
@@ -114,7 +111,6 @@
   color: var(--text-4);
 }
 
-/* "Reading…" and the empty message take the same three lines, so what follows doesn't move */
 .members__empty {
   min-height: 4.5em;
 }
@@ -123,7 +119,6 @@
   margin: auto 0 0;
 }
 
-/* Reports: one card a report, on top of a Members panel */
 .reports > * {
   flex: none;
 }
@@ -132,7 +127,6 @@
   gap: 8px;
 }
 
-/* Try again, under "Something went wrong" (the line keeps members__empty's three lines) */
 .reports__again {
   display: flex;
 }
@@ -157,7 +151,6 @@
   flex: none;
 }
 
-/* the title and the meta beside the face (.report__text is the feedback dialog's field) */
 .report__lines {
   flex: 1;
   min-width: 0;
@@ -174,7 +167,6 @@
   overflow-wrap: anywhere;
 }
 
-/* The reason, how long ago, then the member list's pill if the room muted or removed them since */
 .report__meta {
   display: flex;
   flex-wrap: wrap;
@@ -195,7 +187,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The reporter's note: their words, whole (500 at most) */
 .report__note {
   margin: 0;
   font-size: 13px;
@@ -205,7 +196,6 @@
   overflow-wrap: anywhere;
 }
 
-/* The message as a quote: a bar down its start edge, on the panel's second surface */
 .report__message {
   display: flex;
   flex-direction: column;
@@ -228,7 +218,6 @@
   overflow-wrap: anywhere;
 }
 
-/* A long message shows six lines until Show all */
 .report__quote.is-clamped {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -236,13 +225,11 @@
   overflow: hidden;
 }
 
-/* "Message deleted" and "This computer doesn’t have this message." are not the message */
 .report__quote--gone {
   font-style: italic;
   color: var(--text-4);
 }
 
-/* A report keeps the text as it was sent: "Edited since", and whether it could be checked */
 .report__notes {
   display: flex;
   flex-wrap: wrap;
@@ -260,7 +247,6 @@
   color: var(--text-4);
 }
 
-/* The message's row and the card's foot are the standard's .actions: here only their place */
 .report__message-actions,
 .report__actions {
   align-self: stretch;

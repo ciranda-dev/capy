@@ -1,6 +1,3 @@
-// Settings: the left column speaks the chat sidebar's language (logo, grouped rows with an
-// icon tile, title and one line, Log out on its own and your card at the bottom); the open tab
-// speaks the onboarding's (eyebrow, big title, cards). Each tab lives in views/settings/.
 import * as bus from '../bus.js'
 import * as router from '../router.js'
 import * as events from '../events.js'
@@ -32,14 +29,13 @@ const GROUPS = liveWords(() => [
 ])
 const TABS = GROUPS.flatMap(([, tabs]) => tabs)
 
-let current = null // the tab on screen
-const rows = new Map() // tab id -> its row in the menu
-const panels = new Map() // tab id -> { panel, hooks }, built the first time it opens
+let current = null
+const rows = new Map()
+const panels = new Map()
 
 export function mount(root) {
   root.classList.add('settings')
 
-  // The menu, built like the chat's sidebar
   const nav = el('nav', 'set-side')
   nav.setAttribute('aria-label', t('Settings'))
 
@@ -52,7 +48,6 @@ export function mount(root) {
   back.title = t('Back to rooms (Esc)')
   back.append(icon('x'))
   back.addEventListener('click', () => router.go('main'))
-  // the mark and the Beta tag, no wordmark: named as one for screen readers
   const lockup = el('span', 'lockup')
   lockup.setAttribute('role', 'img')
   lockup.setAttribute('aria-label', 'Capy ' + t('Beta'))
@@ -76,9 +71,6 @@ export function mount(root) {
     for (const tab of tabs) group.append(navRow(tab))
     list.append(group)
   }
-  // Log out sits on its own under the groups, plain to see. It opens no page: a click
-  // asks "Log out?" and says what happens (settings/logout.js). Erasing lives in Privacy &
-  // security, where nobody reaches it by accident
   const out = el('div', 'set-side__out')
   const leave = el('button', 'set-nav')
   leave.type = 'button'
@@ -90,16 +82,12 @@ export function mount(root) {
   leave.append(tile('logout', 'danger', 'set-nav__tile'), leaveText)
   leave.addEventListener('click', () => confirmLogout())
   out.append(leave)
-  // Help & feedback shows once there's an inbox to send to (the maintainer runs one and
-  // puts its key in package.json#capy.feedbackKey); without one, a report would wait forever
   const help = rows.get(feedback.id)
   help.hidden = true
   bus.on('feedback-reports', (status) => {
     help.hidden = !status.ready
-  }) // asked for once the worker is up (app.js)
+  })
 
-  // Your card, as at the bottom of the chat's sidebar, under Log out: the chat's own chip, with
-  // the status dot on your avatar and the picker it opens
   const me = el('div', 'side__me set-side__me')
 
   nav.append(top, list, out, me)
@@ -122,14 +110,10 @@ export function mount(root) {
     }
   })
 
-  // ⌘, the menu bar and "Settings" buttons elsewhere. An intent for the tab, from the
-  // sidebar's reminders (chat/nudges.js): 'reveal' or 'check' on Recovery words, 'lock' on Privacy
-  // & security, 'add' on Devices
   events.on('open-settings', (command = {}) =>
     router.go('settings', { tab: command.tab, intent: command.intent })
   )
 
-  // Escape goes back to the chats, unless a dialog is open (it closes itself)
   root.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || event.defaultPrevented) return
     if (document.querySelector('dialog[open]')) return
@@ -147,7 +131,7 @@ export function mount(root) {
   }
 
   function open(id, intent) {
-    hideTip() // a "coming soon" tip belongs to the tab it was shown on
+    hideTip()
     const tab = TABS.find((candidate) => candidate.id === id) || TABS[0]
     if (current && current !== tab.id) panels.get(current)?.hooks.hide?.()
     current = tab.id
@@ -162,7 +146,6 @@ export function mount(root) {
     if (!panels.has(tab.id)) {
       const panel = el('section', 'set-panel')
       panel.setAttribute('aria-label', tab.label())
-      // A pane that can't be built says so with Try again; the other panes, and the nav, go on
       const hooks = guardPane(tab.render)(panel, { open }) || {}
       panels.set(tab.id, { panel, hooks })
     }

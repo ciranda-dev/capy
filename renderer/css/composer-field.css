@@ -1,5 +1,3 @@
-/* Composer: the notes under it, the field, the code mirror and the round button */
-
 .composer {
   position: relative;
   flex: none;
@@ -9,7 +7,6 @@
   padding: 0 40px 10px;
 }
 
-/* Under the composer: what protects the room, or a code block's keys, in one grid cell (.fit) so nothing moves */
 .secure-note {
   flex: none;
   display: grid;
@@ -39,12 +36,10 @@
   white-space: nowrap;
 }
 
-/* A secure room's last hour, counted down on the line */
 .secure-note--soon {
   color: var(--warning);
 }
 
-/* A message's limit (js/ui/limit.js) takes the same cell while it says something */
 .composer-note > .limit-note {
   min-height: 0;
   margin: 0;
@@ -58,7 +53,6 @@
   visibility: hidden;
 }
 
-/* An edit's keys take the encrypted note's place; a code block's keys theirs, while the caret is in one */
 .composer-note--editing > .composer-note__main {
   visibility: hidden;
 }
@@ -77,7 +71,6 @@
   height: 13px;
 }
 
-/* The field: 56 tall, radius 28; focus thickens the line by a shadow so nothing moves */
 .composer__field {
   flex: 1;
   min-width: 0;
@@ -110,12 +103,10 @@
   border-radius: 22px;
 }
 
-/* Attach, Emoji and the camera: round quiet icon buttons, Emoji lit while the picker is open */
 .composer__icon {
   flex: none;
 }
 
-/* The textarea and, behind it, the mirror that draws a draft with code (codeinput.js) */
 .composer__write {
   position: relative;
   isolation: isolate;
@@ -143,7 +134,6 @@
   overflow-y: auto;
 }
 
-/* ---- a draft with a code block: the textarea's text is transparent and the mirror behind draws it (codeinput.js) */
 .composer__mirror {
   position: absolute;
   inset: 0 -6px;
@@ -169,7 +159,7 @@
 .composer.composer--code .composer__input {
   position: relative;
   z-index: 1;
-  max-height: 320px; /* about 14 lines: a pasted block in 160px is painful */
+  max-height: 320px;
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 500;
@@ -224,12 +214,11 @@
 
 .composer__input::placeholder {
   color: var(--text-4);
-  white-space: nowrap; /* one line, however long the room's name or the language */
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* One round button: the mic while empty, send once there's text; its icons trade places so the box never changes */
 .composer__action {
   flex: none;
 }
@@ -259,7 +248,6 @@
   transform: none;
 }
 
-/* While editing the round button is Save (a check), never the mic */
 .composer__action-save {
   opacity: 0;
   transform: rotate(-90deg);
@@ -281,12 +269,10 @@
   background: var(--btn-primary-bg-off);
 }
 
-/* The field holds an edit: its line in the accent, as focused */
 .composer--editing .composer__field {
   border-color: var(--accent);
 }
 
-/* What adds files waits for the edit's end */
 .composer--editing .composer__icon[aria-disabled='true'] {
   opacity: 0.45;
 }

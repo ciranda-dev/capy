@@ -1,6 +1,3 @@
-// 12.14: once, where a device that went on without your other devices lands, a quiet strip
-// across the top of the window (fixed, so nothing moves) says how the rooms come over, with
-// Dismiss. Never on a device that already had the account: that one has everything.
 import { t } from '../../i18n.js'
 import { icon } from '../../ui/icons.js'
 import { onMe } from '../../me.js'
@@ -26,7 +23,7 @@ export function showComeOver() {
   dismiss.title = t('Dismiss')
   dismiss.append(icon('x'))
   const off = onMe((me) => {
-    if (me === false) close() // logged out: not over the first run
+    if (me === false) close()
   })
   function close() {
     off()

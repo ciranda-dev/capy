@@ -1,4 +1,3 @@
-// "Capy couldn't start": the splash never waits for ever. A card takes the place of the capybara's status line when the worker says it couldn't start ('boot-failed', with why: another Capy holding the data, a copied data folder, or an error), when it stopped before it said who uses this device, or when it still hasn't after SLOW_MS. It says what happened in plain words, with the worker's own words redacted (workers/lib/bootfail.js), and offers the log on disk (electron/log.js): Show the log, Copy diagnostics (redacted tail and versions), and Try again, which has main stop the worker if it still runs and start a new one, and this page loads again to attach to it. Nothing on it moves, and nothing is sent anywhere.
 import { t } from '../i18n.js'
 import { copyText } from '../copy.js'
 import { fitLabel } from '../ui/fit.js'
@@ -7,11 +6,8 @@ export const SLOW_MS = 45000
 
 const bridge = window.bridge
 
-// The words for each kind of failure
 function words(kind, detail) {
   switch (kind) {
-    // a lock the store couldn't take: most often another Capy left running, but nothing here
-    // tells which process holds it
     case 'locked':
       return t(
         'Something else holds Capy’s data, most often another Capy left running, so this one can’t open it. Quit every Capy, or restart your computer, then try again.'
@@ -62,7 +58,6 @@ export function mount(splash) {
     }
     card.append(safe)
 
-    // An .actions row of the standard, Try again the one primary, last; a label that changes keeps the width of its longest
     const actions = el('div', 'actions boot-card__actions')
     if (bridge.showLog) {
       const open = button(t('Show the log'))
@@ -96,7 +91,6 @@ export function mount(splash) {
     splash.append(card)
   }
 
-  // The worker answered after all, or the app quits: the splash goes on as it does
   function hide() {
     card?.remove()
     card = null

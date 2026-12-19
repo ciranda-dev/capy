@@ -1,10 +1,3 @@
-// The lobby and cameras: the lobby's mic level moves with ana's speech, the microphones, cameras
-// and speakers are listed, and the camera's preview goes live. Ana joins with her camera on:
-// bruno's app shows her video tile with real frames (the canvas's pixels change); she turns it off
-// and the tile goes back to her avatar. Bruno turns his on in the call and ana sees it; the call's
-// devices menu lists the devices too. Leaving the lobby any way at all (another room, Settings)
-// closes it as Cancel does and stops every track it opened: no MediaStreamTrack opened by
-// getUserMedia is still live, and coming back shows the chat with the call button.
 const ROOM = (h) => `Camera ${h.tag}`
 const OTHER = (h) => `Elsewhere ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
@@ -17,7 +10,6 @@ module.exports = {
   roles: {
     async a(h) {
       await h.signUp(ANA(h))
-      // Every track the window opens, to find the ones still live
       await h.js(() => {
         window.__tracks = []
         const devices = navigator.mediaDevices
@@ -34,13 +26,11 @@ module.exports = {
       await h.createRoom(OTHER(h))
       await h.openRoom(ROOM(h))
 
-      // The lobby
       await h.clickSelector('#pane-chat .chat-header [aria-label="Start voice call"]')
       await h.until(() => !!document.querySelector('.lobby__join'), 'the lobby')
       const levels = []
       for (let i = 0; i < 40; i++) {
         levels.push(
-          // the bar carries its own --level (the meter itself has none)
           await h.js(() =>
             Math.max(
               0,
@@ -84,7 +74,6 @@ module.exports = {
         return video && video.videoWidth > 0 && !video.paused
       }, "the camera's preview is live in the lobby")
 
-      // Leaving the lobby lets go of the camera and the mic: another room, then Settings
       const settings = require('../lib/settings')(h)
       const live = (kind) =>
         h.js(
@@ -115,7 +104,6 @@ module.exports = {
           !!document.querySelector('#pane-chat .chat-header [aria-label="Start voice call"]'),
         'back in the room: its chat with the call button, no lobby'
       )
-      // …and again through Settings
       await h.clickSelector('#pane-chat .chat-header [aria-label="Start voice call"]')
       await h.until(
         () => !!document.querySelector('.lobby__join')?.getClientRects().length,
@@ -138,7 +126,6 @@ module.exports = {
         'back from Settings: the chat with the call button, no lobby'
       )
 
-      // The call, with the camera on, from a fresh lobby
       await h.clickSelector('#pane-chat .chat-header [aria-label="Start voice call"]')
       await h.until(
         () => !!document.querySelector('.lobby__join')?.getClientRects().length,
@@ -164,12 +151,10 @@ module.exports = {
       )
       h.signal('camera-off')
 
-      // bruno's camera, turned on in the call
       await h.untilFile('b-camera-on')
       await h.poll(async () => (await h.tile(BRUNO(h)))?.video, "bruno's video tile", 60000)
       await frames(h, BRUNO(h))
 
-      // The call's devices menu
       await h.openMore('devices')
       const sections = await h.until(() => {
         const titles = [...document.querySelectorAll('.call-devices .call-devices__title')].map(
@@ -223,8 +208,6 @@ module.exports = {
   }
 }
 
-// The person's video tile draws real frames: its canvas took a frame's size and its pixels
-// change from one moment to the next
 async function frames(h, name) {
   const sample = () =>
     h.js((want) => {

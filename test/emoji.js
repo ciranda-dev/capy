@@ -3,10 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const { isEmoji } = require('capy-worker/lib/actions')
 
-// The picker's data file: it is read, not imported, since the renderer's modules are ES modules and
-// this test runs in Node and Bare. Every fully-qualified emoji Unicode lists must pass the
-// reactions' check in apply, and the names and words of both languages must be there, so "beijo"
-// finds 💋 in Portuguese as "kiss" does in English.
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'data', 'emoji.js')
 const source = fs.readFileSync(FILE, 'utf8')
 

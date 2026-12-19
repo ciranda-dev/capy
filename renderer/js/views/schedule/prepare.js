@@ -1,9 +1,3 @@
-// "Prepare me": before a meeting, one card with the last time it was held (its minutes), the tasks still open, the
-// decisions, and what happened in the room since, all from what this computer already has (the worker reads the room:
-// `get-prepare`), and a short "Since last time" the LLM on this computer writes from those facts. Opening it is the
-// click: it reads, it summarizes, and it writes nothing to the room. Without a model on this computer the card is the
-// facts alone and says where to get one. The summary is marked as written by the AI here, and a fixed box holds it, so
-// nothing moves when it arrives. Everything a peer wrote goes on screen as text (textContent), never as HTML.
 import * as events from '../../events.js'
 import * as ai from '../../ai.js'
 import { request } from '../../request.js'
@@ -19,14 +13,12 @@ import { relative, roomName } from './state.js'
 const SHOWN_TASKS = 6
 const SHOWN_DECISIONS = 6
 const SHOWN_MESSAGES = 5
-const summaries = new Map() // 'room:meeting@date' -> { sig, summary, model }, so reopening isn't a rerun
+const summaries = new Map()
 
-// Whether this occurrence has a card: a meeting that is not called off, in an open room
 export function canPrepare(item) {
   return !!item && !item.cancelled
 }
 
-// item: an occurrence of a meeting ({ roomId, meetingId, occurrence, title, start, … })
 export function openPrepare(item) {
   try {
     open(item)
@@ -35,8 +27,6 @@ export function openPrepare(item) {
   }
 }
 
-// The worker's facts of a room, as this card draws them: a peer wrote what is in them, so every
-// field is checked here. `minutes` stays as it came: the model's side checks it again.
 function cleanFacts(raw) {
   const facts = raw && typeof raw === 'object' ? raw : {}
   const last = facts.last && typeof facts.last === 'object' ? facts.last : null
@@ -80,7 +70,7 @@ function open(item) {
     }
   })
   modal.dialog.classList.add('prepare')
-  let facts = null // the worker's `prepare`, once it came
+  let facts = null
   let failure = ''
   let summary = { phase: 'waiting', text: '', model: '', error: '' }
 
@@ -103,8 +93,6 @@ function open(item) {
   const grid = h('div', { class: 'prepare__grid' })
   modal.open(close, head, box, grid)
 
-  // Reads the room (the request gives up by itself when the room doesn't answer); the card then
-  // says so, with Try again
   function load() {
     facts = null
     failure = ''
@@ -125,7 +113,6 @@ function open(item) {
   }
   load()
 
-  // The facts the model reads: the same the card shows, nothing else
   function factsForModel() {
     return {
       title: facts.title,
@@ -147,7 +134,6 @@ function open(item) {
     try {
       await summarizeFacts()
     } catch (err) {
-      // Whatever went wrong, the summary box says so with Try again, not "Writing…" for ever
       report(err)
       summary = { phase: 'failed', text: '', model: '', error: textOf(err?.message, 300) }
       paint()
@@ -177,14 +163,12 @@ function open(item) {
       summaries.set(key, { sig, summary: text, model: textOf(done?.model, 80) })
       summary = { phase: 'done', text, model: textOf(done?.model, 80), error: '' }
     } catch (err) {
-      // (the AI that stops answering rejects here: 'The AI stopped answering.')
       if (!err?.cancelled) report(err)
       summary = { phase: 'failed', text: '', model: '', error: textOf(err?.message, 300) }
     }
     if (!closed) paint()
   }
 
-  // Each part of the card paints on its own: one that can't keeps what it had
   function paint() {
     if (closed) return
     attempt(() => {
@@ -214,7 +198,6 @@ function open(item) {
       month: 'short',
       day: 'numeric'
     })
-    // people heard: their voice detectors wrote talking times (held with transcription off too)
     if (!facts.last.people) return t('Last held {day} · nobody was heard', { day })
     return facts.last.people === 1
       ? t('Last held {day} · 1 person spoke', { day })
@@ -260,7 +243,6 @@ function open(item) {
     return out
   }
 
-  // The button of a card that failed
   function again(run) {
     const button = h(
       'button',
@@ -278,7 +260,6 @@ function open(item) {
   }
 
   function cards() {
-    // (a card whose records can't be drawn is a line saying so, not a hole in the grid)
     return [minutesCard, tasksCard, decisionsCard, messagesCard].map((make) =>
       attempt(make, brokenItem('section', 'prepare__card'))
     )

@@ -2,8 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// The composer's panels, one open at a time (renderer/js/views/chat/panels.js): an ES module with
-// no imports, read and evaluated here as test/zoom.js does, a fresh copy for each test
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'chat', 'panels.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 
@@ -12,7 +10,6 @@ function fresh() {
   return new Function(SOURCE + '\nreturn { addPanel, claim }')()
 }
 
-// A panel that is open or not, holds or not, and counts how often it was closed
 function panel({ open = false, holds } = {}) {
   const state = { open, closed: 0 }
   state.spec = {

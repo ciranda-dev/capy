@@ -1,11 +1,3 @@
-// Link previews: ana types links in the composer. They are off until she turns them on in Settings
-// → Privacy & security: a link typed before fetches nothing. Then one on this computer (the blob
-// server's 127.0.0.1) gets no card: her worker refuses it. A real page's card comes into a bar over
-// the field that keeps its height while it loads and once it's there, with the page's picture made
-// a small WebP in her window, and goes with the message. Bruno sees the card under it, the same,
-// and his worker never fetched anything (it never answered a link-preview). A card dropped with ×
-// goes nowhere. The page is a real public one: the only way out a preview has is the internet, and
-// the guards that refuse 127.0.0.1 are the production ones (no test-only allowlist).
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Links ${h.tag}`
@@ -28,9 +20,8 @@ module.exports = {
       await h.js(`window.cardBubble = ${cardBubble}; true`)
       await h.focus()
 
-      // off until she turns it on, so a link typed before asks her worker for nothing
       await h.type(INPUT, `first ${LINK}`)
-      await h.sleep(1600) // the composer looks at a link 600 ms after the typing stops
+      await h.sleep(1600)
       h.check(
         !h.worker.messages.some((m) => m.type === 'link-preview'),
         'with Link previews as they start (off), a typed link fetches nothing'
@@ -41,7 +32,6 @@ module.exports = {
       h.check((await settings.stored()).linkPreviewsOn === true, 'kept on on this device')
       await h.focus()
 
-      // A link to this computer: the worker says there is no card, and none shows
       await h.type(INPUT, `look ${BLOCKED}`)
       const refused = await h.waitMessage(
         'link-preview',
@@ -56,7 +46,6 @@ module.exports = {
         { args: [BAR] }
       )
 
-      // The bar's card keeps one height while it loads and once it's there
       await h.js((sel) => {
         const bar = document.querySelector(sel)
         window.__barHeights = []
@@ -83,7 +72,7 @@ module.exports = {
       h.check(/capybara/i.test(card.title), `the page's title (${card.title})`)
       h.check(card.site.includes('wikipedia.org'), `its site (${card.site})`)
       h.check(card.webp, 'its picture made a WebP in the window')
-      await h.sleep(400) // the bar's opening animation
+      await h.sleep(400)
       const heights = await h.js((sel) => {
         const bar = document.querySelector(sel)
         return {
@@ -117,7 +106,6 @@ module.exports = {
       )
       h.signal('sent')
 
-      // × drops the card: the message goes without it
       await h.type(INPUT, DROPPED)
       await h.until(
         (sel) => document.querySelector(sel).dataset.state === 'ready',
@@ -134,7 +122,6 @@ module.exports = {
       await h.untilMessage(DROPPED)
       h.signal('dropped')
 
-      // A card she sent and removes for everyone from its More menu: the message stays
       await h.untilFile('b-saw', 120000)
       await menuItem(h, TEXT, 'Remove preview')
       await h.expect(
@@ -147,7 +134,6 @@ module.exports = {
       )
       h.signal('removed')
 
-      // One more card, which Bruno hides on his device only: hers stays
       await h.type(INPUT, KEPT)
       await h.until(
         (sel) => document.querySelector(sel).dataset.state === 'ready',
@@ -205,7 +191,6 @@ module.exports = {
       h.check(dropped === 0, 'a card dropped with × never reached the room')
       h.signal('b-saw')
 
-      // Ana removed her card: it goes here too, the message stays
       await h.untilFile('removed', 120000)
       await h.expect(
         (text) => {
@@ -216,7 +201,6 @@ module.exports = {
         { ms: 60000, args: [TEXT] }
       )
 
-      // A card he hides on this device only, from the same menu (he may not remove ana's)
       await h.untilFile('kept', 120000)
       await h.expectMessage(KEPT, 60000)
       await h.until(
@@ -247,7 +231,6 @@ module.exports = {
   }
 }
 
-// Opens a message's More menu (the hover toolbar's last button), as delete.js does
 async function openMenu(h, text) {
   await h.until(
     (words) => {
@@ -273,7 +256,6 @@ async function menuItem(h, text, label) {
   await h.click(label, { within: '.menu' })
 }
 
-// The labels of a message's More menu, left open
 async function menuLabels(h, text) {
   await openMenu(h, text)
   return h.js(() =>
@@ -283,7 +265,6 @@ async function menuLabels(h, text) {
   )
 }
 
-// In the page: the bubble whose text is `text` (a function the page gets by its source)
 function cardBubble(text) {
   return [...document.querySelectorAll('#pane-chat .bubble[data-id]')].find(
     (el) => el.querySelector('.bubble__text')?.textContent.trim() === text

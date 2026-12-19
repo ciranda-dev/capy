@@ -1,12 +1,3 @@
-// A stand-in for workers/qvac.js in the e2e scenarios that look at what the AI finds in a call
-// (`fakeQvac: true` on a scenario; the harness starts this file in its place). It speaks the same
-// JSON dialect over the pipe, says a transcription and a minutes model are on the computer, and
-// answers `detect` with capy-worker's workers/lib/detect.js (the real prompts, parsers and checks
-// against the transcript) over a "model" that is a few rules and answers from the prompt. That
-// model also says things the talk doesn't hold, which the checks must drop. No QVAC, no download,
-// nothing random. A call read ahead for a catch-up is said read (nothing is), and a message's
-// translation is the worker's own cut of it (capy-worker's lib/translate.js: code and links kept)
-// with each line's words marked «to» in place of a translation
 const FramedStream = require('framed-stream')
 const detection = require('capy-worker/lib/detect')
 const translation = require('capy-worker/lib/translate')
@@ -37,7 +28,6 @@ function status() {
   })
 }
 
-// The numbered lines of a prompt: [{ n, name, text }]
 function linesIn(content) {
   return [...content.matchAll(/^\[(\d+)\] \[[\d:]+\] ([^:]+): (.*)$/gm)].map((m) => ({
     n: Number(m[1]),
@@ -46,8 +36,6 @@ function linesIn(content) {
   }))
 }
 
-// The "model": rules over the prompt. Anything it says about the talk it says well, and it also
-// makes things up, to see them dropped
 function complete(history, format) {
   const user = history[1].content
   const name = format.json_schema.name
@@ -71,7 +59,6 @@ function complete(history, format) {
       }
     }
     if (lines.length > 0) {
-      // made up: words that nobody said, and a line that was never said
       decisions.push({ line: lines[0].n, text: 'Hire three engineers in Lisbon' })
       decisions.push({ line: 999, text: 'Ship the beta on Friday' })
       tasks.push({
@@ -100,7 +87,6 @@ function complete(history, format) {
     }
     return Promise.resolve(JSON.stringify({ line: 0, title: '', item: 0 }))
   }
-  // question_answers: the line after a question that says "Yes" or a day of the week answers it
   const blocks = user.split(/Question (\d+):\n/).slice(1)
   const answers = []
   for (let i = 0; i < blocks.length; i += 2) {
@@ -111,7 +97,6 @@ function complete(history, format) {
   return Promise.resolve(JSON.stringify({ answers }))
 }
 
-// The Monday after a day (YYYY-MM-DD), as the model reads "by Monday" from the call's day
 function mondayAfter(day) {
   const date = new Date(day + 'T00:00:00Z')
   date.setUTCDate(date.getUTCDate() + ((8 - date.getUTCDay()) % 7 || 7))
@@ -123,9 +108,8 @@ async function detect(msg) {
   send({ t: 'detected', id: msg.id, kind: msg.kind, result, model: MODELS.llm.model })
 }
 
-// Your own minutes and the chapters, kept as workers/qvac.js keeps them (here only for the run)
-const mine = new Map() // '<space> <call id>' -> { minutes, model, at }
-const chapters = new Map() // '<space> <call id>' -> [{ startMs, title }]
+const mine = new Map()
+const chapters = new Map()
 
 function chaptersOf(msg) {
   const where = msg.space + ' ' + msg.callId
@@ -214,7 +198,6 @@ pipe.on('data', (data) => {
       return send({ t: 'catchup-dropped', callId: msg.callId ?? null })
     case 'translate-message':
       return translateMessage(msg)
-    // Settings' Translation models, over a registry of every Bergamot pair at one size
     case 'nmt-status':
       return send({ t: 'nmt-status', models: nmtStatus(msg.models) })
     case 'nmt-load':
@@ -232,7 +215,7 @@ pipe.on('data', (data) => {
   }
 })
 
-const NMT_SIZE = 36400000 // bytes, as QVAC's registry says en→pt's set is
+const NMT_SIZE = 36400000
 const nmtHere = new Set()
 let nmtLoading = null
 
@@ -245,7 +228,6 @@ function nmtStatus(names) {
   return models
 }
 
-// A download that takes a second and a half, said half way, as a real one's progress is
 function nmtLoad(model) {
   if (nmtLoading) {
     return send({
@@ -290,7 +272,7 @@ function translateMessage(msg) {
     send({ t: 'error', id: msg.id, message: err.message })
   }
 }
-// The app gone: its pipe ends, or closes after a write it never read (as the real one does)
+// the real app can close the pipe after a write it never read, so exit on end and on close
 pipe.on('error', () => {})
 pipe.on('end', () => Bare.exit(0))
 pipe.on('close', () => Bare.exit(0))

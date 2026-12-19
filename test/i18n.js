@@ -2,11 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/i18n.js: the four languages, a text in each, plural forms (Arabic has six), names
-// isolated in a right-to-left sentence, and "Match my computer". The module is an ES module, so it
-// is read and evaluated here (as test/language-switch.js does) with stand-ins for what it imports:
-// the device settings, the three dictionaries and the page's navigator
-
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'i18n.js')
 const BODY = fs
   .readFileSync(FILE, 'utf8')
@@ -160,9 +155,6 @@ test('capital() for the weekdays and months a language writes in lowercase', (t)
   t.is(page().capital('segunda'), 'Segunda')
 })
 
-// a new language applies in place, without a reload
-
-// A small page: <html> with a body, built of the fake DOM's nodes (test/helpers/fake-dom.js)
 function tree() {
   const { FakeElement, FakeText } = require('./helpers/fake-dom.js')
   const html = new FakeElement('html')
@@ -233,8 +225,8 @@ test('what is on screen is written again in the new language, not what people wr
 test('only words said in the language being left are written again', (t) => {
   const p = page({ language: 'pt-BR' })
   const { root, body, el } = tree()
-  p.t('Hello') // "Olá" in Portuguese
-  const english = el('span', {}, 'Hello') // a word that is English here: someone's, not the app's
+  p.t('Hello')
+  const english = el('span', {}, 'Hello')
   body.append(english)
   p.setLanguage('es', { root })
   t.is(english.textContent, 'Hello', 'the page spoke Portuguese: "Hello" is nobody’s word of it')
@@ -284,7 +276,7 @@ test('liveWords(): a table built again in the new language when it is next read'
   p.setLanguage('en', { root: null })
   t.is(format.format(1.5), '1.5', 'and follow the language')
   try {
-    object.hello = 'x' // refused (a TypeError in a module, which is strict)
+    object.hello = 'x'
   } catch {}
   t.is(object.hello, 'Hello', 'what is kept is the table’s own: never written to')
 })

@@ -1,9 +1,3 @@
-// The sidebar's update card: downloading with its percent,
-// ready with the versions, ready during a call (it waits and never restarts by itself), and the
-// "Update" chip beside the logo after Later. The worker's messages are sent to the window from
-// main, as the worker writes them ('updating', update-progress, update-version, 'updated'); the
-// call's state is the call view's own event. The layout doesn't move: the peers line and the
-// user card keep their boxes in every state, and so does the logo row.
 const { ipcMain } = require('electron')
 const { sleep } = require('../lib/page')
 
@@ -19,10 +13,8 @@ module.exports = {
       await h.signUp(`Update ${h.tag}`)
       await h.createRoom(`Sprint ${h.tag}`)
 
-      // A restart is counted, not done: the apply and the relaunch are answered here
       let applied = 0
       ipcMain.removeHandler('pear:applyUpdate')
-      // hold: the apply stays open until the test lets it fail
       let hold = false
       let fail = null
       ipcMain.handle('pear:applyUpdate', () => {
@@ -38,7 +30,6 @@ module.exports = {
       }
       const callState = (state) =>
         h.js(async (value) => (await import('./js/events.js')).emit('call-state', value), state)
-      // The window's picture trails the page a little: it is taken a moment after
       const shoot = async (name) => {
         await sleep(800)
         h.log('shot ' + (await h.shot(name)))
@@ -71,7 +62,6 @@ module.exports = {
       }
       const card = '.side__update:not(.side__update--nudge):not([hidden])'
 
-      // ---- 1 · Downloading: the percent in mono, the bar, and the chat stays usable
       worker('updating')
       await h.expect(
         (sel) => document.querySelector(sel + '.side__update--down .side__update-bar.is-unknown'),
@@ -121,7 +111,6 @@ module.exports = {
       await fixedNow('downloading')
       await shoot('1-downloading')
 
-      // ---- 2 · Ready: from the current version to the new one
       worker({ type: 'update-version', version: '99.0.4' })
       worker('updated')
       await h.expect(() => document.querySelector('.side__update--ready'), 'the ready card')
@@ -133,7 +122,6 @@ module.exports = {
       await fixedNow('ready')
       await shoot('2-ready')
 
-      // ---- 3 · Ready during a call: it waits; nothing restarts it
       await callState({ roomId: 'room', name: `Sprint ${h.tag}` })
       await h.expect(
         () => document.querySelector('.side__update--call'),
@@ -164,17 +152,14 @@ module.exports = {
       await fixedNow('in a call')
       await shoot('3-in-call')
       h.check(applied === 0, 'nothing restarted during the call')
-      // Leaving: it restarts after a moment, by the person's choice, not at once
       await callState(null)
       await h.expect(
         () => document.querySelector('.side__update-now')?.textContent === 'Restarting…',
         'the card says it restarts'
       )
       h.check(applied === 0, 'not at the very moment the call ends')
-      // Later takes the restart back
       await h.clickSelector('.side__update-later')
 
-      // ---- 4 · After Later: the card is gone and the chip stays beside the logo
       await h.expect(
         () => document.querySelector('.update-chip:not(.rail__update):not([hidden])'),
         'the chip'
@@ -185,7 +170,6 @@ module.exports = {
       await shoot('4-chip')
       await sleep(6500)
       h.check(applied === 0, 'Later kept it from restarting')
-      // In a call the chip doesn't restart: it brings the card back
       await callState({ roomId: 'room', name: `Sprint ${h.tag}` })
       await h.clickSelector('.update-chip:not(.rail__update)')
       await h.expect(() => document.querySelector('.side__update--call'), 'the card back in a call')
@@ -196,18 +180,14 @@ module.exports = {
         () => document.querySelector('.update-chip:not(.rail__update):not([hidden])'),
         'the chip again'
       )
-      // Out of a call, the chip restarts
       await h.clickSelector('.update-chip:not(.rail__update)')
       await h.poll(() => applied === 1, 'the chip restarts')
-      // A newer download: the card is the downloading one again
       worker('updating')
       await h.expect(() => document.querySelector('.side__update--down'), 'a new download')
 
-      // The light theme, and the rail, which keeps just the dot
       worker('updated')
       await h.expect(() => document.querySelector('.side__update--ready'), 'ready again')
 
-      // While Restart applies, Restart and Later are both off; they come back if it fails
       hold = true
       await h.clickSelector('.side__update-now')
       await h.poll(() => applied === 2, 'Restart asked for the update')

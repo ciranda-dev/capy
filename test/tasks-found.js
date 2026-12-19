@@ -1,8 +1,3 @@
-// The Tasks and Decisions panels and what the AI found: what waits on this computer is said above
-// each list, the empty Decisions log says what to do and that the minutes' words aren't decisions,
-// and Find duplicates proposes two tasks of one call that the embedding model finds close, for a
-// person to keep one or say they aren't the same. The whole renderer, booted on the fake DOM
-// (helpers/boot-app.js), with a stand-in AI worker
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -20,7 +15,7 @@ function decode(data) {
 }
 
 async function start(t, found) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -30,7 +25,6 @@ async function start(t, found) {
     console.log = quiet
     app.close()
   })
-  // what the AI found in the call, kept on this computer as js/found.js keeps it
   localStorage.setItem('capy:found:' + CALL, JSON.stringify(found))
   localStorage.setItem('capy:found:index', JSON.stringify([CALL]))
   app.frame({
@@ -77,7 +71,6 @@ test(
   'should say what the AI found waits, and find duplicate tasks for a person to merge (16j, 16k)',
   { skip: isBare },
   async (t) => {
-    // a task the AI found in the call waits on this computer
     const { app, sent, toAi, fromAi, room } = await start(t, {
       roomId: ROOM,
       decisions: [{ id: 'decision:1:x', kind: 'decision', text: 'Ship on Friday', momentMs: 1 }],
@@ -105,7 +98,6 @@ test(
     tasks.renderTasks(room())
     await app.settle(5)
 
-    // the one the room doesn't have yet waits; the bath is a task already, so not counted
     t.is(
       $('.found-waiting .found-waiting__text')?.textContent,
       '1 task the AI found is waiting',
@@ -113,7 +105,6 @@ test(
     )
     t.ok($('.found-waiting .follow-ai'), 'under the AI mark')
 
-    // Find duplicates asks the AI worker, which says how close the titles are
     const find = $('.tasks__find')
     t.ok(find && !find.disabled, 'Find duplicates, with two open tasks of one call')
     find.click()
@@ -158,7 +149,6 @@ test(
     )
     t.alike(sent('set-task'), [], 'nothing changed before a click')
 
-    // Keep the bath: the shower goes for everyone, and its owner comes over to the bath
     const keep = [...card.querySelectorAll('.task-dupe__row')][0].querySelector('.task-dupe__keep')
     t.is(keep.textContent, 'Keep this one')
     keep.click()
@@ -173,7 +163,6 @@ test(
     )
     t.is($('.task-dupes__line .found-waiting__text')?.textContent, 'No duplicates left.')
 
-    // Looked for again: "Not the same" keeps both, and it isn't offered again this session
     find.click()
     await app.settle(5)
     const again = toAi('similar').at(-1)
@@ -197,7 +186,6 @@ test(
       'nor offered again'
     )
 
-    // Without the embedding model on this computer it says what it needs, and downloads nothing
     $('.task-dupes__line .found-waiting__review').click()
     fromAi({
       t: 'status',
@@ -253,7 +241,6 @@ test(
       'Nothing decided yet. In a call, press Decision (the flag) in the call’s bar, or add one the AI found.',
       'A decision the minutes mention is the AI’s words: it is here once someone adds it.'
     ])
-    // one of them is in the room now (someone added it): not waiting any more
     app.frame({
       type: 'decisions',
       roomId: ROOM,

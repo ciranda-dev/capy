@@ -1,5 +1,3 @@
-/* Chat: the sidebar's foot, the rail, the pane, the room's header and the pinned bar */
-
 .side__status {
   display: flex;
   align-items: center;
@@ -62,7 +60,6 @@
   white-space: nowrap;
 }
 
-/* Your status on your avatar and name opens the picker; your photo opens something else */
 .side__me-status {
   flex: 1;
   min-width: 0;
@@ -88,7 +85,6 @@
   outline-offset: 2px;
 }
 
-/* The rail (left) */
 .rail {
   width: 80px;
   height: 100%;
@@ -166,7 +162,6 @@
   cursor: pointer;
 }
 
-/* The pane: a room, the welcome for a new user, or nothing while the rooms load */
 .chat {
   flex-direction: column;
   min-width: 0;
@@ -231,7 +226,6 @@
   color: var(--success);
 }
 
-/* A secure room's line ends with its erase clock; the members' part shortens first */
 .chat-header__meta--secure {
   display: flex;
   align-items: center;
@@ -260,7 +254,6 @@
   color: var(--warning);
 }
 
-/* Its owner's "Erase now": a danger button of the standard, the trash and the words */
 .chat-header__erase {
   flex: none;
 }
@@ -272,7 +265,6 @@
   gap: 8px;
 }
 
-/* Nothing in the row shrinks: a button that has no room goes behind More */
 .chat-header__actions > * {
   flex: none;
 }
@@ -282,7 +274,6 @@
   display: none;
 }
 
-/* Copy invite: a split secondary whose label keeps the longest's width, so "Copied" doesn't move it */
 .invite__icons {
   position: relative;
   width: 18px;
@@ -330,7 +321,6 @@
     radial-gradient(55% 55% at 92% 96%, var(--chat-glow-b), transparent);
 }
 
-/* The doodles (brand/chat-pattern-tile.svg) as a mask, so their colour follows the theme */
 .chat-main::before {
   content: '';
   position: absolute;
@@ -342,7 +332,6 @@
   mask: url('../../brand/chat-pattern-tile.svg') 0 0 / 400px 400px repeat;
 }
 
-/* Pinned bar: floats over the room, so the messages don't move when one is pinned */
 .pinned {
   position: absolute;
   top: var(--chat-header-h);

@@ -1,4 +1,3 @@
-// Leaving a room, from its menu: a confirm that says what leaving does, and warns whoever runs the room when nobody else in it would (Keet warns its last admin). A secure room has no Leave: it ends with its call, or is erased
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { h } from './dom.js'
@@ -7,7 +6,6 @@ import { presentMembers } from './state.js'
 
 export function confirmLeave(room) {
   const modal = new Modal({ label: t('Leave {room}', { room: room.name }) })
-  // A destructive dialog: Cancel has the focus, never the danger button
   const cancel = h(
     'button',
     { type: 'button', class: 'btn btn--quiet', autofocus: true },
@@ -47,7 +45,6 @@ export function confirmLeave(room) {
   )
 }
 
-// Whether you run the room (its owner or an admin) and nobody else still in it does
 function lastToRun(room) {
   const people = presentMembers(room).filter((member) => !member.banned)
   const runs = (member) => member.role === 'owner' || member.role === 'admin'

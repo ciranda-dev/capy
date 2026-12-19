@@ -1,8 +1,3 @@
-// the 24 words at rest and on screen. The first run doesn't show the words at all (two steps, the
-// name last); a computer whose sealed words its keychain didn't open says so and offers Recovery,
-// Try again and a new identity; Settings → Recovery words copies through main (which clears the
-// clipboard a minute later), says so, and says how the words are kept here. The whole renderer,
-// booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -10,7 +5,7 @@ const ME = 'a'.repeat(64)
 const WORDS = Array.from({ length: 24 }, (_, i) => 'word' + String.fromCharCode(97 + i))
 
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -115,7 +110,6 @@ test(
     t.absent(button('Link to my account', card()), 'no link: the words are this computer’s')
     t.absent(document.querySelector('#view-onboarding .ob-first .ob-card + .ob-card'))
 
-    // Try again, while the keychain still won't: it says so, and stays
     button('Try again', card()).click()
     await app.settle(10)
     t.is(sentOf(app, 'open-words').length, 1)
@@ -128,7 +122,6 @@ test(
       )
     )
 
-    // Recovery: the 24 words at once, and Back to this card
     const recovery = [...card().querySelectorAll('.ob-choice-row')].find((row) =>
       row.textContent.includes('Recovery')
     )
@@ -139,7 +132,6 @@ test(
     await app.settle(20)
     t.is(title(), 'Your words didn’t open on this computer', 'back where it said so')
 
-    // A new identity: its first step (the name), whose Back comes here too
     button('Create a new identity', card()).click()
     await app.settle(20)
     t.is(title(), 'Pick a name and a look')
@@ -147,7 +139,6 @@ test(
     await app.settle(20)
     t.is(title(), 'Your words didn’t open on this computer')
 
-    // Try again once the keychain answers: in, to the rooms
     button('Try again', card()).click()
     await app.settle(10)
     app.frame({
@@ -188,7 +179,6 @@ test(
     t.ok(kept()?.textContent.includes('Sealed by this computer’s keychain'))
     t.ok(kept().textContent.includes('doesn’t open your words without it'))
 
-    // No Touch ID, no PIN: hold to reveal
     const reveal = document.querySelector('.words__reveal')
     reveal.onkeydown({ key: 'Enter', repeat: false, preventDefault() {} })
     await app.settle(800)
@@ -214,7 +204,6 @@ test(
     await app.settle(10)
     t.ok(line.classList.contains('is-off'), 'it goes with the words')
 
-    // Main can't copy (a secure room on screen, locked): it says so
     bridge.copyWords = () => Promise.resolve(false)
     reveal.onkeydown({ key: 'Enter', repeat: false, preventDefault() {} })
     await app.settle(800)
@@ -225,7 +214,6 @@ test(
     t.ok(copy.textContent.includes("Couldn't copy"))
     t.ok(line.classList.contains('is-off'))
 
-    // Linux's basic_text: the plain file, and the page says so
     bridge.pinStatus = () =>
       Promise.resolve({ set: false, broken: false, waitMs: 0, left: 5, keychain: false })
     app.frame({
@@ -248,7 +236,6 @@ test(
         'This computer has no keychain Capy can use, so your words are in a file only you can read here.'
       )
     )
-    // In a snap whose keychain plug is off: how to connect it (the Snap Store keeps it manual)
     const ident = {
       type: 'identity',
       state: 'ready',
@@ -285,7 +272,6 @@ test(
     await app.settle(30)
     t.ok(note().hidden, 'main fails: nothing to say')
     bridge.platform = platform
-    // A linked device has no words here: nothing to say of them
     app.frame({
       type: 'identity',
       state: 'ready',

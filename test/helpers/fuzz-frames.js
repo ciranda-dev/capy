@@ -1,5 +1,3 @@
-// The frames and records the renderer fuzz (test/renderer-fuzz.js) mutates: one good example of
-// each frame the views draw from
 const ME = 'a'.repeat(64)
 const BO = 'b'.repeat(64)
 const ROOM = 'f'.repeat(64)
@@ -21,7 +19,6 @@ function messageOf(i, extra = {}) {
   }
 }
 
-// A good example of each frame the views draw from; the fuzz mutates these
 function frames() {
   return {
     rooms: {

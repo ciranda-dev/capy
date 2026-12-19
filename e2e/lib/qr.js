@@ -1,19 +1,3 @@
-// Reading a QR code back from the window's pixels, with nothing installed: the e2e's own
-// reader, written apart from the app's encoder (workers/lib/qr.js) so it checks it. It finds
-// the code's element on the page, samples one pixel block per module from capturePage(), and
-// decodes the grid the way ISO/IEC 18004 lays it out (after Project Nayuki's QR Code generator,
-// read in reverse): format bits, unmasking, the zigzag of codewords, de-interleaving, a
-// Reed-Solomon check of every block and byte mode. A block that fails its check is corrected as a
-// scanner corrects it (syndromes, Berlekamp-Massey, Chien search, Forney), up to half its error
-// correction codewords, and `corrected` says how many codewords that took (the capybara in the
-// middle of the invite's code hides a few); one past that budget throws.
-//
-//   const { readQr } = require('../lib/qr')
-//   const { text, version, level, size } = await readQr(h.win, 'svg.trust-qr__code')
-//
-// Only byte mode (what the app writes); throws when the grid isn't a QR code it can read.
-
-// Per error correction level (L, M, Q, H) and version 1-40: ECC codewords per block, and blocks
 const ECC_PER_BLOCK = [
   [
     -1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30,
@@ -51,10 +35,8 @@ const BLOCKS = [
   ]
 ]
 const LEVELS = ['L', 'M', 'Q', 'H']
-const FORMAT_LEVEL = [1, 0, 3, 2] // the two format bits of L, M, Q and H
+const FORMAT_LEVEL = [1, 0, 3, 2]
 
-// The QR code drawn by `selector` (an <svg>, <canvas> or <img> with `quiet` modules of light
-// around the code) as the screen shows it: { text, version, level, mask, size, rows }
 async function readQr(win, selector, { quiet = 4 } = {}) {
   const contents = win.webContents
   const box = await contents.executeJavaScript(
@@ -70,20 +52,17 @@ async function readQr(win, selector, { quiet = 4 } = {}) {
   const image = await contents.capturePage()
   const { width, height } = image.getSize()
   const scale = width / box.inner
-  const bitmap = image.toBitmap() // BGRA on macOS and Windows, RGBA elsewhere: both fine for grey
+  const bitmap = image.toBitmap()
   const grey = (px, py) => {
     const x = Math.min(width - 1, Math.max(0, Math.round(px)))
     const y = Math.min(height - 1, Math.max(0, Math.round(py)))
     const i = (y * width + x) * 4
     return (bitmap[i] + bitmap[i + 1] + bitmap[i + 2]) / 3
   }
-  // How many modules wide: tried from what the element's size gives, as a QR size (21 + 4n)
   const rows = sample(box, scale, grey, quiet)
   return { ...decode(rows), rows: rows.map((row) => row.map(Number).join('')) }
 }
 
-// The grid of modules: the element is (size + 2 * quiet) modules wide; each module is the mean
-// of a small block at its centre, dark below the midpoint of the code's darkest and lightest
 function sample(box, scale, grey, quiet) {
   let best = null
   for (let size = 21; size <= 177; size += 4) {
@@ -128,7 +107,6 @@ function sample(box, scale, grey, quiet) {
   return best
 }
 
-// The three finder patterns (7x7: a dark ring, a light ring, a dark 3x3) in their corners
 function hasFinders(grid) {
   const size = grid.length
   const finder = (ox, oy) => {
@@ -143,7 +121,6 @@ function hasFinders(grid) {
   return finder(0, 0) && finder(size - 7, 0) && finder(0, size - 7)
 }
 
-// A grid of booleans (true = dark), without the quiet zone -> { text, version, level, mask, size }
 function decode(grid) {
   const size = grid.length
   const version = (size - 17) / 4
@@ -151,7 +128,6 @@ function decode(grid) {
   const { level, mask } = formatOf(grid)
   const fixed = functionModules(version)
 
-  // The codewords, in the zigzag the encoder wrote them in, unmasked
   const bits = []
   for (let right = size - 1; right >= 1; right -= 2) {
     if (right === 6) right = 5
@@ -173,7 +149,6 @@ function decode(grid) {
     codewords.push(byte)
   }
 
-  // De-interleave into blocks, check each block's Reed-Solomon codewords, keep the data
   const blocks = BLOCKS[level][version]
   const eccLength = ECC_PER_BLOCK[level][version]
   const shortBlocks = blocks - (raw % blocks)
@@ -183,7 +158,7 @@ function decode(grid) {
   let k = 0
   for (let i = 0; i < shortLength + 1; i++) {
     for (let j = 0; j < blocks; j++) {
-      if (i === shortLength - eccLength && j < shortBlocks) continue // short blocks' gap
+      if (i === shortLength - eccLength && j < shortBlocks) continue
       if (k < codewords.length) lists[j].push(codewords[k++])
     }
   }
@@ -204,7 +179,6 @@ function decode(grid) {
     data.push(...block)
   })
 
-  // Byte mode: 0100, the length (8 bits up to version 9, else 16), the bytes
   let at = 0
   const read = (n) => {
     let value = 0
@@ -225,7 +199,6 @@ function decode(grid) {
   return { text, version, level: LEVELS[level], mask, size, corrected }
 }
 
-// The level and mask of both copies of the format bits, as the nearest valid pattern
 function formatOf(grid) {
   const size = grid.length
   let first = 0
@@ -290,8 +263,6 @@ function masked(mask, x, y) {
   }
 }
 
-// Which modules hold no data: finders with their separators and the format bits, timing,
-// alignment patterns, the version blocks (7 and up) and the dark module
 function functionModules(version) {
   const size = version * 4 + 17
   const fixed = []
@@ -363,17 +334,12 @@ function rsRemainder(data, divisor) {
   return result
 }
 
-// A block's codewords (data then error correction, the first the highest power) corrected as a
-// scanner does: { codewords, count } with count the codewords that changed, or null when it holds
-// more errors than its error correction codewords can fix (half of them). The code's generator
-// has the roots a^0 .. a^(n-1) (rsDivisor), so the syndromes are c(a^0) .. c(a^(n-1))
 function rsCorrect(codewords, eccLength) {
   const n = codewords.length
   const evalAt = (x) => codewords.reduce((sum, c) => gfMultiply(sum, x) ^ c, 0)
   const syndromes = []
   for (let i = 0; i < eccLength; i++) syndromes.push(evalAt(gfPow(2, i)))
   if (syndromes.every((s) => s === 0)) return { codewords: codewords.slice(), count: 0 }
-  // Berlekamp-Massey: the error locator, lowest power first, locator[0] = 1
   let locator = [1]
   let previous = [1]
   let errors = 0
@@ -402,8 +368,6 @@ function rsCorrect(codewords, eccLength) {
     locator = next
   }
   if (2 * errors > eccLength) return null
-  // Chien search: the codeword at index i has the locator a^(n-1-i), an error where the
-  // locator polynomial is 0 at its inverse
   const evalPoly = (poly, x) => {
     let sum = 0
     for (let i = poly.length - 1; i >= 0; i--) sum = gfMultiply(sum, x) ^ (poly[i] || 0)
@@ -414,8 +378,6 @@ function rsCorrect(codewords, eccLength) {
     if (evalPoly(locator, gfInverse(gfPow(2, n - 1 - i))) === 0) at.push(i)
   }
   if (at.length !== errors) return null
-  // Forney: each error's value, from the evaluator (syndromes x locator, mod x^n) over the
-  // locator's formal derivative (its odd powers), times the locator a^(n-1-i) itself
   const evaluator = new Array(eccLength).fill(0)
   for (let i = 0; i < eccLength; i++) {
     for (let j = 0; j <= i && j < locator.length; j++) {
@@ -442,7 +404,6 @@ function gfPow(x, power) {
   return result
 }
 
-// x^254 is x's inverse in GF(256)
 function gfInverse(x) {
   if (x === 0) throw new Error('no inverse of 0')
   return gfPow(x, 254)

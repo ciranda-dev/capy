@@ -1,8 +1,6 @@
 const test = require('brittle')
 const { createReviver, DELAYS, STABLE } = require('../electron/revive')
 
-// the main worker comes back by itself after a crash, with backoff, and never in a loop
-
 function clock() {
   let at = 0
   return { now: () => at, tick: (ms) => (at += ms) }

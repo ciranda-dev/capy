@@ -2,18 +2,10 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/ai.js: which model a kind uses, and when one is picked at all. Nothing is picked
-// until something is downloaded: a new device has no model on disk, so no card is selected, the
-// transcription and the minutes are off, and no download starts by itself. The first model that
-// arrives is the one in use, and a pick the person stored is kept. The renderer's modules are ES
-// modules, so they are read and evaluated here, as test/stickers.js does, with the window's bridge
-// and the device's settings standing in.
-
 const ROOT = path.join(__dirname, '..')
 const strip = (source) =>
   source.replace(/^import[\s\S]*?from\s+'[^']+'\s*$/gm, '').replace(/^export /gm, '')
 
-// A module without its imports, evaluated with the names it imports as parameters
 function module_(file, params = {}) {
   const source = fs.readFileSync(path.join(ROOT, file), 'utf8')
   const names = [...source.matchAll(/^export (?:async function|function|const) (\w+)/gm)].map(
@@ -25,11 +17,9 @@ function module_(file, params = {}) {
   )
 }
 
-// The window's TextDecoder (Bare has none of its own)
 const Decoder =
   typeof TextDecoder === 'undefined' ? require('bare-encoding').TextDecoder : TextDecoder
 
-// The device settings, as the window keeps them (localStorage)
 function deviceSettings(stored = {}) {
   const store = { 'capy:settings': JSON.stringify(stored) }
   const localStorage = {
@@ -43,7 +33,6 @@ function deviceSettings(stored = {}) {
   return settings
 }
 
-// What the worker says is on this computer
 function status(asr = [], llm = []) {
   return {
     t: 'status',
@@ -59,11 +48,10 @@ function status(asr = [], llm = []) {
   }
 }
 
-// The window: the AI worker as the bridge sees it, and what the app wrote to it
 function window_(settings, platform) {
   const sent = []
   let ipc = null
-  let answer = null // the status the worker answers with
+  let answer = null
   const say = (message) => {
     if (ipc) ipc(Buffer.from(JSON.stringify(message), 'utf8'))
   }
@@ -80,7 +68,6 @@ function window_(settings, platform) {
     writeWorkerIPC: (spec, data) => {
       const message = JSON.parse(data)
       sent.push(message)
-      // The worker answers a moment later, as it does from its own thread
       if (message.t === 'status' && answer) setTimeout(() => say(answer), 0)
     }
   }
@@ -95,20 +82,18 @@ function window_(settings, platform) {
     settings,
     createStrain: module_('renderer/js/media/adapt.js').createStrain,
     t: (text) => text,
-    liveWords: (build) => build(), // js/i18n.js's tables in one language here
+    liveWords: (build) => build(),
     window,
     TextDecoder: Decoder,
-    attempt: module_('renderer/js/safe.js').attempt // what ai.js runs listeners with
+    attempt: module_('renderer/js/safe.js').attempt
   })
   return {
     ai: { ...models, ...ai },
     sent,
     say,
-    // What the worker says is on this computer from now on
     onDisk(asr = [], llm = []) {
       answer = status(asr, llm)
     },
-    // What the app asked the worker for
     asked(type) {
       return sent.filter((message) => message.t === type)
     }
@@ -125,7 +110,6 @@ test('should pick no model while none is on this computer (10.20)', async (t) =>
   t.is(w.ai.hasModel('asr'), false, 'and the app knows it has none')
   t.is(w.ai.noModel('asr'), true, 'and says one is missing')
   t.absent(w.asked('load').length, 'the worker is never asked to load a model')
-  // The worker still needs a name for the kind: the default, which nothing loads
   t.is(w.asked('config').pop().asr.model, 'WHISPER_BASE_Q8_0', 'the worker is named, not loaded')
 })
 
@@ -136,7 +120,6 @@ test('should pick the first model that arrives on this computer (10.20)', async 
   await w.ai.status()
   t.is(w.ai.picked('asr'), null, 'nothing is picked yet')
 
-  // The model comes: the worker says it is on disk now
   w.onDisk(['WHISPER_SMALL_Q8_0'])
   await w.ai.status()
   t.is(w.ai.picked('asr').id, 'WHISPER_SMALL_Q8_0', 'the first model on disk is the one in use')
@@ -157,7 +140,6 @@ test('should keep the pick the person stored, when it is on this computer (10.20
 test('should keep the default that was in use when it is on this computer (10.20)', async (t) => {
   const settings = deviceSettings()
   const w = window_(settings)
-  // Two minutes models on this computer: the default, Qwen3 1.7B, is the one Capy used
   w.onDisk([], ['LLAMA_3_2_1B_INST_Q4_0', 'QWEN3_1_7B_INST_Q4'])
   await w.ai.status()
   t.is(w.ai.picked('llm').id, 'QWEN3_1_7B_INST_Q4', 'the default, Qwen3 1.7B, is the one in use')
@@ -216,7 +198,6 @@ test('should download the model of the card that was clicked (10.20)', async (t)
   t.is(w.asked('load').length, 1, 'and asked to load it')
   t.is(w.asked('load')[0].kind, 'asr', 'for the transcription')
 
-  // The model is here
   w.onDisk(['WHISPER_SMALL_Q8_0'])
   w.say({ t: 'loaded', kind: 'asr', model: 'WHISPER_SMALL_Q8_0' })
   await downloading
@@ -496,7 +477,6 @@ test("should decide the call's AI by what QVAC measured, the rule of thumb only 
     'a light one, unasked: runs'
   )
 
-  // asked again at most once a minute, by itself only about what is here
   const before = w.asked('fit').length
   w.ai.keepFitsFresh(1e12)
   w.ai.keepFitsFresh(1e12 + 59999)
@@ -506,7 +486,6 @@ test("should decide the call's AI by what QVAC measured, the rule of thumb only 
   w.ai.keepFitsFresh(1e12 + 60000)
   t.is(w.asked('fit').length, before + 2)
 
-  // a Mac's Parakeet: counted, or why not
   await say({ verdict: 'fits', ...at, beside: null, counted: 'coreml', why: 'encoder' })
   t.is(w.ai.fitOf('QWEN3_8B_INST_Q4_K_M').counted, 'coreml')
   t.is(w.ai.fitOf('QWEN3_8B_INST_Q4_K_M').why, null, 'a reason is only for no answer')

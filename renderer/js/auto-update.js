@@ -1,8 +1,3 @@
-// What this window knows that holds an automatic update restart, sent to the main process (electron/autoupdate.js), which
-// keeps the schedule (workers/lib/autoupdate.js). A call lives in this page, and so do the ring of a call starting and a
-// voice or video message being recorded: main hears each change at once and, for recordings, a look every 2 s. Main sends
-// the schedule back as 'auto-update' events (the update card's countdown, About's line), and 'auto-update-apply' when the
-// countdown ran out: the card runs Restart now.
 import * as events from './events.js'
 import { t } from './i18n.js'
 import { icon } from './ui/icons.js'
@@ -10,7 +5,6 @@ import { onMe } from './me.js'
 import { isProtecting } from './views/chat/secure.js'
 import { isRinging } from './views/call/ring.js'
 import { isBusy as cameraBusy } from './views/chat/recorder.js'
-// still loaded here, so every module loads in the order it did
 import './views/chat/voice.js'
 import { isSending } from './views/chat/files.js'
 import { isRecording as voiceBusy } from './views/chat/voice-record.js'
@@ -19,14 +13,14 @@ const LOOK_MS = 2000
 
 let inCall = false
 let said = ''
-let last = null // the last 'auto-update' state main sent
+let last = null
 
 function facts() {
   return {
     call: inCall,
     ringing: isRinging(),
     recording: cameraBusy() || voiceBusy(),
-    sending: isSending() // files from the composer on their way
+    sending: isSending()
   }
 }
 
@@ -53,9 +47,6 @@ export function start() {
   })
 }
 
-// ---- Back after a restart by itself (the window was out of sight, the person away): once,
-// the come-over strip across the top says so, with Dismiss. Never over onboarding or a secure
-// room: then it waits for the next time the rooms are on screen
 const SEEN = 'capy:auto-updated-seen'
 let strip = null
 let asked = false
@@ -115,11 +106,10 @@ function showBack(version) {
   document.body.append(root)
   strip = root
   try {
-    localStorage.setItem(SEEN, version) // once: not again at the next launch either
+    localStorage.setItem(SEEN, version)
   } catch {}
 }
 
-// Not now, from the card: true when it put the restart off
 export async function postpone() {
   try {
     return Boolean(await window.bridge?.autoUpdate?.('postpone'))
@@ -128,7 +118,6 @@ export async function postpone() {
   }
 }
 
-// The schedule as main last said it, or asked for (Settings → About)
 export async function state() {
   if (last) return last
   try {
@@ -138,9 +127,6 @@ export async function state() {
   }
 }
 
-// A sentence whose {placeholders} are times or versions: nodes, each value in a .mono span (ltr,
-// tabular, isolated in Arabic by rtl.css). `text` is already translated, its placeholders left:
-// sentence(t('… after {time}.'), { time })
 export function sentence(text, vars = {}) {
   const out = []
   let at = 0
@@ -165,12 +151,10 @@ export function minutes(ms) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
 }
 
-// Put off with Not now: the earliest next moment is later than now
 export function putOff(state) {
   return state?.phase === 'due' && state.dueAt > Date.now()
 }
 
-// A call holds it in its automatic window (2 h passed): it restarts after the call by itself
 export function heldByCall(state) {
   return (
     (state?.phase === 'due' || state?.phase === 'countdown') &&

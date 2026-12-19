@@ -1,11 +1,3 @@
-// Polls in the room: ana owns the room, bruno and cris joined. Ana sends a poll from the composer's
-// Attach → Poll (the dialog says before it goes that everyone in the room, now and later, sees who
-// voted for what); it shows on all three apps as a card in her bubble. Bruno and cris vote; bruno
-// changes his vote (his newest counts) and everyone sees the counts move and who voted for what.
-// Ana mutes cris: his vote leaves the count on every app, his card's options are off and a vote he
-// sends on the pipe anyway is refused. Ana closes the poll from its card, after a confirm: the
-// close lists the votes her device had, and all three show the same closed count; a vote after the
-// close is refused. Nothing of it in a secure room.
 const ROOM = (h) => `Polls ${h.tag}`
 const QUESTION = 'What do we ship first?'
 const OPTIONS = ['The onboarding', 'Search & ask', 'Both']
@@ -30,7 +22,6 @@ module.exports = {
         240000,
         'bruno and cris in the members list'
       )
-      // Attach → Poll, after File and before the Code block's line
       await h.clickSelector('#pane-chat form.composer .composer__icon[aria-label="Attach"]')
       await h.click('Poll', { within: '.menu' })
       const sub = await h.expect(
@@ -56,7 +47,6 @@ module.exports = {
       })
       h.signal('poll', added.messageId)
 
-      // Bruno and cris voted, and bruno changed his vote: Search & ask 1, Both 1
       await h.untilFile('b-changed', 300000)
       await h.untilFile('c-voted', 300000)
       await h.expect(countsAre, 'ana sees 0 · 1 · 1, and 2 voted', {
@@ -74,7 +64,6 @@ module.exports = {
       )
       await h.key('.menu.voters', 'Escape')
 
-      // Mute cris: his vote leaves the count on every app
       await send(h, 'set-muted', {
         roomId,
         key: await keyOf(h, roomId, `Cris ${h.tag}`),
@@ -87,7 +76,6 @@ module.exports = {
       h.signal('muted')
       await h.untilFile('c-refused', 240000)
 
-      // Close it, after the confirm: the counts are final, the same on every app
       await h.clickSelector(`${CARD} .poll-msg__close`)
       await h.expect(
         () =>
@@ -140,7 +128,6 @@ module.exports = {
         'bruno’s vote is his pressed answer',
         { args: [CARD], ms: 30000 }
       )
-      // a change of vote is a new vote: the newest counts
       await h.clickSelector(`${CARD} .poll-msg__row:nth-child(2) .poll-msg__opt`)
       await h.expect(
         (sel) =>
@@ -159,7 +146,6 @@ module.exports = {
         args: [CARD, [0, 1, 0], 'POLL · 1 voted · closed'],
         ms: 120000
       })
-      // after the close, nothing takes a vote
       const from = h.worker.messages.length
       await send(h, 'vote-room-poll', { roomId, messageId, choices: [0] })
       const refused = await since(
@@ -221,7 +207,6 @@ module.exports = {
   }
 }
 
-// The poll's counts and eyebrow as the card shows them
 function countsAre(selector, counts, eyebrow) {
   const card = document.querySelector(selector)
   if (!card) return false
@@ -260,7 +245,6 @@ function send(h, type, payload) {
   )
 }
 
-// The first worker message of `type` from the `from`th on that passes `pred`
 function since(h, from, type, what, pred = () => true, ms = 60000) {
   return h.poll(
     () => h.worker.messages.slice(from).find((m) => m.type === type && pred(m)),

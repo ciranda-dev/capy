@@ -1,10 +1,3 @@
-// Scheduled meetings: ana schedules a Standup two minutes out from its template (three agenda
-// items, every weekday); bruno sees it in Upcoming, on the room's card and on the header chip, and
-// answers Going; ana sees "1 going". The reminder strip shows on both and both ask the main process
-// for the notification. The .ics is well formed (the weekday RRULE, DTSTART in its zone, bruno
-// ACCEPTED, the agenda in DESCRIPTION). Both join from Upcoming: the lobby names the meeting and
-// the call opens on its Agenda; ana checks item 1 off and bruno's agenda moves to item 2. After the
-// call, the notes are named after the meeting and the minutes go item by item, covered or not
 const fs = require('fs')
 const path = require('path')
 const { ipcMain, session } = require('electron')
@@ -31,7 +24,6 @@ module.exports = {
         'bruno is in the room'
       )
 
-      // The Standup template, two minutes from now
       await h.header('Schedule a meeting')
       await h.clickSelector('.sched-dialog .sched-template[data-template="standup"]')
       await h.expect(
@@ -40,7 +32,6 @@ module.exports = {
             'weekdays' && document.querySelectorAll('.sched-dialog .sched-item').length === 3,
         'the template repeats on weekdays, with three agenda items'
       )
-      // two minutes from the next whole minute: the reminder (10 minutes before by default) is due
       const start = new Date(Math.ceil(Date.now() / 60000) * 60000 + 2 * 60000)
       const date = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`
       const time = `${pad(start.getHours())}:${pad(start.getMinutes())}`
@@ -58,12 +49,10 @@ module.exports = {
       h.check(true, `scheduled ${TITLE} for ${date} ${time}`)
       h.signal('scheduled', { meetingId: scheduled.meetingId, roomId: scheduled.roomId })
 
-      // The reminder: the strip, and the notification asked of main
       await expectReminder(h)
       await h.poll(() => notified.find((n) => n.title?.startsWith(TITLE)), 'the notification')
       h.check(true, 'asked main for the reminder notification')
 
-      // bruno's Going
       await h.untilFile('b-going', 180000)
       await h.clickSelector('#pane-chat .meeting-card__open')
       await h.expect(
@@ -75,8 +64,6 @@ module.exports = {
         60000
       )
 
-      // The details' More (the calendar, Copy details, Edit) shows over the details (it
-      // opened under them once), and Esc closes the menu alone
       await h.clickSelector('.sched-detail .sched-detail__more')
       await h.expect(() => {
         const item = document.querySelector('.menu .menu__item')
@@ -90,7 +77,6 @@ module.exports = {
         'Esc closes the menu and leaves the details open'
       )
 
-      // The .ics of the series, from the details' More
       const saved = saveDownloads(h)
       await h.clickSelector('.sched-detail .sched-detail__more')
       await h.click('Every one (.ics)', { within: '.menu' })
@@ -100,13 +86,11 @@ module.exports = {
       await h.key('.sched-detail', 'Escape')
       await h.until(() => !document.querySelector('.sched-detail'), 'the details to close')
 
-      // Joining from Upcoming
       await joinFromUpcoming(h, call, ROOM(h))
       h.signal('a-in-call')
       await call.untilTiles(2, 'bruno in the meeting', 120000)
       h.check(true, 'bruno joined the meeting')
 
-      // The agenda: started, and item 1 checked off
       await h.untilFile('b-on-agenda')
       await h.clickSelector('#pane .agenda-now__start')
       await h.expect(
@@ -126,7 +110,6 @@ module.exports = {
       )
       h.signal('a-checked')
 
-      // They talk a while, bruno leaves, then ana: the last one out writes the minutes
       await h.untilFile('b-left', 300000)
       await call.untilTiles(1, 'bruno out of the meeting')
       await h.clickSelector('#pane .call__leave')
@@ -144,7 +127,6 @@ module.exports = {
       h.signal('b-joined')
       await h.untilFile('scheduled', 300000)
 
-      // In Upcoming, on the room's card and on the header's chip
       await h.focus()
       await h.expect(
         (title) =>
@@ -178,8 +160,6 @@ module.exports = {
       await h.poll(() => notified.find((n) => n.title?.startsWith(TITLE)), 'the notification')
       h.check(true, 'asked main for the reminder notification')
 
-      // Going, from the room's card: its buttons are on (this device writes in the room), and
-      // the worker takes the answer, which the card shows at once either way
       await h.openRoom(ROOM(h))
       await h.expect(
         () =>
@@ -212,7 +192,6 @@ module.exports = {
       h.check(taken.type === 'meetings', 'the worker took the answer ' + (taken.message || ''))
       h.signal('b-going')
 
-      // Join from Upcoming once ana is in
       await h.untilFile('a-in-call', 300000)
       await joinFromUpcoming(h, call, ROOM(h))
       await call.untilTiles(2, 'ana and me in the meeting')
@@ -229,7 +208,6 @@ module.exports = {
         30000
       )
 
-      // Talk a while for the minutes, then leave first
       await h.sleep(45000)
       await h.clickSelector('#pane .call__leave')
       await h.until(() => document.getElementById('pane')?.dataset.pane === 'chat', 'the room')
@@ -245,7 +223,6 @@ function pad(n) {
   return String(n).padStart(2, '0')
 }
 
-// Every notification the window asks main for, from now on
 function watchNotify(h) {
   const seen = []
   ipcMain.on('app:notify', (evt, options) => {
@@ -256,7 +233,6 @@ function watchNotify(h) {
   return seen
 }
 
-// Downloads go to <work>/downloads instead of a Save dialog; the paths they're saved to
 function saveDownloads(h) {
   const dir = path.join(h.work, 'downloads', h.role)
   fs.mkdirSync(dir, { recursive: true })
@@ -284,7 +260,7 @@ function expectReminder(h) {
 
 function checkIcs(h, ics, file, bruno) {
   h.check(file === ics, 'the saved .ics is what get-ics answered')
-  const text = ics.replace(/\r?\n[ \t]/g, '') // unfolded
+  const text = ics.replace(/\r?\n[ \t]/g, '')
   const lines = text.split(/\r?\n/)
   h.check(/^BEGIN:VCALENDAR\r\n/.test(ics) && /END:VCALENDAR\r?\n?$/.test(ics), 'a VCALENDAR')
   h.check(lines.includes('BEGIN:VEVENT') && lines.includes('END:VEVENT'), 'with a VEVENT')
@@ -312,7 +288,6 @@ function checkIcs(h, ics, file, bruno) {
   h.log('ics: ' + JSON.stringify(ics.slice(0, 600)))
 }
 
-// Upcoming's Join, then the lobby: it names the meeting, and the call opens on its Agenda
 async function joinFromUpcoming(h, call, room) {
   await h.clickSelector('#sidebar .side__upcoming')
   await h.clickSelector('#pane-upcoming .upcoming-hero__join, #pane-upcoming .upcoming-row__join', {
@@ -335,8 +310,6 @@ async function joinFromUpcoming(h, call, room) {
   )
 }
 
-// After the call: its card in the room, the minutes, and its notes named after the meeting
-// with the agenda item by item
 async function meetingNotes(h) {
   await h.expect(
     () =>

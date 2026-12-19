@@ -1,6 +1,3 @@
-/* Identity and trust: an invite as a QR code, the room's member cards (ui/trust.js), and the note in a room whose owner
-   removed you */
-
 .trust-modal {
   width: min(600px, calc(100vw - 48px));
 }
@@ -9,9 +6,6 @@
   margin-top: 6px;
 }
 
-/* A person's card, from a room's member list. Who they are at the top; a row each for their role and whether they can
-   post (or removed), in the Settings row's shape (an icon tile, a title and one line, the action at the end); Remove from
-   room apart at the bottom, Close alone at the end */
 .trust-modal--person {
   width: min(560px, calc(100vw - 48px));
   padding: 24px 24px 20px;
@@ -43,7 +37,6 @@
   letter-spacing: -0.02em;
 }
 
-/* the focus starts here (a heading, out of the Tab order), only for a screen reader to say */
 .trust-person__name:focus {
   outline: none;
 }
@@ -55,7 +48,6 @@
   white-space: nowrap;
 }
 
-/* the member list's chips, a size up */
 .trust-person__name .member__you {
   display: inline-flex;
   align-items: center;
@@ -80,7 +72,6 @@
   color: var(--text-4);
 }
 
-/* their own status ("Back on Monday"), on one line */
 .trust-person__status {
   max-width: 100%;
   overflow: hidden;
@@ -94,8 +85,6 @@
   color: var(--text-4);
 }
 
-/* Each row draws the line above it, and the space around the rows is margins (the head's below
-   it, the foot's above it): with no row, the two fold into one between the head and the foot */
 .trust-person__row {
   padding: 14px 0;
   border-top: 1px solid var(--border);
@@ -125,12 +114,11 @@
 }
 
 .trust-person__actions {
-  position: relative; /* Change role's menu opens under it */
+  position: relative;
   flex: none;
-  margin-top: 0; /* the row is .actions (buttons-fields.css); here only its place */
+  margin-top: 0;
 }
 
-/* Change role's menu: the app's menu, under its button, inside the card */
 .trust-person__menu {
   position: absolute;
   top: calc(100% + 6px);
@@ -138,22 +126,16 @@
   min-width: 200px;
 }
 
-/* The card's foot is .actions (Remove from room in its .actions__start, Close at the end): here
-   the line above it and its space */
 .trust-person__foot {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
 }
 
-/* the remove's confirm: the standard's footer, a quiet Cancel (focused) then Remove from room */
 .trust-modal--confirm {
   width: min(500px, calc(100vw - 48px));
 }
 
-/* Report a message or a person to the room's owner and admins: a set-modal with the message quoted, one reason of six as a
-   single-choice list (a check at the row's end that keeps its place, as the status picker's rows), a note under its limit
-   line, who can read it, and the standard's footer */
 .report-abuse {
   width: min(520px, calc(100vw - 48px));
 }
@@ -241,7 +223,6 @@
   min-width: 0;
 }
 
-/* the mark keeps its place on every row, so nothing moves when the pick changes */
 .report-abuse__mark {
   flex: none;
   display: grid;
@@ -275,8 +256,6 @@
   margin-top: 10px;
 }
 
-/* The invite's QR code: a centred column, the room first, the code on a white tile, the invite's two ends with Show, one
-   Copy invite, Close as the corner X */
 .trust-modal--qr {
   position: relative;
   width: min(432px, calc(100vw - 48px));
@@ -287,7 +266,6 @@
     var(--surface);
 }
 
-/* The room the invite opens, as its list shows it, above its code */
 .trust-qr__room {
   display: flex;
   justify-content: center;
@@ -325,7 +303,6 @@
   gap: 14px;
 }
 
-/* the code: dark on white whatever the theme, so any camera reads it */
 .trust-qr__card {
   position: relative;
   padding: 12px;
@@ -360,7 +337,6 @@
   color: var(--text-4);
 }
 
-/* the invite as text: its two ends in groups of four, and Show */
 .trust-qr__invite {
   position: relative;
   display: flex;
@@ -388,7 +364,6 @@
   unicode-bidi: isolate;
 }
 
-/* the gaps are margins: a selection copies no spaces */
 .trust-qr__text .g,
 .trust-qr__text .dots {
   margin-inline-end: 0.5em;
@@ -403,15 +378,12 @@
 }
 
 .trust-qr__show {
-  flex: none; /* a small quiet button (buttons-btn.css) at the chip's end */
+  flex: none;
 }
 
-/* the whole invite: a popover over the code, anchored to the chip, its width; Hide, Escape or
-   a click beside it puts it away, and nothing else in the dialog moves */
 .trust-qr__full {
   position: fixed;
   position-anchor: --trust-qr-invite;
-  /* both of the chip's edges, in either direction */
   inset: auto;
   bottom: anchor(top);
   inset-inline-start: anchor(start);
@@ -438,14 +410,10 @@
   margin-inline-end: 0.55em;
 }
 
-/* Copy invite, the dialog's one primary, across its footer (.actions--fill) */
 .trust-modal--qr .trust-modal__actions {
   margin-top: 18px;
 }
 
-/* the link turns into a check with "Copied", as the header's Copy invite does; the button stays
-   the primary (the check and the word are the confirmation: no button turns green). The swap is
-   by visibility, no alpha in the button's paint */
 .trust-qr__icons {
   position: relative;
   width: 18px;
@@ -482,7 +450,6 @@
   color: var(--text-3);
 }
 
-/* the room's member list: other people open their card */
 .member--opens {
   cursor: pointer;
 }
@@ -498,13 +465,11 @@
   background: var(--danger-soft);
 }
 
-/* muted in the room's chat */
 .member__muted {
   color: var(--warning);
   background: var(--warning-soft);
 }
 
-/* a room whose owner removed you: no composer, this instead */
 .removed-note {
   display: flex;
   align-items: center;
@@ -527,7 +492,6 @@
   color: var(--danger);
 }
 
-/* muted there, in a quieter tone: it ends when they unmute you */
 .muted-note {
   background: var(--warning-soft);
   border-color: color-mix(in oklab, var(--warning) 35%, transparent);
@@ -537,8 +501,6 @@
   color: var(--warning);
 }
 
-/* someone this computer stopped taking in (chat/flooding.js), in the muted note's tone, with the remove for whoever runs
-   the room and a Dismiss */
 .flood-note__text {
   flex: 1;
   min-width: 0;

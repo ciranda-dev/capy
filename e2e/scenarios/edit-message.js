@@ -1,12 +1,3 @@
-// Edit a message: ana sends a text and edits it from its More menu: the edit bar in the reply bar's
-// slot says what an older Capy does, Enter saves, and both apps show the new text with Edited (its
-// time in the tooltip), bruno's worker telling him of it only as messages-changed, never as a new
-// message. Bruno has no Edit on her messages. Ana, who owns this room of two with no admin, reports
-// bruno's next message (her own device is sealed the report), he edits it with Up arrow in his
-// empty composer, and her Reports panel keeps the reported text and says "Edited since". She sends
-// a photo with a caption and edits the caption off: the photo stays. Bruno's app quits; she edits
-// the first text twice more while he is away, and when he comes back he reads the last one. She
-// deletes it after all: "Message deleted" for both.
 const pair = require('../lib/pair')
 
 const ROOM = (h) => `Edits ${h.tag}`
@@ -36,7 +27,6 @@ module.exports = {
       h.signal('sent', { first })
       await h.untilFile('b-has-it', 120000)
 
-      // More → Edit: the bar, the text in the field, Save in the round button's place
       await menuItem(h, FIRST(h), 'Edit')
       await h.expect(
         (sel) => {
@@ -74,7 +64,6 @@ module.exports = {
       )
       h.signal('edited')
 
-      // She reports bruno's next message; he edits it after, and her panel keeps the reported text
       await h.untilFile('to-edit', 120000)
       await h.expectMessage(REPORTED(h))
       await menuItem(h, REPORTED(h), 'Report')
@@ -104,7 +93,6 @@ module.exports = {
       )
       await h.key('body', 'Escape')
 
-      // A caption edited off: the photo stays
       const photo = await sendPhoto(h, CAPTION(h))
       await menuItem(h, CAPTION(h), 'Edit')
       await h.expect(
@@ -125,7 +113,6 @@ module.exports = {
       h.signal('captioned', { photo })
       await h.untilFile('b-checked', 240000)
 
-      // Bruno is away: two more edits, the second the one he reads when he comes back
       await h.untilFile('b-away', 120000)
       await h.sleep(3000)
       for (const text of [AWAY(h), LAST(h)]) {
@@ -135,7 +122,6 @@ module.exports = {
       h.signal('edited-away')
       await h.untilFile('b-caught-up', 300000)
 
-      // Deleted after its edits: gone for both
       await menuItem(h, LAST(h), 'Delete for everyone')
       await h.click('Delete for everyone', { within: '.modal-dialog' })
       await h.expect(
@@ -187,7 +173,6 @@ module.exports = {
         'no Edit on someone else’s message'
       )
 
-      // He sends a message and edits it with Up arrow in his empty composer
       await h.sendMessage(REPORTED(h))
       h.signal('to-edit')
       await h.untilFile('seen', 180000)
@@ -215,7 +200,7 @@ module.exports = {
         { ms: 60000, args: [photo] }
       )
       h.signal('b-checked')
-      h.signal('b-away') // this app quits now
+      h.signal('b-away')
     },
 
     async 'b-again'(h) {
@@ -244,12 +229,10 @@ module.exports = {
   }
 }
 
-// The text before `text` in this scenario's edits of the first message
 function previous(h, text) {
   return text === AWAY(h) ? SECOND(h) : AWAY(h)
 }
 
-// The edit open in the composer saved as `text`, once the worker says it is in
 async function saveAs(h, text, messageId) {
   const from = h.worker.messages.length
   await h.js(
@@ -307,7 +290,6 @@ async function sendPhoto(h, caption) {
   return added.messageId
 }
 
-// The id of my message with this text, from the worker's messages
 function idOf(h, text) {
   return h.poll(
     () =>
@@ -319,7 +301,6 @@ function idOf(h, text) {
   )
 }
 
-// A message's More menu (the hover toolbar's last button), the bubble scrolled into sight first
 async function openMenu(h, words) {
   await h.until(
     (text) => {
@@ -357,7 +338,6 @@ function install(h) {
   return h.js(`window.bubbleOf = ${bubbleOf}; true`)
 }
 
-// In the page: the bubble whose text (or caption) is `text`
 function bubbleOf(text) {
   return [...document.querySelectorAll('#pane-chat .bubble[data-id]')].find(
     (el) => el.querySelector('.bubble__text')?.textContent.trim() === text

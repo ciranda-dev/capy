@@ -1,13 +1,8 @@
-/* Follow up: the room's tasks and Search & ask, side panels like Members */
-
-/* ---- Tasks */
-/* The panel scrolls as a whole: nothing in it squeezes */
 .tasks > *,
 .ask > * {
   flex: none;
 }
 
-/* All and Mine are pressable chips, Find duplicates a small quiet button, the new task's field an .input with its + */
 .tasks__filters {
   display: flex;
   align-items: center;
@@ -31,7 +26,6 @@
   border-radius: var(--radius);
 }
 
-/* A task's Done is the standard's .check (aria-checked), on the title's first line */
 .task__box {
   margin-top: 1px;
 }
@@ -62,12 +56,10 @@
   text-decoration: line-through;
 }
 
-/* The title and the day edited in place are the standard's small fields */
 .task__edit {
   width: 100%;
 }
 
-/* The day edited in place keeps its chip's height, so the row keeps its size: the one size the field gives up here */
 .task__edit--date {
   --_h: 26px;
   width: auto;
@@ -81,7 +73,6 @@
   gap: 6px;
 }
 
-/* Who it's for and when it's due are pressable chips: a member's in the accent, the day a warning until done */
 .task__chip {
   max-width: 100%;
   overflow: hidden;
@@ -125,7 +116,6 @@
   text-decoration: underline;
 }
 
-/* A task's More shows on the row under the pointer or the focus, never faded */
 .task__more {
   flex: none;
   opacity: 0;
@@ -136,7 +126,6 @@
   opacity: 1;
 }
 
-/* Done: a .check-row that shows the done ones while ticked; a button, so its own box goes */
 .tasks__done-toggle {
   margin-top: 6px;
   padding: 0 4px;
@@ -150,7 +139,6 @@
   color: var(--text-4);
 }
 
-/* ---- Search & ask */
 .ask {
   gap: 12px;
 }
@@ -160,13 +148,11 @@
   gap: 8px;
 }
 
-/* The search is the standard's .input--search, Ask its one primary at the field's height */
 .ask__field {
   flex: 1;
   min-width: 0;
 }
 
-/* the field's clear (x) is the system's glyph: lit so it reads on the dark field */
 .ask__input::-webkit-search-cancel-button {
   filter: invert(0.6);
 }
@@ -235,8 +221,6 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-
-/* The examples are the standard's pressable chips */
 
 .ask__count {
   margin: 0;

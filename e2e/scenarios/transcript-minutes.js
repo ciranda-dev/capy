@@ -1,13 +1,3 @@
-// Notes with QVAC on this computer (Whisper and the LLM from ~/.qvac/models): in a call,
-// each person's voice is transcribed on their own app and the live transcript shows both voices
-// with each one's words. Bruno leaves, then ana, the last one, writes the minutes: her call card
-// says they're being written, then "Minutes ready" (bruno sees it too). The notes open with
-// Minutes, Transcript and Insights tabs, and the minutes have action items. Each one sees "Your
-// speaking" (signals from their own transcript) beside the call and in the notes' Insights, about
-// themselves only. The notes offer the transcript to take elsewhere: ana's Copy transcript puts it
-// on the clipboard as "[m:ss] Name: text" turns, and Save transcript… saves the same text as a
-// .txt. Bruno's Settings → Notes & AI lists the minutes models, smallest first, with the one on
-// this computer marked and picked (nothing is picked until something is downloaded).
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -16,7 +6,6 @@ const { clipboard, dialog } = require('electron')
 const ROOM = (h) => `Notes ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
-// Words of each one's speech file (e2e/fixtures/make.js) Whisper should get
 const ANA_WORDS = /release|december|wednesday|planning|camera|windows/i
 const BRUNO_WORDS = /linux|friday|installer|monday|audio|january/i
 
@@ -46,7 +35,6 @@ module.exports = {
       await h.leaveCall()
       h.check(true, 'left the call last')
 
-      // The last one out writes the minutes
       await h.expect(
         () =>
           /Writing minutes/.test(
@@ -100,7 +88,6 @@ module.exports = {
   }
 }
 
-// The call's Transcript tab shows both voices, each with words of their own speech
 async function liveTranscript(h) {
   await h.clickSelector('.call-ins__tabs [data-panel-tab="transcript"]')
   const lines = await h.until(
@@ -123,7 +110,6 @@ async function liveTranscript(h) {
   h.check(true, `the live transcript has ana: "${lines.a.text.slice(0, 60)}"`)
   h.check(true, `the live transcript has bruno: "${lines.b.text.slice(0, 60)}"`)
 
-  // The Insights tab: "Your speaking", from your own words, once some are transcribed
   await h.panelTab('insights')
   const live = await h.until(
     () => {
@@ -139,7 +125,6 @@ async function liveTranscript(h) {
   h.check(true, `"Your speaking" beside the call, from ${live} of my words`)
 }
 
-// The call's notes, from the call card: Minutes (with action items), Transcript, Insights
 async function notes(h) {
   await h.clickSelector('#pane-chat li.call-card button.call-card__open')
   await h.until(
@@ -147,7 +132,6 @@ async function notes(h) {
     'the notes to open'
   )
   const tabs = await h.js(() =>
-    // the label only: the Minutes tab may count the AI's suggestions waiting beside it
     [...document.querySelectorAll('#pane-notes .notes__tab-label')].map((el) =>
       el.textContent.trim()
     )
@@ -214,7 +198,6 @@ async function notes(h) {
     }
   }, 'the notes show "Your speaking", once')
   h.check(
-    // four signals, and Pace too once enough was said
     speaking.title === 'Your speaking' &&
       speaking.words > 5 &&
       (speaking.signals === 4 || speaking.signals === 5),
@@ -222,11 +205,7 @@ async function notes(h) {
   )
 }
 
-// The transcript, to take elsewhere: Copy transcript and Save transcript… beside Copy minutes.
-// Copy puts it on the clipboard, each turn "[m:ss] Name: what they said"; Save writes the same
-// text to a .txt (through the system's save dialog, answered here)
 async function takeAway(h) {
-  // Export: one menu with Copy minutes, Copy transcript and Save transcript…
   const exportMenu = async () => {
     await h.clickSelector('#pane-notes .notes__actions .notes__export')
     return h.until(() => {
@@ -294,12 +273,6 @@ async function takeAway(h) {
   )
 }
 
-// Settings → Notes & AI: the minutes models as cards, smallest first, each with its size, model and
-// the memory it needs; the one on this computer marked Downloaded (ana's minutes were written with
-// it here, in the same ~/.qvac/models) and the one picked (nothing is picked until something is
-// downloaded, and the model that is here is the one in use), and a warning only on one that needs
-// more than half this computer's memory. A model that is not on this computer can't be picked: its
-// card has a Download of its own
 async function minutesModels(h) {
   const settings = require('../lib/settings')(h)
   await settings.open('Notes & AI')
@@ -317,7 +290,6 @@ async function minutesModels(h) {
       checked: card.getAttribute('aria-checked') === 'true',
       download: !card.querySelector('.ai-model__action')?.hidden
     }))
-    // Painted from the worker's status: the model's card says it's here
     return cards.some((card) => card.flags.includes('Downloaded')) ? cards : null
   }, 'the minutes models, painted from the worker')
   await h.shot('minutes-models')
@@ -349,7 +321,6 @@ async function minutesModels(h) {
     `a memory warning only past half of this computer's ${Math.round(os.totalmem() / 1024 ** 3)} GB (${cards.filter((card) => card.heavy).length} warned)`
   )
 
-  // A model that is not on this computer: its card has a Download, and it is not picked
   const other = cards.find((card) => !card.flags.includes('Downloaded'))
   if (other) {
     h.check(other.download, `${other.label} has a Download of its own`)

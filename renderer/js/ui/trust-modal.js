@@ -1,8 +1,6 @@
-// The trust dialogs' shell: a native <dialog> in the settings' modal style
 import { t } from '../i18n.js'
 import { icon } from './icons.js'
 
-// A closeLabel of null puts Close in the corner as an X instead (last in the tab order)
 export function modal(title, lines, kind = '', closeLabel = t('Close')) {
   const shell = shellOf('set-modal trust-modal' + (kind ? ' ' + kind : ''))
   const { dialog } = shell
@@ -31,7 +29,6 @@ export function modal(title, lines, kind = '', closeLabel = t('Close')) {
   return Object.assign(shell, { body, actions, open: () => open(close) })
 }
 
-// Escape, a click beside it or close() closes it, gives the focus back and calls `onclose`
 export function shellOf(className) {
   const returnFocus = document.activeElement
   const dialog = el('dialog', className)

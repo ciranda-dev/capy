@@ -2,11 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// The window's last checks on what other people's apps send: renderer/js/media/guard.js (what goes
-// to a decoder) and renderer/js/views/chat/drafts.js (what you typed survives a reload of the
-// window). They are ES modules with no imports, so each is read and evaluated here with a stand-in
-// window, as test/bus.js does
-
 function load(file, names, window = {}) {
   const source = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'js', file), 'utf8')
   const body = source.replace(/^export /gm, '')
@@ -16,10 +11,9 @@ function load(file, names, window = {}) {
 
 const guard = load('media/guard.js', ['vp8Size', 'decodable', 'MAX_SIDE', 'MAX_AREA'])
 
-// A VP8 keyframe's first ten bytes, with the size it says (RFC 6386, 9.1)
 function keyframe(width, height, start = [0x9d, 0x01, 0x2a]) {
   const bytes = new Uint8Array(20)
-  bytes[0] = 0x10 // the frame tag, its low bit 0: a keyframe
+  bytes[0] = 0x10
   bytes.set(start, 3)
   bytes[6] = width & 0xff
   bytes[7] = (width >> 8) & 0x3f
@@ -79,7 +73,6 @@ test('should keep what you typed in each room through a reload of the window', (
   const room = { id: 'r1' }
   drafts.saveDraft(room, 'half a thought')
   t.is(session.items.get('capy:draft:r1'), 'half a thought', 'in the window’s session')
-  // the window loads again: a new page reads the same session
   const again = load('views/chat/drafts.js', NAMES, { sessionStorage: session })
   t.is(again.draftOf(room), 'half a thought', 'and comes back')
   t.is(again.draftOf({ id: 'r2' }), '', 'each room its own')
@@ -183,7 +176,6 @@ test('should carry the drafts through an update restart, for the same identity o
   t.alike(Object.keys(carried.drafts).sort(), ['capy:draft:r1', 'capy:draft:r1:root-1'])
   t.absent(JSON.stringify(carried).includes('between us'), 'never a secure room’s')
 
-  // Capy is back: a new window, a new session
   const after = storage()
   const back = load('views/chat/drafts.js', CARRY, { sessionStorage: after, localStorage: local })
   t.is(back.restoreCarried('ana', 1000 + 5000), 2)
@@ -192,7 +184,6 @@ test('should carry the drafts through an update restart, for the same identity o
   t.is(local.items.has('capy:drafts-carried'), false, 'and the carried copy is gone')
   t.is(back.restoreCarried('ana', 9000), 0, 'once')
 
-  // someone else here, or too late: dropped unread
   drafts.carry('ana', 1000)
   t.is(back.restoreCarried('bo', 2000), 0, 'another identity gets nothing')
   t.is(local.items.has('capy:drafts-carried'), false)
@@ -200,18 +191,15 @@ test('should carry the drafts through an update restart, for the same identity o
   t.is(back.restoreCarried('ana', 1000 + 61 * 60 * 1000), 0, 'over an hour later: gone')
   drafts.carry('ana', 5000)
   t.is(back.restoreCarried('ana', 1000), 0, 'from the future: not trusted')
-  // what the window has already wins
   const kept = storage()
   const busy = load('views/chat/drafts.js', CARRY, { sessionStorage: kept, localStorage: local })
   busy.saveDraft(room, 'newer')
   drafts.carry('ana', 1000)
   t.is(busy.restoreCarried('ana', 2000), 1)
   t.is(busy.draftOf(room), 'newer')
-  // an update that didn't go in carries nothing
   drafts.carry('ana', 1000)
   drafts.dropCarried()
   t.is(local.items.has('capy:drafts-carried'), false)
-  // nothing to carry, no identity, odd copies, no storage
   const empty = load('views/chat/drafts.js', CARRY, {
     sessionStorage: storage(),
     localStorage: local

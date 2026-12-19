@@ -1,8 +1,3 @@
-// Scheduled meetings: the Upcoming pane (schedule/upcoming.js), the dialog that schedules and edits a meeting with its
-// agenda (schedule/editor.js), a meeting's details (schedule/detail.js), its card in the room's messages
-// (schedule/card.js), the chip in the room's header (schedule/chip.js) and the reminders (schedule/reminders.js).
-// Meetings are records in their room, signed and checked by every peer (workers/lib/room.js); this view asks the
-// worker, which works out their dates (workers/lib/schedule.js).
 import * as bus from '../bus.js'
 import * as events from '../events.js'
 import { toast } from '../ui/toast.js'

@@ -1,4 +1,3 @@
-// Upcoming, in the main pane: what's on now with a big Join, then today, tomorrow, this week and later, across every room, each with your answer; beside them a month to look around in, its days marked where something is, a day to pick. Times are yours; a meeting set in another zone says so. Empty, it offers to schedule one.
 import * as router from '../../router.js'
 import { icon } from '../../ui/icons.js'
 import { attempt, each, listOf, numberOf, report, safely } from '../../safe.js'
@@ -39,8 +38,8 @@ import {
 } from './state.js'
 import { lookOf } from '../../ui/avatar.js'
 import { t, lang, capital, liveWords, onLanguage, keepTexts } from '../../i18n.js'
-import { joinLabel } from '../call/asks.js' // Ask to join
-import { waitingSection } from './proposal.js' // find a time
+import { joinLabel } from '../call/asks.js'
+import { waitingSection } from './proposal.js'
 import { onBallots } from '../../ballots.js'
 
 const monthTitle = liveWords(
@@ -57,12 +56,12 @@ const WEEK_LETTERS = liveWords(() => [
 ])
 
 let root = null
-let month = null // the month on the calendar: its first day, local midnight
-let picked = null // the day picked on the calendar (local midnight), or null for Upcoming
-let monthItems = null // that month's occurrences, when it's beyond the list
+let month = null
+let picked = null
+let monthItems = null
 let monthKey = ''
-let waitingSince = null // since when the list has been asked for and not come
-const LATE = 25 * 1000 // after this long the list says the worker didn't answer
+let waitingSince = null
+const LATE = 25 * 1000
 
 export function mountUpcoming(element) {
   root = element
@@ -72,7 +71,6 @@ export function mountUpcoming(element) {
       if (router.currentPane() === 'upcoming') render()
     })
   )
-  // the proposals waiting for a time, of every room
   onBallots(
     safely(({ kind }) => {
       if (kind === 'proposals' && router.currentPane() === 'upcoming') render()
@@ -83,7 +81,6 @@ export function mountUpcoming(element) {
       if (name === 'upcoming') render()
     })
   )
-  // a new language, in place (the meetings' own titles are what people wrote)
   onLanguage(
     safely(() => {
       if (router.currentPane() === 'upcoming') render()
@@ -94,7 +91,6 @@ export function mountUpcoming(element) {
       .map((item) => item?.title)
       .filter((title) => typeof title === 'string')
   )
-  // The minute hand: Join turns on, "in 5 min" counts down
   setInterval(
     safely(() => {
       if (router.currentPane() === 'upcoming' && router.currentView() === 'main') render()
@@ -110,9 +106,6 @@ export function showUpcoming({ date = null } = {}) {
 }
 
 function render() {
-  // A meeting that can't be drawn is a line saying so; anything else that throws is reported
-  // once, the screen keeps what it had (or says a part couldn't be shown) and the next change
-  // draws again
   try {
     draw()
   } catch (err) {
@@ -128,7 +121,6 @@ function draw() {
   const now = Date.now()
   if (!month) month = firstOfMonth(now)
   const items = saneItems()
-  // an occurrence that isn't one is left out of its day; one line says so
   const unreadable = numberOf(upcomingCount() - items.length, 0)
 
   const schedule = h(
@@ -193,7 +185,6 @@ function draw() {
     waitingSince = null
     const live = items.filter((item) => !item.cancelled && (isOn(item, now) || joinable(item, now)))
     const later = items.filter((item) => !live.includes(item) && (item.end > now || item.callId))
-    // proposals waiting for a time first: they have no date yet (and never a calendar day)
     const waiting = attempt(waitingSection, null)
     if (waiting) main.append(waiting)
     if (live.length === 0 && later.length === 0) {
@@ -217,12 +208,10 @@ function draw() {
   root.replaceChildren(header, h('div', { class: 'upcoming__body' }, main, side))
 }
 
-// How many occurrences the worker listed, readable or not
 function upcomingCount() {
   return listOf(upcomingItems()).length
 }
 
-// The list did not come in time: a line and a way to ask again
 function late() {
   const again = h('button', { type: 'button', class: 'btn btn--sm' }, t('Try again'))
   again.addEventListener(
@@ -241,10 +230,9 @@ function late() {
   )
 }
 
-// Today, Tomorrow, This week, Next week, Later
 function sections(list, now) {
   const today = startOfDay(now)
-  const weekEnd = today + (7 - ((new Date(today).getDay() + 6) % 7)) * DAY // next Monday
+  const weekEnd = today + (7 - ((new Date(today).getDay() + 6) % 7)) * DAY
   const groups = new Map()
   for (const item of list) {
     const day = startOfDay(item.start)
@@ -286,7 +274,6 @@ function group(title, list, now) {
   )
 }
 
-// On now (or about to be): the big card, with Join
 function hero(item, now) {
   const on = isOn(item, now)
   const span = item.end - item.start
@@ -296,7 +283,6 @@ function hero(item, now) {
     class: 'upcoming-hero' + (on ? ' is-on' : ''),
     dataset: { look: String(lookOf(roomName(item.roomId))) }
   })
-  // Ask to join while the room's switch holds you; none in the minute after a denial
   const word = joinLabel(item.roomId, on ? t('Join now') : t('Join'))
   const go = h(
     'button',
@@ -324,7 +310,6 @@ function hero(item, now) {
         'span',
         { class: 'upcoming-hero__live' },
         h('i'),
-        // "on" is the schedule's: it is a call only once someone is in it (item.callId)
         on
           ? item.callId
             ? now >= item.end
@@ -341,7 +326,6 @@ function hero(item, now) {
       { class: 'upcoming-hero__when mono' },
       timeRange(item) + ' · ' + lengthName(item.minutes)
     ),
-    // the bar is the clock against the plan, so only while a call of it goes on
     on && item.callId
       ? h(
           'div',
@@ -443,7 +427,6 @@ function row(item, now) {
   const actions = h('span', { class: 'actions upcoming-row__actions' }, faces)
   if (!item.cancelled) {
     if (joinable(item, now)) {
-      // Ask to join while the room's switch holds you; none in the minute after a denial
       const word = joinLabel(item.roomId, t('Join'))
       const go = h(
         'button',
@@ -470,7 +453,6 @@ function row(item, now) {
     },
     icon('more')
   )
-  // One More: the details, the calendar file, and for the organizer Edit and Cancel
   more.addEventListener(
     'click',
     safely(() => {
@@ -536,7 +518,7 @@ function emptyDay(day) {
 function calendar(now) {
   const start = month
   const items = itemsOfMonth(start)
-  const busy = new Map() // local midnight -> count
+  const busy = new Map()
   for (const item of items || []) {
     if (item.cancelled) continue
     const day = startOfDay(item.start)
@@ -579,7 +561,7 @@ function calendar(now) {
     grid.append(h('span', { class: 'mini-cal__dow', 'aria-hidden': 'true' }, letter))
   }
   const first = new Date(start)
-  const lead = (first.getDay() + 6) % 7 // weeks start on Monday
+  const lead = (first.getDay() + 6) % 7
   const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
   for (let i = 0; i < lead; i++) grid.append(h('span', { class: 'mini-cal__blank' }))
   const today = startOfDay(now)
@@ -640,7 +622,6 @@ function calendar(now) {
   )
 }
 
-// What the rest of the week looks like, in numbers
 function legend(now) {
   const items = saneItems().filter(
     (item) => !item.cancelled && item.end > now && item.start < now + 7 * DAY
@@ -676,7 +657,6 @@ function shiftMonth(step) {
   render()
 }
 
-// The month's occurrences: from the list while it reaches, else asked for once
 function itemsOfMonth(start) {
   const date = new Date(start)
   const end = new Date(date.getFullYear(), date.getMonth() + 1, 1).getTime()
@@ -691,7 +671,7 @@ function itemsOfMonth(start) {
     monthKey = key
     monthItems = null
     fetchRange(start, end)
-      .catch(() => []) // no answer: the month shows empty, not "Looking…" for ever
+      .catch(() => [])
       .then(
         safely((list) => {
           if (monthKey !== key) return

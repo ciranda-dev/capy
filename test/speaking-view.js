@@ -1,7 +1,3 @@
-// "Your speaking" as the call's insights and the notes draw it from the worker's reading
-// (voice/fluency.js): the counts where Capy has words for the language spoken, and the plain "Not
-// available in this language" where it has none, never a 0 nobody counted. The whole renderer,
-// booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -18,7 +14,7 @@ const base = {
 }
 
 test('should say what Your speaking can count in each language', { skip: isBare }, async (t) => {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -32,7 +28,6 @@ test('should say what Your speaking can count in each language', { skip: isBare 
   const values = (node) => node.querySelectorAll('.speak__value').map((value) => value.textContent)
   const notes = (node) => node.querySelectorAll('.speak__note').map((note) => note.textContent)
 
-  // Portuguese: counted, and its pace a plain rate (the slow/fast bands are English's)
   const portuguese = speakingView({
     ...base,
     words: 120,
@@ -49,7 +44,6 @@ test('should say what Your speaking can count in each language', { skip: isBare 
   t.ok(pt[2].startsWith('2') && pt[2].includes('né ×2'), 'the fillers counted')
   t.absent(portuguese.textContent.includes('Not available'))
 
-  // Arabic and German: Capy has no words for them, so nothing is counted and it says so
   for (const lang of ['ar', 'de']) {
     const view = speakingView({
       ...base,
@@ -67,7 +61,6 @@ test('should say what Your speaking can count in each language', { skip: isBare 
     t.is(shown[3], '0', lang + ': long pauses are read in every language')
   }
 
-  // Some of it in a language with no words: counted only in the rest, and said
   const mixed = speakingView({
     ...base,
     words: 50,
@@ -80,7 +73,6 @@ test('should say what Your speaking can count in each language', { skip: isBare 
     notes(mixed).some((note) => note.includes('counted only in what you said in English')),
     'it says what was counted'
   )
-  // English: the "i" stands up, and the verdict is English's
   const english = speakingView({
     ...base,
     words: 60,

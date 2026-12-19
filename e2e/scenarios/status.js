@@ -1,14 +1,6 @@
-// ana picks Busy from her avatar in the sidebar; bruno sees the red dot on her avatar in the member
-// list and "Busy" on her card. She picks Active again, and the dot is green. The picker has Active,
-// Away, Busy and Invisible, with the line that says what Invisible does: no Automatic, since Capy
-// never makes anyone Away by itself, and the window has no way left to ask how long the computer
-// went unused.
 const kit = require('../lib/kit')
 
 const ROOM = (h) => `Status ${h.tag}`
-// Each phase starts both apps again: finding each other over the public DHT took 7 s in a good run
-// and more than 30 s when the DHT was slow, so bruno waits for ana to be online before the status
-// checks, which are about her status, not the network
 const FIND = 120000
 
 async function anaOnline(h) {
@@ -40,7 +32,6 @@ module.exports = {
       h.signal('b-in')
     },
 
-    // Her own status, from her avatar in the sidebar
     async 'a-again'(h) {
       h.check((await h.booted()) === 'main', 'ana opens signed in')
       await h.roomOpen(ROOM(h), 60000)
@@ -51,7 +42,6 @@ module.exports = {
         () => !!document.querySelector('.modal-dialog .status-list'),
         'the status picker opens'
       )
-      // Four rows, Active checked: nothing was picked, and nothing on this computer moves it
       const rows = await h.js(() =>
         [...document.querySelectorAll('.modal-dialog .status-row')].map((row) => ({
           name: row.querySelector('.status-row__name')?.textContent,
@@ -87,7 +77,6 @@ module.exports = {
         () => !!document.querySelector('#sidebar .side__me-status .avatar__online--busy'),
         'her own dot is red now'
       )
-      // "Lasts" shows under the picked row only: Busy's
       await h.expect(() => {
         const on = document.querySelector('.modal-dialog .status-pick.is-on')
         const lasts = document.querySelectorAll('.modal-dialog .status-lasts:not([hidden])')
@@ -100,7 +89,6 @@ module.exports = {
       }, 'how long it lasts shows under Busy alone')
       await h.shot('picker-busy')
       await h.key('.modal-dialog', 'Escape')
-      // Settings shows the same chip: the red dot stays on her avatar, and it opens the picker
       await h.clickSelector('#sidebar .side__me-btn')
       await h.expect(
         () => !!document.querySelector('#view-settings .side__me-status .avatar__online--busy'),
@@ -127,13 +115,11 @@ module.exports = {
       await h.roomOpen(ROOM(h), 60000)
       await h.untilFile('a-busy', 240000)
       await anaOnline(h)
-      // The member list: her dot is red
       await h.click('Members')
       await h.expect(
         () => !!document.querySelector('#pane-chat .member .avatar__online--busy'),
         'bruno sees the red dot on her avatar'
       )
-      // Her card says Busy
       await h.until(
         (name) => {
           const row = [...document.querySelectorAll('#pane-chat .member')].find((el) =>
@@ -153,7 +139,6 @@ module.exports = {
       h.signal('b-saw')
     },
 
-    // Back to Active: the dot is green again
     async 'a-active'(h) {
       h.check((await h.booted()) === 'main', 'ana is back')
       await h.roomOpen(ROOM(h), 60000)

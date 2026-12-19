@@ -1,15 +1,3 @@
-// The privacy screen's words (js/privacy.js): while it is on, a message, a name or a title is not blurred where it
-// is: its real words leave the page and a decoy of the same look takes their place. Every letter becomes another one
-// as wide, and the spaces and the punctuation stay, so the words keep their count, their lengths and where a line
-// breaks, and the blur over it can be light. What was behind the decoy can't be had from the page, the selection, a
-// screen reader or a picture of the window. The real words wait out of the document, in memory, and come back when
-// the pointer shows them or the screen goes off.
-//
-// A decoy is a pure function of the words it stands for (and the font and the try): the page draws a room's messages
-// again whenever one arrives, and the same words must get the same decoy, with the same spacing, or every blurred
-// letter would shuffle and the whole pane would flicker.
-
-// What holds words the screen hides (privacy.css blurs the same ones)
 export const WORDS = [
   '.bubble__text',
   '.room-start',
@@ -89,7 +77,7 @@ export const WORDS = [
   '.last-time__owner',
   '.agenda-left__item',
   '.agenda-now__warn-text',
-  '.notes-line__name', // who wrote a line of the shared notes
+  '.notes-line__name',
   '.notes-people__name',
   '.prepare__title',
   '.prepare__sub',
@@ -105,19 +93,19 @@ export const WORDS = [
   '.call-ask__question',
   '.call-ask__text',
   '.call-ask__line',
-  '.poll-card__q', // a poll's question, its options, who started it and a task's words
+  '.poll-card__q',
   '.poll-result__q',
   '.poll-opt__label',
   '.poll-card__by-text',
   '.poll-ref__text',
   '.poll-stats__extremes',
-  '.breakout-group__people', // who is in each group, and the lines to every group
+  '.breakout-group__people',
   '.breakout-bar__line-who',
   '.breakout-bar__line-text',
-  '.member__name', // a person's name wherever their face is, and who said what
+  '.member__name',
   '.mention-list__name',
   '.side__me-name',
-  '.call__name-text', // the tile's words, and not the mic-off icon beside them
+  '.call__name-text',
   '.call-ins__name',
   '.call-hands__name',
   '.call-msg__who',
@@ -132,33 +120,30 @@ export const WORDS = [
   '.notes-person__name',
   '.call-float__who',
   '.ask-hit__who:not(.ask-hit__who--field)',
-  '.trust-person__who', // a person's card, who they are, what they wrote, where else
+  '.trust-person__who',
   '.trust-person__status',
   '.trust-person__also',
-  '.member__tag', // and the #tag beside a name, six characters of the key that name them too
+  '.member__tag',
   '.mention-list__tag',
   '.call__meta',
-  '.side__me-meta', // your chip's tag and version
-  '.profile-hero__name', // your own name, #tag, key and status in Settings → Profile
+  '.side__me-meta',
+  '.profile-hero__name',
   '.profile-hero__tag',
   '.profile-key-pill',
   '.profile-hero .set-hero__lede:not(.profile-hero__status--empty)',
-  '.pop__name', // the menu bar's popover: your name and the unread rooms' names
+  '.pop__name',
   '.pop__room .pop__label',
-  '.conn-card__name', // a call's Insights: each person's Connection card
-  '.report__title', // who reported whom, their note and the message
+  '.conn-card__name',
+  '.report__title',
   '.report__note',
   '.report__quote',
-  '.report-abuse__title', // and the report being written: whom it's about and their message
+  '.report-abuse__title',
   '.report-abuse__who',
   '.report-abuse__text',
   '.report-abuse__read',
-  '.trust-person__row--report .trust-person__title' // the card's "Report Bo"
+  '.trust-person__row--report .trust-person__title'
 ].join(', ')
 
-// An avatar keeps its look: only its letter is a decoy, under a picture too (privacy.css doesn't
-// draw the picture, and a letter left real would show if the picture went), wherever the
-// person's or the room's name is hidden
 const LETTERS = [
   '.room-row .avatar',
   '.rail-room .avatar',
@@ -186,15 +171,14 @@ const LETTERS = [
 
 const MARK = 'data-privacy-words'
 const POOL = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-const KEEP = /[\s.,;:!?'"()[\]{}\-–—_/\\…·•|]/ // what shows the shape of a sentence, and no word
+const KEEP = /[\s.,;:!?'"()[\]{}\-–—_/\\…·•|]/
 
-const real = new WeakMap() // a hidden element -> its own children, out of the page
-const letters = new WeakMap() // an avatar's text node -> the letter it had
-const fonts = new Map() // a font -> its widths, for the letters to pick from
-const salt = String(Math.random()) // a session's own, so one run's decoys aren't another's
+const real = new WeakMap()
+const letters = new WeakMap()
+const fonts = new Map()
+const salt = String(Math.random())
 let canvas = null
 
-// A random that always gives the same numbers for the same key (FNV-1a into mulberry32)
 export function seeded(key) {
   let hash = 2166136261
   for (let at = 0; at < key.length; at++) {
@@ -210,8 +194,6 @@ export function seeded(key) {
   }
 }
 
-// The decoy of a text: each letter another one of its width (`widthOf(char)` in px), the
-// spaces and the punctuation as they are
 export function scramble(text, widthOf, pool = [...POOL], random = Math.random) {
   const widths = pool.map((char) => [char, widthOf(char)]).sort((a, b) => a[1] - b[1])
   let out = ''
@@ -221,7 +203,6 @@ export function scramble(text, widthOf, pool = [...POOL], random = Math.random) 
       continue
     }
     let left = widthOf(char)
-    // a letter, or what is as wide as several (an emoji, a wide character)
     while (left >= widths[0][1] - 0.6) {
       const fits = widths.filter(([other, width]) => width <= left + 0.4 && other !== char)
       if (fits.length === 0) break
@@ -252,15 +233,10 @@ function widthIn(font) {
   }
 }
 
-// An icon of Capy's own set (ui/icons.js): a crossed-out mic, a screen, a lock say nothing of
-// anyone
 function isIcon(node) {
   return node.localName === 'svg' && node.classList?.contains('icon') === true
 }
 
-// What stands for a node: a text as a decoy; an element as a plain span of its classes with decoys inside; an icon
-// of Capy's as itself, out of what a screen reader reads; other art with no words (a capybara drawn inline, a
-// sticker's) as an empty box of its size
 function decoyOf(node, host, attempt) {
   if (node.nodeType === 3) {
     const font = fontOf(host)
@@ -289,12 +265,10 @@ function isDecoy(node) {
   return node.nodeType === 1 && node.classList.contains('privacy-decoy')
 }
 
-// Is it one of ours? (what the page watches for must not take its own work for the page's)
 export function ours(node) {
   return isDecoy(node)
 }
 
-// The decoy of an element's words; another try (`attempt`) draws other letters
 function decoyFor(element, kids, attempt = 0) {
   const decoy = document.createElement('span')
   decoy.className = 'privacy-decoy'
@@ -303,7 +277,6 @@ function decoyFor(element, kids, attempt = 0) {
   return decoy
 }
 
-// Takes the real words out of an element and puts the decoy in
 function swap(element) {
   const kids = [...element.childNodes].filter((kid) => !isDecoy(kid))
   real.set(element, kids)
@@ -311,18 +284,13 @@ function swap(element) {
   element.replaceChildren(decoyFor(element, kids))
 }
 
-// The room an element takes: its width, its height and the lines it is in
 function room(element) {
   const box = element.getBoundingClientRect()
   return { width: box.width, height: box.height, lines: element.getClientRects().length }
 }
 
-const TRIES = 4 // how many times a decoy that breaks elsewhere is drawn again
+const TRIES = 4
 
-// The decoy takes the room the words took: a line that is any part of a pixel off is spaced to
-// the width (once: the spacing is measured, not iterated), and one that broke in another place
-// is drawn again with other letters. It all happens before the next paint, from one batch of
-// measures, and what it writes is nothing the page watches for (`ours`).
 function fit(elements, before) {
   let open = elements.map((_, at) => at)
   for (let attempt = 1; open.length > 0 && attempt <= TRIES; attempt++) {
@@ -336,13 +304,11 @@ function fit(elements, before) {
         continue
       }
       const decoy = element.firstElementChild
-      // to the hundredth: a decoy left half a pixel off rounds to another width
       if (was.lines === 1 && decoy && Math.abs(now.width - was.width) > 0.01) {
         const chars = Math.max(1, decoy.textContent.length)
         decoy.style.letterSpacing = `${(was.width - now.width) / chars}px`
       }
     }
-    // the last try has its measure above and no other draw after it
     if (attempt === TRIES) break
     for (const at of again) {
       const element = elements[at]
@@ -365,26 +331,22 @@ function hideLetter(avatar) {
   avatar.setAttribute(MARK, '')
 }
 
-// Hides the words in a node and in what is under it
 export function hide(node) {
   if (node.nodeType !== 1) return
   const found = [...node.querySelectorAll(`${WORDS}, ${LETTERS}`)]
   if (node.matches(`${WORDS}, ${LETTERS}`)) found.unshift(node)
   const words = []
   for (const element of found) {
-    // one the pointer is on stays as it is, until the pointer leaves it
     if (!element.isConnected || element.hasAttribute(MARK)) continue
-    if (element.closest('.privacy-decoy')) continue // a copy of words, not words
+    if (element.closest('.privacy-decoy')) continue
     if (element.closest('.is-revealed')) continue
     if (element.matches(LETTERS)) hideLetter(element)
     else if (element.matches(WORDS)) words.push(element)
   }
-  // all measured, then all swapped, then all measured again: a page of messages at once
   const before = words.map(room)
   const hiding = []
   const was = []
   words.forEach((element, at) => {
-    // an element inside another one hidden just now is out of the page with it
     if (!element.isConnected) return
     swap(element)
     hiding.push(element)
@@ -393,14 +355,11 @@ export function hide(node) {
   fit(hiding, was)
 }
 
-// The page wrote into a hidden element: what it wrote is the real words now
 export function rewrite(element) {
   if (!real.has(element)) return
-  // what the page wrote, with no decoy beside it: the room it takes is the real words'
   const written = [...element.childNodes].filter((kid) => !isDecoy(kid))
-  if (written.length === 0) return // nothing new: the decoy stands
+  if (written.length === 0) return
   for (const kid of element.childNodes) if (isDecoy(kid)) kid.remove()
-  // it holds no words to hide any more: as written
   if (!element.matches(WORDS)) {
     real.delete(element)
     element.removeAttribute(MARK)
@@ -411,12 +370,10 @@ export function rewrite(element) {
   fit([element], [before])
 }
 
-// Is this a hidden element?
 export function hidden(element) {
   return element.hasAttribute?.(MARK) === true
 }
 
-// Puts the real words back in a node and in what is under it
 export function show(node) {
   if (node.nodeType !== 1) return
   const found = [...node.querySelectorAll(`[${MARK}]`)]

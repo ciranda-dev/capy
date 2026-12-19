@@ -1,11 +1,3 @@
-/* The device flow's own pieces, from the design: the choice rows of "How do you
-   want to sign in?", the stage tile of a waiting screen, the Add-a-device dialog, the card that
-   asks in the room list, the quiet strip and card of Settings → Devices, the saved-file row of
-   Recovery, and the lock's way box and the reset's rows. Buttons, fields and footers are the
-   standard's (buttons-btn.css) and dialogs Settings' set-modal: nothing here styles a control.
-   Every rule is in logical properties (rtl.css turns the icons that point somewhere). */
-
-/* A quiet row with a button at its end (the saved words file) */
 .ob-aside {
   display: flex;
   align-items: center;
@@ -28,8 +20,6 @@
   color: var(--text);
 }
 
-/* A choice that is a button: an icon tile, a title and a line, a chevron. Its
-   accessible name is the title, the line is read after it */
 .ob-choice-row {
   width: 100%;
   display: flex;
@@ -72,7 +62,6 @@
   gap: 10px;
 }
 
-/* The quiet strip (the come-over strip's shape): one line, an icon, Dismiss */
 .dev-strip {
   display: flex;
   align-items: center;
@@ -98,7 +87,6 @@
   min-width: 0;
 }
 
-/* The one-time card: "Your 24 words are on 2 devices. Keep them on one?" */
 .quiet-card {
   display: flex;
   align-items: center;
@@ -128,9 +116,6 @@
   flex: none;
 }
 
-/* The stage tile: one box of one height in every state of a waiting screen. It holds the seek
-   rings while a device waits, the other device's name once it has the request, a check when it's
-   done, an x or an alert when it isn't. No digits anywhere (the maintainer's call) */
 .stage {
   display: grid;
   place-items: center;
@@ -207,8 +192,6 @@
   color: var(--warning);
 }
 
-/* The Add-a-device dialog: one size in every state, its
-   slots of fixed heights (a 3-line sub, a 300 px stage, the link's chip, a 3-line foot) */
 .dlink {
   width: min(480px, calc(100% - 48px));
   text-align: center;
@@ -280,7 +263,6 @@
   visibility: hidden;
 }
 .dlink__foot {
-  /* three lines in every state (the link's foot also says that closing ends it) */
   min-height: 4.5em;
   line-height: 1.5;
   margin: 10px 0 0;
@@ -338,8 +320,6 @@
   margin-top: 18px;
 }
 
-/* A card that asks, at the top of the room list (the request on the words device, a PIN reset
-   to approve): the update card's shape, never over the pane or a call's stage */
 .ask-card {
   display: flex;
   flex-direction: column;
@@ -438,7 +418,6 @@
   flex: 1;
 }
 
-/* The two ways to reset a PIN: rows that are buttons, like the choice rows, and its 24-word grid */
 .reset-ways {
   display: grid;
   gap: 8px;
@@ -454,7 +433,6 @@
   margin-top: 8px;
 }
 
-/* A device's name a person gave it, in any script: isolated, so it never pulls the sentence */
 .dev-name {
   unicode-bidi: isolate;
 }

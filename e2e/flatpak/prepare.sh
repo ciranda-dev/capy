@@ -1,16 +1,6 @@
 #!/bin/sh
-# e2e/flatpak/prepare.sh <dir> [app id]: sets up the installed Flatpak's files for the e2e harness
-# (CAPY_E2E_FLATPAK_APP=<dir>, see e2e/README.md). Each role is then
-# `flatpak run --app-path=<dir> dev.ciranda.Capy …` (e2e/lib/run.js): the app's own sandbox,
-# permissions and command (/app/bin/Capy, zypak-wrapper.sh, the packaged Electron), with <dir>
-# mounted on /app in place of the deployment's files.
-#
-# <dir> is the installed deployment's files/, hard-linked (the same files, byte for byte), with one
-# change: resources/app/package.json's main is resources/app/entry.js, which requires the
-# harness's entry (e2e/snap/entry.js, the snap's too). A packaged Electron always loads the
-# resources/app next to its binary, so this is how the harness becomes its entry; the harness then
-# requires the app's own electron/main.js (CAPY_E2E_APP, /app/lib/<id>/resources/app). Only
-# package.json is a new file: it is removed first, never written through its link
+# a packaged Electron always loads the resources/app next to its binary, so the harness's entry goes there
+# package.json is removed first, never written through its hard link to the installed files
 set -e
 dir="$1"
 id="${2:-dev.ciranda.Capy}"

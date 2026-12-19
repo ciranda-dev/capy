@@ -2,11 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/look.js: the classic script in both pages' <head> that puts the theme, the accent and
-// the language on <html> from the device settings before the first paint, and again when they
-// change. Run here with a stand-in page: an <html>, localStorage, matchMedia and the window's
-// events
-
 const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'js', 'look.js'), 'utf8')
 
 function page(settings, { light = false, languages = ['en-US'] } = {}) {
@@ -31,14 +26,12 @@ function page(settings, { light = false, languages = ['en-US'] } = {}) {
   )
   return {
     root,
-    // Another window, or this one, changed the settings
     change(next) {
       store.set('capy:settings', JSON.stringify(next))
     },
     fire(type, event = {}) {
       for (const fn of listeners.get(type) || []) fn(event)
     },
-    // The computer's theme changed
     computer(isLight) {
       media.matches = isLight
       for (const fn of media.listeners) fn()
@@ -85,9 +78,7 @@ test('look: a change of theme or accent applies at once', (t) => {
 })
 
 test('look: lang and dir are set as the page loads, and left to js/i18n.js after', (t) => {
-  // A new language applies in place in the window (js/i18n.js sets <html lang dir>), and the
-  // popover, whose words are read once, is loaded again by main: look.js never sets them again, so
-  // a change of theme can't take the page back to the language it loaded with
+  // main reloads the popover, which reads its words once, so look.js never sets the language
   const p = page({ theme: 'dark', language: 'en' })
   p.change({ theme: 'dark', accent: 1, language: 'pt-BR' })
   p.fire('capy:look')
@@ -103,7 +94,6 @@ test('look: lang and dir are set as the page loads, and left to js/i18n.js after
   back.fire('storage', { key: 'capy:settings' })
   t.is(back.root.lang, 'pt-BR', 'and back: Portuguese until the popover loads again')
 
-  // The window switched in place (i18n.js wrote them): a new theme leaves them as they are
   const window_ = page({ language: 'en' })
   window_.root.lang = 'ar'
   window_.root.dir = 'rtl'

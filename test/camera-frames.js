@@ -2,15 +2,7 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// The renderer's camera runs on web streams, which Bare doesn't have
 const noStreams = typeof ReadableStream === 'undefined'
-
-// 16c: "A VideoFrame was garbage collected without being closed", seen once at the end of a call.
-// renderer/js/media/camera.js reads the camera (or a shared screen) frame by frame; every frame it
-// read was closed, but stop() cancelled the reader, and cancelling a stream drops the frames still
-// queued in it without closing them. Now it reads a clone of the track it owns, stop() ends the
-// clone, and the loop reads out and closes what was queued. Here a stand-in processor queues frames
-// in a real ReadableStream and closes it when its track ends, as Chromium's does
 
 const ROOT = path.join(__dirname, '..', 'renderer', 'js')
 const plain = (file) =>
@@ -32,9 +24,6 @@ function loadCamera(window) {
   )(window, () => {}, null)
 }
 
-// Frames as a camera at 24 a second takes them (VideoFrame.timestamp, µs; a shared screen's 10 a
-// second, `every` 100000): the encoder takes at most the track's frame rate, by when each was
-// taken (adapt.js createPace)
 let clock = 0
 function frame(name, every = 41667) {
   clock += every
@@ -50,7 +39,6 @@ function frame(name, every = 41667) {
   }
 }
 
-// A track whose clones feed a processor; ending a clone closes its stream after what it holds
 function camera() {
   const clones = []
   const track = {
@@ -138,7 +126,6 @@ test(
       'and each was closed once it was in'
     )
 
-    // The call ends with frames still queued: none of them is left unclosed
     const queued = [frame('c'), frame('d'), frame('e')]
     for (const one of queued) clones[0].push(one)
     video.stop()
@@ -196,8 +183,6 @@ test(
     }
     const { startVideo, CAMERA } = loadCamera(window)
     const video = startVideo(stream, () => {}, CAMERA)
-    // two seconds of a camera at 30, read in one go (the loop catching up): paced by when each
-    // frame was taken, not by when it was read
     const frames = Array.from({ length: 60 }, (_, i) => frame('f' + i, 33333))
     for (const one of frames) clones[0].push(one)
     await settle()
@@ -361,7 +346,7 @@ test(
     const screen = startVideo(stream, () => {}, SCREEN)
     for (const name of ['a', 'b', 'bad']) clones[0].push(frame(name, 100000))
     await settle()
-    made[0].encodeQueueSize = 3 // behind: what comes now is dropped
+    made[0].encodeQueueSize = 3
     for (const name of ['c', 'd']) clones[0].push(frame(name, 100000))
     await settle()
     const first = screen.take()
@@ -377,7 +362,6 @@ test(
       { read: 0, encoded: 0, dropped: 0 },
       'each take starts over'
     )
-    // nobody takes it: what comes is read and left out on purpose, neither encoded nor dropped
     made[0].encodeQueueSize = 0
     screen.noteAudience(0)
     clones[0].push(frame('e'))
@@ -388,7 +372,7 @@ test(
       { read: 1, encoded: 0, dropped: 0 }
     )
     screen.stop()
-    clones[0].push = () => {} // ended
+    clones[0].push = () => {}
     await settle()
     t.is(screen.take().read, 0, 'what is read out after stop() is not counted')
   }

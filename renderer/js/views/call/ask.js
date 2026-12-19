@@ -1,12 +1,3 @@
-// Ask the past, during a call: the call panel's Ask tab. "What did we decide about the API last
-// week?" is answered by the LLM on this computer from the room's earlier calls, their minutes,
-// the decisions marked in them and their transcripts, the way the room's Search & ask
-// (views/chat/ask.js) answers, citing the moments, and without leaving the call: a citation
-// opens the piece it read right there under the answer, it does not take the window to the
-// notes. The call you are in is left out ("the past"). It is the same index on this computer
-// (ask-index.js) and the same models; nothing is sent anywhere, nothing is written to the room,
-// and a secure room's call has no such tab (call.js). Everything a peer said or wrote goes in
-// as text, never as markup.
 import * as ai from '../../ai.js'
 import {
   mountIndex,
@@ -22,7 +13,6 @@ import { icon } from '../../ui/icons.js'
 import { aiNotice } from '../../ui/ai-notice.js'
 import { t } from '../../i18n.js'
 import { clock } from './insights.js'
-// still loaded here, so every module loads in the order it did
 import '../chat/tasks.js'
 import { report, attempt, safely, each, listOf, numberOf, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
@@ -36,13 +26,12 @@ const EXAMPLES = [
   () => t('Who was going to do what?')
 ]
 
-// The tab call.js registers (call/panel.js): { id, label, order, render, opened, reset }
 export function askTab() {
-  let view = null // { roomId, element, input, go, status, body }
-  let state = null // { roomId, question, text, citations, phase, error, open }
-  let asking = null // { cancel } while an answer comes
-  let download = null // the search model's first download: its percentage
-  let panelNow = null // what the panel last said it was: { roomId, callId }
+  let view = null
+  let state = null
+  let asking = null
+  let download = null
+  let panelNow = null
 
   mountIndex()
   onIndexChange(
@@ -78,7 +67,6 @@ export function askTab() {
     go.title = t('Ask')
     go.append(icon('send'))
     form.append(input, go)
-    // a question is 1000 at most, said near it and past it
     const limit = el('span', 'call-ask__limit')
     const held = limitField(input, TEXT.ask, limit)
     const status = el('p', 'call-ask__status')
@@ -107,7 +95,6 @@ export function askTab() {
     return { roomId, element, input, go, status, body, held }
   }
 
-  // The ask button follows the field and whether the LLM is here
   function sync() {
     if (!view) return
     const here = !ai.noModel('llm')
@@ -120,7 +107,6 @@ export function askTab() {
     if (!view || !panelNow) return
     asking?.cancel()
     const { roomId, callId } = panelNow
-    // the search model's terms (Google's), accepted on this computer before it reads
     if (!accepted('gemma')) {
       const yes = await askTerms('gemma')
       if (!view || !panelNow) return
@@ -143,7 +129,7 @@ export function askTab() {
     const current = state
     draw()
     try {
-      await whenIndexed(roomId) // the answer reads it
+      await whenIndexed(roomId)
       const run = ai.askMeetings(spaceOf(roomId), question, {
         exclude: callId ? [callId] : [],
         today: new Date().toLocaleDateString('en-CA'),
@@ -162,7 +148,6 @@ export function askTab() {
       current.phase = 'done'
     } catch (err) {
       if (state !== current) return
-      // (an AI that stopped answering rejects here: the card says so, with Try again)
       if (!err?.cancelled) report(err)
       current.phase = 'failed'
       current.error = textOf(err?.message, 300)
@@ -172,7 +157,6 @@ export function askTab() {
     draw()
   }
 
-  // What the model cited, as plain values: a citation of another shape is left out
   function citationsOf(citations) {
     return listOf(citations)
       .filter((citation) => citation && typeof citation === 'object')
@@ -212,7 +196,6 @@ export function askTab() {
       ]
     }
     const index = indexOf(view.roomId)
-    // nothing is read until the search model's terms are accepted on this computer
     if (index?.state === 'terms') {
       const accept = el('button', 'call-ask__terms', t('Read and accept'))
       accept.type = 'button'
@@ -265,7 +248,6 @@ export function askTab() {
     const card = el('section', 'call-ask__answer')
     card.setAttribute('aria-live', 'polite')
     const head = el('div', 'call-ask__answer-head')
-    // (no model name beside it: the person needs the answer, not which model wrote it)
     head.append(el('span', 'call-ask__label mono', t('ANSWER')))
     card.append(head, el('p', 'call-ask__question', current.question))
     if (current.phase === 'thinking') {
@@ -318,7 +300,6 @@ export function askTab() {
     return card
   }
 
-  // The answer's [n] as buttons that open the piece they read; numbers it made up stay text
   function textWithCitations(current) {
     const p = el('p', 'call-ask__text')
     const byN = new Map(current.citations.map((citation, i) => [citation.n, i]))
@@ -349,7 +330,6 @@ export function askTab() {
     view.body.querySelectorAll('.call-ask__source')[i]?.focus()
   }
 
-  // One cited piece: where it is from, and, opened, the lines the answer read
   function source(current, citation, i) {
     const open = current.open === i
     const day = shortDay(Number(textOf(citation.callId, 80).slice(0, 15)))
@@ -409,7 +389,7 @@ export function askTab() {
   return {
     id: 'ask',
     get label() {
-      return t('Ask') // the language of the moment it is read
+      return t('Ask')
     },
     order: 25,
     render(content, panel) {
@@ -421,10 +401,9 @@ export function askTab() {
       }
     },
     opened(panel) {
-      scheduleIndex(panel.roomId, 0) // up to date by the time the question is asked
+      scheduleIndex(panel.roomId, 0)
       queueMicrotask(safely(() => view?.input.focus()))
     },
-    // The call ended or another begins: nothing asked here carries over
     reset() {
       asking?.cancel()
       asking = null

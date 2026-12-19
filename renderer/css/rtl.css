@@ -1,21 +1,11 @@
-/* Right to left. <html dir="rtl"> (js/look.js) is set for Arabic, and the layout follows it by
-   itself: flex rows and grids run the other way, text aligns to the start, and the stylesheets
-   use logical properties instead of left and right. This file holds what a direction can't do
-   alone: icons that point somewhere, a transform or a gradient that runs along the line, and the
-   things that always read left to right (numbers, times, codes, keys). A box positioned by
-   script (menus, tips, the tour) takes screen coordinates, so it stays as it is. */
-
-/* A back arrow, a chevron or a reply points the other way */
 :root[dir='rtl'] .icon--dir {
   transform: scaleX(-1);
 }
 
-/* The composer's send arrow is turned up by its own rotation: it points up in both directions */
 :root[dir='rtl'] .composer__action-send .icon--dir {
   transform: none;
 }
 
-/* Fades and fills that run along the line start at the start */
 :root[dir='rtl'] .report-strip {
   background: linear-gradient(270deg, var(--warning-soft), var(--surface-raised) 70%);
 }
@@ -36,8 +26,6 @@
   transform-origin: right;
 }
 
-/* Always left to right, as they are written: a number with its unit, a time, a code, a key, a
-   version, a link. Isolated, so they don't pull the words around them */
 :root[dir='rtl'] .mono,
 :root[dir='rtl'] code,
 :root[dir='rtl'] kbd,
@@ -49,8 +37,7 @@
   unicode-bidi: isolate;
 }
 
-/* Arabic letters join: spacing them out (the eyebrows and tags set in capitals and wide) breaks
-   the words, and capitals don't exist */
+/* Arabic letters join: letter spacing breaks the words */
 :root[lang='ar'] *,
 :root[lang='ar'] *::before,
 :root[lang='ar'] *::after {
@@ -58,23 +45,16 @@
   text-transform: none !important;
 }
 
-/* The sidebars' Beta tag is the Latin word in every language (i18n/ar.js keeps "Beta"): it
-   stays in capitals and wide, as the mark's caption, not as Arabic text */
 :root[lang='ar'] .lockup__beta {
   letter-spacing: 0.18em !important;
   text-transform: uppercase !important;
 }
 
-/* A timeline runs left to right in every language, as a player's does, and so does the Canvas
-   (its drawing keeps its own direction); the voice message's waveform is read by x on screen */
 :root[dir='rtl'] .voice__wave,
 :root[dir='rtl'] .cv__svg {
   direction: ltr;
 }
 
-/* What people name things (a nickname, a room, a task, a meeting, a file) is isolated in any
-   window, so it doesn't pull what's next to it: an Arabic name in an English line and a Latin
-   one in an Arabic line */
 .group__name,
 .member__name,
 .room-row__name,
@@ -113,9 +93,6 @@
   unicode-bidi: isolate;
 }
 
-/* The time of a message goes in the app's direction, not the message's: "04:45 AM" under an
-   Arabic message in an English window, and the other way round. Its gap from the text is on
-   the side the message's own direction puts it (the bubble's dir is auto, so :dir() says) */
 .bubble__time {
   direction: var(--page-dir, ltr);
   unicode-bidi: isolate;
@@ -134,13 +111,10 @@
   --page-dir: rtl;
 }
 
-/* A bar down the start edge drawn as a shadow (a message that mentions you) */
 :root[dir='rtl'] .bubble--mention:not(.bubble--mine) {
   box-shadow: inset -3px 0 0 var(--accent);
 }
 
-/* Text people wrote (a quote, a caption, a transcript line, a decision, a task, a pinned message,
-   an answer's source) takes the direction of its own letters and aligns by it */
 .quote__text,
 .reply-bar__text,
 .call-caption__text,
@@ -161,8 +135,6 @@
   unicode-bidi: plaintext;
 }
 
-/* Settings' rows: Arabic letters run right up to the edge of their box (Latin ones keep a little
-   space of their own), so the text sits a bit further from the round icon to look the same */
 :root[dir='rtl'] .set-nav {
   gap: 18px;
 }

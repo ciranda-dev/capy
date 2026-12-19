@@ -1,14 +1,3 @@
-// The AI that follows a call (11.11 Catch me up, 11.12 So far, 11.24 Chapters), with the real
-// models on this computer (Whisper and Qwen3 1.7B from ~/.qvac/models). Ana starts a call and
-// talks; once it is a few minutes old and she has said enough, Bruno joins late. His app puts a
-// "Catch me up" card over the stage, written on his computer: a summary and the decisions and
-// open questions, under a mark that says it is an AI's and with the model's name, nothing like a
-// line somebody said; it moves nothing (the stage keeps its place) and a click dismisses it.
-// The Transcript tab then has a "So far" next to the transcript: the topics, decisions and open
-// questions up to now, written again when asked. When they have left, Bruno opens the call's
-// notes: his computer writes the transcript's chapters by itself after the minutes (no click),
-// each stretch gets a title, a click on one jumps to its heading in the transcript, and they are there again when the notes are reopened (kept on
-// his device only).
 const ROOM = (h) => `Follow ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
@@ -26,7 +15,6 @@ module.exports = {
       await h.startCall()
       await h.clickSelector('.call-ins__tabs [data-panel-tab="transcript"]')
 
-      // The call is a few minutes old, with enough said in it, before Bruno comes
       await h.until(
         () => {
           const time = document.querySelector('#pane-call .call__time')?.textContent || ''
@@ -54,7 +42,6 @@ module.exports = {
       await h.openRoom(ROOM(h))
       await h.joinCall()
 
-      // The card appears over the stage and writes the summary on this computer
       await h.until(
         () => {
           const card = document.querySelector('#pane-call .follow:not([hidden]) .follow-card')
@@ -114,7 +101,6 @@ module.exports = {
         'Dismiss closes the card'
       )
 
-      // So far, next to the transcript
       await h.clickSelector('.call-ins__tabs [data-panel-tab="transcript"]')
       const switchTexts = await h.js(() =>
         [...document.querySelectorAll('#pane-call .follow-mode__btn')].map((b) =>
@@ -158,7 +144,6 @@ module.exports = {
       h.check(sofar.badge === 'AI summary', 'under the AI summary mark')
       h.check(/^An AI wrote this/.test(sofar.note), 'with the AI notice, no model name')
       h.check(sofar.lines === 0, 'and no transcript line or person among it')
-      // Back to the transcript
       await h.clickSelector('#pane-call .follow-mode__btn[data-view="transcript"]')
       await h.expect(
         () => document.querySelectorAll('#pane-call .call-live__line').length > 0,
@@ -168,7 +153,6 @@ module.exports = {
       await h.leaveCall()
       h.signal('b-left')
 
-      // The notes of the call: chapters
       await h.clickSelector('#pane-chat li.call-card button.call-card__open', { timeout: 120000 })
       await h.until(
         () => document.getElementById('pane')?.dataset.pane === 'notes',
@@ -215,7 +199,6 @@ module.exports = {
       }, 'a click to jump to the chapter')
       h.check(jumped.focused && jumped.visible, 'a click jumps to its heading, in view and focused')
 
-      // Kept on this device: the notes, left and opened again, have them
       await h.clickSelector('#pane-notes .notes__back')
       await h.clickSelector('#pane-chat li.call-card button.call-card__open')
       await h.click('Transcript', { within: '#pane-notes .notes__tabs' })
@@ -226,7 +209,6 @@ module.exports = {
       h.signal('b-done')
     },
 
-    // The app restarted: the chapters were kept on this device, and read without any model
     async 'b-again'(h) {
       await h.booted()
       await h.openRoom(ROOM(h))

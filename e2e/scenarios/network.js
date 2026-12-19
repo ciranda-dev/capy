@@ -1,12 +1,3 @@
-// Network: a real Capy window loads its own files and this device's blob server on 127.0.0.1, and
-// nothing else. `a` runs the page as it ships (its CSP, then electron/guard.js behind it);
-// `a-again` opens the same page with its CSP switched off (DevTools' Page.setBypassCSP, before the
-// page loads), so what's refused there is refused by the guard alone
-// (`session.webRequest.onBeforeRequest`): an outside https URL, an image from the web, another port
-// on 127.0.0.1, and a navigation away. The blob server answers 200 both times, and the page goes on
-// working. No request leaves this computer: the outside URLs are under `.invalid`, which never
-// resolves, and the other local port is a plain TCP listener that counts who connects (an unguarded
-// window would show up there, or fail with a DNS error instead of being cancelled).
 const net = require('net')
 
 const ROOM = (h) => `Network ${h.tag}`
@@ -14,12 +5,9 @@ const OUTSIDE = 'https://capy-e2e.invalid/'
 const BEFORE = 'Photo before the probes'
 const AFTER = 'Still working after the probes'
 const AGAIN = 'Still working with the guard alone'
-// The page's own refusals of the probes, which the runner would count as page errors
 const PROBES = [/Content Security Policy/, /ERR_BLOCKED_BY_CLIENT/, /capy-e2e\.invalid/]
 
-// `a-again` gets its window with the CSP off: set on the window's contents as they're made,
-// before its page loads (the bypass applies to documents loaded after it). Only in the
-// harness (Electron), never in the runner, which requires this module in Node
+// Page.setBypassCSP covers only documents loaded after it, and the runner also requires this in Node
 if (process.versions.electron && process.argv[2] === 'a-again') bypassCsp()
 
 module.exports = {
@@ -39,14 +27,12 @@ module.exports = {
       try {
         await blobServer(h, link)
 
-        // The page's CSP refuses these before they're requests at all
         const outside = await probeFetch(h, OUTSIDE + 'api')
         h.check(outside.refused && outside.csp, 'an outside https URL is refused (CSP)')
         const image = await probeImage(h, OUTSIDE + 'capy.png')
         h.check(image.refused && image.csp, 'an image from the web is refused (CSP)')
         h.check(guard.reached(OUTSIDE).length === 0, 'neither reached the network')
 
-        // The CSP lets 127.0.0.1 through for the blob server: the guard cuts any other port
         await otherPort(h, guard, local)
         await navigation(h)
         await stillWorks(h, AFTER)
@@ -62,7 +48,6 @@ module.exports = {
       const guard = watchRequests(h)
       const local = await listener()
       try {
-        // With no CSP the requests are made, and the guard cancels each one
         const outside = await probeFetch(h, OUTSIDE + 'api')
         h.check(outside.refused && !outside.csp, 'the CSP is off: an outside URL is a request')
         await h.poll(
@@ -80,7 +65,6 @@ module.exports = {
         await otherPort(h, guard, local)
         await navigation(h)
 
-        // The blob server still answers, and the page works
         await h.until(
           (text) =>
             [...document.querySelectorAll('#pane-chat .bubble--files')].some(
@@ -99,9 +83,6 @@ module.exports = {
   }
 }
 
-// Every request the guard let through or cut, from the main process (the guard owns
-// onBeforeRequest, so this watches what comes after it: onErrorOccurred for the cancelled
-// ones, onSendHeaders for the ones that went out)
 function watchRequests(h) {
   const { webRequest } = h.win.webContents.session
   const errors = []
@@ -123,8 +104,6 @@ function watchRequests(h) {
   }
 }
 
-// A TCP listener on another port of 127.0.0.1 that counts who connects: it never answers,
-// so nothing here speaks HTTP
 function listener() {
   return new Promise((resolve, reject) => {
     const server = net.createServer((socket) => {
@@ -145,8 +124,6 @@ function listener() {
   })
 }
 
-// fetch() from the page: { refused, csp } — whether it failed, and whether the page's CSP
-// was what refused it (a securitypolicyviolation for that URL)
 function probeFetch(h, url) {
   return h.js(async (href) => {
     const violations = []
@@ -164,7 +141,6 @@ function probeFetch(h, url) {
   }, url)
 }
 
-// An <img> from the page, never added to the document
 function probeImage(h, url) {
   return h.js(async (href) => {
     const violations = []
@@ -182,8 +158,6 @@ function probeImage(h, url) {
   }, url)
 }
 
-// Another port on 127.0.0.1, which the CSP allows (the blob server's port changes every run):
-// the guard cancels it, by fetch and by <img>, and nothing ever connects to it
 async function otherPort(h, guard, local) {
   const fetched = await probeFetch(h, local.url + 'files')
   h.check(fetched.refused && !fetched.csp, 'another local port: the CSP lets it be asked')
@@ -195,7 +169,6 @@ async function otherPort(h, guard, local) {
   h.check(local.connections === 0, 'nothing connected to that port')
 }
 
-// The page doesn't navigate away or open a window
 async function navigation(h) {
   const before = h.win.webContents.getURL()
   const opened = await h.js((href) => {
@@ -208,7 +181,6 @@ async function navigation(h) {
   h.check(h.win.webContents.getURL() === before, 'the page stays on its own file')
 }
 
-// The photo's link on this device's blob server answers 200, with the whole photo
 async function blobServer(h, link) {
   const origin = (await h.waitMessage('blob-server', (m) => !!m.origin)).origin
   h.check(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin), 'the blob server listens on 127.0.0.1')
@@ -243,7 +215,6 @@ async function sendPhoto(h, caption) {
   )
 }
 
-// The link the worker gave the window for the room's photo
 async function photoLink(h) {
   const message = await h.waitMessage(
     'files',

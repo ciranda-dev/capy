@@ -1,6 +1,3 @@
-/* The canvas: laser, follow me, the room's library, stamps, reactions and comments */
-
-/* Laser pointer, follow me and presenting */
 .cv[data-tool='laser'] .cv__svg,
 .cv[data-tool='card'] .cv__svg,
 .cv[data-tool='frame'] .cv__svg {
@@ -57,7 +54,6 @@
   visibility: hidden;
 }
 
-/* The room's library: saving a board, and its boards in the picker */
 .cv-save {
   position: absolute;
   top: 64px;
@@ -86,7 +82,6 @@
   color: var(--text);
 }
 
-/* the name, then Cancel (quiet) and Save (the box's primary) at the end: where they sit */
 .cv-save__name {
   grid-column: 1 / -1;
 }
@@ -157,7 +152,6 @@
   text-overflow: ellipsis;
 }
 
-/* Stamps, reactions and comments */
 .cv-stamps {
   position: absolute;
   left: 50%;
@@ -241,7 +235,7 @@
 .cv__react {
   flex: 0 0 auto;
   min-width: 30px;
-  font-size: 15px; /* an emoji, drawn as the reaction it is: at a label's 12px it can't be told apart */
+  font-size: 15px;
 }
 
 .cv__comment {
@@ -330,7 +324,6 @@
   justify-self: end;
 }
 
-/* The model at work: More tools' ink pulses in the accent. A colour, never opacity */
 .cv.is-thinking .cv__btn--more-tools {
   --_ink: var(--accent);
   --_ink-hover: var(--accent);
@@ -349,7 +342,6 @@
   }
 }
 
-/* The limits of what is typed on a board (js/ui/limit.js) */
 .cv__editor-limit.limit-note {
   position: absolute;
   z-index: 6;

@@ -1,12 +1,8 @@
-// What an editor does to the board's elements: a system design piece added, the selection
-// removed, duplicated, reordered, locked, grouped or restyled, a reaction or a dot vote given
 import { LINES, boundsOf, defaults, lineEnds, newId, textBox } from './model.js'
 import { DOTS, reactId, reactionsOf, tally, voteId } from './boards.js'
 import { t } from '../../../i18n.js'
 import { clone } from './view.js'
 
-// freeAreas(box): where the board shows between the panels; toolTo(tool) picks a tool and nothing
-// else
 export function createEdits({
   me,
   root,
@@ -28,7 +24,6 @@ export function createEdits({
   freeAreas,
   toolTo
 }) {
-  // A new element where the view's middle is, a little apart from the last one added there
   function addComponent(kind, at = null) {
     const data = defaults('component', { kind })
     const [x, y] = at ? [at[0] - data.w / 2, at[1] - data.h / 2] : freeSpot(data.w, data.h)
@@ -45,8 +40,6 @@ export function createEdits({
     return id
   }
 
-  // A piece added with a click: the middle of what you see between the panels, or the
-  // nearest spot around it where it doesn't cover another shape
   function freeSpot(w, h) {
     const box = rect()
     const free = freeAreas(box).reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a))
@@ -79,7 +72,6 @@ export function createEdits({
     const ids = [...selection].filter((id) => !live(id)?.locked)
     batch((set) => {
       for (const id of ids) set(id, null)
-      // arrows that were attached to what's gone keep their place, now free
       for (const [id, data] of all) {
         if (!LINES.has(data.type) || ids.includes(id)) continue
         const startGone = data.start && ids.includes(data.start.id)
@@ -97,7 +89,6 @@ export function createEdits({
     selection.clear()
   }
 
-  // Copies of the selection, offset, arrows between copied shapes attached to the copies
   function duplicate(source = null, offset = 24) {
     const list =
       source || [...selection].map((id) => ({ id, data: live(id) })).filter((item) => item.data)
@@ -131,7 +122,6 @@ export function createEdits({
     return [...ids.values()]
   }
 
-  // Bring forward (1) or send backward (-1) past the next element that overlaps nothing selected
   function reorder(step) {
     const list = ordered()
     const z = new Map(list.map(({ id }, i) => [id, i]))
@@ -197,7 +187,6 @@ export function createEdits({
     style.dataset.key = ''
   }
 
-  // Your reaction to an element, on or off
   function react(target, emoji) {
     const id = reactId(me.key, emoji, target)
     if (id.length > 40) return
@@ -209,7 +198,6 @@ export function createEdits({
     style.dataset.key = ''
   }
 
-  // A dot more (or, with back, one less) of yours on an element
   function vote(id, back = false) {
     const votes = tally(entries(), me.key)
     const mine = votes.on.get(id)?.mine || 0

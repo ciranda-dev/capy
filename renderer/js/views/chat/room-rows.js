@@ -1,4 +1,3 @@
-// The rooms' rows in the sidebar's list and in its rail, each with its menu.
 import { t } from '../../i18n.js'
 import * as router from '../../router.js'
 import { icon } from '../../ui/icons.js'
@@ -34,8 +33,6 @@ import {
   runsRoom
 } from './state.js'
 
-// The rows are drawn again, maybe in another order: the focus stays on its room. api: { openRoom,
-// copyInvite }
 export function drawRooms({ list, railRooms }, rooms, all, api) {
   keepFocus(list, () => list.replaceChildren(...rowsOf(rooms, roomRow, pendingRow(), api)))
   keepFocus(railRooms, () =>
@@ -44,12 +41,10 @@ export function drawRooms({ list, railRooms }, rooms, all, api) {
 }
 
 function previewOf(room) {
-  // your ask to join the room's call waits for an owner or an admin
   if (myAsk(room.id)?.asking && !room.call.some((person) => person.me)) {
     return t('Waiting to be let in')
   }
   if (room.call.length > 0) {
-    // your other device in the call is you too
     const names = room.call.map((person) =>
       person.me || person.mine ? t('you') : nameOf(room, person.key)
     )
@@ -67,16 +62,14 @@ function previewOf(room) {
     if (room.refused) return t('Didn’t let this device in')
     return room.syncing ? t('Coming over from your other devices…') : t('No messages yet')
   }
-  const text = previewText(message) // a caption, or what the files are
+  const text = previewText(message)
   if (message.mine) return withText(t('you: {text}', { text: HOLE }), text)
   const member = room.members.get(message.from)
   return member?.name ? [member.name + ': ', ...text] : text
 }
 
-const HOLE = '\u0000' // where a translated line takes the message's own nodes
+const HOLE = '\u0000'
 
-// The last message as the row says it: its text, and its code as a chip without its backticks, a
-// block as its first line
 function previewText(message) {
   const plain =
     typeof message.text === 'string' &&
@@ -91,7 +84,6 @@ function previewText(message) {
   return plain ? lineNodes(message.text, capyAsText) : [textOf(message)]
 }
 
-// A translated line with the message's nodes in its hole
 function withText(line, nodes) {
   const [before, after = ''] = line.split(HOLE)
   return [before, ...nodes, after].filter((node) => node !== '')
@@ -102,17 +94,14 @@ function roomRow(room, api) {
   const muted = isMuted(room)
   const active = chat.current === room && router.currentPane() !== 'upcoming'
   const message = lastMessage(room)
-  // a dot only in a room of two; a group says who is online in the tooltip
   const presence = attempt(() => roomPresence(room), { dot: false, status: null, online: 0 })
   const group = presence.others > 1
 
   const side = h('span', { class: 'room-row__side' })
   if (room.call.length > 0) side.append(callMark(room))
   else if (message) side.append(timeMark(message.at))
-  // Under it, in a line: the pin, then the unread count or the muted mark
   const marks = isPinnedRoom(room) ? [pinMark()] : []
   if (count > 0) {
-    // Someone mentioned you: an @ by the count, lit even in a muted room
     if (unreadMentions(room) > 0) {
       marks.push(h('span', { class: 'badge badge--mention', title: t('Mentioned you') }, '@'))
     }
@@ -178,8 +167,6 @@ function roomRow(room, api) {
   return h('li', {}, row)
 }
 
-// The row's tooltip: who of a group is online, and for its owner and admins, how many wait to
-// join its call
 function rowTitle(room, group, presence) {
   const online =
     group && presence.online > 0
@@ -191,15 +178,12 @@ function rowTitle(room, group, presence) {
   return title || null
 }
 
-// When the room's last message came, as the list says it; the sidebar's renderTimes writes it
-// again as time passes
 function timeMark(at) {
   const date = new Date(at)
   const datetime = Number.isNaN(date.getTime()) ? null : date.toISOString()
   return h('time', { class: 'room-row__time', datetime }, shortWhen(at))
 }
 
-// A secure room's line starts with when it is erased (its clock, or "when the call ends")
 function eraseMark(room) {
   const clock = eraseClock(room.secure, listOf(room.call).length > 0)
   if (!clock.text) return ''
@@ -211,7 +195,6 @@ function eraseMark(room) {
   )
 }
 
-// Pinned to the top of the list on this device
 function pinMark() {
   return h(
     'span',
@@ -220,7 +203,6 @@ function pinMark() {
   )
 }
 
-// A call in the room: a green phone and how many are in it
 function callMark(room) {
   const count = room.call.length
   return h(
@@ -249,20 +231,15 @@ function roomMenu(room, anchor, api, event) {
         label: muted ? t('Unmute notifications') : t('Mute notifications'),
         run: () => setMuted(room, !muted)
       },
-      // A secure room's invite is only its owner's to share
       ...(room.invite ? [{ label: t('Copy invite'), run: () => api.copyInvite(room) }] : []),
-      // its owner and its admins (a secure room's owner alone)
       ...(mayRename(room) ? [{ label: t('Rename room'), run: () => openRename(room) }] : []),
-      // its picture, by the same people
       ...(mayPicture(room) ? pictureItems(room) : []),
-      // Ask to join for its calls, by the same people (never in a secure room)
       ...(mayAskToJoin(room)
         ? [{ label: t('Ask to join calls…'), run: () => openAskToJoin(room, anchor) }]
         : []),
       ...(mayShowRecordRule(room)
         ? [{ label: t('Who can record calls…'), run: () => openRecordRule(room) }]
         : []),
-      // any room but a secure one, which ends with its call
       ...(room.secure
         ? []
         : [{ label: t('Leave room'), danger: true, run: () => confirmLeave(room) }])
@@ -271,8 +248,6 @@ function roomMenu(room, anchor, api, event) {
   )
 }
 
-// The row's menu from the keyboard: the menu key or Shift+F10 on its row (macOS has no
-// keyboard context menu of its own)
 function onMenuKey(element, open) {
   element.addEventListener('keydown', (event) => {
     if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) return
@@ -281,8 +256,6 @@ function onMenuKey(element, open) {
   })
 }
 
-// The menu of a join that waits, on its row and its place in the rail, from a right-click or the
-// keyboard: it calls the join off
 function joinMenu(element) {
   const open = (event) =>
     showMenu(
@@ -298,7 +271,6 @@ function joinMenu(element) {
   return element
 }
 
-// A pin moves the room and the rows are drawn again: the focus goes to its new row
 function focusRoom(room, rail) {
   const list = rail ? ui.railRooms : ui.list
   list.querySelector(`[data-room="${window.CSS.escape(room.id)}"]`)?.focus()
@@ -347,8 +319,6 @@ function railRow(room, api) {
   return h('li', {}, button)
 }
 
-// The rail's version of the pending join: a spinner where the room will be, a clock once it has
-// waited long
 function railPendingJoin() {
   if (!chat.joining) return null
   const still = stillWaiting()
@@ -373,15 +343,12 @@ function railPendingJoin() {
   return h('li', {}, button)
 }
 
-// The list's pending row, with its menu
 function pendingRow() {
   const row = pendingJoinRow()
   if (row) joinMenu(row.querySelector('button'))
   return row
 }
 
-// The rows of a list: the pinned rooms, then a join on its way (where its room will land), then
-// the others
 function rowsOf(rooms, row, pending, api) {
   let cut = rooms.findIndex((room) => !isPinnedRoom(room))
   if (cut === -1) cut = rooms.length
@@ -389,8 +356,6 @@ function rowsOf(rooms, row, pending, api) {
   return [...rooms.slice(0, cut).map(draw), pending || '', ...rooms.slice(cut).map(draw)]
 }
 
-// A room whose row can't be drawn (something in it of a shape this app doesn't expect) is still
-// in the list, by its name, and opens: the other rooms' rows never go with it
 function safeRow(room, row, api) {
   try {
     return row(room, api)
@@ -407,8 +372,6 @@ function safeRow(room, row, api) {
   }
 }
 
-// The keyboard focus in a list, kept across a redraw: on the same room's row (or the pending
-// join's) wherever it moved, else (that room is gone) on the row now where it was
 function keepFocus(list, draw) {
   const element = document.activeElement
   const rows = () => [...list.querySelectorAll('button')]

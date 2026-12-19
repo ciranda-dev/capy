@@ -1,9 +1,3 @@
-// one restart reaches the newest version. A launch right after an update, into a version that still
-// isn't the newest, keeps its splash up while the worker looks for the newest and downloads it
-// (workers/lib/updates.js, the chain; main applies it, electron/autoupdate.js), with only what the
-// worker read and measured on it; "Open Capy now" lets the person in at once. And Settings → About
-// says "Up to date" only from the version read at the drive's newest length. The whole renderer,
-// booted on the fake DOM (helpers/boot-app.js), fed the worker's frames
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -15,7 +9,7 @@ const IDENTITY = {
 }
 
 async function booted(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -56,7 +50,6 @@ test(
     const app = await booted(t)
     const splash = document.getElementById('splash')
     const line = document.getElementById('splash-status')
-    // The worker says the update before who uses the device (workers/main.js)
     app.frame(status({ state: 'checking', version: null, why: null }))
     app.frame(IDENTITY)
     await app.settle(1300)
@@ -67,7 +60,6 @@ test(
     t.ok(box.querySelector('.splash__chain-bar').hidden, 'no bar before a download')
     t.absent(box.querySelector('.splash__chain-open').hidden, 'a way in at once')
 
-    // A newer version, as the worker read it on the drive, downloading
     app.frame(status({ state: 'downloading', version: '1.0.17', why: null }))
     app.frame('updating')
     await app.settle(10)
@@ -89,14 +81,12 @@ test(
     t.absent(bar.classList.contains('is-unknown'))
     t.ok(box.querySelector('.splash__chain-detail').textContent.includes('4.0 MB of about 10 MB'))
 
-    // There and whole: main applies it and relaunches; nothing left to skip
     app.frame(status({ state: 'ready', version: '1.0.17', why: null }))
     await app.settle(10)
     t.is(line.textContent, 'Restarting into v1.0.17…')
     t.ok(box.querySelector('.splash__chain-open').hidden)
     t.absent(splash.classList.contains('splash--hidden'))
 
-    // The apply failed: the window opens, and the card says why
     app.frame(status({ state: 'off', version: '1.0.17', why: 'failed' }))
     await app.settle(1300)
     t.ok(splash.classList.contains('splash--hidden'), 'the rooms show')
@@ -126,7 +116,6 @@ test(
     )
     t.ok(splash.classList.contains('splash--hidden'), 'the rooms show at once')
     t.absent(splash.querySelector('.splash__chain'))
-    // What the worker says after doesn't bring the splash back
     app.frame(status({ state: 'off', version: '1.0.17', why: 'skipped' }))
     app.frame(status({ state: 'downloading', version: '1.0.17', why: null }))
     await app.settle(20)
@@ -151,7 +140,6 @@ test(
     const app = await booted(t)
     const { upToDate, cleanStatus } = await app.load('js/views/settings/about.js')
     const clean = (raw) => cleanStatus({ enabled: true, version: '1.0.15', ...raw })
-    // A check made and peers found once is not enough
     t.absent(upToDate(clean({ checkedAt: 1000, peersAt: 1000 })), 'peers found is no newest read')
     t.ok(upToDate(clean({ latest: { version: '1.0.15', at: 2000, newer: false } })))
     t.absent(upToDate(clean({ latest: { version: '1.0.17', at: 2000, newer: true } })))
@@ -168,7 +156,6 @@ test(
       })
     )
     t.absent(upToDate(null))
-    // What the window keeps of it, each field as the type it should be
     t.alike(clean({ latest: { version: 7, at: 'x', newer: 'yes' } }).latest, null)
     t.alike(clean({ latest: { version: '1.0.17', at: 5, newer: 'yes' } }).latest, {
       version: '1.0.17',

@@ -2,12 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/media/transcriber.js (phase 4.2): your utterances become the call's transcript, one
-// at a time, in order. The last one is finished when you leave, and its words come back from the
-// AI worker after that: they belong to the call they were said in, never to the next call in the
-// room, which can begin before Whisper is done. The module is an ES module, so it is read and
-// evaluated here with the AI worker and the window's audio standing in
-
 const ROOT = path.join(__dirname, '..')
 
 function transcriberWith(ai) {
@@ -20,7 +14,6 @@ function transcriberWith(ai) {
   })
 }
 
-// The browser's resampler, as much of it as the transcriber uses
 class OfflineAudioContext {
   constructor(channels, length) {
     this.length = length
@@ -40,7 +33,6 @@ class OfflineAudioContext {
   }
 }
 
-// Half a second of talking, ended by leaving the call
 function speak(transcriber, clock) {
   transcriber.talking(true)
   for (let i = 0; i < 25; i++) {
@@ -69,7 +61,7 @@ test('should give the last words of a call to that call, when they come back aft
     onSegment: (segment, saidIn) => segments.push({ ...segment, saidIn })
   })
   const done = speak(transcriber, clock)
-  call = 'call-b' // you left, and the next call in the room began
+  call = 'call-b'
   await new Promise((resolve) => setTimeout(resolve, 10))
   t.ok(answer, 'Whisper is at work on them')
   answer({ text: ' Anna will write the release notes. ', language: 'en' })

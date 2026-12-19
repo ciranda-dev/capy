@@ -1,6 +1,3 @@
-/* Voice call: a shared screen's tile, the header's shelf, the fold and the screen picker */
-
-/* A shared screen: its own tile, the picture fitted whole on a dark ground, the presenter's name over it */
 .call__tile--screen {
   overflow: hidden;
   background: #05040a;
@@ -39,7 +36,6 @@
   font-size: 12px;
 }
 
-/* Stop presenting, on your own share's tile: the call's hangup, at its bottom end */
 .call__stop-share {
   position: absolute;
   inset-inline-end: 14px;
@@ -51,11 +47,10 @@
   z-index: 3;
 }
 
-/* Minimize, before Pin in the corner of a tile someone else put on your stage: always in view to give it back */
 .call__min {
   position: absolute;
   top: 14px;
-  inset-inline-end: 54px; /* Pin's 32px and the row's 8px gap from its 14px */
+  inset-inline-end: 54px;
   z-index: 3;
 }
 
@@ -64,17 +59,14 @@
   inset-inline-end: 48px;
 }
 
-/* …and Pin shows beside it, the pair always together */
 .call__tile.has-min .call__pin {
   opacity: 1;
 }
 
-/* the presentation's name keeps clear of the two corner buttons */
 .call__tile.has-min .deck__title {
   max-width: calc(100% - 128px);
 }
 
-/* The header's shelf: what someone else put on your stage and you folded, a chip each */
 .shelf {
   flex: none;
   display: flex;
@@ -163,7 +155,6 @@
   color: var(--text-3);
 }
 
-/* Something new while folded: the number lit and a dot that scales in once, until the chip is looked at */
 .shelf-chip.is-new .shelf-chip__page {
   color: var(--accent-hover);
 }
@@ -193,13 +184,11 @@
   }
 }
 
-/* Show is a small secondary, its menu a quiet icon button; the chip stays its own component */
 .shelf-chip__show,
 .shelf-chip__more {
   flex: none;
 }
 
-/* A header short of room (call.js works the tier out): the words go first, then the page */
 .shelf[data-fit='1'] .shelf-chip__who,
 .shelf[data-fit='1'] .shelf-chip__note,
 .shelf[data-fit='1'] .shelf-chip:not(.has-page) .shelf-chip__text,
@@ -208,7 +197,6 @@
   display: none;
 }
 
-/* What someone else shares now, a chip each, lit while it is on your stage */
 .shelf {
   align-items: center;
 }
@@ -224,7 +212,6 @@
   text-overflow: ellipsis;
 }
 
-/* The fold: a frame of the tile moving into its chip and back out (call.js) */
 .call-fold {
   position: fixed;
   z-index: 40;
@@ -247,7 +234,6 @@
   }
 }
 
-/* The picker: screens and windows as thumbnails */
 .modal-dialog.screen-pick {
   width: min(760px, 100%);
 }

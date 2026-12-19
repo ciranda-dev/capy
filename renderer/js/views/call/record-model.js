@@ -1,7 +1,3 @@
-// Recording a call, the parts that need no page: the format MediaRecorder gets, where each tile
-// goes on the recording's frame, the banner's words and the room rule's options. Pure, so
-// test/call-record.js runs it; `t` is passed in.
-
 export const MIMES = [
   'video/webm;codecs=vp9,opus',
   'video/webm;codecs=vp8,opus',
@@ -12,13 +8,10 @@ export const RULES = ['everyone', 'admins', 'owner']
 
 const GAP = 8
 
-// The first of MIMES this computer records, or null
 export function pickMime(isSupported) {
   return MIMES.find((mime) => isSupported(mime)) || null
 }
 
-// [{ main }] -> [{ x, y, w, h }] in the same order: a shared screen or PDF (main) takes the frame
-// with everyone else in a column beside it, else a grid
 export function layoutTiles(tiles, width, height) {
   const main = tiles.findIndex((tile) => tile.main)
   const frame = { x: 0, y: 0, w: width, h: height }
@@ -41,7 +34,6 @@ function cells(count, box, cols = Math.ceil(Math.sqrt(count))) {
   }))
 }
 
-// The banner over the call from its people ([{ me, recording, name }]), '' while nobody records
 export function recordingNote(people, t) {
   const me = people.some((person) => person.me && person.recording)
   const names = people
@@ -55,9 +47,6 @@ export function recordingNote(people, t) {
     : t('{names} are recording', { names: list })
 }
 
-// What a worker's refusal ({ request, roomId }) does to this window's recording: 'start' when its
-// start failed, 'end' when its end did (deleted meanwhile, say) or the discard of a start called
-// off did, else null
 export function refused(current, { request, roomId }) {
   if (!current || current.roomId !== roomId) return null
   if (request === 'recording-start' && !current.id) return 'start'
@@ -66,7 +55,6 @@ export function refused(current, { request, roomId }) {
   return null
 }
 
-// The worker's 'recording-rule', each field as the window reads it
 export function ruleOf(message) {
   return {
     who: RULES.includes(message?.who) ? message.who : 'everyone',
@@ -83,7 +71,6 @@ export function ruleOptions(t) {
   ]
 }
 
-// Why the Record button is off for you under the room's rule
 export function refusal(who, t) {
   return who === 'owner'
     ? t('Only the room’s owner can record its calls')

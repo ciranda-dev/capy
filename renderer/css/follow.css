@@ -1,9 +1,3 @@
-/* The AI that follows a call: the Catch me up card over the stage, the "so far" beside the
-   transcript, and the chapters of a call's transcript in its notes. It is the model's text, so
-   it sits under a mark that says so and never looks like a line someone said. Every box has a
-   size of its own: nothing moves when a result arrives. */
-
-/* ---- Catch me up: over the stage, at its start, as wide as it always is */
 .follow {
   position: absolute;
   top: 14px;
@@ -181,7 +175,6 @@
   color: var(--text-4);
 }
 
-/* The mark on whatever a model wrote */
 .follow-ai {
   display: inline-flex;
   align-items: center;
@@ -200,7 +193,6 @@
   height: 12px;
 }
 
-/* The one notice under whatever a model wrote (ui/ai-notice.js) */
 .ai-notice {
   display: flex;
   align-items: flex-start;
@@ -219,7 +211,6 @@
   color: var(--accent);
 }
 
-/* ---- The transcript tab's switch: the standard's .seg across the tab's width */
 .follow-mode {
   display: grid;
   margin-top: 10px;
@@ -229,7 +220,6 @@
   min-width: 0;
 }
 
-/* ---- So far */
 .follow-sofar {
   display: flex;
   flex-direction: column;
@@ -297,7 +287,6 @@
   color: var(--text-4);
 }
 
-/* ---- Chapters, in the notes' transcript */
 .notes-chapters {
   display: flex;
   flex-direction: column;
@@ -382,7 +371,6 @@
   color: var(--text-4);
 }
 
-/* A chapter among the lines: the model's, so apart from them, with a rule and its mark */
 .notes-chapter {
   display: flex;
   flex-wrap: wrap;

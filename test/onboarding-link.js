@@ -2,9 +2,6 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// what the device flow's onboarding screens read out of what the worker says
-// (renderer/js/views/onboarding/linking.js, an ES module with no imports, evaluated here as
-// test/invite-link.js does with invite.js)
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'views', 'onboarding', 'linking.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 // eslint-disable-next-line no-new-func
@@ -27,7 +24,6 @@ test('a platform as the screen names it', (t) => {
 })
 
 test('each state of a link has one card', (t) => {
-  // one step each: looking, found, asked there, accepted
   t.is(linking.linkView('asking'), 'look')
   t.is(linking.linkView('connecting'), 'found')
   t.is(linking.linkView('asked'), 'asked')

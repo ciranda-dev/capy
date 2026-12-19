@@ -1,11 +1,3 @@
-/* Polls in the room (views/chat/roompoll.js), find a time (views/schedule/proposal.js and the schedule dialog's Propose
-   times) and approving the minutes (views/call/approve.js). Every rule in logical properties, so Arabic mirrors it: a
-   poll's bars fill from the inline start, the faces overlap toward it, the buttons sit at the end. Counts, times and
-   digests are mono and isolated. */
-
-/* ---------- The poll's bubble ---------- */
-
-/* A poll takes its column's width, as a code block does, so the bars read */
 .bubble--poll {
   width: 100%;
   white-space: normal;
@@ -89,7 +81,6 @@
   cursor: progress;
 }
 
-/* the bar: the option's votes against the most any option has */
 .poll-msg__bar {
   position: absolute;
   inset-block: 0;
@@ -180,7 +171,6 @@
   align-self: flex-end;
 }
 
-/* In your own bubble, the accent: the rows take the bubble's ink, as a code block does */
 .bubble--mine .btn.poll-msg__opt {
   color: var(--on-accent);
   background: var(--code-mine-bg);
@@ -205,7 +195,6 @@
   box-shadow: 0 0 0 2px var(--accent);
 }
 
-/* Who voted (or answered): a small card over the faces */
 .menu.voters {
   width: 260px;
   max-height: 320px;
@@ -232,8 +221,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-/* ---------- New poll ---------- */
 
 .modal-dialog.poll-dialog {
   width: min(520px, 100%);
@@ -330,8 +317,6 @@
   color: var(--text-4);
 }
 
-/* ---------- Find a time: the schedule dialog ---------- */
-
 .sched-mode {
   align-self: flex-start;
 }
@@ -397,8 +382,6 @@
 .sched-slots__add {
   align-self: flex-start;
 }
-
-/* ---------- Find a time: the card in the room ---------- */
 
 .proposal__head {
   display: flex;
@@ -533,8 +516,6 @@
 .sched-detail__picked {
   color: var(--text-3);
 }
-
-/* ---------- Approving the minutes ---------- */
 
 .notes-source {
   display: flex;
@@ -709,7 +690,6 @@
   cursor: progress;
 }
 
-/* The call's card: who approved its minutes, under who came */
 .recap-card__approved {
   display: flex;
   align-items: center;
@@ -726,7 +706,6 @@
   color: var(--success);
 }
 
-/* A call's card with no recap yet: who approved its minutes, under the card */
 .call-card:has(> .recap-card__approved) {
   flex-direction: column;
   align-items: center;

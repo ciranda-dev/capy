@@ -1,11 +1,8 @@
-/* Onboarding: the quest log panel, the step's card, status rows, restore and the looks */
-
 .ob {
   height: 100%;
   display: flex;
 }
 
-/* Left panel: Capy and the quest log */
 .ob__panel {
   width: 380px;
   flex: none;
@@ -30,10 +27,9 @@
 }
 
 .ob__pill {
-  font-variant-numeric: tabular-nums; /* the count is the standard's .chip--accent */
+  font-variant-numeric: tabular-nums;
 }
 
-/* Capy, and what Capy says in a bubble pointing back at it */
 .ob__companion {
   display: flex;
   align-items: flex-end;
@@ -100,7 +96,6 @@
   color: var(--text-4);
 }
 
-/* Each quest is a status row with a pill: Done, Now or Skipped */
 .ob-quests {
   display: flex;
   flex-direction: column;
@@ -155,7 +150,6 @@
   font-weight: 600;
 }
 
-/* (the detail line, not the spans that keep a title's room) */
 .ob-quest__copy > span {
   font-size: 12.5px;
   color: var(--text-3);
@@ -185,7 +179,6 @@
   background: var(--warning-soft);
 }
 
-/* Right side: the step's card, centred over the night at the hot spring (brand/) */
 .ob__stage {
   flex: 1;
   min-width: 0;
@@ -283,8 +276,6 @@
   margin-top: 4px;
 }
 
-/* The card's row is the standard's wizard row (.actions.actions--wizard) of large buttons */
-
 .ob-bullets {
   display: flex;
   flex-direction: column;
@@ -300,7 +291,6 @@
   color: var(--accent);
 }
 
-/* Status rows */
 .ob-row {
   display: flex;
   align-items: center;
@@ -365,7 +355,6 @@
   color: var(--text-3);
 }
 
-/* Restore: 24 boxes, numbers outside, as Lario's restore grid */
 .ob-restore {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -392,7 +381,6 @@
   min-width: 0;
 }
 
-/* Pick a name and a look */
 .ob-looks {
   display: flex;
   flex-wrap: wrap;
@@ -429,7 +417,6 @@
   margin-top: 4px;
 }
 
-/* The nickname is the standard's large field; the #tag from the key sits at its end */
 .ob-nick__tag {
   font: 500 14px var(--font-mono);
   color: var(--text-4);
@@ -439,7 +426,6 @@
   letter-spacing: 0.08em;
 }
 
-/* Restore, waiting for your other devices: rings going out from this device */
 .ob-seek {
   position: relative;
   width: 112px;

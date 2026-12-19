@@ -1,18 +1,7 @@
-// the call's connection, in the lobby and in the call's Insights tab. Ana opens the lobby alone:
-// "Your connection" is there above the devices; with nobody of the room online there is nothing to
-// test a call with, so it says Not tested and what the network itself knows, with an empty Details
-// line, and Test measures again in place ("Testing…", the button keeps its size). She starts the
-// call alone: her card says "You", the dashed slot holds the place of the others and the footer is
-// at the bottom. Bruno comes in (his lobby runs the test that looks like a call with Ana, who is
-// online: a level, and Details with what it counted): both Insights tabs show two cards, each with
-// a signal, a level and one plain line; nothing moves from one reading to the next. Neither card
-// shows a number: no Delay, Loss, Route or Video, and no minute of delay. Screenshots of both, to
-// be set beside the maintainer's mockups.
 const ROOM = (h) => `Link ${h.tag}`
 const ANA = (h) => `Ana ${h.tag}`
 const BRUNO = (h) => `Bruno ${h.tag}`
 
-// What the lobby's card shows now
 function lobbyCard() {
   const card = document.querySelector('.lobby__side .conn-lobby')
   if (!card) return null
@@ -28,7 +17,6 @@ function lobbyCard() {
     source: card.dataset.source,
     word: card.querySelector('.conn-lobby__word').textContent,
     measured: card.querySelector('.conn-lobby__measured').textContent,
-    // nothing numeric is on the card: no tiles, no delay
     numbers: card.querySelectorAll('.conn-tile, .conn-spark').length,
     text: card.textContent,
     line: card.querySelector('.conn-lobby__line').textContent,
@@ -38,14 +26,12 @@ function lobbyCard() {
     testing: button.disabled,
     button: rect(button),
     card: rect(card),
-    // The card sits right after the join button and before the devices
     order:
       children.indexOf(card) === children.indexOf(side.querySelector('.lobby__join')) + 1 &&
       children.indexOf(side.querySelector('.lobby__devices')) === children.indexOf(card) + 1
   }
 }
 
-// The Connection cards of the call's panel
 function cards() {
   const section = document.querySelector('.call-ins .conn')
   if (!section) return null
@@ -79,12 +65,10 @@ function cards() {
   }
 }
 
-// Page code, as strings the harness runs in the window: a reader, and a reader that waits
 const LOBBY = `(${lobbyCard})()`
 const CARDS = `(${cards})()`
 const lobbyWhen = (test) => `(() => { const c = ${LOBBY}; return c && (${test})(c) ? c : null })()`
 const cardsWhen = (test) => `(() => { const c = ${CARDS}; return c && (${test})(c) ? c : null })()`
-// a test that measured nothing has no level: it is over once it says where it measured
 const measured = (c) => c.source !== '' && !c.testing
 
 module.exports = {
@@ -94,11 +78,10 @@ module.exports = {
   roles: {
     async a(h) {
       await h.signUp(ANA(h))
-      h.win.setContentSize(1200, 800) // the size of the maintainer's mockups
+      h.win.setContentSize(1200, 800)
       await h.createRoom(ROOM(h))
       await h.shareInvite(ROOM(h))
 
-      // The lobby, alone: no one of the room is online, so it measures the network
       await h.clickSelector('#pane-chat .chat-header [aria-label="Start voice call"]')
       await h.until(() => !!document.querySelector('.lobby__join'), 'the lobby')
       const first = await h.until(
@@ -119,7 +102,6 @@ module.exports = {
       h.check(!first.detailsShown && first.details === '', 'the Details line is empty')
       h.check(first.line.length > 10, `and a line on what it means (${first.line})`)
 
-      // Test measures again in place: "Testing…", the same size
       await h.js(() => document.querySelector('.conn-lobby__test').click())
       const during = await h.js(LOBBY)
       h.check(during.testing && during.test.includes('Testing'), 'Test says Testing… while it runs')
@@ -140,12 +122,9 @@ module.exports = {
       await h.sleep(300)
       await h.shot('lobby')
 
-      // The call, alone: your own card, the slot and the footer
       await h.clickSelector('.lobby__join')
       await h.inCall()
       h.signal('go')
-      // The first card's place from here on, with how many cards there are and whether the talk
-      // share has its bar yet: it must not move when someone starts to talk
       await h.js(() => {
         window.__places = []
         setInterval(() => {
@@ -168,8 +147,6 @@ module.exports = {
       )
       h.check(alone.label === 'Connection', 'the Connection section is in the Insights tab')
       h.check(alone.cards[0].name === 'You', 'your card says You')
-      // Bruno isn't in the room yet (he joins on 'go'), so nobody is online to test with; were
-      // he quicker, his test would give a level
       h.check(
         ['Not tested', 'Good', 'So-so', 'Poor'].includes(alone.cards[0].word),
         `with the test's word (${alone.cards[0].word})`
@@ -193,7 +170,6 @@ module.exports = {
       )
       await h.shot('alone')
 
-      // Bruno comes in: the slot goes, his card comes
       await h.untilFile('b-in-call')
       const both = await h.until(
         cardsWhen((c) => c.cards.length === 2 && c.cards.every((card) => card.level !== 'none')),
@@ -220,7 +196,6 @@ module.exports = {
       h.check(both.cards[0].top === alone.cards[0].top, 'your card did not move when he came in')
       h.check(both.cards[0].h === alone.cards[0].h, 'and kept its height')
 
-      // Nothing moves from one reading to the next
       const before = await h.js(CARDS)
       await h.sleep(6000)
       const after = await h.js(CARDS)
@@ -232,7 +207,6 @@ module.exports = {
       )
       h.check(before.slotHeight === after.slotHeight, 'and nothing else of the section changed')
 
-      // His camera on: still no Video on his card
       await h.untilFile('b-camera-on')
       await h.sleep(1500)
       const withVideo = await h.js(CARDS)
@@ -270,7 +244,6 @@ module.exports = {
       await h.until(() => document.querySelector('.ring')?.hidden === false, 'the ring', 60000)
       await h.clickSelector('.ring .ring__btn--join')
       await h.until(() => !!document.querySelector('.lobby__join'), 'the lobby')
-      // Ana is online in the room: the lobby measures the people of the room
       const lobby = await h.until(
         lobbyWhen(measured),
         "the lobby's connection to be measured",

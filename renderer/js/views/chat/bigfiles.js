@@ -1,5 +1,3 @@
-// A big file's card: Download, its progress, Pause, Resume, Cancel and Save. It comes only from a
-// device directly connected to this one, and the worker saves it where the person picks.
 import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { veil } from '../../ui/veil.js'
@@ -7,7 +5,7 @@ import { h } from './dom.js'
 import { measuredParts, sizeOf } from './incoming.js'
 import { fileIcon, kindOf } from './filewords.js'
 
-const bigCards = new Map() // roomId/messageId -> { element, draw, status, error, saving, saved }
+const bigCards = new Map()
 
 bus.on('big-file', ({ roomId, messageId, ...status }) => {
   const card = bigCards.get(roomId + '/' + messageId)
@@ -25,7 +23,6 @@ bus.on('big-saved', ({ roomId, messageId }) => {
   card.draw()
 })
 
-// A request about a big file failed (a disk too full, nobody to get it from): its card says why
 bus.on('error', ({ request, roomId, messageId, message }) => {
   if (typeof request !== 'string' || !request.startsWith('big-')) return
   const card = bigCards.get(roomId + '/' + messageId)
@@ -35,8 +32,6 @@ bus.on('error', ({ request, roomId, messageId, message }) => {
   card.draw()
 })
 
-// The card of a big file: what it is and how big, and what this device has of it, as the worker
-// says (big-status when it's made, then big-file as it goes)
 export function bigCard(roomId, message, author) {
   const key = roomId + '/' + message.id
   const known = bigCards.get(key)
@@ -72,7 +67,7 @@ export function bigCard(roomId, message, author) {
     )
   )
   const card = { element, author, status: null, error: '', saving: false, saved: false }
-  card.shown = null // the state its buttons are for
+  card.shown = null
   const send = (type) => {
     card.error = ''
     bus.send(type, { roomId, messageId: message.id })
@@ -125,14 +120,12 @@ export function bigCard(roomId, message, author) {
     } else if (state === 'paused') text = t('Paused')
     else if (state === 'downloading' && status.sources > 0) text = measured
     else if (state === 'downloading' && status.sources === 0) {
-      // a device on a relay doesn't count: a big file comes only directly
       text = card.author
         ? t('Waiting for a direct connection to {name}', { name: card.author })
         : t('Waiting for a direct connection to someone who has it')
     }
     note.textContent = text
     note.hidden = !text
-    // made again only when they change, so a button isn't swapped under the pointer
     const shown = state + (card.saving ? '/saving' : '')
     if (card.shown === shown) return
     card.shown = shown

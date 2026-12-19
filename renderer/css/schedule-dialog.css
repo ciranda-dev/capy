@@ -1,5 +1,3 @@
-/* Scheduled meetings: rooms' looks, Upcoming in the sidebar, the header chip and the schedule dialog */
-
 [data-look='0'] {
   --look: var(--look-0);
 }
@@ -15,8 +13,6 @@
 [data-look='4'] {
   --look: var(--look-4);
 }
-
-/* ---------- Sidebar: Upcoming ---------- */
 
 .side__upcoming {
   display: flex;
@@ -102,8 +98,6 @@
   border-radius: 50%;
 }
 
-/* ---------- Room header: the next meeting ---------- */
-
 .meeting-chip {
   display: flex;
   align-items: center;
@@ -120,7 +114,6 @@
   overflow: hidden;
 }
 
-/* The header is short of room: the chip keeps the time and Join, not the title */
 .chat-header--tight .meeting-chip {
   flex: none;
 }
@@ -139,7 +132,6 @@
   background: color-mix(in oklab, var(--success-soft) 70%, var(--surface));
 }
 
-/* The chip only holds its two small pills, and the open one shrinks so its title can be cut */
 .meeting-chip__open {
   min-width: 0;
 }
@@ -164,8 +156,6 @@
   flex: none;
 }
 
-/* ---------- The schedule dialog ---------- */
-
 .modal-dialog.sched-dialog {
   width: min(720px, 100%);
   padding: 26px 28px 22px;
@@ -181,7 +171,6 @@
   margin-bottom: 2px;
 }
 
-/* This one or all of them: the standard's .seg */
 .sched-scope {
   align-self: flex-start;
 }
@@ -264,7 +253,6 @@
   display: none;
 }
 
-/* The native date and time pickers keep their dark scheme */
 .sched-input {
   color-scheme: dark;
 }
@@ -284,7 +272,6 @@
   display: none;
 }
 
-/* The time zone and the repeat behind a line that says what they are */
 .sched-fold > .disclosure__head .disclosure__summary {
   padding-block: 2px;
   font-size: 13px;
@@ -418,7 +405,6 @@
   padding-inline: 2px 6px;
 }
 
-/* The item's grip, notes and remove are the standard's small quiet icon buttons */
 .sched-item__grip,
 .sched-item__more,
 .sched-item__remove {
@@ -429,7 +415,6 @@
   cursor: grab;
 }
 
-/* An item with notes lights its Notes button while they are folded (a status, not a toggle) */
 .sched-item__more.has-notes {
   --_ink: var(--btn-on-ink);
   --_ink-hover: var(--btn-on-ink);
@@ -443,7 +428,6 @@
   text-align: center;
 }
 
-/* The item's title, minutes and owner are the standard's small fields (.input.input--sm) */
 .sched-item__title {
   flex: 1;
   min-width: 0;
@@ -462,7 +446,6 @@
   text-align: end;
 }
 
-/* The owner of an agenda item: a select of fixed width, so the row never moves when another is picked */
 .sched-item__owner {
   flex: none;
   width: 140px;

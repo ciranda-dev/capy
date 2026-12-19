@@ -1,6 +1,3 @@
-// Controls that are on screen but not built yet: calls, voice and video, GIFs, themes,
-// languages. They look like the real thing; using one shows a small tooltip next to it
-// saying when it arrives, in Capy's own way. No toasts.
 import { t, liveWords } from '../i18n.js'
 
 export const SOON = liveWords(() => ({
@@ -9,7 +6,7 @@ export const SOON = liveWords(() => ({
   later: t('Coming soon')
 }))
 
-let open = null // the tooltip on screen, if any
+let open = null
 
 export function showTip(anchor, text) {
   hideTip()
@@ -19,7 +16,6 @@ export function showTip(anchor, text) {
   tip.textContent = text
   document.body.append(tip)
 
-  // Above the control, centred, kept inside the window
   const box = anchor.getBoundingClientRect()
   const width = tip.offsetWidth
   const left = Math.min(
@@ -43,7 +39,6 @@ export function hideTip() {
   open = null
 }
 
-// Make a control say it's coming instead of acting. Returns the element.
 export function markSoon(element, text = SOON.later) {
   element.dataset.soon = ''
   element.setAttribute('aria-description', text)

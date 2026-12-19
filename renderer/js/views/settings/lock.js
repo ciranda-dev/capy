@@ -1,9 +1,3 @@
-// Lock Capy, in Privacy & security → This device: Off · Touch ID · PIN, one segmented pill, and the line under it
-// that says what the pick means, with Change PIN and Remove PIN while a PIN is on. The pill moves only once the
-// method really works: Touch ID answered, or the PIN was set (twice the same) in main. Leaving the lock in use
-// proves it first (the PIN or Touch ID), and so does Change PIN; a cancel changes nothing. A computer with no
-// Touch ID keeps the segment in its place, dimmed. The PIN never stays in this page: each field hands it to main
-// (bridge.pinSet, pinVerify, pinChange, pinRemove) and empties
 import { t } from '../../i18n.js'
 import * as settings from '../../settings.js'
 import { lockMethod } from '../../lock.js'
@@ -16,7 +10,6 @@ import { el, tile } from './ui.js'
 
 const bridge = window.bridge
 
-// Touch ID that doesn't answer is Touch ID that isn't there
 async function touchHere() {
   if (!bridge.canPromptTouchID) return false
   return Boolean(
@@ -36,7 +29,6 @@ function pinHere() {
   return settle(Promise.resolve(attempt(() => bridge.pinStatus(), null)), null)
 }
 
-// The row, then the line: both go in the This device card
 export function lockRows() {
   const row = el('div', 'set-item')
   row.append(tile('lock', 2))
@@ -67,7 +59,6 @@ export function lockRows() {
     pick.append(option)
     return option
   })
-  // Left and Right move along the pill, as a radiogroup's arrows do
   pick.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
@@ -146,7 +137,6 @@ export function lockRows() {
             ? ['lockOff', t('Capy opens straight to your rooms on this computer.')]
             : ['laptop', t('This computer has no Touch ID. A PIN locks Capy here.')]
     noteText.replaceChildren(icon(iconName), text)
-    // No keychain here (Linux's basic_text, or none at all): the record is a plain file
     if (method === 'pin' && !keychain) {
       noteText.append(
         ' ',
@@ -179,9 +169,6 @@ export function lockRows() {
     }
   }
 
-  // Each move only once its method works, and every move away
-  // from the lock in use proves it first: the PIN in main, with its tries counted, or Touch ID.
-  // Cancelling either leaves the lock as it was
   async function move(next, option) {
     if (next === 'touchid' && !(await touchHere())) {
       attempt(() => showTip(option, t("Touch ID isn't available on this computer")), null)
@@ -189,7 +176,6 @@ export function lockRows() {
     }
     if (method === 'pin') {
       if (next === 'off') return pinDialog('remove')
-      // PIN → Touch ID: the PIN first, then Touch ID, and only then the PIN goes
       const current = await pinDialog('check')
       if (!current) return false
       if (!(await touchId(t('turn on the Touch ID lock')))) return false
@@ -197,7 +183,6 @@ export function lockRows() {
       return gone?.ok === true
     }
     if (method === 'touchid') {
-      // Touch ID → Off, or → PIN: the finger first, then (for the PIN) the new PIN, set twice
       const reason = next === 'off' ? t('turn off the lock') : t('change the lock to a PIN')
       if (!(await touchId(reason))) return false
       return next === 'off' ? true : pinDialog('set')
@@ -207,7 +192,6 @@ export function lockRows() {
     return pinDialog('set')
   }
 
-  // Touch ID's answer: true only for a finger it knows; a cancel, a failure or no answer is false
   function touchId(reason) {
     return settle(
       attempt(() => bridge.promptTouchID(reason), false),
@@ -219,10 +203,7 @@ export function lockRows() {
   return { row, note, refresh }
 }
 
-// What this computer's keychain may ask when a PIN is kept (electron/pin.js seals it with safeStorage): the
-// Keychain on a Mac (its password, when it asks), Windows' account (no prompt), Linux's keyring (unlocked, when it
-// asks) or, with no keyring (basic_text), a plain file. Never "only because of the PIN": a secure room's file is
-// sealed the same way (electron/secure.js)
+// safeStorage asks differently on each system and on Linux with no keyring (basic_text) writes a plain file
 export function keeperText(platform, keychain) {
   if (platform === 'darwin') {
     return t(
@@ -242,10 +223,6 @@ export function keeperText(platform, keychain) {
   )
 }
 
-// Set a PIN, Change PIN, Remove PIN, and 'check' (the current PIN, before Touch ID takes its
-// place: resolves the PIN itself, for the remove that follows Touch ID). The others resolve true
-// once done. Escape, Cancel and the close button resolve false. 'reset' is Set a
-// PIN right after a reset with proof: "Choose a new PIN", and Skip leaves Capy unlocked
 export function pinDialog(mode) {
   const reset = mode === 'reset'
   if (reset) mode = 'set'
@@ -278,8 +255,6 @@ export function pinDialog(mode) {
     primary.disabled = true
     const actions = el('div', 'actions')
     actions.append(cancel, primary)
-    // A new PIN is sealed by this computer's keychain: what the system may ask, said before it
-    // asks (its height reserved, the same on every system and in every language)
     const keeper = el('p', 'pin-keeper')
     keeper.setAttribute('aria-live', 'polite')
     if (mode === 'set' || mode === 'change') {
@@ -313,8 +288,8 @@ export function pinDialog(mode) {
     )
 
     let answer = mode === 'check' ? null : false
-    let first = null // the new PIN, between its two entries
-    let current = null // the current one, for Change
+    let first = null
+    let current = null
     let stop = () => {}
     let stage = mode === 'set' ? 'new' : 'current'
 
@@ -373,7 +348,6 @@ export function pinDialog(mode) {
         pin.say('')
         return toStage('again')
       }
-      // again
       if (value !== first) {
         first = null
         toStage('new')

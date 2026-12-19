@@ -1,12 +1,3 @@
-// For the maintainer, when an addon's libraries change (scripts/notices/native.json, fixed.json):
-// saves each library's own license files, at the version native.json names, under
-// scripts/notices/native/<id>/, and resvg's Rust crates with theirs (cargo tree on resvg's C API at
-// its tag, the license files taken from Cargo's registry). The files are committed, so building
-// Capy reads them and never goes online; this is the one step that does, and it runs nowhere but
-// a developer's computer (curl, git and cargo, with the addresses native.json and fixed.json hold).
-//
-//   node scripts/notices-fetch.js            what's missing
-//   node scripts/notices-fetch.js --all      everything again
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -31,7 +22,6 @@ for (const [id, lib] of entries) {
     if (!all && fs.existsSync(file)) continue
     const { url, lines, base64 } = typeof spec === 'string' ? { url: spec } : spec
     let text = download(url)
-    // Gitiles (googlesource.com) serves a file's raw text only as base64 (?format=TEXT)
     if (base64) text = Buffer.from(text, 'base64').toString('utf8')
     if (lines) {
       text =
@@ -56,8 +46,6 @@ function download(url) {
   })
 }
 
-// resvg's crates: the normal dependencies of its C API on every target, each with the license
-// files Cargo downloaded for it (the one license Capy takes them under when they offer several)
 function crates(id, lib) {
   const list = path.join(FILES, id, 'crates.json')
   if (!all && fs.existsSync(list)) return
@@ -90,7 +78,7 @@ function crates(id, lib) {
     fs.rmSync(dest, { recursive: true, force: true })
     for (const line of new Set(tree.split('\n').map((l) => l.replace(/ \(\*\)$/, '').trim()))) {
       const [what, license, repository] = line.split('|')
-      if (!what || what.includes('(/')) continue // resvg's own crates: its LICENSE-MIT covers them
+      if (!what || what.includes('(/')) continue
       const [name, v] = what.split(' ')
       const version = v.replace(/^v/, '')
       const dir = path.join(registry, name + '-' + version)
@@ -119,8 +107,6 @@ function crates(id, lib) {
   }
 }
 
-// The license a crate is taken under and its files: MIT's when it's offered among others and has
-// a file of its own, else the license as it is with every license file there is
 function pickFiles(files, license) {
   const offers = license.split(/\s+OR\s+/).map((one) => one.trim())
   if (offers.length > 1 && offers.includes('MIT')) {

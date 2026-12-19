@@ -1,10 +1,3 @@
-// Edit a message: the author's More menu (and E, and Up arrow in an empty composer) opens the edit
-// in the composer, in the reply bar's slot; Save asks the worker (edit-message) and the bar closes
-// on its answer, with what was being written before back in the field; a refusal stays with its
-// reason; Edited shows on both sides, its time in the tooltip; ten edits keep the row, off; a voice
-// message, a sticker and someone else's message have no Edit; the edit is a draft of its own; a
-// message deleted meanwhile leaves the text as a plain draft; the Reports panel says "Edited
-// since". The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -15,7 +8,6 @@ const ROOM = '7'.repeat(64)
 const NOW = Date.now()
 const id = (n) => '00176000000000' + n + '-0a0b0c0d'
 
-// A storage as the window's sessionStorage, where the drafts are kept (drafts.js)
 function memoryStorage() {
   const values = new Map()
   return {
@@ -32,7 +24,7 @@ function memoryStorage() {
 }
 
 async function start(t) {
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const quiet = console.log
   console.log = (...args) => {
     if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -96,7 +88,6 @@ async function start(t) {
   const submit = () => form.dispatchEvent(new window.Event('submit', { cancelable: true }))
   const bubble = (n) =>
     [...document.querySelectorAll('#pane-chat .bubble')].find((b) => b.dataset.id === id(n))
-  // The More menu of a bubble, as the pointer over it opens it: its rows
   const more = async (n) => {
     const list = q('#pane-chat .messages')
     list.dispatchEvent({ type: 'mouseover', target: bubble(n) })
@@ -228,7 +219,6 @@ test(
       await c.close()
     }
 
-    // What was being written stays a draft of its own
     c.type('a half-written line')
     rows = await c.more(1)
     rows[0].click()
@@ -257,7 +247,6 @@ test(
     t.is(c.store.getItem('capy:edit:' + ROOM), null, 'nothing kept of an edit until it changes')
     t.is(c.store.getItem('capy:draft:' + ROOM), 'a half-written line', 'and the draft as it was')
 
-    // Esc cancels: the field gets the draft back
     c.key('Escape')
     await app.settle(5)
     t.ok(bar.hidden, 'Esc cancels')
@@ -266,7 +255,6 @@ test(
     t.absent(attach.getAttribute('aria-disabled'), 'Attach is back')
     t.is(attach.getAttribute('title'), 'Attach')
 
-    // Nothing changed: Enter closes the bar and writes nothing
     ;(await c.more(1))[0].click()
     await app.settle(5)
     c.submit()
@@ -274,7 +262,6 @@ test(
     t.ok(bar.hidden, 'Enter with nothing changed closes it')
     t.is(c.sentOf('edit-message').length, 0, 'and writes nothing')
 
-    // An empty text message: Save is off, and the line says what to do instead
     ;(await c.more(1))[0].click()
     await app.settle(5)
     c.type('')
@@ -284,7 +271,6 @@ test(
     await app.settle(5)
     t.is(c.sentOf('edit-message').length, 0, 'an empty message is deleted, not emptied')
 
-    // Save: the edit goes to the worker, the bar waits for its answer
     const typing = c.sentOf('typing').length
     c.type('Ship it on Monday')
     t.absent(action.getAttribute('aria-disabled'))
@@ -305,7 +291,6 @@ test(
     t.absent(form.classList.contains('composer--editing'))
     t.is(action.getAttribute('aria-label'), 'Send')
 
-    // The room's log has it: the bubble says what it says now, Edited under the group
     const edited = history()
     edited[0] = { ...edited[0], text: 'Ship it on Monday', edited: { at: NOW, n: 1 } }
     app.frame({ type: 'messages-changed', roomId: ROOM, messages: [edited[0]] })
@@ -317,7 +302,6 @@ test(
     t.ok(mark, 'yours: Edited under the group, by the time')
     t.ok(mark.getAttribute('title').startsWith('Edited Today, '))
 
-    // A refusal: the bar stays, with the worker's reason
     c.type('')
     const up = c.key('ArrowUp')
     await app.settle(5)
@@ -344,7 +328,6 @@ test(
     await app.settle(5)
     t.is(c.sentOf('edit-message').length, 3, 'Enter tries again')
 
-    // Deleted meanwhile: the bar closes, the field keeps the text as a plain draft
     app.frame({
       type: 'messages-changed',
       roomId: ROOM,
@@ -356,7 +339,6 @@ test(
     t.is(c.store.getItem('capy:draft:' + ROOM), 'Newest, edited', 'as the room’s draft')
     t.is(c.store.getItem('capy:edit:' + ROOM), null)
 
-    // A reply closes an edit
     c.type('')
     c.key('ArrowUp')
     await app.settle(5)
@@ -377,7 +359,6 @@ test(
     t.ok(bar.hidden, 'a reply started: the edit goes')
     t.absent(form.querySelector('.reply-bar').hidden, 'and the reply bar shows')
 
-    // E on your message opens its edit
     q('#pane-chat .messages').dispatchEvent({
       type: 'keydown',
       key: 'e',

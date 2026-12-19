@@ -1,18 +1,3 @@
-// Leaving this computer. Not a tab: the "Log out" row at the bottom of Settings' menu
-// opens a plain confirm, and "Log out and erase" sits at the bottom of Privacy & security, out
-// of the way. "Log out": this computer forgets the 24 words and keeps everything else, so the
-// same words open it again at once. "Log out and erase": first nothing here can open the
-// account any more (its keys are destroyed), then all Capy kept of it here goes, the words last
-// (workers/lib/erase.js). The rooms stay with the people in them and on your other devices, and
-// the words bring them back from there.
-// A device linked from another one has no words to forget: logging out there leaves
-// the account for good and erases what it kept (its own key with it), so it can only come back as
-// a new device, linked again; its confirms say so.
-// Each confirm stays up, its button busy, from the click until
-// the cover takes the window (views/leaving.js), which holds it until the worker answers and says
-// so when it fails. The words aren't shown in the first run any more, so a Log out on a
-// device whose words were never checked here offers "Save my words first", and a warning that
-// says it plainly when they were never even shown (js/reminders.js)
 import * as events from '../../events.js'
 import { getMe, onMe } from '../../me.js'
 import { t } from '../../i18n.js'
@@ -24,11 +9,8 @@ import { panel, rows, row, button, backupCheckedAt } from './ui.js'
 import { getDevices } from './device-list.js'
 import { wordsDeviceOf } from './device-facts.js'
 
-// This device was linked from another one: it has no words of its own
 const linkedHere = () => getMe()?.words === false
 
-// the words never checked here (Check 3 words), and never shown here at all, for an
-// identity whose path started here (the first run, which doesn't show them)
 function wordsPath() {
   const me = getMe()
   const checked = Boolean(me && backupCheckedAt(me.key))
@@ -40,7 +22,6 @@ const NEVER_SAVED = () =>
     'You haven’t saved your 24 words on this computer. After Log out nothing here can open this account again until they’re typed, and nobody can reset them.'
   )
 
-// The menu's row: the confirm says what really happens, and a tick on the words guards it
 export async function confirmLogout() {
   if (linkedHere()) return confirmLeave()
   const { checked, neverShown } = wordsPath()
@@ -54,7 +35,6 @@ export async function confirmLogout() {
       ? NEVER_SAVED()
       : t('Without your 24 words, nobody can bring this account back. Not even us.'),
     check: t('I have my 24 words written down'),
-    // never checked here: the words first, in Settings → Recovery words
     extra: checked
       ? null
       : {
@@ -68,7 +48,6 @@ export async function confirmLogout() {
   if (held) leave({ kind: 'logout', held })
 }
 
-// Log out on a linked device: it leaves the account and erases what it kept
 async function confirmLeave() {
   const keeper = wordsDeviceOf(getDevices() || [])
   const held = await confirmDialog({
@@ -95,8 +74,6 @@ async function confirmLeave() {
   leave({ kind: 'leave', held })
 }
 
-// The quiet section at the bottom of Privacy & security: one row and its button, which turns
-// into "Erasing…" while the worker erases (the width of the longer label, so nothing moves)
 export function erasePanel() {
   const label = fitLabel([t('Log out and erase'), t('Erasing…')])
   const erase = button('', 'btn btn--danger')
@@ -128,7 +105,6 @@ export function erasePanel() {
     label.show(t('Erasing…'))
   }
 
-  // Logged out (or in again), or a log out that failed and was left: the button is as it was
   const reset = () => {
     erase.disabled = false
     label.show(t('Log out and erase'))
@@ -141,7 +117,6 @@ export function erasePanel() {
   return section
 }
 
-// The same on a linked device: no words to remove or to come back with, and no tick
 function linkedErase() {
   return {
     title: t('Log out and erase this computer’s copy?'),
@@ -166,9 +141,6 @@ function linkedErase() {
   }
 }
 
-// The erase's confirm, and the erase once confirmed, from the panel above (never from the
-// lock screen, whose "Forgot your PIN?" asks for proof instead). True when the erase started. Its
-// PIN goes with it: the worker tells main once the erase is done (electron/lockstate.js)
 export async function confirmEraseHere() {
   const linked = linkedHere()
   const { neverShown } = wordsPath()
@@ -201,7 +173,6 @@ export async function confirmEraseHere() {
         }
   )
   if (!held) return false
-  // What the window kept of this identity's rooms goes with it (views/chat.js)
   events.emit('erase-here', { key: getMe()?.key })
   leave({ kind: linked ? 'leave' : 'erase', held })
   return true

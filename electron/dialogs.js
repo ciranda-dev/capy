@@ -1,12 +1,10 @@
-// The system's file dialogs and the clipboard's picture, for the window: it gets a path or a yes
-const { app, dialog, shell, nativeImage, clipboard, ClipboardItem, ShareMenu } = require('electron') // ShareMenu: macOS only
+const { app, dialog, shell, nativeImage, clipboard, ClipboardItem, ShareMenu } = require('electron')
 const fs = require('fs')
 const path = require('path')
 const { fileNameOf } = require('./savepdf')
 
 const isMac = process.platform === 'darwin'
 
-// made first, so there's always a folder to show
 async function showLog(log) {
   if (!log?.dir) return false
   try {
@@ -21,8 +19,7 @@ async function showLog(log) {
   }
 }
 
-// Nothing is written before the person picks where; resolves true once written, false when cancelled
-const MAX_TEXT = 8 * 1024 * 1024 // characters: a six-hour call's transcript fits many times over
+const MAX_TEXT = 8 * 1024 * 1024
 const TEXT_KINDS = {
   txt: (t) => t('Text file'),
   md: (t) => t('Markdown document'),
@@ -38,13 +35,12 @@ async function saveText(win, file, t) {
   let folder = ''
   try {
     folder = app.getPath('documents')
-  } catch {} // the OS picks one
+  } catch {}
   const options = {
     title: label(file.title),
-    message: label(file.message), // macOS shows it in the panel
+    message: label(file.message),
     defaultPath: folder ? path.join(folder, name) : name,
     filters: [{ name: TEXT_KINDS[kind](t), extensions: [kind] }],
-    // Windows keeps it off its recent documents
     properties: ['createDirectory', 'showOverwriteConfirmation', 'dontAddToRecent']
   }
   const { canceled, filePath } =
@@ -53,17 +49,16 @@ async function saveText(win, file, t) {
       : await dialog.showSaveDialog(options)
   if (canceled || !filePath) return false
   await fs.promises.writeFile(filePath, text, { encoding: 'utf8', mode: 0o600 })
-  await fs.promises.chmod(filePath, 0o600).catch(() => {}) // a file it replaced kept its mode
+  await fs.promises.chmod(filePath, 0o600).catch(() => {})
   return true
 }
 
-// Main never opens the file: the worker reads it
 async function openWordsFile(win, t) {
   // Electron 43's dialog starts in Downloads otherwise
   let folder = ''
   try {
     folder = app.getPath('documents')
-  } catch {} // the OS picks one
+  } catch {}
   const options = {
     defaultPath: folder || undefined,
     filters: [{ name: t('Text file'), extensions: ['txt'] }],
@@ -81,7 +76,7 @@ async function openImage(win, t) {
   let folder = ''
   try {
     folder = app.getPath('pictures')
-  } catch {} // the OS picks one
+  } catch {}
   const options = {
     defaultPath: folder || undefined,
     filters: [{ name: t('Pictures'), extensions: ['jpg', 'jpeg', 'png', 'webp', 'heic'] }],
@@ -101,7 +96,7 @@ async function savePath(win, name) {
   let folder = ''
   try {
     folder = app.getPath('downloads')
-  } catch {} // the OS picks one
+  } catch {}
   const options = {
     defaultPath: folder && clean ? path.join(folder, clean) : clean || undefined,
     properties: ['createDirectory', 'showOverwriteConfirmation']
@@ -113,7 +108,6 @@ async function savePath(win, name) {
   return canceled || !filePath ? null : filePath
 }
 
-// Decoded first and written as the PNG of what was decoded, so only a picture goes
 async function writeImage(data) {
   if (typeof data !== 'string' || data.length === 0) return false
   try {
@@ -127,7 +121,6 @@ async function writeImage(data) {
   }
 }
 
-// a device link only, on macOS's share sheet: Capy sends it nowhere itself
 const DEVICE_LINK = /^capy:\/\/device\/[ybndrfg8ejkmcpqxot1uwisza345h769]{1,1000}$/
 function shareLink(win, link, at) {
   if (!isMac || typeof ShareMenu !== 'function') return false

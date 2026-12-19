@@ -1,4 +1,3 @@
-// A room's invite as a QR code, encoded offline by the worker
 import * as bus from '../bus.js'
 import { t } from '../i18n.js'
 import { icon } from './icons.js'
@@ -9,9 +8,9 @@ import { modal, button, el } from './trust-modal.js'
 
 const SVG = 'http://www.w3.org/2000/svg'
 
-const QUIET = 4 // modules of light around a QR code, as the standard asks
+const QUIET = 4
 
-const MAX_QR = 177 // modules a side of the biggest QR code (version 40)
+const MAX_QR = 177
 
 export async function showInviteQr(room) {
   const name = textOf(room?.name, 200)
@@ -25,7 +24,7 @@ export async function showInviteQr(room) {
     'trust-modal--qr',
     null
   )
-  dialog.actions.classList.add('actions--fill') // Copy invite, the one thing to do, across it
+  dialog.actions.classList.add('actions--fill')
   const frame = el('div', 'trust-qr')
   const face = el('div', 'trust-qr__room')
   face.append(
@@ -70,7 +69,6 @@ async function drawQr(room, dialog, frame) {
     bus.once('error', (message) => message?.request === 'get-invite-qr')
   ])
   bus.send('get-invite-qr', { roomId: room.id })
-  // a worker that never answers leaves the dialog saying so, not drawing for ever
   const answer = await within(answered, 20000, 'The invite code did not come')
   if (answer?.type === 'error') {
     frame.replaceChildren(el('p', 'trust-qr__wait', t(textOf(answer.message, 300))))
@@ -80,7 +78,6 @@ async function drawQr(room, dialog, frame) {
   const code = qrSvg(answer)
   code.setAttribute('aria-label', t('QR code of the invite'))
   attempt(() => qrMark(code, numberOf(answer?.size, 0)), null)
-  // the code reads left to right in any language
   const card = el('div', 'trust-qr__card')
   card.dir = 'ltr'
   card.append(code)
@@ -103,7 +100,7 @@ async function drawQr(room, dialog, frame) {
         ok = false
       }
       clearTimeout(copiedTimer)
-      copy.classList.toggle('is-copied', ok) // the link turns into the check; the button stays
+      copy.classList.toggle('is-copied', ok)
       copyLabel.show(ok ? t('Copied') : t("Couldn't copy"))
       copiedTimer = setTimeout(
         safely(() => {
@@ -123,7 +120,6 @@ async function drawQr(room, dialog, frame) {
   }
 }
 
-// a device link shows the same way (settings/device-link.js), named by `label`
 export function inviteChip(invite, label = t('Invite')) {
   const chip = el('div', 'trust-qr__invite')
   const groups = (text) => text.match(/.{1,4}/g) || []
@@ -157,7 +153,6 @@ export function inviteChip(invite, label = t('Invite')) {
   return chip
 }
 
-// a 9×9 knockout under 5% of a version 6 code, far from its patterns: level M corrects 15% of each block
 const MARK = 9
 
 const CAPY_MARK =
@@ -188,7 +183,6 @@ export function qrMark(svg, size) {
   svg.append(template.content.firstElementChild.firstElementChild)
 }
 
-// one path of dark squares on a light square, so it scans the same in a dark or a light theme
 export function qrSvg(qr) {
   try {
     return qrOf(qr)

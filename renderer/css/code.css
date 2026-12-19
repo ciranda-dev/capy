@@ -1,9 +1,3 @@
-/* Code in messages, its look: inline code and blocks in a message (views/chat/codeblock.js), and the composer's format bar,
-   "Looks like code" strip and hint (views/chat/codeinput.js); the draft drawn with its blocks is in composer-field.css. The surfaces
-   are tokens (tokens.css, --code-*): a little darker than the bubble they sit in, in its ink */
-
-/* ---- Inline code: `like this`. Mono at 0.92em so its x-height sits with Figtree's; 1px of air above and below, so the chip
-   never breaks the line's rhythm. Left to right in any window, every character as typed (no ligature turns != into ≠) */
 .code {
   padding: 1px 5px;
   font-family: var(--font-mono);
@@ -26,17 +20,15 @@
   box-shadow: inset 0 0 0 1px var(--code-mine-line);
 }
 
-/* ---- A block. Its head row is the fence line the person typed: the language, if any, and Copy. Left to right and
-   left-aligned in any window, kept as written (no wrapping: a long line scrolls sideways inside the block) */
 .code-block {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: calc(100% + 12px); /* 6px past the bubble's text on each side, as the quote does */
+  width: calc(100% + 12px);
   margin: 4px -6px 2px;
   direction: ltr;
   unicode-bidi: isolate;
-  text-align: start; /* the block's own start: its direction is left to right */
+  text-align: start;
   white-space: normal;
   color: inherit;
   background: var(--code-bg);
@@ -50,8 +42,6 @@
   border-color: var(--code-mine-line);
 }
 
-/* A bubble that holds a block takes its column's width, as a clip does: a block wants room. Its column takes the width it
-   may have for it (min(560px, 78%), yours 520px) */
 .bubble--code {
   width: 100%;
 }
@@ -61,7 +51,6 @@
   width: 100%;
 }
 
-/* The time under a text that ends on a block */
 .bubble__text--block + .bubble__time {
   margin-top: 4px;
 }
@@ -93,13 +82,10 @@
   white-space: nowrap;
 }
 
-/* the bubble's ink whole: at 62 % it is under 4.5:1 on the gradient's dark end */
 .bubble--mine .code-block__lang {
   color: inherit;
 }
 
-/* Copy: copy.js's small quiet icon button, in the head's end corner. Always there and always the same (nothing appears,
-   moves or changes colour); the glyph alone turns into the check for 1.6 s. A secure room has none (copy.css) */
 .code-block .code-block__copy {
   flex: none;
 }
@@ -135,8 +121,6 @@
   background-clip: padding-box;
 }
 
-/* A long block (over 16 lines) shows its first 12 and a foot: "Show all · 48 lines". No fade: the cut is a plain hairline
-   under the 12th line. Open, the foot says Show less */
 .code-block--long:not(.is-open) .code-block__pre {
   max-height: calc(12 * 1.55 * 13px + 9px);
   padding-bottom: 0;
@@ -157,15 +141,12 @@
   border-top-color: var(--code-mine-line);
 }
 
-/* Show all · 48 lines / Show less: a small quiet button of the standard */
 .code-block__lines {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
 }
 
-/* In a reply's quote, the Replying-to bar and the pinned bar, code is a chip at the line's size;
-   in the room list, a chip with no hairline */
 .quote .code,
 .reply-bar__text .code,
 .pinned__text .code {
@@ -186,14 +167,10 @@
   box-shadow: none;
 }
 
-/* The call's Messages tab: a block takes the column's width, never more */
 .call-msg__text {
   max-width: 100%;
 }
 
-/* ---- The composer's format bar: over a selection, in the bubble toolbar's clothes, the name
-   and the key of each action (small quiet buttons of the standard, the key a .menu__hint).
-   Nothing while nothing is selected */
 .format-bar {
   position: absolute;
   z-index: 10;
@@ -218,8 +195,6 @@
   background: var(--border);
 }
 
-/* ---- "Looks like code", after a paste: a strip in the reply bar's slot that opens and closes by its height, as the link
-   bar does, so the composer never jumps. The paste is already in the field, as text */
 .paste-slot {
   flex: 1 0 100%;
   min-width: 0;
@@ -233,7 +208,7 @@
 
 .paste-slot[data-state='closed'] {
   grid-template-rows: 0fr;
-  margin-block-end: -10px; /* the composer's gap, which a closed strip doesn't take */
+  margin-block-end: -10px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -293,7 +268,6 @@
   color: var(--text);
 }
 
-/* Paste as code (a small button of the standard) and its × (a small quiet icon button) */
 .paste-bar__btn {
   flex: none;
 }
@@ -310,8 +284,6 @@
   flex: none;
 }
 
-/* ---- The line under the composer while the caret is in a block: its keys, in the encrypted
-   note's place (composer-field.css's .composer-note) */
 .composer-hint {
   color: var(--text-3);
 }

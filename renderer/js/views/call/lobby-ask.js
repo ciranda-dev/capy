@@ -1,5 +1,3 @@
-// The lobby while the room's Ask to join holds you, or you asked: the heading, the who line and the
-// button say where your ask stands, from what this device knows
 import { avatar } from '../../ui/avatar.js'
 import { icon } from '../../ui/icons.js'
 import { t } from '../../i18n.js'

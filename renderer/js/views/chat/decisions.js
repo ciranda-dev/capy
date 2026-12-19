@@ -1,10 +1,3 @@
-// The Decisions log, opened from the header next to Tasks: what people marked as decided in the room's calls, meeting
-// by meeting. Each decision belongs to the meeting it was made in (a scheduled meeting's occurrence, or an ad-hoc
-// call), so the log is grouped by meeting and can be narrowed to one, or searched. A decision opens its call's notes
-// at the moment it was marked. Everyone in a call marks one, or adds one the AI found (with a click); only its author
-// edits it or withdraws it. The worker groups them (workers/lib/decisions.js); filtering and searching are done here,
-// on what it sent. What the AI found and waits on this computer is said above the list, so an empty log never hides
-// it. Export saves every decision of the room as Markdown, meeting by meeting, wherever the person picks.
 import * as bus from '../../bus.js'
 import * as events from '../../events.js'
 import { getMe } from '../../me.js'
@@ -26,19 +19,18 @@ import { fileName, fileNameOf, decisionsMarkdown, saveText } from '../../export.
 let ui = null
 let room = null
 let query = ''
-let filter = '' // the meeting to show ('' for every one): a scheduled meeting's id, or a call's
-let editing = null // the id of the decision whose words are being changed in place
-const found = new Map() // room id -> the worker's answer: { groups, meetings }
-const LATE = 20000 // ms to wait for the worker's answer before saying so
-let waiting = null // the timer of the answer being waited for
-let late = null // the id of the room whose answer never came
-let inCall = null // the room whose call you are in (Mark a decision, from here)
+let filter = ''
+let editing = null
+const found = new Map()
+const LATE = 20000
+let waiting = null
+let late = null
+let inCall = null
 
 export function mountDecisions(element, { close }) {
   const title = h('h2', { class: 'members__title' }, t('Decisions'))
   const count = h('span', { class: 'members__count' })
   const closeButton = iconButton('x', t('Close decisions'))
-  // the room's decisions to a file, before Close; there only while the room has one
   const exportButton = iconButton('download', t('Export decisions'), {
     class: 'btn btn--sm btn--icon btn--quiet decisions__export',
     title: t('Export'),
@@ -52,12 +44,10 @@ export function mountDecisions(element, { close }) {
   const input = h('input', {
     class: 'input__control tasks__input',
     type: 'search',
-    maxlength: String(TEXT.filter.max), // a filter, never sent: a plain cap
+    maxlength: String(TEXT.filter.max),
     placeholder: t('Search decisions…'),
     'aria-label': t('Search decisions')
   })
-  // the standard's search field (a wrapper with the magnifier) and, for the meeting, the closed box of a select: it
-  // opens the app's menu of the room's meetings
   const glass = icon('search')
   glass.classList.add('input__icon')
   const search = h('div', { class: 'input input--search decisions__search' }, glass, input)
@@ -108,9 +98,7 @@ export function mountDecisions(element, { close }) {
       if (room) drawList()
     })
   )
-  // what the AI found in a call came, or was added or sent away, on this computer
   onFound(safely(() => room && drawList()))
-  // …or is being looked for after a call, by itself
   onPreparing(() => room && drawList())
   bus.on(
     'decisions',
@@ -125,7 +113,6 @@ export function mountDecisions(element, { close }) {
   )
 }
 
-// The panel is on screen for a room: ask the worker for its decisions
 export function showDecisions(next) {
   try {
     if (next !== room) {
@@ -141,8 +128,6 @@ export function showDecisions(next) {
   }
 }
 
-// the log narrowed to one call's meeting, from that call's card in the room (once the worker's answer is here, if it
-// isn't yet)
 let wantedCall = null
 export function showCallDecisions(callId) {
   wantedCall = typeof callId === 'string' ? callId : null
@@ -160,7 +145,6 @@ function applyWanted() {
   filter = meeting ? meeting.filter : ''
 }
 
-// Someone marked, changed or withdrew one: read the log again if it is on screen
 export function decisionsChanged(roomId, open) {
   if (open && room?.id === roomId) ask()
 }
@@ -180,7 +164,6 @@ function ask() {
   if (!room || room.secure) return
   late = null
   bus.send('get-decisions', { roomId: room.id })
-  // a worker that never answers leaves "Reading…" for ever: say so, with a way to ask again
   const roomId = room.id
   clearTimeout(waiting)
   waiting = setTimeout(
@@ -193,7 +176,6 @@ function ask() {
   )
 }
 
-// Another room opened, or its people changed (a name, a photo)
 export function renderDecisions(next) {
   try {
     const same = next === room
@@ -208,7 +190,6 @@ export function renderDecisions(next) {
   }
 }
 
-// A throw outside the rows keeps what the panel had (a line when it had none)
 function draw() {
   try {
     drawAll()
@@ -230,7 +211,6 @@ function drawAll() {
   ui.meeting.querySelector('.decisions__meeting-label').textContent = one
     ? meetingName(one)
     : t('All meetings')
-  // always there, so the toolbar doesn't move when the log arrives
   ui.meeting.disabled = !data || data.meetings.length < 2
   drawList()
 }
@@ -244,7 +224,6 @@ function drawList() {
   }
 }
 
-// The AI's decisions waiting on this computer, for the room's calls: not those the room has
 function aiWaiting(data) {
   return waitingLine(room, 'decision', (callId) => ({
     marks: listOf(data?.groups)
@@ -258,7 +237,6 @@ function drawGroups() {
   if (!ui || !room) return
   const data = found.get(room.id)
   ui.exportButton.hidden = room.secure || exportGroups(data).length === 0
-  // what is still being looked for, then what was found and waits
   const ai = [attempt(() => preparingLine(room), null), aiWaiting(data)].filter(Boolean)
   if (!data) {
     ui.count.textContent = ''
@@ -337,8 +315,6 @@ function drawGroups() {
   ui.list.querySelector('.decision__edit')?.focus()
 }
 
-// while you are in this room's call, the empty log offers the mark itself: the call comes back with the box of a
-// decision open, its moment taken at the click
 function markHere() {
   if (!room || room.secure || inCall !== room.id) return null
   const button = h(
@@ -432,7 +408,6 @@ function row(group, decision) {
       look: member?.look ?? 0,
       size: 18
     }),
-    // its own element, so the privacy screen hides the name and not the face's box
     h('span', { class: 'decision__name' }, mine ? t('You') : nameOf(room, decision.by))
   )
   const item = h(
@@ -478,8 +453,6 @@ function row(group, decision) {
   return item
 }
 
-// A text field in place of the words: Enter or leaving it saves, Esc puts it back. Past its 300 it stays in the
-// field on Enter, its line saying by how much; leaving it puts the words back
 function editor(text, save) {
   const input = h('input', {
     type: 'text',
@@ -515,8 +488,6 @@ function editor(text, save) {
   return wrap
 }
 
-// Every decision of the room, meeting by meeting, the newest meeting first as the worker groups
-// them: the search and the meeting picked don't narrow the file, and the row says so while they do
 function exportMenu(anchor) {
   if (!room || room.secure) return
   const narrowed = query.trim() !== '' || filter !== ''
@@ -527,8 +498,6 @@ function exportMenu(anchor) {
   )
 }
 
-// The worker's groups as the file says them: the meeting's title (none for a call nobody
-// scheduled or titled), when it began, and each decision's words, who marked it and when
 function exportGroups(data) {
   const me = getMe()
   return listOf(data?.groups)
@@ -584,7 +553,6 @@ function choose(next) {
   draw()
 }
 
-// A scheduled meeting by its title; a call nobody scheduled by its title or its day
 function meetingName(one) {
   if (typeof one.title === 'string' && one.title) return textOf(one.title, 200)
   return t('Call, {day}', { day: shortDay(one.startedAt) })

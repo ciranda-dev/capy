@@ -1,11 +1,3 @@
-// The daily check-in: ana schedules a Standup and both say Going. Ana fills hers from the meeting's
-// card (the room's messages): the card of answers has the size it will have with more of them, and
-// says the room is waiting for bruno. Bruno reads hers, one person at a time, and turns her first
-// blocker into a task with a click. Ana joins the call; bruno joins late and fills his from the
-// call's Agenda tab: both see the answers one person at a time over the agenda, the box doesn't
-// move when his arrive, and with everyone who is going in the call offers to be skipped. Ana skips
-// it and finds the blocker among the room's tasks, saying where it came from. Once the call is over
-// the check-in is closed: its fields can't be changed.
 const ROOM = (h) => `Daily ${h.tag}`
 const TITLE = 'Daily'
 const ANA = (h) => `Ana ${h.tag}`
@@ -24,7 +16,6 @@ module.exports = {
       await h.shareInvite(ROOM(h))
       await h.untilFile('b-joined', 300000)
 
-      // A Standup two minutes out
       await h.header('Schedule a meeting')
       await h.clickSelector('.sched-dialog .sched-template[data-template="standup"]')
       const start = new Date(Math.ceil(Date.now() / 60000) * 60000 + 2 * 60000)
@@ -37,7 +28,6 @@ module.exports = {
       await h.until(() => !document.querySelector('.sched-dialog'), 'the dialog to close')
       h.signal('scheduled')
 
-      // Going, and the card offers the check-in
       await h.expect(
         () =>
           document.querySelector('#pane-chat .meeting-card .sched-rsvp [data-answer="yes"]')
@@ -51,7 +41,6 @@ module.exports = {
       )
       await h.untilFile('b-going', 180000)
 
-      // Fill hers in: an empty card first, the same size as with answers in it
       await h.clickSelector('#pane-chat .meeting-card .checkin-btn')
       await h.expect(
         () => !!document.querySelector('.modal-dialog.checkin .checkin-card.is-empty'),
@@ -103,7 +92,6 @@ module.exports = {
       await h.until(() => !document.querySelector('.modal-dialog.checkin'), 'the dialog to close')
       h.signal('a-filled')
 
-      // Bruno has made her first blocker a task: it shows as made on her side too
       await h.untilFile('b-task', 180000)
       await h.clickSelector('#pane-chat .meeting-card .checkin-btn')
       await h.expect(
@@ -113,7 +101,6 @@ module.exports = {
       )
       await h.key('.modal-dialog.checkin', 'Escape')
 
-      // The call: the answers over the agenda
       await h.clickSelector('#pane-chat .meeting-card__join', { timeout: 120000 })
       await call.lobbyReady()
       await call.joinFromLobby()
@@ -129,7 +116,6 @@ module.exports = {
       const before = await sizes(h, '#pane .checkin-call')
       h.signal('a-in-call')
 
-      // Bruno joins late and fills his
       await h.untilFile('b-filled', 300000)
       await h.expect(
         () =>
@@ -159,8 +145,6 @@ module.exports = {
       )
       await h.shot('in-call')
 
-      // The round's card shows the blockers a person wrote here: on ana's turn the two lines she
-      // wrote, joined in one, and nothing on bruno's, who wrote none
       await h.click('Start a round', { within: '.round' })
       await h.expect(() => !!document.querySelector('.round.is-running'), 'a round is going')
       const turns = {}
@@ -174,7 +158,6 @@ module.exports = {
         turns[seen.who.replace(/ \(you\)$/, '')] = seen
         if (/ \(you\)$/.test(seen.who)) await h.shot('round-blocker')
         await h.clickSelector('.round__next')
-        // the card moves on to the next person (or, after the last, to done) before it is read
         await h.expect(
           (who) =>
             document.querySelector('.round.is-idle') ||
@@ -198,7 +181,6 @@ module.exports = {
         'the round ended after both had their turn'
       )
 
-      // Skipping the call: ana goes back to the room
       await h.clickSelector('#pane .checkin-call .checkin-foot__skip')
       await h.until(() => document.getElementById('pane')?.dataset.pane === 'chat', 'the room')
       h.signal('a-left')
@@ -215,7 +197,6 @@ module.exports = {
       )
       await h.shot('tasks')
 
-      // Once the call is over, the check-in is closed
       await h.untilFile('b-left', 300000)
       await h.clickSelector('#pane-chat .meeting-card .checkin-btn')
       await h.expect(
@@ -262,7 +243,6 @@ module.exports = {
       )
       h.signal('b-going')
 
-      // Ana's answers, a card per person; the first blocker becomes a task
       await h.untilFile('a-filled', 300000)
       await h.expect(
         () =>
@@ -291,7 +271,6 @@ module.exports = {
       h.signal('b-task')
       await h.key('.modal-dialog.checkin', 'Escape')
 
-      // Late: he joins the call and fills his from the Agenda tab
       await h.untilFile('a-in-call', 300000)
       await h.clickSelector('#pane-chat .meeting-card__join', { timeout: 120000 })
       await call.lobbyReady()
@@ -334,7 +313,6 @@ function pad(n) {
   return String(n).padStart(2, '0')
 }
 
-// The reader's height and its card's, in whole pixels: they must not change as answers come
 function sizes(h, within = '.modal-dialog.checkin') {
   return h.js((selector) => {
     const reader = document.querySelector(selector + ' .checkin-reader')

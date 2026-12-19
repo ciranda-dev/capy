@@ -1,13 +1,7 @@
-// What the privacy scenario reads from the page: the boxes, filters and labels of what is said
-// and what is around it, a face, the probe of every frame, a person's card, Settings → Profile and
-// the call's tiles. These run in the window, so each is self-contained.
-
-// A filter that blurs: blur(8px) and the like, but not blur(0px)
 function blurred(filter) {
   return typeof filter === 'string' && /blur\((?!0px)/.test(filter)
 }
 
-// The page: is this one shown (not blurred)?
 function isShown(sel) {
   const el = document.querySelector(sel)
   if (!el) return false
@@ -15,7 +9,6 @@ function isShown(sel) {
   return filter === 'none' || filter === 'blur(0px)'
 }
 
-// The page: is this one blurred?
 function isBlurred(sel) {
   const el = document.querySelector(sel)
   if (!el) return false
@@ -23,8 +16,6 @@ function isBlurred(sel) {
   return filter !== 'none' && filter !== 'blur(0px)'
 }
 
-// The page: every box of what is said and of what is around it, how each one is drawn, and
-// what a screen reader would get
 function boxes(secrets) {
   const one = (sel) => document.querySelector(sel)
   const box = (sel) => {
@@ -102,9 +93,6 @@ function boxes(secrets) {
   }
 }
 
-// ana's face in her chip and (`row`) in the member list: is the picture drawn, does a
-// glow stand in it, where are the circle and its dot in their row, is her name there, and what
-// do they say
 function faces(row, name) {
   const one = (scope) => {
     const root = scope ? document.querySelector(scope) : null
@@ -112,7 +100,6 @@ function faces(row, name) {
     if (!face) return {}
     const img = face.querySelector(':scope > .avatar__photo')
     const words = root.querySelector('.member__name, .side__me-name')
-    // where it is in its row or chip, and how big (the pointer's way there may scroll the page)
     const origin = root.getBoundingClientRect()
     const at = (el) => {
       const r = el?.getBoundingClientRect()
@@ -142,12 +129,9 @@ function faces(row, name) {
   }
 }
 
-// Reads every bubble of the room on every frame, from now: its words, its size, and the writes
-// into the list; the decoys are what stood on the first frame with the screen on
 function startProbe(secrets) {
   const read = () =>
     [...document.querySelectorAll('#pane-chat ol.messages .bubble__text')].map((el) => {
-      // the bubble around the words is what is seen: the span's own box is only the widest line
       const rect = (el.closest('.bubble') || el).getBoundingClientRect()
       return {
         text: el.textContent,
@@ -217,7 +201,6 @@ function stopProbe() {
   return probe
 }
 
-// bruno's card: his name, his face's letter, what it says to a screen reader, where the focus is
 function cardOf(sel, name) {
   const card = document.querySelector(sel)
   const who = card.querySelector('.trust-person__who')
@@ -239,7 +222,6 @@ function cardOf(sel, name) {
   }
 }
 
-// Settings → Profile with the screen on: the header, the fields, the looks and the samples
 function profileOf(name) {
   const hero = document.querySelector('.profile-hero')
   const title = hero.querySelector('.profile-hero__name')
@@ -262,14 +244,12 @@ function profileOf(name) {
     lede: lede?.textContent,
     ledeHidden: lede?.hasAttribute('data-privacy-words'),
     field: window.getComputedStyle(document.getElementById('profile-name')).color,
-    // the #tag after it and the line naming her (out of the test release's screens anyway)
     beside: [
       document.querySelector('.profile-name-tag'),
       document.getElementById('profile-name-hint')
     ]
       .filter(Boolean)
       .map((el) => window.getComputedStyle(el).color),
-    // her chip's #tag, beside her hidden name
     chipTag: [...document.querySelectorAll('.side__me-meta')].every((el) =>
       el.hasAttribute('data-privacy-words')
     ),
@@ -282,7 +262,6 @@ function profileOf(name) {
   }
 }
 
-// The call's tiles with the screen on: her own (with the mic-off icon) and his
 function tilesOf(mine, his) {
   const probe = document.createElement('span')
   probe.style.color = 'var(--danger)'
@@ -309,7 +288,6 @@ function tilesOf(mine, his) {
       ...one(me, mine),
       icon: {
         there: !!icon && !icon.closest('.privacy-decoy, [data-privacy-words]'),
-        // nothing blurs it: not itself, not the name it sits in (only the words' span)
         sharp:
           !!style &&
           style.filter === 'none' &&

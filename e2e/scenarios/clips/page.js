@@ -1,6 +1,3 @@
-// Page code of the clips scenario: it runs in the window, so each function is self-contained.
-
-// The clip's length once it is whole (not pending), or null
 function wholeClip(clip) {
   const element = document.querySelector(clip)
   const text = element?.querySelector('.clip__badge').textContent
@@ -9,8 +6,6 @@ function wholeClip(clip) {
     : null
 }
 
-// A held camera button records: the timer runs, the panel says letting go stops it
-// to check, and the button is red
 function recordingNowHeld(sel, button) {
   const panel = document.querySelector(sel)
   return (
@@ -21,8 +16,6 @@ function recordingNowHeld(sel, button) {
   )
 }
 
-// In the page: window.sawLive turns true if a video message ever shows LIVE (a clip that
-// arrives whole never should)
 function watchLive() {
   window.sawLive = false
   const look = () => {
@@ -43,7 +36,6 @@ function watchLive() {
   return true
 }
 
-// In the page: the mean and brightest brightness (0–255) of a video's frame or an image
 function lumaOf(el) {
   const canvas = document.createElement('canvas')
   canvas.width = 64

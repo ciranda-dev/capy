@@ -2,16 +2,12 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-// renderer/js/ui/scroll-within.js: how far the one box that scrolls an element moves to show it
-// (the call's side panel, for More → Breakout rooms), never the window. An ES module with no
-// imports, read and evaluated here as test/follow-scroll.js does
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'ui', 'scroll-within.js')
 const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 const NAMES = ['INSET', 'nearestTop', 'scrollerOf', 'bringIntoView']
 // eslint-disable-next-line no-new-func
 const f = new Function(SOURCE + `\nreturn { ${NAMES.join(', ')} }`)()
 
-// A panel whose visible part runs from 100 to 600 in the window, scrolled to 200 of 1000
 const view = { viewTop: 100, viewBottom: 600, scrollTop: 200, max: 1000 }
 
 test('should not move a scroller whose element already shows whole', (t) => {
@@ -20,11 +16,8 @@ test('should not move a scroller whose element already shows whole', (t) => {
 })
 
 test('should move the least it takes to show the element', (t) => {
-  // below: its bottom comes up to the view's bottom, and nothing above it goes needlessly
   t.is(f.nearestTop({ ...view, top: 500, bottom: 700 }), 300)
-  // above: its top comes down to the view's top
   t.is(f.nearestTop({ ...view, top: 40, bottom: 140 }), 140)
-  // taller than the view: its top at the view's top, whichever way it was
   t.is(f.nearestTop({ ...view, top: 400, bottom: 1200 }), 500)
   t.is(f.nearestTop({ ...view, top: -300, bottom: 900 }), 0, 'and never above the start')
 })
@@ -65,7 +58,6 @@ test('should never scroll the page, nor past the box it is told to stop at', (t)
     t.is(f.scrollerOf(node('lost', 'visible')), null, 'off the page')
     t.absent(f.bringIntoView(node('loose', 'visible', body)), 'nothing scrolls')
 
-    // the panel moves alone, from the boxes as the window measures them
     Object.assign(panel, {
       clientTop: 0,
       clientHeight: 500,

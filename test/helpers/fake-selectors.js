@@ -1,5 +1,3 @@
-// Selectors as the views write them: tag, #id, .class, [attr], [attr="value"] (also ^= and *=),
-// :not(...) of one simple part, chained by spaces or '>' (treated as a descendant)
 function parseChain(text) {
   return text
     .replace(/\s*>\s*/g, ' ')
@@ -16,8 +14,7 @@ function parseCompound(text) {
     if (match[1]) parts.not.push(parseCompound(match[2]))
     else if (match[3]) {
       continue
-    } // :hover, :focus-visible…: not checked
-    else if (match[4]) parts.id = match[4]
+    } else if (match[4]) parts.id = match[4]
     else if (match[5]) parts.classes.push(match[5])
     else if (match[6]) parts.attrs.push({ name: match[6], op: match[7], value: match[8] })
     else if (match[9] && match[9] !== '*') parts.tag = match[9].toLowerCase()

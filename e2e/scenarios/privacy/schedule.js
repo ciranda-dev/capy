@@ -2,8 +2,6 @@ const { ROOM, MEETING, TASK, TASKS } = require('./consts')
 const { boxes } = require('./page')
 const { backInRoom } = require('./steps')
 
-// A meeting (its card, the header's chip and the reminder strip) and a task, with the screen off;
-// then the screen on again, and none of their words is left in the page
 async function meetingAndTask(h) {
   await h.header('Schedule a meeting')
   await h.clickSelector('.sched-dialog .sched-template[data-template="standup"]')
@@ -53,7 +51,6 @@ async function meetingAndTask(h) {
     last.leaks.length === 0,
     `no word of the meeting or the task is left in the page (found: ${last.leakAt.join('; ') || 'none'})`
   )
-  // The meeting, the reminder and the task are hidden too; their words say nothing
   const more = await h.js(() => {
     const blur = (sel) => {
       const el = document.querySelector(sel)

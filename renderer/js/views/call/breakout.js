@@ -1,12 +1,3 @@
-// Breakout rooms, in the call's Agenda tab under the round: anyone in the call splits it into small
-// groups for a few minutes, by the number of groups or by their size, and the timer brings everyone
-// back at once. Nobody hosts it and nobody picks who goes where: the worker draws the groups from a
-// seed every device shares (workers/lib/breakout.js) and sends the break here as `breakout`
-// messages; this file draws the card, the bar over the stage and the badge on every tile. Anyone
-// moves to another group, ends the break for everyone or sends a line to every group. The card is
-// made once and updated in place: its two bodies share one grid cell and the group list has a box
-// of its own, so nothing moves when a break starts, a person moves or the timer turns amber in the
-// last minute.
 import * as bus from '../../bus.js'
 import { icon } from '../../ui/icons.js'
 import { clock } from './insights.js'
@@ -17,26 +8,23 @@ import { attempt, each, listOf, numberOf, report, safely, textOf } from '../../s
 import { TEXT } from '../../limits.js'
 import { limitField } from '../../ui/limit.js'
 
-const TIMES = [120, 300, 600, 900] // seconds, as workers/lib/breakout.js offers them
-const LINE_FOR = 15000 // ms a line to every group stays over the stage
-const BACK_FOR = 6000 // ms "Everyone is back" stays once a break ends
-const MAX_LINE = TEXT.breakoutLine.max // the worker's (limits.js)
-const MAX_GROUPS = 64 // the worker splits into 8 at most
+const TIMES = [120, 300, 600, 900]
+const LINE_FOR = 15000
+const BACK_FOR = 6000
+const MAX_LINE = TEXT.breakoutLine.max
+const MAX_GROUPS = 64
 const MAX_PEOPLE = 200
 const MAX_SECS = 86400
 
-const breaks = new Map() // room id -> the break as the worker sent it, with `since`
-const lines = new Map() // room id -> { from, text, at }: the latest line to every group
-const backAt = new Map() // room id -> when its break ended, for "Everyone is back"
-const counts = new Map() // room id -> people in its call
-const cards = new Map() // room id -> its card: { element, update(), tick(), ctx }
+const breaks = new Map()
+const lines = new Map()
+const backAt = new Map()
+const counts = new Map()
+const cards = new Map()
 const listeners = new Set()
-let choice = { mode: 'count', n: 2, secs: 300 } // what the next break starts with
-let live = null // a polite live region for what happens to everyone
+let choice = { mode: 'count', n: 2, secs: 300 }
+let live = null
 
-// The break as the worker sent it, in a shape that can be drawn whatever a peer's app put in it
-// (it comes from the people in the call): groups are lists of keys, the numbers are finite and
-// `mine` is one of the groups. null when it isn't a break at all
 function cleanBreakout(raw) {
   if (!raw || typeof raw !== 'object') return null
   const ended = raw.ended === true
@@ -91,7 +79,6 @@ bus.on(
   })
 )
 
-// The worker refused a split, a move, an end or a line: it says why
 bus.on(
   'error',
   safely(({ request, message }) => {
@@ -101,7 +88,6 @@ bus.on(
   })
 )
 
-// A line someone sent to every group
 bus.on(
   'breakout-line',
   safely(({ roomId, from, text: sent }) => {
@@ -123,19 +109,16 @@ bus.on(
   })
 )
 
-// fn(roomId, line?) after the break of a room changed, or a line came
 export function onBreakout(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
 }
 
-// The break on in a room's call, or null when there is none
 export function breakoutOf(roomId) {
   const breakout = breaks.get(roomId)
   return breakout && !breakout.ended ? breakout : null
 }
 
-// How the break's timer stands: { left, phase: 'ok' | 'warn' } or null
 export function timerOf(breakout, now = Date.now()) {
   if (!breakout || breakout.ended) return null
   const left = Math.max(
@@ -145,8 +128,6 @@ export function timerOf(breakout, now = Date.now()) {
   return { left, phase: left <= numberOf(breakout.warnMs, 0) ? 'warn' : 'ok' }
 }
 
-// How a split of `people` by `mode` and `n` comes out: { count, small, big }, count < 2 when it
-// can't be done
 export function splitOf(mode, n, people) {
   n = Math.max(1, numberOf(n, 2))
   people = Math.max(0, numberOf(people, 0))
@@ -158,12 +139,10 @@ export function splitOf(mode, n, people) {
   }
 }
 
-// A group's name, as everyone sees it
 export function groupName(group) {
   return t('Group {n}', { n: numberOf(group, 0) + 1 })
 }
 
-// The badge every tile wears while a break is on: the group's colour and its name
 export function groupBadge(group) {
   group = numberOf(group, 0)
   const badge = el('span', 'breakout-badge')
@@ -172,14 +151,10 @@ export function groupBadge(group) {
   return badge
 }
 
-// The pill in the call's header while a break is on (and a moment after it ends): your group,
-// the time left and a way to the groups. It sits between the room's name and the panel's buttons,
-// so a break starting moves nothing on the stage
 export function breakoutBar(roomId, { onGroups }) {
   try {
     return drawBar(roomId, { onGroups })
   } catch (err) {
-    // no bar rather than a header that can't draw: the next frame tries again
     report(err)
     return null
   }
@@ -190,8 +165,6 @@ function drawBar(roomId, { onGroups }) {
   const ended = backAt.get(roomId)
   if (!breakout && !(ended && Date.now() - ended < BACK_FOR)) return null
   const box = el('div', 'breakout-bar')
-  // a status chip of the standard: the accent's while it runs, the ok's once everyone is back;
-  // Groups a small button beside it
   const pill = el('div', 'chip breakout-bar__pill' + (breakout ? ' chip--accent' : ' chip--ok'))
   if (breakout) {
     pill.dataset.group = String(breakout.mine)
@@ -222,9 +195,6 @@ function drawBar(roomId, { onGroups }) {
   return box
 }
 
-// The latest line to every group, over the top of the stage for a few seconds (it floats, like the
-// note on a poor connection, so it pushes nothing), with an × on hover that takes it off this stage
-// at once. who(key) → { name, tag, me }
 export function breakoutLine(roomId, { who }) {
   const line = lines.get(roomId)
   if (!breakoutOf(roomId) || !lineShows(line)) return null
@@ -258,7 +228,6 @@ export function breakoutLine(roomId, { who }) {
   }
 }
 
-// Who `key` is, always something that can be named: a lookup that fails gives a nameless face
 function personOf(who, key) {
   const person = attempt(() => who(key), null)
   if (person && typeof person === 'object') return person
@@ -273,7 +242,6 @@ function lineShows(line) {
   return !!line && !line.dismissed && Date.now() - line.at < LINE_FOR
 }
 
-// The seconds ticking: the card and the bar over the stage
 export function tickBreakout(roomId) {
   attempt(() => cards.get(roomId)?.tick())
   attempt(() => {
@@ -283,7 +251,6 @@ export function tickBreakout(roomId) {
   })
 }
 
-// What the bar shows besides the time: a line to every group, "Everyone is back"
 export function barState(roomId) {
   const line = lines.get(roomId)
   const ended = backAt.get(roomId)
@@ -298,7 +265,6 @@ function paintBar(box, breakout) {
   box.classList.toggle('is-warn', timer.phase === 'warn')
 }
 
-// The call is over: the card and the break go
 export function dropBreakout(roomId) {
   cards.delete(roomId)
   breaks.delete(roomId)
@@ -306,8 +272,6 @@ export function dropBreakout(roomId) {
   backAt.delete(roomId)
 }
 
-// The card for a room's call, to put in the Agenda tab. The same element every time, so its
-// buttons and its line keep their focus. who(key) → { name, tag, look, photo, me }
 export function breakoutCard({ roomId, who }) {
   try {
     let card = cards.get(roomId)
@@ -319,7 +283,6 @@ export function breakoutCard({ roomId, who }) {
     card.update()
     return card.element
   } catch (err) {
-    // the tab keeps its other parts: this one says it couldn't be shown, and is built again
     report(err)
     cards.delete(roomId)
     return brokenItem('section', 'breakout')
@@ -341,7 +304,6 @@ function build(roomId) {
   const head = el('div', 'breakout__head')
   head.append(eyebrow, end)
 
-  // Before a break: by number or by size, how many, how long, and Split
   const idle = el('div', 'breakout__idle')
   const lead = el(
     'p',
@@ -402,7 +364,6 @@ function build(roomId) {
     update()
   }
 
-  // While it goes: the time left, the groups and who is in each, and a line to every group
   const run = el('div', 'breakout__run')
   const time = el('span', 'breakout__time-left mono')
   time.setAttribute('role', 'timer')
@@ -421,7 +382,6 @@ function build(roomId) {
   label.htmlFor = input.id
   input.placeholder = t('A line to every group')
   input.autocomplete = 'off'
-  // a line is 200 at most, said near it and past it under the field
   const limit = el('span', 'breakout__limit')
   const held = limitField(input, TEXT.breakoutLine, limit)
   const send = el('button', 'btn btn--sm btn--primary breakout__send', t('Send'))
@@ -442,7 +402,6 @@ function build(roomId) {
   element.append(head, idle, run)
 
   let moving = false
-  // A break that can't be drawn leaves the card as it was: the next state draws it again
   function update() {
     try {
       draw()
@@ -506,7 +465,6 @@ function build(roomId) {
     tick()
   }
 
-  // One group: its colour, its name, who is in it, and Move here (or You're here)
   function row(breakout, keys, group) {
     const mine = group === breakout.mine
     const li = el('li', 'breakout-group' + (mine ? ' is-mine' : ''))
@@ -532,12 +490,12 @@ function build(roomId) {
         'click',
         safely(() => {
           bus.send('breakout-move', { roomId, group })
-          moving = true // the list is drawn again: the focus goes to the group you are in now
+          moving = true
         })
       )
       li.append(move)
     }
-    if (mine) li.tabIndex = -1 // where the focus lands after a move
+    if (mine) li.tabIndex = -1
     return li
   }
 
@@ -561,9 +519,7 @@ function build(roomId) {
   return { element, update, tick, ctx }
 }
 
-// A row of radio buttons with arrow keys: { element, paint() }
 function radios(options, label, current, pick) {
-  // a choice of two to four, one on: the standard's segmented control
   const element = el('div', 'seg breakout__radios')
   element.setAttribute('role', 'radiogroup')
   element.setAttribute('aria-label', label)
@@ -600,7 +556,6 @@ function radios(options, label, current, pick) {
   return { element, paint }
 }
 
-// Read out what happens to everyone, once
 function say(text) {
   if (!live) {
     live = el('p', 'visually-hidden')

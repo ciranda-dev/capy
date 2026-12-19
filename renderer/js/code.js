@@ -1,14 +1,6 @@
-// Code in messages, as Slack, Telegram and Discord write it: inline code between single backticks and blocks between triple ones, the language named after the opening fence. A message stays its plain text (sealed, signed, searched and read by the AI as typed, and an older app shows the backticks); this is how the window reads it. Pure, no imports: test/code-renderer.js runs it, and workers/lib/code.js reads the same ranges for the worker.
-//
-// A run of backticks opens and the next run of exactly as many closes, so a longer fence holds a shorter one. Three or more make a block, which may span lines; one or two make inline code, which may not (a stray backtick never swallows the rest of a message). Inline code that starts and ends with a space loses one at each end; only spaces is no code. A block's first line is its language when it is one word or nothing, and one line break before the closing fence isn't part of it; a block with nothing in it is no block. A fence that never closes runs to the end of the message, as CommonMark's does, when it opens its line, names a language or nothing and has code on the lines after it. Anything else that doesn't close stays text, as typed.
-//
-// The rest is for the composer, which reads its draft line by line: a line that starts with a fence opens a block, a line that is that fence alone closes it, and a block that isn't closed runs to the end of the draft (draftLines). Each edit is { from, to, text, start, end }: the text that replaces value.slice(from, to), and the selection after it.
-
 export const LANG = /^[A-Za-z0-9_+#.-]{1,32}$/
-const TICK = 96 // `
+const TICK = 96
 
-// The runs of backticks in a text: { start, size, next }, `next` the index of the next run of the
-// same size (or -1), so that pairing them is one pass
 function runsOf(text) {
   const runs = []
   for (let i = 0; i < text.length;) {
@@ -47,16 +39,15 @@ function blockOf(inner) {
       body = inner.slice(nl + 1)
     }
   }
-  body = body.replace(/\n[ \t]*$/, '') // the line the closing fence is on
+  body = body.replace(/\n[ \t]*$/, '')
   if (body === '' && lang) {
-    body = lang // "```return\n```": the word is the code
+    body = lang
     lang = ''
   }
   if (body.trim() === '') return null
   return { type: 'block', text: body, lang }
 }
 
-// Whether the character at `at` starts its line, or has only spaces and tabs before it there
 function opensLine(text, at) {
   for (let i = at - 1; i >= 0; i--) {
     const char = text[i]
@@ -66,8 +57,6 @@ function opensLine(text, at) {
   return true
 }
 
-// A fence that never closes: a block to the end of the text when it opens its line, the rest of
-// that line is a language or nothing, and the lines after it hold code
 function openBlockOf(text, run) {
   if (run.size < 3 || !opensLine(text, run.start)) return null
   const inner = text.slice(run.start + run.size)
@@ -82,14 +71,11 @@ function textPart(text, start, end) {
   return { type: 'text', start, end, text: text.slice(start, end) }
 }
 
-// A text as its parts, in order: { type: 'text' | 'code' | 'block', start, end, text, lang }
-// (`lang` on a block only, '' when it names none). start and end are where the part is in the
-// text, fences included; `text` is what it shows
 export function codeParts(text) {
   if (typeof text !== 'string' || text === '') return []
   const parts = []
   const runs = text.includes('`') ? runsOf(text) : []
-  const spent = new Set() // runs that closed a pair with nothing in it: they open nothing
+  const spent = new Set()
   let at = 0
   for (let k = 0; k < runs.length;) {
     const open = runs[k]
@@ -122,48 +108,35 @@ export function codeParts(text) {
   return parts
 }
 
-// Where a text's code is: [[start, end]], fences included
 export function codeRanges(text) {
   return codeParts(text)
     .filter((part) => part.type !== 'text')
     .map((part) => [part.start, part.end])
 }
 
-// Whether [start, end) touches any of the ranges
 export function inCode(ranges, start, end) {
   return ranges.some(([from, to]) => start < to && from < end)
 }
 
-// A text where nothing is drawn (a notification, a search hit): code as what it says, without
-// its backticks or its language; `map` changes the rest (Capy's names, say)
 export function plainText(text, map = (same) => same) {
   return codeParts(text)
     .map((part) => (part.type === 'text' ? map(part.text) : part.text))
     .join('')
 }
 
-// A text on one line, as a quote, the pinned bar and the room list show it: its parts with a
-// block as its first line, so that code can be drawn as code there too (the rest of the line's
-// rules, one line and an ellipsis, are the place's own)
 export function lineParts(text) {
   return codeParts(text).map((part) =>
     part.type === 'block' ? { ...part, text: part.text.split('\n')[0] } : part
   )
 }
 
-// The blocks of a text, in order: what "Copy code" copies
 export function blocksOf(text) {
   return codeParts(text).filter((part) => part.type === 'block')
 }
 
-const OPENS = /^[ \t]*(`{3,})[^`]*$/ // a fence at the start of a line, then a language or nothing
-const CLOSES = /^[ \t]*(`{3,})[ \t]*$/ // a fence alone on its line
+const OPENS = /^[ \t]*(`{3,})[^`]*$/
+const CLOSES = /^[ \t]*(`{3,})[ \t]*$/
 
-// The draft line by line, as the composer draws it: { kind, start, end, size, last }, kind one of
-// 'text', 'open' (the fence that opens a block), 'code' or 'close' (the fence alone that closes
-// it, as long as the one that opened it). start and end are where the line is, its line break
-// left out; `size` is its block's fence, `last` marks the last line of a block left open (it runs
-// to the end of the draft)
 export function draftLines(value) {
   const text = typeof value === 'string' ? value : ''
   const lines = []
@@ -190,13 +163,10 @@ export function draftLines(value) {
   return lines
 }
 
-// Whether the draft holds a block, closed or not: the composer is in code then
 export function hasBlock(value) {
   return draftLines(value).some((line) => line.kind === 'open')
 }
 
-// The draft's blocks: { start, end, size, closed, open, close }, from the start of the opening
-// fence's line to the end of the closing one's (or of the draft)
 function blocksIn(value) {
   const blocks = []
   let current = null
@@ -214,13 +184,11 @@ function blocksIn(value) {
   return blocks
 }
 
-// The block the caret is in, its fence lines included, or null
 export function blockAt(value, caret) {
   if (typeof value !== 'string' || !Number.isInteger(caret)) return null
   return blocksIn(value).find((block) => caret >= block.start && caret <= block.end) || null
 }
 
-// Whether the caret is in code of any kind (no mention list opens there)
 export function inCodeAt(value, caret) {
   if (blockAt(value, caret)) return true
   return codeParts(value).some(
@@ -241,15 +209,10 @@ function lineEndOf(value, at) {
   return stop === -1 ? value.length : stop
 }
 
-// The selection [start, end) in code: one line inline, several lines (or `block`) a block on
-// lines of its own, which with `lines` takes the selected lines whole. Fences longer than any run
-// of backticks in it, so it shows as it is. With nothing selected, an empty pair with the caret
-// in it. The selection after it is the code; `after` is where its closing fence ends, and `block`
-// says it made a block
 export function wrapCode(value, start, end, { block = false, lines = false } = {}) {
   let from = Math.min(start, end)
   let to = Math.max(start, end)
-  while (to > from && value[to - 1] === '\n') to-- // a selection's last line break stays out
+  while (to > from && value[to - 1] === '\n') to--
   let selected = value.slice(from, to)
   const sizes = sizesOf(selected)
   const size = !sizes.has(1) ? 1 : !sizes.has(2) ? 2 : 0
@@ -287,8 +250,6 @@ export function wrapCode(value, start, end, { block = false, lines = false } = {
   }
 }
 
-// Inline code taken out again: the selection is what is between its backticks, or is the code
-// with its backticks. Null when it isn't inline code
 function unwrapInline(value, from, to) {
   for (const pad of [0, 1]) {
     if (pad && (value[from - 1] !== ' ' || value[to] !== ' ')) continue
@@ -312,8 +273,6 @@ function unwrapInline(value, from, to) {
   return null
 }
 
-// A block taken out again: the selected lines are its code, between its fences, or are the
-// block with its fences. Null when they aren't
 function unwrapBlock(value, from, to) {
   const lines = draftLines(value)
   const last = to > from && value[to - 1] === '\n' ? to - 1 : to
@@ -338,8 +297,6 @@ function unwrapBlock(value, from, to) {
   return { from: start, to: lines[b].end, text, start, end: start + text.length }
 }
 
-// An empty block the caret is in, taken away with its line break: Code block twice with nothing
-// selected leaves the draft as it was. Null when the caret isn't in one
 function emptyBlockAt(value, caret) {
   const block = blockAt(value, caret)
   if (!block?.closed || value.slice(block.open.end, block.close.start).trim() !== '') return null
@@ -348,9 +305,6 @@ function emptyBlockAt(value, caret) {
   return { from, to, text: '', start: from, end: from }
 }
 
-// Code (⌘E) or Code block: the selection in code, or out of it again when it already is, so
-// pressing it twice changes nothing. Several lines are always a block. Inside a block, where
-// it would only add backticks to code, nothing (null)
 export function toggleCode(value, start, end, { block = false } = {}) {
   const from = Math.min(start, end)
   const to = Math.max(start, end)
@@ -366,10 +320,7 @@ export function toggleCode(value, start, end, { block = false } = {}) {
   return wrapCode(value, from, to, { block: block || lines, lines: true })
 }
 
-// Tab in a block: a tab at the caret; a selection's lines each get one at their start. With
-// `out` (Shift+Tab) each line loses one: its tab, or up to four spaces. A tab, never spaces:
-// it reaches an older app and a copy as typed, and the block draws it four wide. Null when
-// nothing changes
+// a tab, never spaces: it reaches an older app and a copy as typed
 export function indentLines(value, start, end, { out = false, unit = '\t' } = {}) {
   const from = Math.min(start, end)
   const to = Math.max(start, end)
@@ -389,14 +340,12 @@ export function indentLines(value, start, end, { out = false, unit = '\t' } = {}
   const text = changed.join('\n')
   if (text === lines.join('\n')) return null
   if (from === to) {
-    // Shift+Tab with the caret on one line: the caret moves with its line, never before it
     const moved = Math.max(first, from - (lines[0].length - changed[0].length))
     return { from: first, to: stop, text, start: moved, end: moved }
   }
   return { from: first, to: stop, text, start: first, end: first + text.length }
 }
 
-// Enter in a block: a new line, indented as the caret's line is
 export function newLine(value, start, end) {
   const from = Math.min(start, end)
   const to = Math.max(start, end)
@@ -405,10 +354,6 @@ export function newLine(value, start, end) {
   return { from, to, text, start: from + text.length, end: from + text.length }
 }
 
-// Esc in a block: out of it. A block left open is closed (its fence on a line of its own, or
-// on its last line when that is empty) and the caret goes after it; in a closed one the caret
-// goes past its closing fence, to the next line when there is one. `on` says the caret is
-// still at the end of the fence's line, where the composer counts it as out. Null outside one
 export function leaveBlock(value, caret) {
   const block = blockAt(value, caret)
   if (!block) return null
@@ -425,8 +370,6 @@ export function leaveBlock(value, caret) {
   return { from, to: value.length, text, start: at, end: at, on: true }
 }
 
-// Pasted text that looks like code: two lines or more, one of them indented, and no fence of its
-// own (code already fenced goes as it is)
 export function looksLikeCode(text) {
   if (typeof text !== 'string' || text.includes('```')) return false
   const lines = text

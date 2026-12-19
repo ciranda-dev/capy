@@ -1,11 +1,3 @@
-// Your words didn't open on this computer. The worker keeps the 24 words sealed by this
-// computer's keychain (capy-worker's words.js, answered by main with Electron's safeStorage,
-// electron/seal.js), and at this start the keychain didn't open them (its item gone or reset, a
-// keyring left locked, a Mac's keychain prompt left unanswered), so nobody is signed in: the
-// identity says wordsLocked. This card takes the first screen's place and says so plainly, with
-// Try again (the keychain may answer now: open-words), Recovery with the 24 words, which seals
-// them here again, and a new identity. No Link to my account: the words sealed here would still
-// be this computer's at its next start
 import { t } from '../../i18n.js'
 import { fitLabel } from '../../ui/fit.js'
 import {
@@ -43,7 +35,7 @@ export function lockedStep(ctx) {
     line.textContent = ''
     const result = await ctx.openWords()
     trying = false
-    if (!again.isConnected) return // signed in: on to the rooms
+    if (!again.isConnected) return
     again.disabled = false
     label.show(t('Try again'))
     if (result.still) {

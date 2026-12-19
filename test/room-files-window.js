@@ -1,9 +1,5 @@
 const test = require('brittle')
 
-// A room's Files in the window: the same-name question before an upload, the line that says what a
-// removal freed on this computer or that a file was already here, the moves a drag may make, and
-// the audit's texts for a waiting download and its sources. Node only, on the fake DOM, as
-// test/renderer-fuzz.js boots the renderer
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const ROOM = 'f'.repeat(64)
 const ME = 'a'.repeat(64)
@@ -26,7 +22,6 @@ const tree = {
   files: [{ id: 'x2', name: 'report.pdf', size: 10, by: ME, version: 'v', versions: 2 }]
 }
 
-// What the window sent the worker for this room (its JSON messages; the legacy strings aside)
 function parsed(sent) {
   const out = []
   for (const { data } of sent) {
@@ -39,10 +34,9 @@ function parsed(sent) {
 }
 
 async function open(t) {
-  // the app's own console lines (each frame's type) stay out of the test's output
   const quiet = { log: console.log, error: console.error }
   if (!process.env.LOUD) console.log = console.error = () => {}
-  const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
+  const { boot } = require('./helpers/boot-app.js')
   const app = await boot()
   t.teardown(() => {
     app.close()
@@ -93,8 +87,6 @@ test(
       }
     )
 
-    // with nobody's file of that name, it goes in at once, as a new version would; and one this
-    // person may not take out of Files offers no Replace
     files.addPaths('d1', [{ path: '/up/new.txt' }])
     const second = sent()
       .filter((one) => one.type === 'check-room-files')
@@ -178,7 +170,7 @@ test(
 
 test('should move rows only where they can go (5b)', { skip: isBare }, async (t) => {
   const { app, files } = await open(t)
-  const tree = files.readData(ROOM).tree // as the views read it: cleaned, each node with its kind
+  const tree = files.readData(ROOM).tree
   const moving = await app.load('js/views/chat/filesactions.js')
   t.is(moving.parentOf(tree, 'x1'), 'd1')
   t.is(moving.parentOf(tree, 'd2'), 'd1')
@@ -218,7 +210,6 @@ test(
   }
 )
 
-// An event as the panel's listeners take it: the fake DOM runs an element's own listeners only
 function event(type, target, extra = {}) {
   const happened = { prevented: false, data: {} }
   return {
@@ -254,20 +245,17 @@ test(
     t.ok(dest().textContent.startsWith('Add to:'), 'where the next upload goes, said')
     t.is(here(), 'Files', 'the top, with nothing selected')
     const row = (id) => element.querySelector('.frow[data-id="' + id + '"]')
-    // a click on a folder selects it (and closes it: a second one opens it again)
     const click = (id) => row(id).dispatchEvent(event('click', row(id)))
     click('d1')
     click('d1')
     await app.settle()
     t.is(here(), 'Docs', 'a folder selected: into it')
-    // a click where there is no row lets go of it, and nothing moves (the same rows)
     const rows = element.querySelectorAll('.frow').length
     element.dispatchEvent(event('click', element))
     await app.settle()
     t.is(here(), 'Files', 'back to the top')
     t.is(element.querySelectorAll('.frow').length, rows)
 
-    // a file out of its folder, onto the top's crumb
     const start = event('dragstart', row('x1'))
     element.dispatchEvent(start)
     t.ok(start.happened.data['application/x-capy-room-files'], 'the drag carries the row')
@@ -289,7 +277,6 @@ test(
       .at(-1)
     t.alike({ id: move.id, parent: move.parent }, { id: 'x1', parent: '' }, 'the signed move')
 
-    // a folder never into a folder inside it; into another one, and on the empty space, the top
     element.dispatchEvent(event('dragstart', row('d1')))
     const inside = event('dragover', row('d2'))
     element.dispatchEvent(inside)
@@ -310,8 +297,7 @@ test(
         ['x2', 'd2']
       ]
     )
-    // Escape lets go of a selection first
-    click('d1') // closed now, and selected
+    click('d1')
     await app.settle()
     t.is(here(), 'Docs')
     element.dispatchEvent(event('keydown', element, { key: 'Escape' }))

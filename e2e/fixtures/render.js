@@ -1,15 +1,9 @@
-// Electron draws the e2e fixtures that need Chromium, in an offscreen window:
-//   electron e2e/fixtures/render.js <dir> <file>...
-// photo.png and photo.jpg (a painted frame of a drawn scene), notes.pdf (printToPDF), clip.webm
-// (MediaRecorder on a canvas) and clip.mp4 when MediaRecorder can write MP4. Run by make.js
 const fs = require('fs')
 const path = require('path')
 const { app, BrowserWindow } = require('electron')
 
 const [dir, ...wanted] = process.argv.slice(2)
 
-// Offscreen rendering's software output device (Electron's docs: GPU acceleration off), so the CI's
-// Xvfb with no GPU draws the fixtures too; there Electron 45's capturePage failed (UnknownVizError)
 app.disableHardwareAcceleration()
 
 const SCENE = (title, hue) => `<!doctype html><meta charset="utf-8"><style>
@@ -59,7 +53,6 @@ app.whenReady().then(async () => {
   app.exit(0)
 })
 
-// The window's next whole frame, as an offscreen window hands it over (its `paint` event)
 function painted(win) {
   return new Promise((resolve) => {
     win.webContents.once('paint', (event, dirty, image) => resolve(image))
@@ -101,8 +94,6 @@ function load(win, html) {
   return win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html))
 }
 
-// In the page: two seconds of a moving picture, recorded; base64, or null when the type
-// can't be recorded
 async function record(mime) {
   if (!window.MediaRecorder || !window.MediaRecorder.isTypeSupported(mime)) return null
   const canvas = document.querySelector('canvas')

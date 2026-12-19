@@ -1,8 +1,4 @@
 #!/bin/sh
-# flatpak-status.sh [app id]: what the strip at the bottom of the Flatpak video shows while Capy
-# runs (.github/workflows/flatpak-video.yml): the installed app and its running sandboxes, as
-# `flatpak list` and `flatpak ps` print them, again every 2 seconds (cut to the terminal's
-# height, so the commands stay on top)
 id="${1:-dev.ciranda.Capy}"
 while :; do
   out=$(

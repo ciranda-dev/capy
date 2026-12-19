@@ -1,5 +1,3 @@
-// Dragging in a room's Files panel: files from the computer dropped on it (with the panel open, a
-// drag over the room shows both targets, the chat's and this one), and rows moved onto a folder.
 import { t } from '../../i18n.js'
 import * as files from './filesstate.js'
 import * as fileActions from './filesactions.js'
@@ -56,7 +54,7 @@ export function dropTargets(element, overlay) {
   document.addEventListener(
     'dragleave',
     (event) => {
-      if (event.relatedTarget === null) hide() // out of the window
+      if (event.relatedTarget === null) hide()
     },
     true
   )
@@ -84,10 +82,8 @@ export function dropTargets(element, overlay) {
   })
 }
 
-// ---- moving rows by dragging them, as Finder and Drive do: a row onto a folder row, onto a crumb
-// of "Add to:" (to go up) or onto the panel's empty space (the top, which lights its crumb)
-let dragging = null // the ids of the rows going, while a drag of rows is on
-let later = false // the tree changed meanwhile: drawn once the drag is over
+let dragging = null
+let later = false
 let lit = null
 
 function dragOver() {
@@ -99,7 +95,6 @@ function dragOver() {
   }
 }
 
-// A row drawn again under a drag would end it: the tree is drawn once the drag is over
 export function heldByDrag() {
   if (dragging) later = true
   return !!dragging
@@ -124,7 +119,7 @@ export function moves(element) {
     if (!dragging) return
     const target = moveTarget(event)
     light(target?.element || null)
-    if (!target) return // not a place to drop: the pointer says so
+    if (!target) return
     event.preventDefault()
     event.stopPropagation()
     event.dataTransfer.dropEffect = 'move'
@@ -142,7 +137,6 @@ export function moves(element) {
   })
 }
 
-// Where the rows would go: { id: the folder ('' for the top), element: what lights }, or null
 function moveTarget(event) {
   const over = event.target instanceof window.Element ? event.target : null
   if (!over) return null

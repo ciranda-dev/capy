@@ -1,37 +1,18 @@
-// More of Capy's flows, for the identity, devices and feedback scenarios: restoring the 24
-// words on another device, Settings' tabs, and asking the worker something. Scenarios require
-// it and pass their `h`:
-//
-//   const flows = require('../lib/flows')
-//   await flows.restore(h, words)            // 'pairing' (it waits for your other devices) or 'main'
-//   const link = await flows.addDevice(h)    // Settings → Devices → Add a device (words device)
-//   await flows.link(h, link)                // I already use Capy → Link to my account
-//   await flows.openSettings(h, 'Devices')
-//   await flows.backToRooms(h)
-//   const contacts = await flows.ask(h, 'get-contacts', {}, 'contacts')
-//   await flows.alive(h)                      // PASS when the worker still answers
 const os = require('os')
 
-// what every screen calls a device, its type and the code from its writer key, "Mac · i1hp55"
-// (renderer/js/device-label.js); a device that asks on a link says its type alone
 const TYPE = '(?:Mac|Windows|Linux|iPhone|Android|Device)'
 const LABEL = new RegExp(`^${TYPE} · [ybndrfg8ejkmcpqxot1uwisza345h769]{6}$`)
 const ADDED = new RegExp(`(${TYPE} · [ybndrfg8ejkmcpqxot1uwisza345h769]{6}) is added\\.`)
 
-// This computer's own name, as the system says it ("Lias-MacBook-Pro.local") and shortened ("Lias
-// MacBook Pro"): no screen or device message may carry it
 function hostNames() {
   const host = os.hostname().replace(/\.local$/i, '')
   return [...new Set([host, host.replace(/[-_]+/g, ' ')])].filter((name) => name.length >= 4)
 }
 
-// The first of this computer's names found in `text`, or null
 function hostIn(text) {
   return hostNames().find((name) => String(text).includes(name)) || null
 }
 
-// Settings' tabs by the label of their row in its menu: 'Profile', 'Recovery words',
-// 'Devices', 'Privacy & security', 'Help & feedback', …
 async function openSettings(h, tab) {
   const view = await h.js(() => document.getElementById('app').dataset.view)
   if (view !== 'settings') {
@@ -54,7 +35,6 @@ async function openSettings(h, tab) {
   )
 }
 
-// From Settings back to the rooms
 async function backToRooms(h) {
   await h.until(() => {
     if (document.getElementById('app').dataset.view === 'main') return true
@@ -63,8 +43,6 @@ async function backToRooms(h) {
   }, 'the rooms to come back')
 }
 
-// the way to the 24 words' grid: I already use Capy → Recovery → its warning's Continue to my 24
-// words
 async function toRecovery(h) {
   await h.click('I already use Capy', { within: '#view-onboarding' })
   await h.click('Recovery', { within: '#view-onboarding' })
@@ -76,10 +54,6 @@ async function toRecovery(h) {
   await h.click('Continue to my 24 words', { within: '#view-onboarding' })
 }
 
-// Recovery: I already use Capy → Recovery → the warning, then the 24 words pasted into the first
-// box (they fill the grid), then Restore. Resolves 'pairing' when this device waits for another one
-// of yours, or 'main' once it's in the rooms (the done card's Open Capy and the tour clicked
-// through)
 async function restore(h, words, { ms = 180000 } = {}) {
   const view = await h.booted()
   if (view !== 'onboarding') throw new Error('restore: the app opened signed in')
@@ -113,7 +87,6 @@ async function restore(h, words, { ms = 180000 } = {}) {
   return where === 'pairing' ? 'pairing' : enterRestored(h, ms)
 }
 
-// After a restore: once the account came over, the "You’re in" card's Open Capy, and the tour
 async function enterRestored(h, ms = 180000) {
   await h.click('Open Capy', { within: '#view-onboarding', timeout: ms })
   await h.tour()
@@ -121,8 +94,6 @@ async function enterRestored(h, ms = 180000) {
   return 'main'
 }
 
-// Sends the worker a message from the page, as the views do, and resolves with the first
-// message of type `answer` that comes after it and passes `pred`
 async function ask(h, type, payload = {}, answer = type, pred = () => true, ms = 30000) {
   const from = h.worker.messages.length
   await h.js(
@@ -136,8 +107,6 @@ async function ask(h, type, payload = {}, answer = type, pred = () => true, ms =
   )
 }
 
-// PASS when the worker still answers (a request a crashed worker can't), and no worker exit
-// is in the window's error log
 async function alive(h, what = 'the worker is still running') {
   const answered = await ask(h, 'get-contacts', {}, 'contacts').then(Boolean, () => false)
   const exits = await h.js(() => {
@@ -151,8 +120,6 @@ async function alive(h, what = 'the worker is still running') {
   return h.check(answered && exits === 0, what)
 }
 
-// On the device that keeps the words: Settings → Devices → Add a device. The dialog shows the QR
-// and the link; resolves with the link (the worker's device-link message)
 async function addDevice(h) {
   const from = h.worker.messages.length
   await openSettings(h, 'Devices')
@@ -169,10 +136,6 @@ async function addDevice(h) {
   return made.link
 }
 
-// On the new device: I already use Capy → Link to my account → the link pasted → Link. Resolves
-// once it waits for Accept on the other device ("Accept it on Mac · i1hp55", the other device's
-// type and code, never its host name), which the other device's accept() holds back for a signal
-// this one gives then
 async function link(h, text) {
   const view = await h.booted()
   if (view !== 'onboarding') throw new Error('link: the app opened signed in')
@@ -194,11 +157,6 @@ async function link(h, text) {
   h.check(!host, 'no host name on the screen' + (host ? ` ("${host}")` : ''))
 }
 
-// On the device that keeps the words: the request in the open Add-a-device dialog, or as the card
-// at the top of the room list, with the type the new device says it is ("Mac", never its host
-// name); Accept, then "Mac · i1hp55 is added." (its type and the code from its writer key).
-// Resolves with that label. `after`: a signal to wait for before Accept, the new device's once it
-// shows "Accept it on …"
 async function accept(h, { ms = 120000, after = null } = {}) {
   const asked = await h.waitMessage(
     'device-link-state',

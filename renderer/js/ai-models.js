@@ -1,7 +1,5 @@
-// The AI models Capy offers and the languages they know, and how the AI worker's answers are read
 import { t, liveWords } from './i18n.js'
 
-// Smallest first; `size` is what downloads into ~/.qvac/models, `memory` about what one holds while it writes
 export const MODELS = liveWords(() => ({
   asr: [
     {
@@ -21,7 +19,6 @@ export const MODELS = liveWords(() => ({
       tongues: t('About 100 languages'),
       license: 'MIT License'
     },
-    // On a Mac QVAC adds a Core ML encoder to the download (`sidecar`, bytes)
     {
       id: 'PARAKEET_TDT_0_6B_V3_Q8_0',
       name: 'Parakeet TDT 0.6B v3',
@@ -31,14 +28,12 @@ export const MODELS = liveWords(() => ({
       memory: 1.4e9,
       note: t('Fast, for European languages'),
       tongues: t('25 European languages'),
-      // the whole list, under the card's pointer
       tonguesFull: t(
         '25 European languages, among them English, Portuguese, Spanish, French, German, Italian, Dutch, Polish, Russian and Ukrainian. Not Turkish, Japanese, Chinese, Korean, Hindi or Arabic.'
       ),
       languages: ['en', 'pt', 'es', 'fr', 'de', 'it', 'nl', 'pl', 'ru', 'uk'],
       license: 'CC BY 4.0'
     },
-    // never the default: a big file and a big model
     {
       id: 'WHISPER_LARGE_V3_TURBO',
       name: 'Whisper large-v3 Turbo',
@@ -95,13 +90,11 @@ export const MODELS = liveWords(() => ({
 
 export const KEYS = { asr: 'asrModel', llm: 'llmModel' }
 
-// Parakeet detects within its own 25, and nothing can tell when it is wrong
 export function knows(model, language) {
   if (!model?.languages || !language || language === 'auto') return true
   return model.languages.includes(language)
 }
 
-// the Silero voice activity model every Whisper loads with, VAD_SILERO_5_1_2's expectedSize
 export const VAD_SIZE = 885098
 
 export function sizeOf(model) {
@@ -127,7 +120,6 @@ export function fitsOf(value) {
       free: bytesOf(fit.free),
       beside:
         fit.verdict === 'tight' && ['asr', 'llm', 'embed'].includes(fit.beside) ? fit.beside : null,
-      // a Mac's Parakeet
       counted: fit.counted === 'coreml' && fit.verdict !== 'unknown' ? 'coreml' : null,
       why: fit.why === 'encoder' && fit.verdict === 'unknown' ? 'encoder' : null
     }
@@ -139,13 +131,11 @@ function bytesOf(value) {
   return Number.isFinite(value) && value >= 0 ? value : null
 }
 
-// the system, Capy and the other apps keep about half of the memory; past it, the model swaps
 export function tooBig(model, memory) {
   if (!model?.memory || !Number.isFinite(memory) || memory <= 0) return false
   return model.memory > memory / 2
 }
 
-// picking yours is more accurate than detecting it
 export const LANGUAGES = liveWords(() => [
   { id: 'auto', label: t('Detect automatically') },
   { id: 'en', label: 'English' },
@@ -166,7 +156,6 @@ export const LANGUAGES = liveWords(() => [
   { id: 'ar', label: 'العربية' }
 ])
 
-// QVAC's Bergamot models go from English to each of these and back, so any two of them work
 export const CAPTION_LANGUAGES = LANGUAGES.filter((language) => language.id !== 'auto')
 
 export function countsOf(message) {

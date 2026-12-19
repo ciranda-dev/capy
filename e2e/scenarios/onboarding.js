@@ -1,21 +1,7 @@
-// The first run's language and the recovery words as a file, one person. ana's first screen offers
-// English, Português, Español and العربية in Capy's select, each with its flag and named in itself
-// (its option in its own language), centred under the card, the list as wide as the box under it
-// (screenshots closed and open, dark and light); she picks Português with the keyboard (the arrows,
-// then Enter) and it applies at once, in place (the window doesn't load again and the worker keeps
-// its pid): the first screen speaks Portuguese (lang="pt-BR", the card's words), and English takes
-// it back from the list, in place too. In English she signs up in two steps (Get started, a name),
-// with nothing of the words on screen. Her first room brings the sidebar's reminder, Save your 24
-// words (no word in it), whose Save my words opens Settings → Recovery words: the hold reveals
-// them, out of screenshots, "Save as a text file" offers them with the warning next to it (the save
-// dialog taken over, so no dialog opens), which hands main the file: its name, a title, the
-// warning, the 24 words numbered 01–24; and hides it with them. Back in the rooms the reminder asks
-// "Checked your paper?", whose Check 3 words opens the check (quiet boxes, a button that says
-// what's missing), and once three match the pill says Checked and the reminder is done
 const fs = require('fs')
 const path = require('path')
 const { clipboard, ipcMain } = require('electron')
-const worker = require('../lib/worker') // the Bare worker's pid
+const worker = require('../lib/worker')
 
 const APP = process.env.CAPY_E2E_APP || path.join(__dirname, '..', '..')
 const { MARKERS } = require(path.join(APP, 'electron', 'wordsclip'))
@@ -61,7 +47,7 @@ module.exports = {
         }
       }, 'the first screen offers the language')
       h.log('picker: ' + JSON.stringify(picker))
-      await h.sleep(600) // the card's entrance
+      await h.sleep(600)
       await h.shot('first-screen')
       h.check(
         picker.label === 'Language' && picker.popup === 'listbox' && picker.expanded === 'false',
@@ -91,7 +77,6 @@ module.exports = {
         'the select is a button the keyboard reaches'
       )
 
-      // The list: the four, each with its flag and its name in its own language, English ticked
       await h.clickSelector('#view-onboarding .ob-lang [role="combobox"]')
       const list = await openList(h)
       h.log('list: ' + JSON.stringify(list))
@@ -117,9 +102,6 @@ module.exports = {
       await h.key('#view-onboarding .ob-lang [role="combobox"]', 'Escape')
       await h.until(() => !document.querySelector('.capy-select__list'), 'Escape closes the list')
 
-      // The light theme: the same box and list on the light screen. Escape left the focus on
-      // the box, which another app taking the front would blur (and a blur closes the list):
-      // the pointer opens it here, as before
       await h.js(() => {
         document.activeElement?.blur()
         document.documentElement.dataset.theme = 'light'
@@ -134,8 +116,6 @@ module.exports = {
         document.documentElement.dataset.theme = 'dark'
       })
 
-      // Português, with the keyboard: focus, the arrows, then Enter. It applies in place: the same
-      // page, the same worker
       const pids = worker.pids()
       h.check(pids.length === 1, `the worker runs as pid ${pids}`)
       await mark(h)
@@ -157,7 +137,6 @@ module.exports = {
       h.check(kept.language === 'pt-BR', 'Português is kept on this device')
       await inPortuguese(h)
 
-      // English takes it back, from the list
       await mark(h)
       await h.pickLanguage('en')
       await inPlace(h, 'en', pids, 'English from the list')
@@ -210,8 +189,6 @@ async function inEnglish(h) {
 async function signUpAndSave(h) {
   const saved = takeSaveText(h)
 
-  // two steps, into Capy first. Nothing of the first run shows the words, so nothing in it is kept
-  // out of screenshots
   const words = await h.signUp(`Ana ${h.tag}`, {
     onName: async () => {
       h.check(!protecting(), 'the name step shows no words: nothing kept out of screenshots')
@@ -221,20 +198,17 @@ async function signUpAndSave(h) {
   h.check(words.length === 24, 'signed up in two steps, the tour after them')
   h.check(!protecting(), 'nor after it')
 
-  // The reminder waits for the first room, then asks in the sidebar, with no word in it
   const nudge = () => document.querySelector('.side__update--nudge:not([hidden])')?.textContent
   h.check(!(await h.js(nudge)), 'no reminder before the first room')
   await h.createRoom(`Saved ${h.tag}`)
   const card = await h.until(nudge, 'the reminder to save the words, with the first room')
   h.check(card.includes('Save your 24 words'), `the sidebar says "${card.slice(0, 60)}…"`)
-  // (each word alone may be an English word the card says, "paper" or "minute": none in its order)
   h.check(
     !words.some((word, i) => i < 23 && card.includes(word + ' ' + words[i + 1])),
     'the card carries none of the words'
   )
   await h.shot('nudge-words')
 
-  // Save my words: Settings → Recovery words, where the hold reveals them (Touch ID out of the way)
   ipcMain.removeHandler('app:canPromptTouchID')
   ipcMain.handle('app:canPromptTouchID', () => false)
   await h.click('Save my words', { within: '.side__update--nudge' })
@@ -298,7 +272,6 @@ async function signUpAndSave(h) {
   const settings = require('../lib/settings')(h)
   await settings.close()
 
-  // Back in the rooms: shown isn't saved, so the card asks for three words from the paper
   const again = await h.until(() => {
     const text = document.querySelector('.side__update--nudge:not([hidden])')?.textContent
     return text?.includes('Checked your paper?') ? text : null
@@ -338,13 +311,9 @@ async function signUpAndSave(h) {
   h.check(!(await h.js(nudge)), 'checked: the reminder is done')
 }
 
-// Copy words, with the markers (electron/wordsclip.js): the words and, in the same write, what
-// tells this system's clipboard managers and histories to show and keep none of it (a Mac's
-// nspasteboard.org ConcealedType and TransientType). A throwaway identity's words, off the
-// clipboard again once checked
 async function copiesConcealed(h, words) {
   await clipboard.writeText('')
-  await h.focus() // the clipboard is the front window's
+  await h.focus()
   await h.clickSelector('.words__actions button[aria-describedby="words-copied"]')
   await h.poll(
     async () => (await clipboard.readText()) === words.join(' '),
@@ -365,10 +334,6 @@ async function copiesConcealed(h, words) {
   clipboard.clear()
 }
 
-// Kept in Settings' Check 3 words: its boxes offer nothing (no suggestion, nothing for the system
-// to complete or learn), a word that's on the list (another of her 24) and a made-up one get the
-// very same answer (none while typed), and its button says only how many are still to type. Nothing
-// on the screen speaks of a word list
 async function checkSaysNothingOfTheList(h, list) {
   const seen = await h.js((words) => {
     const quiz = document.querySelector('.words-quiz')
@@ -437,7 +402,6 @@ async function checkSaysNothingOfTheList(h, list) {
   h.check(!/word list/i.test(seen.text), 'nothing in the check speaks of a word list')
 }
 
-// The file main got: its name, the dialog's words, and the text, line by line
 function checkFile(h, file, words, where) {
   const expected = [
     TITLE,
@@ -458,9 +422,6 @@ function checkFile(h, file, words, where) {
   )
 }
 
-// The select's open list, read once it is there: its rows (language, text, picked, the flag in
-// its 18 px circle, the check) and whether it lies under the box (or over it, with no room
-// below: the select's own rule), as wide as it
 function openList(h) {
   return h.until(() => {
     const box = document.querySelector('#view-onboarding .ob-lang [role="combobox"]')
@@ -489,7 +450,6 @@ function openList(h) {
   }, 'the list to open')
 }
 
-// The option the keys are on, in the open list, is `code`'s
 function onOption(h, code, what) {
   return h.until(
     (want) => {
@@ -505,7 +465,6 @@ function onOption(h, code, what) {
   )
 }
 
-// A key as the keyboard sends it, to the focused element
 function press(h, keyCode) {
   h.win.webContents.sendInputEvent({ type: 'keyDown', keyCode })
   if (keyCode === 'Return') h.win.webContents.sendInputEvent({ type: 'char', keyCode: '\r' })
@@ -516,13 +475,10 @@ function stored(h) {
   return h.js(() => JSON.parse(localStorage.getItem('capy:settings') || '{}'))
 }
 
-// whether electron/secure.js protects the windows, read from Capy's own module (the one main
-// loaded): Electron 40 keeps isContentProtected() true once it was set
 function protecting() {
   return require(path.join(APP, 'electron', 'secure.js')).isProtecting()
 }
 
-// "Save as a text file" from this window: recorded instead of the save dialog
 function takeSaveText(h) {
   const saved = []
   ipcMain.removeHandler('app:save-text')
@@ -534,16 +490,12 @@ function takeSaveText(h) {
   return saved
 }
 
-// Marks this page, so a page loaded after it could be told from it (none should be: a new language
-// applies in place)
 function mark(h) {
   return h.js(() => {
     window.__beforeReload = true
   })
 }
 
-// The page speaks `code`, and it is still the marked page with the same worker: the language
-// applied in place, with no reload and no new worker
 async function inPlace(h, code, pids, what) {
   await h.until((want) => document.documentElement.lang === want, `the page in ${code}`, {
     args: [code]
@@ -558,7 +510,6 @@ async function inPlace(h, code, pids, what) {
   )
 }
 
-// The app's own Portuguese, keyed by the English (renderer/js/i18n/pt-BR.js)
 function dictionary() {
   const app = process.env.CAPY_E2E_APP || path.join(__dirname, '..', '..')
   const source = fs.readFileSync(path.join(app, 'renderer', 'js', 'i18n', 'pt-BR.js'), 'utf8')

@@ -1,12 +1,3 @@
-// Identity and trust: ana uploads a profile photo (cut to a small square WebP) and bruno sees it on
-// her avatars; Settings → Privacy has no safety codes, Verify contacts or blocking; ana's invite QR
-// code is read back from the screen's pixels to the invite; a block her worker holds (set over the
-// pipe, as an older app did from Settings) still does what it did: his message is hidden on her
-// side (the sidebar's preview too), he is removed from her room and his app says so, with no call,
-// video, meeting or task buttons, and his worker goes on. Bruno's words restored on a new device
-// (bfresh, while his first device stays online so the restore finds it) get the room's "The room
-// refused this invite", from the room his account brings over and from a join by invite. After both
-// restart, the block still holds.
 const flows = require('../lib/flows')
 const { readQr } = require('../lib/qr')
 
@@ -32,7 +23,6 @@ module.exports = {
       await h.createRoom(ROOM(h))
       await h.sendMessage(HELLO)
 
-      // A photo: any picture, cut to the middle square, at most 512 px, a WebP of at most 32 KB
       await flows.openSettings(h, 'Profile')
       await h.pick([h.fixtures.file('jpeg')], 'input.profile-photo-input')
       await h.until(
@@ -42,8 +32,6 @@ module.exports = {
             ?.src.startsWith('data:image/webp;base64,'),
         'the new photo in the profile'
       )
-      // The look shows with a photo: a ring of it around the photo, and each look's option is
-      // the photo inside that colour
       await h.expect(
         () =>
           parseFloat(
@@ -84,10 +72,8 @@ module.exports = {
       await h.expectMessage(B_HI, 180000)
       const bKey = await h.untilFile('b-key')
 
-      // no safety codes, Verify contacts or blocking in Settings → Privacy
       await noTrustPanel(h)
 
-      // The invite's QR code, read back from the screen's pixels
       await flows.backToRooms(h)
       await h.openRoom(ROOM(h))
       const invite = await h.inviteOf(ROOM(h))
@@ -109,8 +95,6 @@ module.exports = {
       )
       await h.click('Close', { within: 'dialog.trust-modal' })
 
-      // bruno has said hi; ana's worker blocks him (no screen does: this is a block it already
-      // holds, as an older app's Settings set it)
       await h.untilFile('b-ready')
       await flows.ask(h, 'set-contact', { key: bKey, blocked: true }, 'contacts', (m) =>
         m.contacts.some((c) => c.key === bKey && c.blocked)
@@ -132,7 +116,6 @@ module.exports = {
       await h.joinRoom(await h.untilFile('invite'), ROOM(h))
       await h.expectMessage(HELLO)
 
-      // ana's photo, on her message's avatar and in the member list
       const aKey = await h.untilFile('a-key')
       const photo = await h.untilFile('a-photo')
       await h.expect(
@@ -157,20 +140,16 @@ module.exports = {
       await h.sendMessage(B_HI)
       h.signal('b-ready')
 
-      // ana blocked him: he's out of her room, which he can still read
       await h.untilFile('blocked', 240000)
-      await h.focus() // read receipts go out from a focused window
+      await h.focus()
       await removedHolds(h, 120000)
       await flows.alive(h, 'the worker goes on after the removal')
       h.signal('b-removed')
 
-      // His first device stays online until his words on a new one are done
       await h.untilFile('bfresh-done', 360000)
       await flows.alive(h, 'the worker is still running at the end')
     },
 
-    // bruno's words on a new device: it finds his first one and gets his rooms, and ana's says no
-    // to it
     async bfresh(h) {
       await h.booted()
       const words = (await h.untilFile('b-words')).split(' ')
@@ -180,7 +159,6 @@ module.exports = {
       await flows.enterRestored(h)
       h.check(true, "bruno's first device let this one in")
 
-      // The room his account brings over refuses this device
       const room = await h.waitMessage(
         'rooms',
         (m) => m.rooms.some((r) => r.name === ROOM(h) && r.refused),
@@ -206,7 +184,6 @@ module.exports = {
         return input?.disabled && input.placeholder === 'This room didn’t let this device in'
       }, 'its composer is shut')
 
-      // And a join by invite gets the same answer
       const invite = await h.untilFile('invite')
       const from = h.worker.messages.length
       await h.newRoomMenu('Join a room')
@@ -256,7 +233,6 @@ module.exports = {
   }
 }
 
-// Settings → Privacy & security: no Trust panel, nothing that shows a safety code or blocks
 async function noTrustPanel(h) {
   await flows.openSettings(h, 'Privacy & security')
   await h.until(() => document.body.textContent.includes('Link previews'), 'the Privacy pane')
@@ -278,8 +254,6 @@ async function noTrustPanel(h) {
   )
 }
 
-// On ana's side: bruno's message isn't in her room nor in its preview, and the room's owner
-// (her) keeps him out
 async function blockHolds(h, bKey) {
   await h.expect(
     (text, hello) => {
@@ -314,8 +288,6 @@ async function blockHolds(h, bKey) {
   h.check(true, 'bruno is removed from the room')
 }
 
-// On bruno's side: the room says its owner removed him, and has no composer and no call, video,
-// meeting or task buttons
 async function removedHolds(h, ms) {
   await h.waitMessage(
     'rooms',

@@ -1,19 +1,3 @@
-// A log out holds the window until the worker answers. Log out and Log out and erase run in the
-// worker for seconds (every room's Autobase closed, and for an erase every core purged and the
-// store compacted), so:
-// - the click: the confirm's button turns busy at once and nothing in the dialog answers
-//   (settings/dialog.js `hold`); 'leaving' tells the views (a call is left here, as on quit) and
-//   the worker gets its `logout`
-// - LATER ms on, the splash comes back over the whole window as a cover (`splash--leaving`, the
-//   theme's backdrop, the capybara awake by its puddle) with what is happening and what stays; the
-//   rest of the window is inert, the router goes nowhere but the first screen, and no shortcut or
-//   app menu command reaches a view. Nothing closes it: it lifts when the worker says nobody is
-//   signed in, over the first screen. A log out the worker finishes sooner never shows it
-// - SLOW_MS on, its quiet line says it is taking longer than usual (on an erase, that a run cut
-//   short finishes at the next start: workers/lib/erase.js writes its plan first)
-// - the worker's { type: 'error', request: 'logout' }: the cover turns into a still card (the one
-//   "Capy couldn't start" uses, views/boot-card.js) saying what went wrong in the worker's words,
-//   that nothing went, with Back to Capy and Try again
 import * as bus from '../bus.js'
 import * as events from '../events.js'
 import * as router from '../router.js'
@@ -22,16 +6,13 @@ import { getMe, onMe } from '../me.js'
 import { t } from '../i18n.js'
 import { attempt, safely } from '../safe.js'
 
-export const LATER = 300 // ms: the busy button answers the click; the cover comes only after it
+export const LATER = 300
 export const SLOW_MS = 30000
 
-// With its preposition, which Portuguese joins to the word ("neste Mac")
 export const onThisDevice = () =>
   ({ darwin: t('on this Mac'), win32: t('on this PC') })[window.bridge?.platform] ||
   t('on this computer')
 
-// What the cover says, for each way of leaving: 'logout' (the words device's Log out: the rooms
-// stay here), 'erase' (Log out and erase) and 'leave' (a linked device's Log out, which erases)
 const COPY = {
   logout: () => ({
     status: t('Logging out…'),
@@ -59,9 +40,8 @@ const COPY = {
 const INERT = ['app', 'report-strip', 'worker-strip', 'toasts']
 
 let splash = null
-let run = null // the log out under way: { kind, erase, held, key, cover, timers… }
+let run = null
 
-// app.js hands it the splash, once
 export function mount(element) {
   splash = element
   bus.on('error', (message) => {
@@ -70,7 +50,6 @@ export function mount(element) {
   onMe((me) => {
     if (run && me === false) attempt(() => done(), null)
   })
-  // Nothing reaches a view by the keyboard while the cover is up, but its card's own buttons
   for (const type of ['keydown', 'keyup']) {
     window.addEventListener(
       type,
@@ -89,8 +68,6 @@ export function isLeaving() {
   return run !== null
 }
 
-// The app quits while it runs: the closing screen takes the splash as it is (the worker's shutdown
-// finishes or picks up what it was doing), with nothing of the cover's words left on it
 export function quit() {
   if (run) {
     clear()
@@ -102,7 +79,6 @@ export function quit() {
   splash.classList.remove('splash--leaving', 'splash--failed')
 }
 
-// Starts the log out: kind 'logout' | 'erase' | 'leave'; held: what the confirm's `hold` answered
 export function leave({ kind = 'logout', held = null, slowMs = SLOW_MS } = {}) {
   if (run) return
   const erase = kind !== 'logout'
@@ -133,7 +109,6 @@ function closeConfirm() {
   run.held = null
 }
 
-// The cover over the whole window: the splash, awake, with what is happening
 function cover() {
   if (!run || !splash) return
   closeConfirm()
@@ -154,7 +129,6 @@ function slow() {
   sub().textContent = copy().slow
 }
 
-// The worker said why it couldn't: the still card, with Back to Capy and Try again
 function fail(message) {
   clear()
   if (!splash) {
@@ -201,7 +175,6 @@ function fail(message) {
   attempt(() => again.focus({ preventScroll: true }), null)
 }
 
-// Nobody is signed in: the first screen is on under the cover, which lifts
 function done() {
   const { key } = run
   if (key) attempt(() => reminders.forget(key), null)
@@ -219,7 +192,7 @@ function end(ok) {
     splash.classList.add('splash--hidden')
     card()?.remove()
     setTimeout(() => {
-      if (run) return // another one started meanwhile
+      if (run) return
       splash.classList.remove('splash--leaving', 'splash--failed')
       status().textContent = ''
       sub().textContent = ''
@@ -232,7 +205,6 @@ function status() {
   return splash.querySelector('#splash-status')
 }
 
-// The quiet line under the status, made the first time it is needed
 function sub() {
   let line = splash.querySelector('.splash__sub')
   if (!line) {
@@ -242,7 +214,6 @@ function sub() {
   return line
 }
 
-// The failure's card (the splash's own child: boot-card.js puts its own there only while booting)
 function card() {
   return (
     [...(splash?.children || [])].find((child) => child.classList.contains('boot-card')) || null

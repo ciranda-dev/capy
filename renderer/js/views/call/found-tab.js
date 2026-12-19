@@ -1,8 +1,3 @@
-// The Found view of the call's Transcript tab, next to the transcript and its "so far":
-// the decisions and tasks the AI heard in the talk while the call goes on, as suggestions with
-// the words they come from. They come from the transcript, read on this computer every minute or
-// two (js/found.js); nothing is added until the person clicks Add, and a secure room's call has
-// no such tab.
 import * as found from '../../found.js'
 import { t } from '../../i18n.js'
 import { findingCard } from './found-cards.js'
@@ -17,12 +12,10 @@ function el(tag, className, text) {
   return element
 }
 
-// Drawn in the transcript tab's Found view: `head` is the tab's header, with its switch
 export function renderFound(content, head, panel, context) {
   try {
     drawFound(content, head, panel, context)
   } catch (err) {
-    // The tab keeps its header (and so its switch) and says this part couldn't be shown
     report(err)
     const view = el('div', 'found')
     view.append(brokenItem('p', 'call-ins__empty'))
@@ -58,7 +51,6 @@ function drawFound(content, head, panel, context) {
   if (callId && !why) {
     const look = el('button', 'btn btn--sm found__look')
     look.type = 'button'
-    // After a failure (the AI stopped answering, say) the same button tries again
     look.textContent = state?.error && !why && !off ? t('Try again') : t('Look now')
     look.disabled = !!state?.running.findings
     look.addEventListener(

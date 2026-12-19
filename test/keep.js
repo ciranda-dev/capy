@@ -3,9 +3,6 @@ const fs = require('fs')
 const path = require('path')
 const { create, trayExists, watcherOwned, fileStore } = require('../electron/keep')
 
-// 11.27: closing the window keeps Capy in the tray on Windows and Linux. The module takes the
-// window, the tray and the notification as arguments, so a fake window stands in for Electron's
-
 function fakeWindow() {
   const handlers = {}
   const win = {
@@ -19,7 +16,6 @@ function fakeWindow() {
     hide: () => (win.visible = false),
     webContents: { setBackgroundThrottling: (value) => (win.throttling = value) }
   }
-  // What the close button does: a close event the handler may cancel
   win.close = () => {
     let prevented = false
     win.emit('close', { preventDefault: () => (prevented = true) })
@@ -154,7 +150,7 @@ test('a destroyed window is left alone when hiding', (t) => {
   win.destroyed = true
   keeper.hide(win)
   t.is(win.visible, true)
-  win.emit('show') // nothing to throttle either
+  win.emit('show')
   t.is(win.throttling, true)
 })
 
@@ -171,7 +167,6 @@ test('trayExists: Windows always, Linux by its desktop and its watcher', (t) => 
   t.is(trayExists({ platform: 'linux' }), true, 'no desktop named')
 })
 
-// A fake execFile: the tools that answer, by file name
 function runner(answers) {
   const calls = []
   const run = (file, args, options, done) => {
@@ -224,7 +219,6 @@ test('Linux: the bus decides, and is asked again no more than every 30 s', async
   win.emit('focus')
   await keeper.refresh()
   t.is(run.calls.length, 1, 'not again so soon')
-  // the extension is switched on
   time += 31000
   const on = asks(true)
   const later = setup({ platform: 'linux', desktop: 'GNOME', run: on, now: () => time })

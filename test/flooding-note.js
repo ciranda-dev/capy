@@ -1,6 +1,3 @@
-// A member this computer stopped taking in: the worker's `writer-flooding` puts a quiet note in
-// that room, in plain words, with Dismiss, and for whoever runs the room the remove behind its
-// confirm. The whole renderer, booted on the fake DOM (helpers/boot-app.js)
 const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
@@ -13,8 +10,7 @@ test(
   'should say in the room who it stopped taking in, and offer the remove',
   { skip: isBare },
   async (t) => {
-    const { boot } = require('./helpers/boot-app.js') // Node's fs, os and url: never loaded in Bare
-    // the app's own console lines stay out of the test's output
+    const { boot } = require('./helpers/boot-app.js')
     const quiet = console.log
     console.log = (...args) => {
       if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
@@ -80,7 +76,6 @@ test(
       [{ roomId: ROOM, key: BO, banned: true }]
     )
 
-    // removed: the note goes; let back in, it's there again until it is dismissed
     app.frame(members({ ...bo, banned: true }))
     await app.settle(20)
     t.ok(note().hidden, 'someone removed has no note')
@@ -92,7 +87,6 @@ test(
     await app.settle(20)
     t.ok(note().hidden, 'dismissed')
 
-    // a device the room can't name, and a block that can't be read
     app.frame({ type: 'writer-flooding', roomId: ROOM, key: 'd'.repeat(64), reason: 'bad-block' })
     await app.settle(20)
     t.ok(
