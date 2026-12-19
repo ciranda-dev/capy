@@ -30,7 +30,7 @@ export function mountAsks(handlers) {
     safely(({ roomId, asks }) => {
       if (typeof roomId !== 'string') return
       const before = waiting.get(roomId) || []
-      const now = Date.now()
+      const now = performance.now()
       const list = asksOf(asks, before, now)
       const added = list.filter((row) => !before.some((old) => old.key === row.key))
       if (list.length === 0) waiting.delete(roomId)
@@ -54,7 +54,7 @@ export function mountAsks(handlers) {
         call
       }
       if (answer === 'admit' && typeof call === 'string') letInto.add(roomId + ' ' + call)
-      if (answer === 'deny') deniedAt.set(roomId, Date.now())
+      if (answer === 'deny') deniedAt.set(roomId, performance.now())
       mine.set(roomId, said)
       emit({ roomId, kind: 'mine', answer })
     })
@@ -76,7 +76,7 @@ export function mountAsks(handlers) {
   bus.on('peers', ({ roomId, count }) => {
     if (typeof roomId !== 'string') return
     if (count > 0) lonely.set(roomId, null)
-    else if (!lonely.get(roomId)) lonely.set(roomId, Date.now())
+    else if (!lonely.get(roomId)) lonely.set(roomId, performance.now())
   })
 }
 
@@ -101,7 +101,7 @@ export function letIn(roomId, callId) {
   return typeof callId === 'string' && letInto.has(roomId + ' ' + callId)
 }
 
-export function joinMode(roomId, now = Date.now()) {
+export function joinMode(roomId, now = performance.now()) {
   const holds = !!hooks && attempt(() => hooks.holds?.(roomId) === true, false)
   return joinModeOf({ holds, deniedAt: deniedAt.get(roomId) ?? null, now })
 }

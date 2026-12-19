@@ -51,11 +51,11 @@ export function showAnswer(pin, answer, { wrong = null, onWake = null } = {}) {
     return () => {}
   }
   if (answer?.waitMs > 0) {
-    const until = Date.now() + answer.waitMs
+    const until = performance.now() + answer.waitMs
     pin.setState('off')
     let first = true
     const tick = () => {
-      const left = until - Date.now()
+      const left = until - performance.now()
       const seconds = Math.ceil(left / 1000)
       pin.line.setAttribute(
         'aria-live',

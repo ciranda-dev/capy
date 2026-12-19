@@ -30,7 +30,7 @@ window.capyStarted = true
 
 const bridge = window.bridge
 const splash = document.getElementById('splash')
-const splashShownAt = Date.now()
+const splashShownAt = performance.now()
 const card = bootCard.mount(splash)
 const chain = updateChain.mount(splash, { skip: () => bus.send('update-chain-skip') })
 attempt(() => leaving.mount(splash))
@@ -112,7 +112,7 @@ onMe(async (me) => {
 
 function hideSplash(now = false) {
   const wait =
-    now || workerStrip.reconnected() ? 0 : Math.max(0, 1200 - (Date.now() - splashShownAt))
+    now || workerStrip.reconnected() ? 0 : Math.max(0, 1200 - (performance.now() - splashShownAt))
   setTimeout(() => {
     if (!closing) splash.classList.add('splash--hidden')
   }, wait)

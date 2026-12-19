@@ -71,7 +71,7 @@ export function startVideo(stream, onFrame, options = CAMERA, { onBroken = null 
   let stopped = false
   let broken = false
   const errors = []
-  const counts = { read: 0, encoded: 0, dropped: 0, since: Date.now() }
+  const counts = { read: 0, encoded: 0, dropped: 0, since: performance.now() }
 
   function openEncoder() {
     const made = new window.VideoEncoder({
@@ -88,7 +88,7 @@ export function startVideo(stream, onFrame, options = CAMERA, { onBroken = null 
       error: (err) => {
         console.error('video encoder:', err.message)
         if (made !== encoder || stopped) return
-        const now = Date.now()
+        const now = performance.now()
         errors.push(now)
         while (errors.length && now - errors[0] > RETRY_WINDOW) errors.shift()
         if (errors.length >= RETRIES) {
@@ -122,7 +122,9 @@ export function startVideo(stream, onFrame, options = CAMERA, { onBroken = null 
         counts.read++
         if (idle && !wantKey) continue
         // paced by capture time: frames the loop reads late come bunched up
-        const takenAt = Number.isFinite(frame.timestamp) ? frame.timestamp / 1000 : Date.now()
+        const takenAt = Number.isFinite(frame.timestamp)
+          ? frame.timestamp / 1000
+          : performance.now()
         if (!pace.take(takenAt, framerate)) continue
         if (!encoder || encoder.state === 'closed') {
           encoder = openEncoder()
@@ -138,7 +140,7 @@ export function startVideo(stream, onFrame, options = CAMERA, { onBroken = null 
           configure()
           lastKeyAt = null
         }
-        const now = Date.now()
+        const now = performance.now()
         const keyFrame = keyDue({ wanted: wantKey, sinceKey, keyEvery, lastKeyAt, now })
         if (keyFrame) {
           wantKey = false
@@ -165,7 +167,7 @@ export function startVideo(stream, onFrame, options = CAMERA, { onBroken = null 
       rate.ask()
     },
     noteLink(level) {
-      const next = rate.update(level ?? null, Date.now())
+      const next = rate.update(level ?? null, performance.now())
       if (next !== null && size && encoder?.state === 'configured') configure()
     },
     noteAudience(count) {
@@ -179,7 +181,7 @@ export function startVideo(stream, onFrame, options = CAMERA, { onBroken = null 
         picked = null
         return
       }
-      const now = Date.now()
+      const now = performance.now()
       if (!picked || picked.width !== share.width || picked.framerate !== share.framerate) {
         picked = { ...share, since: now }
         return
@@ -191,7 +193,7 @@ export function startVideo(stream, onFrame, options = CAMERA, { onBroken = null 
       size = null
     },
     take() {
-      const now = Date.now()
+      const now = performance.now()
       const out = {
         read: counts.read,
         encoded: counts.encoded,
@@ -220,7 +222,13 @@ export function createVideoPlayer(askKeyframe, { className = 'call__video', onSi
     if (person) return person
     const canvas = document.createElement('canvas')
     canvas.className = className
-    person = { canvas, context: canvas.getContext('2d'), seq: null, waitKey: true, askedAt: 0 }
+    person = {
+      canvas,
+      context: canvas.getContext('2d'),
+      seq: null,
+      waitKey: true,
+      askedAt: -Infinity
+    }
     person.decoder = decoderFor(from, person)
     people.set(from, person)
     return person
@@ -267,8 +275,8 @@ export function createVideoPlayer(askKeyframe, { className = 'call__video', onSi
   function reset(from, person) {
     person.waitKey = true
     const closed = person.decoder.state === 'closed'
-    const now = Date.now()
-    if (closed && !person.forgotten && now - (person.rebuiltAt || 0) >= ASK_EVERY) {
+    const now = performance.now()
+    if (closed && !person.forgotten && now - (person.rebuiltAt ?? -Infinity) >= ASK_EVERY) {
       person.rebuiltAt = now
       try {
         person.decoder = decoderFor(from, person)
@@ -280,7 +288,7 @@ export function createVideoPlayer(askKeyframe, { className = 'call__video', onSi
   }
 
   function ask(from, person) {
-    const now = Date.now()
+    const now = performance.now()
     if (now - person.askedAt < ASK_EVERY) return
     person.askedAt = now
     askKeyframe(from)

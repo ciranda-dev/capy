@@ -196,7 +196,7 @@ function getWorker(specifier) {
   workers.set(specifier, pipe)
   workerExits.set(specifier, new Promise((resolve) => worker.once('exit', resolve)))
   log.write('worker ' + specifier + ' spawned' + (respawning ? ' again' : ''))
-  const spawnedAt = Date.now()
+  const spawnedAt = performance.now()
   if (specifier === mainWorkerSpecifier) {
     worker.stderr.on('data', log.stderr)
     pipe.on('data', onBootFailed)
@@ -238,7 +238,7 @@ function getWorker(specifier) {
       pipe.removeListener('data', onBooted)
       mainBooted = true
       clearTimeout(bootTimer)
-      log.write('worker booted in ' + (Date.now() - spawnedAt) + ' ms')
+      log.write('worker booted in ' + Math.round(performance.now() - spawnedAt) + ' ms')
       reviver.booted()
       if (again) tellWindow({ type: 'worker-restarted' })
     }

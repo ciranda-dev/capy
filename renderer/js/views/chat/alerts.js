@@ -72,8 +72,8 @@ export function notify(room, message) {
 }
 
 function mentionAllowed(room) {
-  const now = Date.now()
-  if (now - (mentioned.get(room.id) || 0) < MENTION_GAP) return false
+  const now = performance.now()
+  if (now - (mentioned.get(room.id) ?? -Infinity) < MENTION_GAP) return false
   mentioned.set(room.id, now)
   return true
 }

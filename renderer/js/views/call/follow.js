@@ -405,7 +405,7 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
   async function tick(manual = false) {
     if (!sofar.visible || sofar.job || secure()) return
     if (sofar.phase === 'no-model' && ai.noModel('llm')) return
-    if (sofar.phase === 'error' && Date.now() - sofar.errorAt < LIVE_RETRY && !manual) return
+    if (sofar.phase === 'error' && performance.now() - sofar.errorAt < LIVE_RETRY && !manual) return
     if (!manual && ai.strained()) return
     const words = attempt(() => totalWords(segments()), 0)
     const plan = livePlan({
@@ -428,7 +428,7 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
       sofar.job = null
       sofar.phase = 'error'
       sofar.error = textOf(err?.message, 300)
-      sofar.errorAt = Date.now()
+      sofar.errorAt = performance.now()
       return attempt(onChange)
     }
     if (!here) {
@@ -462,7 +462,7 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
       sofar.job = null
       sofar.phase = 'error'
       sofar.error = textOf(err?.message, 300)
-      sofar.errorAt = Date.now()
+      sofar.errorAt = performance.now()
       return attempt(onChange)
     }
     sofar.job = job
@@ -489,7 +489,7 @@ export function createFollow({ who, names, segments, secure, onChange, callId = 
           report(err)
           sofar.phase = 'error'
           sofar.error = textOf(err?.message, 300)
-          sofar.errorAt = Date.now()
+          sofar.errorAt = performance.now()
         }
         attempt(onChange)
       })

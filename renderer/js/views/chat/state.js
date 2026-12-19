@@ -164,7 +164,7 @@ const ASKED_FOR = 10000
 const asked = new Map()
 
 function ask(id, name, value) {
-  asked.set(id + '\n' + name, { value, until: Date.now() + ASKED_FOR })
+  asked.set(id + '\n' + name, { value, until: performance.now() + ASKED_FOR })
 }
 
 export function followAccount(list) {
@@ -177,7 +177,7 @@ export function followAccount(list) {
     const value = said.get(id)?.[name]
     const key = id + '\n' + name
     const wanted = asked.get(key)
-    if (wanted && (wanted.until <= Date.now() || wanted.value === value)) asked.delete(key)
+    if (wanted && (wanted.until <= performance.now() || wanted.value === value)) asked.delete(key)
     else if (wanted) return null
     return typeof value === 'boolean' ? value : null
   }

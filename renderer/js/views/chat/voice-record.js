@@ -105,7 +105,7 @@ export async function startRecording(room, { held = false } = {}) {
     chunks,
     context,
     levels: [],
-    started: Date.now(),
+    started: performance.now(),
     held
   }
   recorder.start(PIECE_MS)
@@ -113,7 +113,7 @@ export async function startRecording(room, { held = false } = {}) {
     analyser.getFloatTimeDomainData(samples)
     rec.levels.push(levelOf(samples))
     drawRecording()
-    if (Date.now() - rec.started >= MAX_MS) stopRecording({ reached: true })
+    if (performance.now() - rec.started >= MAX_MS) stopRecording({ reached: true })
   }, SAMPLE_MS)
   setMode('recording')
   ui.status.textContent = t('Recording')
@@ -128,7 +128,7 @@ function setMode(mode) {
 }
 
 function drawRecording() {
-  const elapsed = Date.now() - rec.started
+  const elapsed = performance.now() - rec.started
   ui.time.textContent = clock(elapsed)
   const recent = rec.levels.slice(-LIVE_BARS)
   const bars = ui.live.children
@@ -167,7 +167,7 @@ export async function stopRecording({ reached = false } = {}) {
   stopping = true
   const asOf = discards
   clearInterval(old.timer)
-  const measured = Date.now() - old.started
+  const measured = Math.round(performance.now() - old.started)
   let buffer = null
   try {
     await new Promise((resolve) => {

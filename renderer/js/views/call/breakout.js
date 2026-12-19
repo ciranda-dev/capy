@@ -64,7 +64,7 @@ bus.on(
     const was = !!before && !before.ended
     const now = !!breakout && !breakout.ended
     if (was && !now && breakout) {
-      backAt.set(roomId, Date.now())
+      backAt.set(roomId, performance.now())
       say(t('The break is over: everyone is back'))
     }
     if (now && (!was || before.seed !== breakout.seed)) {
@@ -94,7 +94,7 @@ bus.on(
     const text = textOf(sent, MAX_LINE * 2)
     if (!text) return
     const line = { from: textOf(from, 200), text }
-    lines.set(roomId, { ...line, at: Date.now() })
+    lines.set(roomId, { ...line, at: performance.now() })
     for (const fn of listeners) attempt(() => fn(roomId, line))
   })
 )
@@ -163,7 +163,7 @@ export function breakoutBar(roomId, { onGroups }) {
 function drawBar(roomId, { onGroups }) {
   const breakout = breakoutOf(roomId)
   const ended = backAt.get(roomId)
-  if (!breakout && !(ended && Date.now() - ended < BACK_FOR)) return null
+  if (!breakout && !(ended && performance.now() - ended < BACK_FOR)) return null
   const box = el('div', 'breakout-bar')
   const pill = el('div', 'chip breakout-bar__pill' + (breakout ? ' chip--accent' : ' chip--ok'))
   if (breakout) {
@@ -239,7 +239,7 @@ function nameOf(person) {
 }
 
 function lineShows(line) {
-  return !!line && !line.dismissed && Date.now() - line.at < LINE_FOR
+  return !!line && !line.dismissed && performance.now() - line.at < LINE_FOR
 }
 
 export function tickBreakout(roomId) {
@@ -254,7 +254,7 @@ export function tickBreakout(roomId) {
 export function barState(roomId) {
   const line = lines.get(roomId)
   const ended = backAt.get(roomId)
-  return `${lineShows(line)}:${!!ended && Date.now() - ended < BACK_FOR}`
+  return `${lineShows(line)}:${!!ended && performance.now() - ended < BACK_FOR}`
 }
 
 function paintBar(box, breakout) {

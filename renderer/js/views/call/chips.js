@@ -84,7 +84,7 @@ function shareChip(share) {
 
 function canvasPeople() {
   if (!canvas || !roomId || secureOf(roomId)) return []
-  const now = Date.now()
+  const now = performance.now()
   const here = new Set((calls.get(roomId) || []).filter((p) => !p.me).map((p) => p.key))
   return [...onCanvas]
     .filter(([key, at]) => here.has(key) && now - at < CANVAS_QUIET)
@@ -122,7 +122,7 @@ function canvasShareChip() {
 
 export function canvasPeer(key, here) {
   if (typeof key !== 'string') return
-  if (here) onCanvas.set(key, Date.now())
+  if (here) onCanvas.set(key, performance.now())
   else onCanvas.delete(key)
   if (roomId && canvasSign() !== canvasSaid) paintShelf()
 }

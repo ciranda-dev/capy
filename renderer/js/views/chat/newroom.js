@@ -341,7 +341,7 @@ export function openJoin(prefill = '', failure = '') {
 }
 
 function startJoin(invite) {
-  chat.joining = { invite, since: Date.now() }
+  chat.joining = { invite, since: performance.now() }
   bus.send('join-room', { invite })
   clearTimeout(stillTimer)
   stillTimer = setTimeout(() => refresh(), STILL_AFTER)
@@ -438,7 +438,7 @@ export function cancelJoin() {
 }
 
 export function stillWaiting() {
-  return chat.joining !== null && Date.now() - chat.joining.since >= STILL_AFTER
+  return chat.joining !== null && performance.now() - chat.joining.since >= STILL_AFTER
 }
 
 export function alreadyIn(room, rejoined = false) {

@@ -174,7 +174,7 @@ function markOf(marks, id, data, local, votes, comments, reactions) {
 
 export function paintOthers(othersSel, all, { remote, view, who }) {
   othersSel.replaceChildren()
-  const now = Date.now()
+  const now = performance.now()
   for (const [key, cursor] of remote) {
     if (!cursor || now - cursor.seenAt > CURSOR_FOR * 4) continue
     const color = attempt(() => personColor(who, key), COLORS.lilac)
@@ -260,7 +260,7 @@ export function paintScreen(
       })
     )
   }
-  const now = Date.now()
+  const now = performance.now()
   for (const [key, cursor] of remote) {
     if (!cursor || cursor.x === undefined || now - cursor.seenAt > CURSOR_FOR) continue
     const [x, y] = toScreen(view, [cursor.x, cursor.y])
