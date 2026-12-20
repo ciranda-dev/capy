@@ -112,6 +112,7 @@ onMe(async (me) => {
     hideSplash(asked)
     const now = getMe()
     attempt(() => router.go(now ? 'main' : 'onboarding'))
+    bridge.commandsReady?.()
     return
   }
   if (me === false && getState() !== 'pairing') router.go('onboarding')
@@ -203,17 +204,15 @@ onMe((me) => {
 
 const forRooms = []
 let roomsIn = false
-const offRooms = bus.on('rooms', () => {
-  offRooms()
+bus.on('rooms', () => {
   roomsIn = true
   for (const command of forRooms.splice(0)) emitCommand(command)
 })
 if (bridge.onAppCommand) {
   bridge.onAppCommand((command) => {
-    if (typeof command.roomId === 'string' && !roomsIn) forRooms.push(command)
+    if (typeof command.roomId === 'string' && !roomsIn && !signedOut) forRooms.push(command)
     else emitCommand(command)
   })
-  bridge.commandsReady?.()
 }
 
 function emitCommand(command) {
