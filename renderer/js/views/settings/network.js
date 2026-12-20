@@ -331,6 +331,17 @@ export function stateOf(net, mode = null, nearby = null, platform = window.bridg
             : t('Some people may take longer to reach you. Rooms still work.')
       }
     case 'nearby':
+      // only the worker's own move while the internet is gone puts the public mode here
+      if (mode === 'public') {
+        return {
+          tone: 'warm',
+          title: t('No internet'),
+          pill: t('Using the local network'),
+          line: t(
+            'Devices on this network still reach you. Capy goes back to the internet when it returns.'
+          )
+        }
+      }
       return {
         tone: 'ok',
         title: t('On the local network'),
@@ -338,7 +349,8 @@ export function stateOf(net, mode = null, nearby = null, platform = window.bridg
         line: t('Devices on this network reach you directly, without the internet.')
       }
     case 'offline': {
-      if (mode !== 'nearby') {
+      const why = nearby?.blocked || nearby?.failed ? nearbyOf(nearby, platform) : null
+      if (mode !== 'nearby' && !why) {
         return {
           tone: 'danger',
           title: t('Offline'),
@@ -346,7 +358,6 @@ export function stateOf(net, mode = null, nearby = null, platform = window.bridg
           line: t('Check your internet. Messages sync when you are back.')
         }
       }
-      const why = nearby?.blocked || nearby?.failed ? nearbyOf(nearby, platform) : null
       return {
         tone: 'danger',
         title: t('Offline'),
@@ -358,9 +369,14 @@ export function stateOf(net, mode = null, nearby = null, platform = window.bridg
       return {
         tone: 'checking',
         title: t('Checking'),
-        pill: mode === 'nearby' ? t('Local network only') : t('Joining the network'),
-        line:
+        pill:
           mode === 'nearby'
+            ? t('Local network only')
+            : nearby
+              ? t('Using the local network')
+              : t('Joining the network'),
+        line:
+          mode === 'nearby' || nearby
             ? t('Looking for other devices on this network…')
             : t('Capy is finding its way onto the network.')
       }

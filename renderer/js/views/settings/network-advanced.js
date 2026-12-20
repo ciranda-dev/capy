@@ -179,7 +179,9 @@ export function advancedNetwork() {
   }
 
   function paintNearby() {
-    const state = saved.mode === 'nearby' ? nearbyOf(saved.nearby, window.bridge?.platform) : null
+    // once the local network is saved away, the restart line speaks instead
+    const away = saved.mode !== 'nearby' && saved.restart
+    const state = away ? null : nearbyOf(saved.nearby, window.bridge?.platform)
     nearby.hidden = !state
     if (!state) return
     // a status region is read aloud on every change, so only a real one touches it
@@ -420,7 +422,8 @@ export function cleanBootstrap(message) {
 }
 
 export function cleanNearby(nearby) {
-  if (!nearby || typeof nearby !== 'object') return null
+  // a nearby message with no fields says the worker is back on the public network
+  if (!nearby || typeof nearby !== 'object' || nearby.nodes === undefined) return null
   return {
     host: textOf(nearby.host, 60) || null,
     nodes: Math.max(0, Math.floor(numberOf(nearby.nodes, 0))),
