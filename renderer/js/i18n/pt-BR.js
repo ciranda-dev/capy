@@ -5710,6 +5710,7 @@ export default {
   'From {language}, through English': 'Do {language}, pelo inglês',
   'For your messages and captions': 'Para suas mensagens e legendas',
   'Downloaded · {size}': 'Baixado · {size}',
+  'May not fit beside the transcription model': 'Pode não caber junto com o modelo de transcrição',
   'Not downloaded · {size}': 'Não baixado · {size}',
   'Downloading · {percent}% of {size}': 'Baixando · {percent}% de {size}',
   'Download the model from {language}': 'Baixar o modelo do {language}',

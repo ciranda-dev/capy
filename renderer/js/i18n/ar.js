@@ -5687,6 +5687,7 @@ export default {
   'From {language}, through English': 'من {language}، عبر الإنجليزية',
   'For your messages and captions': 'لرسائلك وتسمياتك التوضيحية',
   'Downloaded · {size}': 'تم التنزيل · {size}',
+  'May not fit beside the transcription model': 'قد لا يتّسع له مع نموذج التفريغ النصي',
   'Not downloaded · {size}': 'لم يُنزَّل · {size}',
   'Downloading · {percent}% of {size}': 'جارٍ التنزيل · {percent}% من {size}',
   'Download the model from {language}': 'تنزيل النموذج من {language}',

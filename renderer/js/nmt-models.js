@@ -14,6 +14,10 @@ export function statusOf(model) {
   return known.get(model) || null
 }
 
+export function here() {
+  return [...known].filter(([, status]) => status.cached).map(([model]) => model)
+}
+
 export function downloading() {
   return coming
 }
