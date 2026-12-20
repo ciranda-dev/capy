@@ -111,12 +111,14 @@ test('a room command that comes before the rooms waits for them', { skip: isBare
 test('Mark as read waits for the room’s messages', { skip: isBare }, async (t) => {
   const { signIn, rooms, history, command, sentOf, settings } = await start(t)
   await signIn()
-  await command({ type: 'mark-read', roomId: TWO })
+  await command({ type: 'mark-read', roomId: TWO, until: id(1) })
   await rooms()
   t.is(sentOf('read').length, 0, 'the rooms alone are not enough')
   await history(TWO)
-  t.alike(sentOf('read'), [{ type: 'read', roomId: TWO, until: id(2) }])
-  t.is(settings.get('lastRead')[TWO], id(2), 'and the room reads as read here')
+  t.alike(sentOf('read'), [{ type: 'read', roomId: TWO, until: id(1) }])
+  t.is(settings.get('lastRead')[TWO], id(1), 'up to the message the notification showed')
+  await command({ type: 'mark-read', roomId: TWO })
+  t.is(settings.get('lastRead')[TWO], id(2), 'with no message named, up to the newest')
 })
 
 test(

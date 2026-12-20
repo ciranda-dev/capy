@@ -169,11 +169,11 @@ function wireEvents() {
   events.on(
     'mark-read',
     whenRoom(
-      ({ roomId }) => {
+      ({ roomId, until }) => {
         const room = rooms.get(roomId)
-        const newest = room.history[room.history.length - 1]
-        if (!newest) return
-        if (setLastRead(room, newest.id)) bus.send('read', { roomId, until: newest.id })
+        const id = typeof until === 'string' ? until : room.history.at(-1)?.id
+        if (!id) return
+        if (setLastRead(room, id)) bus.send('read', { roomId, until: id })
         renderSidebar()
         publishState()
       },

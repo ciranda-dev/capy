@@ -41,7 +41,7 @@ export function notify(room, message) {
   const author = authorOf(room, message)
   if (privacy.on()) {
     const title = message.poll && !room.secure ? t('New poll') : t('New message')
-    bridge.notify({ roomId: room.id, title, body: '', silent: true })
+    bridge.notify({ roomId: room.id, until: message.id, title, body: '', silent: true })
     if (settings.get('sound') !== false) chirp()
     return
   }
@@ -49,6 +49,7 @@ export function notify(room, message) {
   if (!secret && typeof message.poll?.question === 'string') {
     bridge.notify({
       roomId: room.id,
+      until: message.id,
       title: t('{name} started a poll', { name: author.name || t('Someone') }) + ' · ' + room.name,
       body: settings.get('previews') === false ? t('New poll') : message.poll.question,
       silent: true
@@ -61,6 +62,7 @@ export function notify(room, message) {
     : author.name || t('Someone')
   bridge.notify({
     roomId: room.id,
+    until: message.id,
     title: secret ? 'Capy' : who + ' · ' + room.name,
     body: secret
       ? t('New message in a secure room')

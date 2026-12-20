@@ -1,5 +1,5 @@
 const test = require('brittle')
-const { create, MAX_WAITING, MAX_WAIT } = require('../electron/commands')
+const { create, MAX_WAITING } = require('../electron/commands')
 
 function fakeWindow() {
   const sent = []
@@ -12,7 +12,7 @@ function fakeWindow() {
   return { sent, contents, isDestroyed: () => false, webContents: contents }
 }
 
-function setup({ win = fakeWindow(), locked = () => false, now } = {}) {
+function setup({ win = fakeWindow(), locked = () => false } = {}) {
   const at = { win, opened: 0 }
   const commands = create({
     getWindow: () => at.win,
@@ -20,8 +20,7 @@ function setup({ win = fakeWindow(), locked = () => false, now } = {}) {
       at.opened++
       at.win = fakeWindow()
     },
-    isLocked: locked,
-    now
+    isLocked: locked
   })
   return { at, commands }
 }
@@ -143,15 +142,4 @@ test('a slow page gets the newest commands only', (t) => {
   t.is(at.win.sent.length, MAX_WAITING)
   t.is(at.win.sent[0][1].roomId, 'r5', 'the oldest go')
   t.is(at.win.sent.at(-1)[1].roomId, 'r' + (MAX_WAITING + 4))
-})
-
-test('a command that waited too long, behind a lock screen say, goes nowhere', (t) => {
-  let clock = 1000
-  const { at, commands } = setup({ now: () => clock })
-  commands.send({ type: 'mark-read', roomId: 'r1' })
-  clock += MAX_WAIT - 1
-  commands.send({ type: 'open-room', roomId: 'r2' })
-  clock += 2
-  commands.onReady(at.win.contents)
-  t.alike(types(at.win), ['open-room'], 'only the one still fresh')
 })

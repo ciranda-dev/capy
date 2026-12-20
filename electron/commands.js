@@ -1,7 +1,6 @@
 const MAX_WAITING = 10
-const MAX_WAIT = 60 * 1000
 
-function create({ getWindow, openWindow, isLocked, now = () => performance.now() }) {
+function create({ getWindow, openWindow, isLocked }) {
   let waiting = []
   let ready = null
   const watched = new WeakSet()
@@ -49,7 +48,7 @@ function create({ getWindow, openWindow, isLocked, now = () => performance.now()
       return
     }
     waiting = waiting.filter((item) => item.contents === contents)
-    waiting.push({ contents, cmd, at: now() })
+    waiting.push({ contents, cmd })
     if (waiting.length > MAX_WAITING) waiting.shift()
   }
 
@@ -60,13 +59,12 @@ function create({ getWindow, openWindow, isLocked, now = () => performance.now()
   }
 
   function flush(contents) {
-    const fresh = now() - MAX_WAIT
-    for (const { contents: to, cmd, at } of waiting.splice(0)) {
-      if (to === contents && at >= fresh && !isLocked()) contents.send('app:command', cmd)
+    for (const { contents: to, cmd } of waiting.splice(0)) {
+      if (to === contents && !isLocked()) contents.send('app:command', cmd)
     }
   }
 
   return { send, onReady }
 }
 
-module.exports = { create, MAX_WAITING, MAX_WAIT }
+module.exports = { create, MAX_WAITING }

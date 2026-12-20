@@ -625,7 +625,7 @@ function notify(options) {
     return notifications.openNotice(options, { type: 'open-call', roomId }, ways)
   }
   if (roomId && options.panel === 'decisions') {
-    const callId = notifications.callIdOf(options.callId)
+    const callId = notifications.idOf(options.callId)
     return notifications.openNotice(
       options,
       { type: 'open-panel', roomId, panel: 'decisions', callId },
