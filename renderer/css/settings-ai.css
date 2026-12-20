@@ -328,6 +328,10 @@
   color: var(--danger);
 }
 
+.ai-pair__fit {
+  font-size: 12px;
+}
+
 .ai-pair__action {
   flex: none;
   margin-inline-start: auto;

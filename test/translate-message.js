@@ -348,3 +348,78 @@ test(
     t.is(app.uncaught.length, 0, 'nothing thrown')
   }
 )
+
+test(
+  'a translation model on this computer says when it may not fit beside the transcription model',
+  { skip: isBare },
+  async (t) => {
+    const c = await start(t)
+    const { app, ai, toAi, q } = c
+    const events = await app.load('js/events.js')
+    events.emit('open-settings', { tab: 'notes' })
+    await app.settle(40)
+    ai({
+      t: 'status',
+      asr: { model: 'WHISPER_BASE_Q8_0', downloaded: ['WHISPER_BASE_Q8_0'] },
+      llm: { model: 'QWEN3_1_7B_INST_Q4', downloaded: [] },
+      embed: { downloaded: [] },
+      memory: 25769803776,
+      fit: {}
+    })
+    await app.settle(20)
+    t.absent(
+      toAi('fit').some((m) => m.models.some((id) => id.startsWith('BERGAMOT_'))),
+      'no translation model is asked before one is here'
+    )
+    ai({
+      t: 'nmt-status',
+      models: {
+        BERGAMOT_PT_EN: { size: 36400000, cached: true },
+        BERGAMOT_ES_EN: { size: 22500000, cached: false }
+      }
+    })
+    await app.settle(20)
+    const asked = toAi('fit').at(-1).models
+    t.ok(asked.includes('BERGAMOT_PT_EN'), 'the one here is asked with the models shown')
+    t.ok(asked.includes('WHISPER_BASE_Q8_0'))
+    t.absent(asked.includes('BERGAMOT_ES_EN'), 'one not here is never asked')
+    const asks = toAi('fit').length
+    const tight = { verdict: 'tight', need: 3e9, needs: 'about', free: 2e9, beside: 'asr' }
+    ai({
+      t: 'status',
+      asr: { model: 'WHISPER_BASE_Q8_0', downloaded: ['WHISPER_BASE_Q8_0'] },
+      llm: { model: 'QWEN3_1_7B_INST_Q4', downloaded: [] },
+      embed: { downloaded: [] },
+      memory: 25769803776,
+      fit: { BERGAMOT_PT_EN: tight, BERGAMOT_ES_EN: tight }
+    })
+    await app.settle(20)
+    t.is(toAi('fit').length, asks, 'an answer asks nothing again')
+    const row = (model) => q('.ai-trans .ai-pair[data-model="' + model + '"]')
+    const warn = row('BERGAMOT_PT_EN').querySelector('.ai-pair__fit')
+    t.is(warn.textContent, 'May not fit beside the transcription model')
+    t.is(
+      warn.title,
+      'May not fit: needs about 3.0 GB, 2.0 GB of memory free',
+      'the numbers under the pointer'
+    )
+    t.absent(row('BERGAMOT_ES_EN').querySelector('.ai-pair__fit'), 'not on a model not downloaded')
+    for (const fit of [
+      { verdict: 'fits', free: 2e9 },
+      { verdict: 'unknown' },
+      { verdict: 'tight', beside: 'llm', free: 2e9 }
+    ]) {
+      ai({
+        t: 'status',
+        asr: { model: 'WHISPER_BASE_Q8_0', downloaded: ['WHISPER_BASE_Q8_0'] },
+        llm: { model: 'QWEN3_1_7B_INST_Q4', downloaded: [] },
+        embed: { downloaded: [] },
+        memory: 25769803776,
+        fit: { BERGAMOT_PT_EN: fit }
+      })
+      await app.settle(20)
+      t.absent(row('BERGAMOT_PT_EN').querySelector('.ai-pair__fit'), fit.verdict + ': no line')
+    }
+    t.is(app.uncaught.length, 0, 'nothing thrown')
+  }
+)

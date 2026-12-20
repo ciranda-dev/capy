@@ -35,7 +35,9 @@ function build(root) {
   const asr = modelPicker('asr', t('Transcription model'), () => refresh())
   const llm = modelPicker('llm', t('Minutes model'), () => refresh())
   const pickers = [asr, llm]
-  const translation = translationPanel(translateTo)
+  const translation = translationPanel(translateTo, () => {
+    if (shown) attempt(() => askFit(ai.lastKnownStatus()), null)
+  })
   const transcribe = switchRow({
     key: 'transcribe',
     icon: 'mic',
@@ -162,10 +164,16 @@ function build(root) {
   function askFit(status) {
     if (!status || typeof status !== 'object') return
     const here = ['asr', 'llm', 'embed'].map((kind) => listOf(status[kind]?.downloaded).join(','))
-    const key = [...here, settings.get(ai.KEYS.asr), settings.get(ai.KEYS.llm)].join('|')
+    const translating = translation.models()
+    const key = [
+      ...here,
+      translating.join(','),
+      settings.get(ai.KEYS.asr),
+      settings.get(ai.KEYS.llm)
+    ].join('|')
     if (key === fitAsked) return
     fitAsked = key
-    ai.assessFit(shownModels())
+    ai.assessFit([...shownModels(), ...translating])
   }
 
   function paint(status = attempt(() => ai.lastKnownStatus(), null)) {

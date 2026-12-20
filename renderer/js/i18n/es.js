@@ -5133,6 +5133,8 @@ export default {
   'From {language}, through English': 'Del {language}, pasando por el inglés',
   'For your messages and captions': 'Para tus mensajes y subtítulos',
   'Downloaded · {size}': 'Descargado · {size}',
+  'May not fit beside the transcription model':
+    'Puede que no quepa junto al modelo de transcripción',
   'Not downloaded · {size}': 'No descargado · {size}',
   'Downloading · {percent}% of {size}': 'Descargando · {percent}% de {size}',
   'Download the model from {language}': 'Descargar el modelo del {language}',

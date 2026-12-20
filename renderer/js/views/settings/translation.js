@@ -2,14 +2,16 @@ import * as settings from '../../settings.js'
 import * as ai from '../../ai.js'
 import * as nmt from '../../nmt-models.js'
 import { select as uiSelect } from '../../ui/select.js'
+import { icon } from '../../ui/icons.js'
 import { t, lang } from '../../i18n.js'
 import { el, panel, tile, button } from './ui.js'
+import { fitNumbers } from './model-picker.js'
 import { attempt, listOf, numberOf, safely } from '../../safe.js'
 import { languageName, modelRows, targetOf } from '../../translate-model.js'
 
 const FLASH_MS = 1800
 
-export function translationPanel(captions) {
+export function translationPanel(captions, changed) {
   const messages = messagesPicker()
   const list = el('div', 'ai-pairs')
   list.setAttribute('role', 'list')
@@ -119,6 +121,13 @@ export function translationPanel(captions) {
     if (flashed === row.model) item.classList.add('is-flash')
     const text = el('span', 'ai-pair__text')
     text.append(title, line)
+    const fit = status?.cached ? attempt(() => ai.fitOf(row.model), null) : null
+    if (fit?.verdict === 'tight' && fit.beside === 'asr') {
+      const warn = el('span', 'ai-model__flag ai-model__flag--warn ai-pair__fit')
+      warn.append(icon('alert'), el('span', '', t('May not fit beside the transcription model')))
+      warn.title = fitNumbers(fit)
+      text.append(warn)
+    }
     item.append(tile('globe', row.mine ? 2 : 3, 'set-tile ai-pair__tile'), text)
     if (action) item.append(action)
     return item
@@ -163,10 +172,21 @@ export function translationPanel(captions) {
 
   return {
     element,
+    models() {
+      return rows()
+        .map((row) => row.model)
+        .filter((model) => nmt.statusOf(model)?.cached)
+    },
     show(intent) {
       for (const off of offs.splice(0)) off()
       offs.push(
-        nmt.onChange(safely(paint)),
+        nmt.onChange(
+          safely(() => {
+            paint()
+            changed()
+          })
+        ),
+        ai.onStatus(safely(paint)),
         settings.onChange(
           'translateTo',
           safely(() => {
