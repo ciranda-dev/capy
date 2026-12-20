@@ -36,6 +36,7 @@ import './secure.js'
 import '../../report-rules.js'
 import '../../ui/report-abuse.js'
 import { onBallots } from '../../ballots.js'
+import { onCalendars } from '../../calendars.js'
 import { closeVoters } from './roompoll.js'
 import '../schedule/proposal.js'
 import { mayEdit } from './edit-rules.js'
@@ -77,6 +78,11 @@ for (const on of [afterCall.onChange, found.onChange]) {
 }
 
 onTranslations(() => {
+  if (room) render('keep')
+})
+
+// a find-a-time card offers Answer from my calendar only while there is one
+onCalendars(() => {
   if (room) render('keep')
 })
 

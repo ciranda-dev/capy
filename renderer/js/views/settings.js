@@ -14,6 +14,7 @@ import * as privacy from './settings/privacy.js'
 import * as recovery from './settings/recovery.js'
 import * as appearance from './settings/appearance.js'
 import * as notifications from './settings/notifications.js'
+import * as calendar from './settings/calendar.js'
 import * as media from './settings/media.js'
 import * as notes from './settings/notes.js'
 import * as devices from './settings/devices.js'
@@ -24,7 +25,7 @@ import { guardPane } from './settings/dialog.js'
 
 const GROUPS = liveWords(() => [
   [t('Account'), [profile, recovery, devices]],
-  [t('Preferences'), [network, privacy, notifications, media, notes, appearance]],
+  [t('Preferences'), [network, privacy, notifications, calendar, media, notes, appearance]],
   ['Capy', [feedback, about]]
 ])
 const TABS = GROUPS.flatMap(([, tabs]) => tabs)
