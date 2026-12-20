@@ -3,7 +3,7 @@ name: Linux Stores
 on:
   # a push to this branch builds and checks only: GitHub dispatches a workflow only once it is on the default branch
   push:
-    branches: [release/1.1.0]
+    branches: [release/1.2.0]
     paths:
       - .github/workflows/linux-stores.yml
       - flatpak/**

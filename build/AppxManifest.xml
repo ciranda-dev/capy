@@ -9,7 +9,7 @@
   xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   IgnorableNamespaces="rescap desktop desktop2 desktop6"
 >
-  <Identity Name="Capy" Version="1.1.0.0" Publisher="CN=Capy" ProcessorArchitecture="x64" />
+  <Identity Name="Capy" Version="1.2.0.0" Publisher="CN=Capy" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Capy</DisplayName>
     <PublisherDisplayName>Capy</PublisherDisplayName>
