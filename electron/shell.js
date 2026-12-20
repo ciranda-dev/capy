@@ -615,7 +615,17 @@ function notify(options) {
   const meeting = notifications.meetingOf(options.meeting)
   const ways = { show: () => showMainWindow(), command, t }
   if (roomId && meeting) return notifications.remind(options, roomId, meeting, ways)
-  if (roomId && options.lobby === true) return notifications.askNotice(options, roomId, ways)
+  if (roomId && options.lobby === true) {
+    return notifications.openNotice(options, { type: 'open-call', roomId }, ways)
+  }
+  if (roomId && options.panel === 'decisions') {
+    const callId = notifications.callIdOf(options.callId)
+    return notifications.openNotice(
+      options,
+      { type: 'open-panel', roomId, panel: 'decisions', callId },
+      ways
+    )
+  }
   notifications.roomNotice(options, roomId, ways)
 }
 
