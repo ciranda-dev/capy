@@ -48,7 +48,7 @@ test('should start the count over for a worker that ran a while', (t) => {
 })
 
 test('should never start it again while quitting, updating, asked to stop, or before a first boot', (t) => {
-  const r = createReviver()
+  const r = createReviver({ now: clock().now })
   r.spawned()
   t.alike(r.exited(1), { action: 'none', why: 'never-booted' }, 'the failure screen instead')
   r.booted()
@@ -59,7 +59,7 @@ test('should never start it again while quitting, updating, asked to stop, or be
 })
 
 test('should forget giving up once the app spawns a worker of its own', (t) => {
-  const r = createReviver({ delays: [10] })
+  const r = createReviver({ delays: [10], now: clock().now })
   r.spawned()
   r.booted()
   r.exited(1)

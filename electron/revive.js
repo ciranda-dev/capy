@@ -1,7 +1,7 @@
 const DELAYS = [1000, 5000, 30000]
 const STABLE = 2 * 60 * 1000
 
-function createReviver({ delays = DELAYS, stable = STABLE, now = Date.now } = {}) {
+function createReviver({ delays = DELAYS, stable = STABLE, now = () => performance.now() } = {}) {
   let tries = 0
   let restarted = false
   let bootedAt = null

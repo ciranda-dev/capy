@@ -39,6 +39,7 @@ function setup(options = {}) {
     notify: (title, body) => said.push({ title, body }),
     text: (english) => english,
     store: { has: (key) => marks.has(key), mark: (key) => marks.add(key) },
+    now: () => 0,
     ...options
   })
   const win = fakeWindow()
