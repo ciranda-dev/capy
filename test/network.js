@@ -40,7 +40,9 @@ const ALLOWED = [
   { file: 'electron/screen.js', name: 'openExternal' },
   { file: 'electron/shell.js', name: 'openExternal' },
   { file: 'capy-worker/workers/web.js', name: 'bare-fetch / bare-http' },
-  { file: 'capy-worker/workers/lib/linkpreview.js', name: 'fetch(' }
+  { file: 'capy-worker/workers/lib/linkpreview.js', name: 'fetch(' },
+  { file: 'capy-worker/workers/lib/mcp-bridge.js', name: 'net / tcp sockets' },
+  { file: 'capy-worker/workers/lib/mcp-relay.js', name: 'net / tcp sockets' }
 ]
 const LINK_PREVIEW_CLIENTS = ['bare-fetch', 'bare-http1', 'bare-https']
 
