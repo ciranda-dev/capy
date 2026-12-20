@@ -25,6 +25,10 @@ const NAMES = [
   'templateFor',
   'templates',
   'startOps',
+  'appendOps',
+  'MAX_OPS',
+  'MAX_RECORDS',
+  'MAX_BLOCKS',
   'newId',
   'KINDS',
   'LOCK_FOR'
@@ -194,4 +198,63 @@ test('should start a document from a template, the same on every device, and say
   const one = m.newId()
   t.ok(/^[A-Za-z0-9_-]{1,40}$/.test(one), 'a block id')
   t.not(one, m.newId())
+})
+
+test('should add blocks at the end of a document, after every place it has, as the worker takes them', (t) => {
+  const doc = [
+    { id: 'a', pos: 'i', deleted: false },
+    { id: 'b', pos: 'k', deleted: true },
+    { id: 'c', pos: 'j', deleted: false }
+  ]
+  const ops = m.appendOps(doc, [
+    { kind: 'heading', text: 'Notes by Ana' },
+    { kind: 'bullet', text: 'pricing' }
+  ])
+  t.is(ops.length, 2)
+  t.ok(
+    ops.every((op) => op.pos > 'k'),
+    'after the last place'
+  )
+  t.ok(ops[0].pos < ops[1].pos, 'in the order given')
+  t.is(new Set(ops.map((op) => op.id)).size, 2, 'an id each')
+  t.alike(
+    m.lines([...doc, ...ops]).map((block) => block.text ?? block.id),
+    ['a', 'c', 'Notes by Ana', 'pricing']
+  )
+  t.ok(rules.noteOpsOf(ops).length === 2, 'the worker takes them')
+  t.is(m.MAX_OPS, rules.MAX_NOTE_OPS, 'a save holds what the worker takes')
+
+  const empty = m.appendOps([], [{ kind: 'text', text: 'first' }], () => 'b1')
+  t.alike(empty, [
+    {
+      id: 'b1',
+      kind: 'text',
+      text: 'first',
+      done: false,
+      owner: '',
+      task: '',
+      pos: m.between(null, null),
+      deleted: false,
+      base: 0
+    }
+  ])
+  const many = Array.from({ length: m.MAX_BLOCKS }, () => ({ kind: 'text', text: 'x' }))
+  const all = m.appendOps([], many)
+  t.is(all.length, m.MAX_BLOCKS)
+  t.ok(
+    all.every((op, i) => i === 0 || all[i - 1].pos < op.pos),
+    'places keep sorting'
+  )
+  t.ok(rules.noteOpsOf(all.slice(0, m.MAX_OPS)).length === m.MAX_OPS)
+  t.is(m.appendOps(doc, many), null, 'a full document takes no more')
+  t.is(m.MAX_RECORDS, rules.MAX_NOTE_RECORDS)
+  const removed = Array.from({ length: m.MAX_RECORDS - 1 }, (_, i) => ({
+    id: 'r' + i,
+    pos: 'a',
+    deleted: true
+  }))
+  t.is(m.appendOps(removed, many.slice(0, 2)), null, 'nor one that keeps too many blocks')
+  t.is(m.appendOps(removed, many.slice(0, 1)).length, 1)
+  const last = [{ id: 'z', pos: 'z'.repeat(24), deleted: false }]
+  t.is(m.appendOps(last, many.slice(0, 1)), null, 'no place after the last: nothing to add')
 })

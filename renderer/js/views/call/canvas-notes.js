@@ -10,8 +10,10 @@ import { t } from '../../i18n.js'
 import { root, el, roomId, render } from '../call.js'
 import { canvasPeer, onCanvas, chipOf } from './chips.js'
 import { canvasLeaderChanged, canvasLeader, fold, FOLD_MS, announce } from './guests.js'
-import { who, calls, members, callIds, nameOf } from './people.js'
-import { panelOpen, panelTab, paintDots, shutOverCanvas } from './side-panel.js'
+import { who, calls, members, callIds, nameOf, callMoment } from './people.js'
+import { startMine, closeMine } from './my-notes.js'
+import { panelOpen, panelTab, paintDots, shutOverCanvas, showTab } from './side-panel.js'
+import { icon } from '../../ui/icons.js'
 import { live } from './transcript.js'
 
 export let canvas = null
@@ -55,7 +57,7 @@ export function startCanvas(id, callId) {
 }
 
 export function startNotes(id, callId) {
-  if (notes?.callId === callId || secureOf(id)) return
+  if (notes?.callId === callId || secureOf(id)) return startMine(id, callId, callMoment)
   closeNotes()
   const me = getMe()
   if (!me) return
@@ -73,9 +75,11 @@ export function startNotes(id, callId) {
     }
   })
   notes = { callId, view }
+  startMine(id, callId, callMoment)
 }
 
 export function closeNotes() {
+  closeMine()
   if (!notes) return
   notes.view.destroy()
   notes = null
@@ -85,9 +89,18 @@ export function closeNotes() {
 export function renderNotes(content) {
   notesActivity = false
   const head = el('header', 'call-ins__head')
+  const yours = el('button', 'btn btn--sm btn--quiet call-ins__mine')
+  yours.type = 'button'
+  yours.title = t('Only you see these. They stay on this computer.')
+  yours.append(icon('lock'), document.createTextNode(t('My notes')))
+  yours.addEventListener(
+    'click',
+    safely(() => showTab('mynotes'))
+  )
   head.append(
     el('h2', 'call-ins__title', meetingOfCall(callIds.get(roomId))?.title || t('Notes')),
-    el('span', 'call-ins__since', t('written by everyone in the call, together'))
+    el('span', 'call-ins__since', t('written by everyone in the call, together')),
+    yours
   )
   if (!notes) {
     content.replaceChildren(head, el('p', 'call-ins__empty', t('The call is still starting…')))

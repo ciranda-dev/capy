@@ -1,4 +1,4 @@
-export const STEPS = ['minutes', 'found', 'chapters']
+export const STEPS = ['minutes', 'found', 'chapters', 'mynotes']
 export const MIN_SPOKEN = 1
 export const CATCH_UP_FOR = 2 * 24 * 60 * 60 * 1000
 export const KEPT = 100
@@ -17,6 +17,7 @@ export function stepsOf(wants = {}) {
   return STEPS.filter((step) => {
     if (step === 'minutes') return wants.minutes !== false
     if (step === 'found') return wants.findings !== false || wants.questions !== false
+    if (step === 'mynotes') return wants.mynotes === true
     return true
   })
 }
@@ -28,22 +29,25 @@ export function foundKinds(wants = {}) {
   ]
 }
 
-export const ROWS = ['minutes', 'findings', 'questions', 'chapters']
+export const ROWS = ['minutes', 'findings', 'questions', 'chapters', 'mynotes']
 export const ROW_STEP = {
   minutes: 'minutes',
   findings: 'found',
   questions: 'found',
-  chapters: 'chapters'
+  chapters: 'chapters',
+  mynotes: 'mynotes'
 }
 
-export const STATES = ['waiting', 'running', 'done', 'failed', 'skipped', 'off']
+export const STATES = ['waiting', 'running', 'done', 'failed', 'skipped', 'off', 'none']
+const IDLE = ['done', 'off', 'none']
 
 export function rowsFor(wants = {}) {
   return {
     minutes: { state: wants.minutes !== false ? 'waiting' : 'off' },
     findings: { state: wants.findings !== false ? 'waiting' : 'off' },
     questions: { state: wants.questions !== false ? 'waiting' : 'off' },
-    chapters: { state: 'waiting' }
+    chapters: { state: 'waiting' },
+    mynotes: { state: wants.mynotes === true ? 'waiting' : 'none' }
   }
 }
 
@@ -61,9 +65,7 @@ export function rowsAgain(rows, wants = {}, steps = null) {
 
 export function stepsLeft(rows, steps) {
   return steps.filter((step) =>
-    ROWS.some(
-      (row) => ROW_STEP[row] === step && !['done', 'off'].includes(rows?.[row]?.state || 'waiting')
-    )
+    ROWS.some((row) => ROW_STEP[row] === step && !IDLE.includes(rows?.[row]?.state || 'waiting'))
   )
 }
 

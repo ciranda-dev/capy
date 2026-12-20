@@ -12,6 +12,7 @@ import { nameOf } from './state.js'
 import { meetingOf as scheduledMeeting } from '../schedule/state.js'
 import { nextToEdit, putOnNext, scheduleNext, weekAfter } from '../call/next-meeting.js'
 import { callApprovals } from '../../ballots.js'
+import { anyNew } from '../notes/comments-seen.js'
 
 const writing = new Map()
 
@@ -218,6 +219,7 @@ function recapCard(room, call) {
         names.length > 0 ? t('{names} came', { names: list(names) }) : t('Nobody else came')
       ),
       approvedLine(room, call),
+      commentsLine(room, call),
       marked,
       ...local,
       section(
@@ -358,5 +360,33 @@ function callCard(room, call) {
   open.addEventListener('click', () => {
     events.emit('open-notes', { roomId: room.id, callId: call.id })
   })
-  return h('li', { class: 'call-card' }, open, minutes ? approvedLine(room, call) : null)
+  return h(
+    'li',
+    { class: 'call-card' },
+    open,
+    minutes ? approvedLine(room, call) : null,
+    commentsLine(room, call)
+  )
+}
+
+function commentsLine(room, call) {
+  const count = Number.isInteger(call.comments) ? call.comments : 0
+  if (count === 0) return null
+  const fresh = anyNew(room.id, call)
+  const line = h(
+    'button',
+    { type: 'button', class: 'call-card__comments' + (fresh ? ' is-new' : '') },
+    icon('message'),
+    h(
+      'span',
+      {},
+      count === 1 ? t('1 comment on the call') : t('{count} comments on the call', { count })
+    ),
+    fresh ? h('span', { class: 'call-card__new' }, t('New|comments')) : null
+  )
+  line.addEventListener(
+    'click',
+    safely(() => events.emit('open-notes', { roomId: room.id, callId: call.id, tab: 'comments' }))
+  )
+  return line
 }

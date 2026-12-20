@@ -4,6 +4,13 @@ import * as settings from './settings.js'
 import * as ai from './ai.js'
 import * as found from './found.js'
 import { getMe, onMe } from './me.js'
+import { request } from './request.js'
+import {
+  written,
+  current as currentFor,
+  expandedOf,
+  pointCount
+} from './views/call/my-notes-model.js'
 import { secureOf } from './views/chat/secure.js'
 import {
   stepsOf,
@@ -24,6 +31,7 @@ const states = new Map()
 const listeners = new Set()
 const queue = []
 const calls = new Map()
+const expanding = new Map()
 let running = null
 let inCall = false
 let hooks = { nameOf: (roomId, key) => key.slice(0, 6), tasksOf: () => [], onChapters: noop }
@@ -273,7 +281,13 @@ async function prepare(current) {
     text: segment.text
   }))
   const wants = wantsNow()
-  const rows = rowsAgain(states.get(callId)?.rows, wants, [])
+  const mine = await readMine(roomId, callId).catch((error) => ({ error }))
+  if (current.cancelled) return
+  const mineToo = !current.only || current.only.includes('mynotes')
+  wants.mynotes =
+    mineToo &&
+    (!!mine.error || (written(mine.lines).length > 0 && !currentFor(mine.lines, mine.expanded)))
+  const rows = rowsAgain(states.get(callId)?.rows, wants, mineToo ? ['mynotes'] : [])
   setState(callId, { rows })
   const steps = stepsLeft(rows, stepsOf(wants)).filter(
     (step) => !current.only || current.only.includes(step)
@@ -286,7 +300,8 @@ async function prepare(current) {
       try {
         if (step === 'minutes') await minutesStep(current, notes, { transcript, people, space })
         else if (step === 'found') await foundStep(current, notes, wants)
-        else await chaptersStep(current, { transcript, space })
+        else if (step === 'chapters') await chaptersStep(current, { transcript, space })
+        else await myNotesStep(current, mine, { transcript, people })
       } catch (err) {
         if (err.cancelled || current.cancelled) throw err
         errors.push(err.message)
@@ -395,6 +410,55 @@ async function chaptersStep(current, { transcript, space }) {
   const list = Array.isArray(answer?.chapters) ? answer.chapters : []
   setRow(callId, 'chapters', { state: 'done', count: list.length })
   hooks.onChapters(callId)
+}
+
+function readMine(roomId, callId) {
+  return request(
+    'get-my-notes',
+    { roomId, callId },
+    'my-notes',
+    (message) => message.callId === callId
+  )
+}
+
+async function myNotesStep(current, mine, { transcript, people }) {
+  const { roomId, callId } = current
+  if (mine.error) throw mine.error
+  setRow(callId, 'mynotes', { state: 'running' })
+  const job = expandMine(roomId, callId, mine.lines, transcript, people, (percentage, counts) => {
+    if (!current.cancelled) setRow(callId, 'mynotes', { state: 'running', ...counts })
+  })
+  current.cancel = () => job.cancel()
+  const expanded = await job.promise
+  current.cancel = null
+  if (current.cancelled) return
+  setRow(callId, 'mynotes', { state: 'done', count: pointCount(expanded) })
+}
+
+// one per call, shared with the notes view, so an older answer never lands over a newer one
+export function expandMine(roomId, callId, lines, transcript, people, onProgress) {
+  if (!expanding.has(callId)) {
+    const job = ai.expandMyNotes(lines, transcript, people, { onProgress })
+    const promise = (async () => {
+      const answer = await job.promise
+      const expanded = expandedOf(answer?.expanded, lines, answer?.model)
+      const now = await readMine(roomId, callId)
+      if (!currentFor(now.lines, expanded)) {
+        events.emit('my-notes', { roomId, callId })
+        throw new Error('Your notes changed after the AI read them.')
+      }
+      await request(
+        'set-my-notes-expanded',
+        { roomId, callId, expanded },
+        'my-notes',
+        (message) => message.callId === callId
+      )
+      events.emit('my-notes', { roomId, callId })
+      return expanded
+    })().finally(() => expanding.delete(callId))
+    expanding.set(callId, { promise, cancel: job.cancel })
+  }
+  return expanding.get(callId)
 }
 
 export function preparingIn(roomId, kind) {

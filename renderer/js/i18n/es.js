@@ -5158,6 +5158,53 @@ export default {
   'An AI wrote this and can make mistakes.': 'Una IA escribió esto y puede cometer errores.',
   'Heard at {time}, {name}': 'Dicho a los {time}, por {name}',
   'Open the transcript at this moment': 'Abrir la transcripción en este momento',
+  '1 comment on the call': '1 comentario sobre la llamada',
+  '{count} comments on the call': '{count} comentarios sobre la llamada',
+  'New|comments': 'Nuevos',
+  'Nobody sent a recording of this call to the room. A comment’s time opens the transcript there.':
+    'Nadie envió una grabación de esta llamada a la sala. La hora de un comentario abre la transcripción en ese momento.',
+  'Recording of the call': 'Grabación de la llamada',
+  'Opening the recording…': 'Abriendo la grabación…',
+  'The recording isn’t on this computer yet.': 'La grabación aún no está en esta computadora.',
+  'Couldn’t open the recording: {error}': 'No se pudo abrir la grabación: {error}',
+  'This recording can’t be played here. Its message in the chat downloads it.':
+    'Esta grabación no se puede reproducir aquí. Su mensaje en el chat la descarga.',
+  'Moment of the call': 'Momento de la llamada',
+  'A comment at {time}': 'Un comentario en {time}',
+  '{count} comments at {time}': '{count} comentarios en {time}',
+  'Add a comment at {time}': 'Agregar un comentario en {time}',
+  'Pause the recording, or pick a moment on the line, where you want to comment.':
+    'Pausa la grabación, o elige un momento en la línea, donde quieras comentar.',
+  'Pick a moment on the line, or a line of the transcript, where you want to comment.':
+    'Elige un momento en la línea, o una línea de la transcripción, donde quieras comentar.',
+  'Write a comment…': 'Escribe un comentario…',
+  'Record a voice comment': 'Grabar un comentario de voz',
+  'Send voice comment': 'Enviar comentario de voz',
+  'Finish your voice message first.': 'Termina primero tu mensaje de voz.',
+  'Couldn’t send the voice comment.': 'No se pudo enviar el comentario de voz.',
+  'Reading the comments…': 'Leyendo los comentarios…',
+  'Couldn’t read the comments: {error}': 'No se pudieron leer los comentarios: {error}',
+  'No comments yet. Anyone in the room can add one at a moment of the call, by text or by voice.':
+    'Aún no hay comentarios. Cualquiera en la sala puede agregar uno en un momento de la llamada, por texto o por voz.',
+  '1 comment': '1 comentario',
+  '{count} comments': '{count} comentarios',
+  'Play the recording from this moment': 'Reproducir la grabación desde este momento',
+  '{time} into the call': '{time} de la llamada',
+  'Delete comment': 'Eliminar comentario',
+  'Delete this comment?': '¿Eliminar este comentario?',
+  'It’s deleted for everyone in the room.': 'Se elimina para todos en la sala.',
+  'Voice comment': 'Comentario de voz',
+  'Comment on this moment': 'Comentar este momento',
+  'New comments: {number}': 'Comentarios nuevos: {number}',
+  'That call isn’t in this room': 'Esa llamada no está en esta sala',
+  'That moment is after the call ended': 'Ese momento es posterior al final de la llamada',
+  'Comment not found': 'Comentario no encontrado',
+  'Comments need an identity': 'Los comentarios necesitan una identidad',
+  'A comment is a voice message or a text': 'Un comentario es un mensaje de voz o un texto',
+  'This call has all the comments it can keep':
+    'Esta llamada ya tiene todos los comentarios que puede guardar',
+  'You have all the comments you can keep': 'Ya tienes todos los comentarios que puedes guardar',
+  'That voice comment can’t be kept': 'Ese comentario de voz no se puede guardar',
   'You’re recording': 'Estás grabando',
   'You and {names} are recording': 'Tú y {names} están grabando',
   '{name} is recording': '{name} está grabando',
@@ -5333,5 +5380,36 @@ export default {
   'to {name}': 'a {name}',
   'to the room': 'a la sala',
   'Owed to me': 'Lo que me deben',
-  'by {name}': 'de {name}'
+  'by {name}': 'de {name}',
+  'My notes': 'Mis notas',
+  'My note': 'Mi nota',
+  'Only you see these. They stay on this computer.':
+    'Solo tú ves estas notas. Se quedan en esta computadora.',
+  'Share to shared notes…': 'Compartir en las notas compartidas…',
+  'Share to shared notes?': '¿Compartir en las notas compartidas?',
+  'Couldn’t save your notes: {error}': 'No se pudieron guardar tus notas: {error}',
+  'Written at {time} in the call': 'Escrita en el minuto {time} de la llamada',
+  'Write a note only you see': 'Escribe una nota que solo tú ves',
+  'Shared to this call’s shared notes': 'Compartido en las notas compartidas de esta llamada',
+  'Couldn’t share your notes: {error}': 'No se pudieron compartir tus notas: {error}',
+  'Your lines go at the end of this call’s shared notes, under your name. Everyone in the room can read them there. Your notes here stay as they are.':
+    'Tus líneas van al final de las notas compartidas de esta llamada, con tu nombre. Todos en la sala pueden leerlas allí. Tus notas aquí se quedan como están.',
+  'Also share the AI’s points, marked as the AI’s':
+    'Compartir también los puntos de la IA, marcados como de la IA',
+  'Notes by {name}': 'Notas de {name}',
+  'Lines marked ✦ were added by an AI from the transcript and can be wrong.':
+    'Las líneas marcadas con ✦ las agregó una IA a partir de la transcripción y pueden estar equivocadas.',
+  '✦ {text} ({time})': '✦ {text} ({time})',
+  'Added by the AI on this computer': 'Agregado por la IA en esta computadora',
+  'Your notes are read on this computer after the chapters.':
+    'Tus notas se leen en esta computadora después de los capítulos.',
+  'Adding points on this computer · {done} of {total} lines':
+    'Agregando puntos en esta computadora · {done} de {total} líneas',
+  'Adding points on this computer…': 'Agregando puntos en esta computadora…',
+  'Couldn’t add the points: {error}': 'No se pudieron agregar los puntos: {error}',
+  'The AI on this computer can add points from the transcript under each of your lines. Nothing leaves this computer.':
+    'La IA en esta computadora puede agregar puntos de la transcripción debajo de cada una de tus líneas. Nada sale de esta computadora.',
+  'Your notes changed after the AI read them.':
+    'Tus notas cambiaron después de que la IA las leyera.',
+  'Expand with AI': 'Ampliar con IA'
 }
