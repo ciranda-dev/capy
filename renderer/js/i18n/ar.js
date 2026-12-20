@@ -5997,5 +5997,37 @@ export default {
   'The AI on this computer can add points from the transcript under each of your lines. Nothing leaves this computer.':
     'يستطيع الذكاء الاصطناعي على هذا الكمبيوتر أن يضيف تحت كل سطر من أسطرك نقاطًا من النص المفرَّغ. لا يغادر شيء هذا الكمبيوتر.',
   'Your notes changed after the AI read them.': 'تغيّرت ملاحظاتك بعد أن قرأها الذكاء الاصطناعي.',
-  'Expand with AI': 'التوسيع بالذكاء الاصطناعي'
+  'Expand with AI': 'التوسيع بالذكاء الاصطناعي',
+  'AI tools…': 'أدوات الذكاء الاصطناعي…',
+  'AI tools': 'أدوات الذكاء الاصطناعي',
+  'Let AI tools read this room': 'السماح لأدوات الذكاء الاصطناعي بقراءة هذه الغرفة',
+  'Its messages, call transcripts, minutes, decisions and tasks. They can’t write anything. Only on this computer.':
+    'رسائلها ونصوص مكالماتها ومحاضرها وقراراتها ومهامها. لا تستطيع كتابة أي شيء. على هذا الحاسوب فقط.',
+  'What the others say here is theirs too: share it only with a tool they would agree to. Nobody else in the room is told.':
+    'ما يقوله الآخرون هنا ملكهم أيضًا: شاركه فقط مع أداة يوافقون عليها. لا يُبلَّغ أي أحد آخر في الغرفة.',
+  'Set up AI tools…': 'إعداد أدوات الذكاء الاصطناعي…',
+  'An AI tool you run on this computer, such as Claude Code, can read the rooms you share with it.':
+    'يمكن لأداة ذكاء اصطناعي تشغّلها على هذا الحاسوب، مثل Claude Code، قراءة الغرف التي تشاركها معها.',
+  'Listed the shared rooms': 'عرضت الغرف المشتركة',
+  Searched: 'بحثت',
+  'Listed the calls': 'عرضت المكالمات',
+  'Read a call’s notes': 'قرأت ملاحظات مكالمة',
+  'Read the decisions': 'قرأت القرارات',
+  'Read the tasks': 'قرأت المهام',
+  'Stop sharing every room': 'إيقاف مشاركة كل الغرف',
+  'An AI tool on this computer, such as Claude Code, can read the rooms you share with it: their messages, call transcripts, minutes, decisions and tasks. It can’t write anything. Every room starts off: share one from its menu, AI tools.':
+    'يمكن لأداة ذكاء اصطناعي على هذا الحاسوب، مثل Claude Code، قراءة الغرف التي تشاركها معها: رسائلها ونصوص مكالماتها ومحاضرها وقراراتها ومهامها. لا تستطيع كتابة أي شيء. كل غرفة تبدأ متوقفة: شارك غرفة من قائمتها، أدوات الذكاء الاصطناعي.',
+  'Connect an AI tool': 'ربط أداة ذكاء اصطناعي',
+  'Add Capy to it as an MCP server with this command. Capy needs to be open.':
+    'أضف Capy إليها كخادم MCP بهذا الأمر. يجب أن يكون Capy مفتوحًا.',
+  'Shared rooms': 'الغرف المشتركة',
+  'Reading now': 'تقرأ الآن',
+  'Last reads': 'آخر القراءات',
+  'Stop sharing': 'إيقاف المشاركة',
+  'No room is shared with AI tools.': 'لا توجد غرفة مشتركة مع أدوات الذكاء الاصطناعي.',
+  'An AI tool': 'أداة ذكاء اصطناعي',
+  'Connected {time}': 'متصلة {time}',
+  'No AI tool is reading now.': 'لا توجد أداة ذكاء اصطناعي تقرأ الآن.',
+  'A secure room is never shared with AI tools':
+    'لا تُشارك الغرفة الآمنة أبدًا مع أدوات الذكاء الاصطناعي'
 }

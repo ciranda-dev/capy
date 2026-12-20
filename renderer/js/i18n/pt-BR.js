@@ -5978,5 +5978,37 @@ export default {
   'The AI on this computer can add points from the transcript under each of your lines. Nothing leaves this computer.':
     'A IA neste computador pode acrescentar pontos da transcrição embaixo de cada linha sua. Nada sai deste computador.',
   'Your notes changed after the AI read them.': 'Suas notas mudaram depois que a IA as leu.',
-  'Expand with AI': 'Expandir com IA'
+  'Expand with AI': 'Expandir com IA',
+  'AI tools…': 'Ferramentas de IA…',
+  'AI tools': 'Ferramentas de IA',
+  'Let AI tools read this room': 'Deixar as ferramentas de IA lerem esta sala',
+  'Its messages, call transcripts, minutes, decisions and tasks. They can’t write anything. Only on this computer.':
+    'As mensagens, transcrições das chamadas, atas, decisões e tarefas. Elas não podem escrever nada. Só neste computador.',
+  'What the others say here is theirs too: share it only with a tool they would agree to. Nobody else in the room is told.':
+    'O que os outros dizem aqui também é deles: compartilhe só com uma ferramenta que eles aceitariam. Ninguém mais na sala é avisado.',
+  'Set up AI tools…': 'Configurar ferramentas de IA…',
+  'An AI tool you run on this computer, such as Claude Code, can read the rooms you share with it.':
+    'Uma ferramenta de IA que você usa neste computador, como o Claude Code, pode ler as salas que você compartilhar com ela.',
+  'Listed the shared rooms': 'Listou as salas compartilhadas',
+  Searched: 'Pesquisou',
+  'Listed the calls': 'Listou as chamadas',
+  'Read a call’s notes': 'Leu as notas de uma chamada',
+  'Read the decisions': 'Leu as decisões',
+  'Read the tasks': 'Leu as tarefas',
+  'Stop sharing every room': 'Parar de compartilhar todas as salas',
+  'An AI tool on this computer, such as Claude Code, can read the rooms you share with it: their messages, call transcripts, minutes, decisions and tasks. It can’t write anything. Every room starts off: share one from its menu, AI tools.':
+    'Uma ferramenta de IA neste computador, como o Claude Code, pode ler as salas que você compartilhar com ela: as mensagens, transcrições das chamadas, atas, decisões e tarefas. Ela não pode escrever nada. Toda sala começa desligada: compartilhe uma pelo menu dela, Ferramentas de IA.',
+  'Connect an AI tool': 'Conectar uma ferramenta de IA',
+  'Add Capy to it as an MCP server with this command. Capy needs to be open.':
+    'Adicione o Capy a ela como servidor MCP com este comando. O Capy precisa estar aberto.',
+  'Shared rooms': 'Salas compartilhadas',
+  'Reading now': 'Lendo agora',
+  'Last reads': 'Últimas leituras',
+  'Stop sharing': 'Parar de compartilhar',
+  'No room is shared with AI tools.': 'Nenhuma sala está compartilhada com ferramentas de IA.',
+  'An AI tool': 'Uma ferramenta de IA',
+  'Connected {time}': 'Conectada {time}',
+  'No AI tool is reading now.': 'Nenhuma ferramenta de IA está lendo agora.',
+  'A secure room is never shared with AI tools':
+    'Uma sala segura nunca é compartilhada com ferramentas de IA'
 }
