@@ -66,7 +66,7 @@
   "dependencies": {
     "@ciranda/backdrop": "0.1.0",
     "b4a": "^1.9.0",
-    "capy-worker": "github:ciranda-dev/capy-worker#86bd187996ad1b282702c09d5b634fa6130e33b9",
+    "capy-worker": "github:ciranda-dev/capy-worker#415f73857b652d98d57f2e855cb9ffa0a8d804d7",
     "framed-stream": "^1.0.1",
     "graceful-goodbye": "^1.3.3",
     "hypercore-id-encoding": "^1.3.0",
