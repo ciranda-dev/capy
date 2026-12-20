@@ -1,0 +1,38 @@
+name: Windows
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/scripts/**
+      - .github/workflows/windows.yml
+      - build/**
+      - electron/**
+      - forge.config.js
+      - package-lock.json
+      - package.json
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  package:
+    runs-on: windows-latest
+    name: Package / windows
+    timeout-minutes: 40
+    steps:
+      - uses: holepunchto/actions/node-base@v1
+        with:
+          allow-git: all
+          # not LTS: packaging exits before extract-zip finishes the Electron ZIP on Windows
+          version: 20
+      - uses: holepunchto/actions/run-npm-script@v1
+        with:
+          script: postinstall:all
+      - name: Make the MSIX
+        run: npx electron-forge make --targets @electron-forge/maker-msix
+      - name: Check RunAsNode is off
+        run: node .github/scripts/check-fuses.js out/Capy-win32-x64/Capy.exe
+      - name: Check the packaged MCP relay answers
+        run: node .github/scripts/smoke-mcp.js out/Capy-win32-x64/Capy.exe
