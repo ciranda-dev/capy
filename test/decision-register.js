@@ -27,7 +27,11 @@ async function start(t) {
     app.close()
   })
   const notified = []
-  window.bridge.notify = (options) => notified.push(options.body)
+  const sent = []
+  window.bridge.notify = (options) => {
+    sent.push(options)
+    notified.push(options.body)
+  }
   const signIn = (key = ME, name = 'Ana') =>
     app.frame({
       type: 'identity',
@@ -43,7 +47,7 @@ async function start(t) {
   const fromAi = (message) => app.ipc.ai(new TextEncoder().encode(JSON.stringify(message)))
   const settings = await app.load('js/settings.js')
   const register = await app.load('js/decision-register.js')
-  return { app, notified, signIn, reviews, toAi, fromAi, settings, register }
+  return { app, notified, sent, signIn, reviews, toAi, fromAi, settings, register }
 }
 
 const review = (id, text) => ({ callId: CALL, id, due: '2000-01-01', text })
@@ -52,12 +56,17 @@ test(
   'should keep asking Still true? after the identity is sent again, one at a time',
   { skip: isBare },
   async (t) => {
-    const { app, notified, signIn, reviews, settings } = await start(t)
+    const { app, notified, sent, signIn, reviews, settings } = await start(t)
     signIn()
     await app.settle(1300)
     reviews(ROOM, [review('d1', 'Ship on Friday'), review('d2', 'Hire in Lisbon')])
     await app.settle(5)
     t.alike(notified, ['Ship on Friday · a room'], 'one reminder at a time')
+    t.alike(
+      [sent[0].roomId, sent[0].panel, sent[0].callId],
+      [ROOM, 'decisions', CALL],
+      'its click opens the decision'
+    )
 
     signIn(ME, 'Ana Maria')
     await app.settle(5)

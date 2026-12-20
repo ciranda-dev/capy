@@ -163,9 +163,12 @@ function check() {
 
 function remind(roomId, review) {
   if (window.bridge.notify && !settings.get('dnd') && settings.get('notifications') !== false) {
-    // with the privacy screen on, a notification says no words and no room
+    // with the privacy screen on, a notification says no words
     const hidden = privacy.on()
     window.bridge.notify({
+      roomId,
+      panel: 'decisions',
+      callId: review.callId,
       title: hidden ? t('Decision reminder') : t('Still true?'),
       body: hidden ? '' : review.text + ' · ' + roomName(roomId),
       silent: true
