@@ -21,6 +21,9 @@ reads:
 claude mcp add capy -- /Applications/Capy.app/Contents/MacOS/Capy --mcp
 ```
 
+On Windows the command is the app execution alias Capy installs, `%LOCALAPPDATA%\Microsoft\WindowsApps\capy.exe`, since
+the folder the app itself lives in can't be started by other apps and changes with each version.
+
 Add `--scope user` to have Capy in every project. Any other MCP client that starts a server over stdio takes the same
 two things, Capy's binary as the command and `--mcp` as its argument:
 
