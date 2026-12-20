@@ -1,0 +1,55 @@
+name: Windows
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/scripts/**
+      - .github/workflows/windows.yml
+      - build/**
+      - electron/**
+      - forge.config.js
+      - package-lock.json
+      - package.json
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  package:
+    runs-on: windows-latest
+    name: Package / windows
+    timeout-minutes: 40
+    steps:
+      - uses: holepunchto/actions/node-base@v1
+        with:
+          allow-git: all
+          # not LTS: packaging exits before extract-zip finishes the Electron ZIP on Windows
+          version: 20
+      - uses: holepunchto/actions/run-npm-script@v1
+        with:
+          script: postinstall:all
+      - name: Make the MSIX
+        run: npx electron-forge make --targets @electron-forge/maker-msix
+      # packaging needs Node 20; the checks host the worker on Electron 45's Node, as Node 20 crashes on its addons
+      - uses: holepunchto/actions/setup-node@v1
+        with:
+          version: 24
+      - name: Check the packaged worker boots
+        shell: bash
+        run: node .github/scripts/smoke-worker.js out/Capy-win32-x64/resources/app '{"type":"get-feedback"}' feedback-reports
+      - name: Check the Node fuses are off
+        run: node .github/scripts/check-fuses.js out/Capy-win32-x64/Capy.exe
+      - name: Check the packaged MCP relay answers
+        run: node .github/scripts/smoke-mcp.js out/Capy-win32-x64/Capy.exe
+      # make signs the MSIX with a certificate it makes, which the runner trusts here
+      - name: Install the MSIX and check the relay answers through its alias
+        shell: pwsh
+        run: |
+          $msix = Get-ChildItem out/Capy-win32-x64 -Filter *.msix | Select-Object -First 1
+          $cer = Join-Path $env:RUNNER_TEMP 'capy.cer'
+          Export-Certificate -Cert (Get-AuthenticodeSignature $msix.FullName).SignerCertificate -FilePath $cer | Out-Null
+          Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Add-AppxPackage -Path $msix.FullName
+          node .github/scripts/smoke-mcp.js (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\capy.exe')
