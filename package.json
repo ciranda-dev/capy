@@ -35,6 +35,10 @@
       "bare": "bare-fs",
       "default": "fs"
     },
+    "net": {
+      "bare": "bare-net",
+      "default": "net"
+    },
     "path": {
       "bare": "bare-path",
       "default": "path"
@@ -86,6 +90,7 @@
     "app-builder-lib": "^26.8.1",
     "bare-crypto": "^1.15.4",
     "bare-fs": "^4.8.4",
+    "bare-net": "^2.3.3",
     "bare-path": "^3.1.2",
     "bare-performance": "^2.1.2",
     "blind-pairing": "^2.3.1",
