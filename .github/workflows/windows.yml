@@ -37,6 +37,7 @@ jobs:
         with:
           version: 24
       - name: Check the packaged worker boots
+        shell: bash
         run: node .github/scripts/smoke-worker.js out/Capy-win32-x64/resources/app '{"type":"get-feedback"}' feedback-reports
       - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js out/Capy-win32-x64/Capy.exe
