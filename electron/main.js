@@ -559,6 +559,7 @@ ipcMain.handle('app:mcp-command', (evt) =>
     ? mcp.commandOf({
         execPath: process.execPath,
         packaged: app.isPackaged,
+        windowsStore: !!process.windowsStore,
         appDir: path.join(__dirname, '..'),
         storage: pearStore,
         env: process.env

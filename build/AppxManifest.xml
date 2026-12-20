@@ -4,9 +4,10 @@
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
   xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
-  IgnorableNamespaces="rescap desktop2 desktop6"
+  IgnorableNamespaces="rescap desktop desktop2 desktop6"
 >
   <Identity Name="Capy" Version="1.1.0.0" Publisher="CN=Capy" ProcessorArchitecture="x64" />
   <Properties>
@@ -43,6 +44,11 @@
           <uap3:Protocol Name="capy" Parameters="&quot;%1&quot;">
             <uap:DisplayName>Capy</uap:DisplayName>
           </uap3:Protocol>
+        </uap3:Extension>
+        <uap3:Extension Category="windows.appExecutionAlias" EntryPoint="Windows.FullTrustApplication" Executable="app\Capy.exe">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="capy.exe" />
+          </uap3:AppExecutionAlias>
         </uap3:Extension>
       </Extensions>
     </Application>
