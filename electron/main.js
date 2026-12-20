@@ -368,8 +368,9 @@ function sleep(ms) {
 }
 
 function showWindow({ inactive = false } = {}) {
+  if (closing || quitting) return
   if (!mainWindow) {
-    createWindow().catch((err) => console.error('Failed to create window:', err))
+    createWindow({ inactive }).catch((err) => console.error('Failed to create window:', err))
     return
   }
   if (mainWindow.isMinimized()) mainWindow.restore()
@@ -402,7 +403,7 @@ function storeOf() {
   return keep.fileStore(app.getPath('userData'))
 }
 
-async function createWindow() {
+async function createWindow({ inactive = false } = {}) {
   const area = screen.getPrimaryDisplay().workAreaSize
   const win = new BrowserWindow({
     width: Math.min(1200, Math.round(area.width * 0.9)),
@@ -429,7 +430,7 @@ async function createWindow() {
     closing: () => closing || quitting,
     ask: askHung
   })
-  win.once('ready-to-show', () => win.show())
+  win.once('ready-to-show', () => (inactive ? win.showInactive() : win.show()))
   win.webContents.on('did-finish-load', () => log.write('window loaded'))
   win.on('closed', () => {
     mainWindow = null

@@ -84,6 +84,7 @@ contextBridge.exposeInMainWorld('bridge', {
     ipcRenderer.on('app:command', wrap)
     return () => ipcRenderer.removeListener('app:command', wrap)
   },
+  commandsReady: () => ipcRenderer.send('app:commands-ready'),
   notify: (options) => ipcRenderer.send('app:notify', options),
   ringing: (on) => ipcRenderer.send('app:ringing', on === true),
   canPromptTouchID: () => ipcRenderer.invoke('app:canPromptTouchID'),

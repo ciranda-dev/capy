@@ -62,9 +62,31 @@ test('a click opens what the notification is about', { skip: isBare }, (t) => {
   t.ok(closed, 'leaving its room takes it away')
 })
 
-test('a call id is one of ours or nothing', { skip: isBare }, (t) => {
+test('an id is one of ours or nothing', { skip: isBare }, (t) => {
   const { notifications } = load(t)
-  t.is(notifications.callIdOf(CALL), CALL)
-  t.is(notifications.callIdOf('../x'), null)
-  t.is(notifications.callIdOf(7), null)
+  t.is(notifications.idOf(CALL), CALL)
+  t.is(notifications.idOf('../x'), null)
+  t.is(notifications.idOf(7), null)
 })
+
+test(
+  'Mark as read marks what the notification showed, and a reply goes to its room',
+  { skip: isBare },
+  (t) => {
+    const { notifications, shown } = load(t)
+    const did = []
+    const ways = {
+      show: () => did.push('show'),
+      command: (cmd) => did.push(cmd),
+      t: (text) => text
+    }
+    notifications.roomNotice({ title: 'Bo', body: 'Lunch?', until: CALL }, 'r1', ways)
+    shown[0].handlers.action({}, 0)
+    notifications.roomNotice({ title: 'Bo', body: 'Lunch?', until: '../x' }, 'r1', ways)
+    shown[1].handlers.reply({}, ' On my way ')
+    t.alike(did, [
+      { type: 'mark-read', roomId: 'r1', until: CALL },
+      { type: 'reply', roomId: 'r1', text: ' On my way ' }
+    ])
+  }
+)

@@ -44,7 +44,7 @@ function roomNotice(options, roomId, { show, command, t }) {
   })
   notification.on('action', (evt, index) => {
     forget()
-    if (roomId && index === 0) command({ type: 'mark-read', roomId })
+    if (roomId && index === 0) command({ type: 'mark-read', roomId, until: idOf(options.until) })
   })
   notification.on('close', forget)
   notification.show()
@@ -119,7 +119,7 @@ function meetingOf(value) {
   return { meetingId, occurrence }
 }
 
-function callIdOf(value) {
+function idOf(value) {
   return typeof value === 'string' && /^\d{15}-[0-9a-f]{8}$/.test(value) ? value : null
 }
 
@@ -139,6 +139,6 @@ module.exports = {
   remind,
   openNotice,
   meetingOf,
-  callIdOf,
+  idOf,
   clearRoom
 }

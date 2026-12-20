@@ -53,6 +53,7 @@ import { createFollow } from './call/follow.js'
 import { createReadAhead } from './call/read-ahead.js'
 import './call/shelf.js'
 import { secureOf, secureLabel, setShown, startAloneNote, START_ALONE } from './chat/secure.js'
+import { whenRoom } from './chat/state.js'
 import { attempt, safely, textOf } from '../safe.js'
 import * as afterCall from '../after-call.js'
 import { t, lang, onLanguage } from '../i18n.js'
@@ -337,8 +338,11 @@ export function mount(element) {
 
   mountMic()
   mountVideo()
-  events.on('open-call', ({ roomId: id, camera: withCamera, meeting = null }) =>
-    prepare(id, { camera: withCamera, meeting })
+  events.on(
+    'open-call',
+    whenRoom(({ roomId: id, camera: withCamera, meeting = null }) =>
+      prepare(id, { camera: withCamera, meeting })
+    )
   )
   onBreakout((id) => {
     if (id === roomId) scheduleRender()

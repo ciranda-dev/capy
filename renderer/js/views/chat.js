@@ -9,7 +9,7 @@ import { toast } from '../ui/toast.js'
 import '../ui/icons.js'
 import '../ui/avatar.js'
 import { h } from './chat/dom.js'
-import { chat, rooms, setLastRead } from './chat/state.js'
+import { chat, rooms, setLastRead, whenRoom } from './chat/state.js'
 import './chat/secure.js'
 import { renderSidebar, focusSearch, setCollapsed, restoreCollapsed } from './chat/sidebar.js'
 import './chat/header.js'
@@ -133,7 +133,10 @@ function wireEvents() {
     if (name === 'main') takeInviteLink()
   })
   takeInviteLink()
-  events.on('open-room', ({ roomId }) => openRoom(rooms.get(roomId)))
+  events.on(
+    'open-room',
+    whenRoom(({ roomId }) => openRoom(rooms.get(roomId)))
+  )
   events.on('show-message', ({ roomId, id }) => {
     const room = rooms.get(roomId)
     if (!room || room.name === null) return
@@ -142,30 +145,41 @@ function wireEvents() {
   })
   events.on('new-room', () => newRoom())
   events.on('open-thread', ({ roomId, id }) => openThread(rooms.get(roomId), id))
-  events.on('open-panel', ({ roomId, panel, callId } = {}) => {
-    const room = rooms.get(roomId)
-    if (!room || room.secure || !['decisions', 'tasks'].includes(panel)) return
-    if (chat.current !== room || router.currentPane() !== 'chat') openRoom(room)
-    if (panelOpen !== panel) togglePanel(panel)
-    if (panel === 'decisions' && callId) showCallDecisions(callId)
-  })
+  events.on(
+    'open-panel',
+    whenRoom(({ roomId, panel, callId }) => {
+      const room = rooms.get(roomId)
+      if (room.secure || !['decisions', 'tasks'].includes(panel)) return
+      if (chat.current !== room || router.currentPane() !== 'chat') openRoom(room)
+      if (panelOpen !== panel) togglePanel(panel)
+      if (panel === 'decisions' && callId) showCallDecisions(callId)
+    })
+  )
   events.on('copy-invite', () => {
     if (chat.current) copyInviteWithToast(chat.current)
     else toast(t('Open a room to copy its invite'))
   })
-  events.on('reply', ({ roomId, text }) => {
-    if (rooms.has(roomId) && typeof text === 'string' && text.trim()) {
+  events.on(
+    'reply',
+    whenRoom(({ roomId, text }) => {
+      if (typeof text !== 'string' || !text.trim()) return
       bus.send('add-message', { roomId, text: text.trim() })
-    }
-  })
-  events.on('mark-read', ({ roomId }) => {
-    const room = rooms.get(roomId)
-    const newest = room?.history[room.history.length - 1]
-    if (!newest) return
-    if (setLastRead(room, newest.id)) bus.send('read', { roomId, until: newest.id })
-    renderSidebar()
-    publishState()
-  })
+    })
+  )
+  events.on(
+    'mark-read',
+    whenRoom(
+      ({ roomId, until }) => {
+        const room = rooms.get(roomId)
+        const id = typeof until === 'string' ? until : room.history.at(-1)?.id
+        if (!id) return
+        if (setLastRead(room, id)) bus.send('read', { roomId, until: id })
+        renderSidebar()
+        publishState()
+      },
+      { history: true }
+    )
+  )
   events.on('toggle-dnd', ({ value }) => {
     settings.set('dnd', typeof value === 'boolean' ? value : !settings.get('dnd'))
   })

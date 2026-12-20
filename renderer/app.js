@@ -112,6 +112,7 @@ onMe(async (me) => {
     hideSplash(asked)
     const now = getMe()
     attempt(() => router.go(now ? 'main' : 'onboarding'))
+    bridge.commandsReady?.()
     return
   }
   if (me === false && getState() !== 'pairing') router.go('onboarding')
