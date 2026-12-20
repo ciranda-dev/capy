@@ -5781,6 +5781,90 @@ export default {
   'Your studio recording for {name}': 'تسجيل الاستوديو الخاص بك لـ{name}',
   'Studio recording from {name}': 'تسجيل استوديو من {name}',
   'This studio recording is over': 'انتهى تسجيل الاستوديو هذا',
+
+  // ---- Settings · Calendar and find a time from your calendar ----
+  'Answer from my calendar': 'الإجابة من تقويمي',
+  'Answering…': 'جارٍ الإجابة…',
+  'Couldn’t answer from your calendar: {reason}': 'تعذّرت الإجابة من تقويمك: {reason}',
+  Calendar: 'التقويم',
+  'Your busy times': 'أوقات انشغالك',
+  'On this device': 'على هذا الجهاز',
+  'Answer a “find a time” proposal from your own calendar. Capy reads your busy times on this device and sends the room only your Yes, If needed or No.':
+    'أجب عن اقتراح مواعيد من تقويمك الخاص. يقرأ Capy أوقات انشغالك على هذا الجهاز ويرسل إلى الغرفة إجابتك فقط: نعم أو عند الحاجة أو لا.',
+  'Import .ics file': 'استيراد ملف ‎.ics',
+  'From an .ics file': 'من ملف ‎.ics',
+  'An export from Google Calendar, Apple Calendar or Outlook.':
+    'تصدير من Google Calendar أو Apple Calendar أو Outlook.',
+  'Importing…': 'جارٍ الاستيراد…',
+  'Your calendars': 'تقاويمك',
+  'Busy means No. Tentative, or an event marked free, means If needed. Nothing at that time means Yes.':
+    'مشغول يعني لا. مبدئي، أو حدث معلَّم بأنه متاح، يعني عند الحاجة. وعدم وجود شيء في ذلك الوقت يعني نعم.',
+  'Add a calendar': 'إضافة تقويم',
+  'What stays here, what goes to the room': 'ما يبقى هنا وما يُرسل إلى الغرفة',
+  'Kept on this device': 'يبقى على هذا الجهاز',
+  'Only the times you’re busy, encrypted. No titles, no people, no places.':
+    'أوقات انشغالك فقط، مشفّرة. بلا عناوين ولا أشخاص ولا أماكن.',
+  'Sent to the room': 'يُرسل إلى الغرفة',
+  'Your Yes, If needed or No for each proposed time. Nothing else.':
+    'إجابتك لكل موعد مقترح: نعم أو عند الحاجة أو لا. لا شيء غير ذلك.',
+  'No calendars yet': 'لا توجد تقاويم بعد',
+  '1 calendar': 'تقويم واحد',
+  '{count} calendars': [
+    'لا تقاويم',
+    'تقويم واحد',
+    'تقويمان',
+    '{count} تقاويم',
+    '{count} تقويمًا',
+    '{count} تقويم'
+  ],
+  'Your calendars couldn’t be opened on this device. Import them again.':
+    'تعذّر فتح تقاويمك على هذا الجهاز. استوردها مرة أخرى.',
+  'Nothing imported yet, so you answer each proposed time yourself.':
+    'لم يُستورد شيء بعد، لذا تجيب عن كل موعد مقترح بنفسك.',
+  'To get the file: in Google Calendar, Settings → Import & export → Export. In Apple Calendar, File → Export. In Outlook, File → Save Calendar.':
+    'للحصول على الملف: في Google Calendar، الإعدادات ← الاستيراد والتصدير ← تصدير. في Apple Calendar، ملف ← تصدير. في Outlook، ملف ← حفظ التقويم.',
+  'Last imported {when}. A file is a copy: import it again when your calendar changes.':
+    'آخر استيراد {when}. الملف نسخة: استورده مرة أخرى عندما يتغير تقويمك.',
+  'Capy forgets its busy times on this device. Your calendar app keeps everything, and you can import the file again.':
+    'ينسى Capy أوقات انشغالك على هذا الجهاز. يحتفظ تطبيق التقويم لديك بكل شيء، ويمكنك استيراد الملف مرة أخرى.',
+  'Remove calendar': 'إزالة التقويم',
+  'This file isn’t a calendar Capy can read': 'هذا الملف ليس تقويمًا يستطيع Capy قراءته',
+  'This calendar has no events Capy can use':
+    'لا يحتوي هذا التقويم على أحداث يستطيع Capy استخدامها',
+  'This calendar has too many events. The most Capy keeps is 10,000':
+    'يحتوي هذا التقويم على أحداث كثيرة جدًا. أقصى ما يحتفظ به Capy هو 10,000',
+  'This calendar file is too big. The most Capy reads is 8 MB':
+    'ملف التقويم هذا كبير جدًا. أقصى ما يقرأه Capy هو 8 MB',
+  'Capy keeps up to 10 calendars. Remove one before you import another':
+    'يحتفظ Capy بما يصل إلى 10 تقاويم. أزل واحدًا قبل أن تستورد آخر',
+  'Capy couldn’t seal your calendar on this device. Nothing was saved: try again.':
+    'تعذّر على Capy تأمين تقويمك على هذا الجهاز. لم يُحفظ شيء: حاول مرة أخرى.',
+  'Import a calendar first': 'استورد تقويمًا أولًا',
+  '1 event · Imported {when}': 'حدث واحد · استُورد {when}',
+  '{count} events · Imported {when}': [
+    '{count} حدث · استُورد {when}',
+    '{count} حدث · استُورد {when}',
+    '{count} حدثان · استُورد {when}',
+    '{count} أحداث · استُورد {when}',
+    '{count} حدثًا · استُورد {when}',
+    '{count} حدث · استُورد {when}'
+  ],
+  'Capy couldn’t read this file. Choose an .ics file on this device.':
+    'تعذّر على Capy قراءة هذا الملف. اختر ملف ‎.ics على هذا الجهاز.',
+  'Capy couldn’t open your calendars on this device. Import them again':
+    'تعذّر على Capy فتح تقاويمك على هذا الجهاز. استوردها مرة أخرى',
+  '{name} imported again: this copy replaces the older one.':
+    'استُورد {name} مرة أخرى: هذه النسخة تحل محل الأقدم.',
+  '1 repeating event read at its first time only': 'حدث متكرر واحد قُرئ في أول موعد له فقط',
+  '{count} repeating events read at their first time only': [
+    '{count} حدث متكرر قُرئ في أول موعد له فقط',
+    '{count} حدث متكرر قُرئ في أول موعد له فقط',
+    '{count} حدثان متكرران قُرئا في أول موعد لهما فقط',
+    '{count} أحداث متكررة قُرئت في أول موعد لها فقط',
+    '{count} حدثًا متكررًا قُرئ في أول موعد له فقط',
+    '{count} حدث متكرر قُرئ في أول موعد له فقط'
+  ],
+  'Couldn’t remove the calendar: {reason}': 'تعذّرت إزالة التقويم: {reason}',
   'This decision may contradict an earlier one.': 'قد يتعارض هذا القرار مع قرار سابق.',
   'Decision reminder': 'تذكير بقرار',
   'Still true?': 'هل ما زال قائمًا؟',

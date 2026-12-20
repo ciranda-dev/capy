@@ -5801,6 +5801,72 @@ export default {
   'Your studio recording for {name}': 'Sua gravação de estúdio para {name}',
   'Studio recording from {name}': 'Gravação de estúdio de {name}',
   'This studio recording is over': 'Esta gravação de estúdio terminou',
+
+  // ---- Settings · Calendar and find a time from your calendar ----
+  'Answer from my calendar': 'Responder com meu calendário',
+  'Answering…': 'Respondendo…',
+  'Couldn’t answer from your calendar: {reason}':
+    'Não foi possível responder com seu calendário: {reason}',
+  Calendar: 'Calendário',
+  'Your busy times': 'Seus horários ocupados',
+  'On this device': 'Neste dispositivo',
+  'Answer a “find a time” proposal from your own calendar. Capy reads your busy times on this device and sends the room only your Yes, If needed or No.':
+    'Responda uma proposta de horários com o seu próprio calendário. O Capy lê seus horários ocupados neste dispositivo e envia à sala só o seu Sim, Se precisar ou Não.',
+  'Import .ics file': 'Importar arquivo .ics',
+  'From an .ics file': 'De um arquivo .ics',
+  'An export from Google Calendar, Apple Calendar or Outlook.':
+    'Uma exportação do Google Calendar, Apple Calendar ou Outlook.',
+  'Importing…': 'Importando…',
+  'Your calendars': 'Seus calendários',
+  'Busy means No. Tentative, or an event marked free, means If needed. Nothing at that time means Yes.':
+    'Ocupado significa Não. Provisório, ou um evento marcado como livre, significa Se precisar. Nada nesse horário significa Sim.',
+  'Add a calendar': 'Adicionar um calendário',
+  'What stays here, what goes to the room': 'O que fica aqui e o que vai para a sala',
+  'Kept on this device': 'Fica neste dispositivo',
+  'Only the times you’re busy, encrypted. No titles, no people, no places.':
+    'Só os horários em que você está ocupado, criptografados. Sem títulos, sem pessoas, sem lugares.',
+  'Sent to the room': 'Vai para a sala',
+  'Your Yes, If needed or No for each proposed time. Nothing else.':
+    'Seu Sim, Se precisar ou Não para cada horário proposto. Mais nada.',
+  'No calendars yet': 'Nenhum calendário ainda',
+  '1 calendar': '1 calendário',
+  '{count} calendars': '{count} calendários',
+  'Your calendars couldn’t be opened on this device. Import them again.':
+    'Não foi possível abrir seus calendários neste dispositivo. Importe-os de novo.',
+  'Nothing imported yet, so you answer each proposed time yourself.':
+    'Nada importado ainda, então você responde cada horário proposto por conta própria.',
+  'To get the file: in Google Calendar, Settings → Import & export → Export. In Apple Calendar, File → Export. In Outlook, File → Save Calendar.':
+    'Para obter o arquivo: no Google Calendar, Configurações → Importar e exportar → Exportar. No Apple Calendar, Arquivo → Exportar. No Outlook, Arquivo → Salvar Calendário.',
+  'Last imported {when}. A file is a copy: import it again when your calendar changes.':
+    'Última importação: {when}. Um arquivo é uma cópia: importe de novo quando seu calendário mudar.',
+  'Capy forgets its busy times on this device. Your calendar app keeps everything, and you can import the file again.':
+    'O Capy esquece os horários ocupados neste dispositivo. Seu app de calendário mantém tudo, e você pode importar o arquivo de novo.',
+  'Remove calendar': 'Remover calendário',
+  'This file isn’t a calendar Capy can read':
+    'Este arquivo não é um calendário que o Capy consiga ler',
+  'This calendar has no events Capy can use':
+    'Este calendário não tem eventos que o Capy possa usar',
+  'This calendar has too many events. The most Capy keeps is 10,000':
+    'Este calendário tem eventos demais. O máximo que o Capy guarda é 10,000',
+  'This calendar file is too big. The most Capy reads is 8 MB':
+    'Este arquivo de calendário é grande demais. O máximo que o Capy lê é 8 MB',
+  'Capy keeps up to 10 calendars. Remove one before you import another':
+    'O Capy guarda até 10 calendários. Remova um antes de importar outro',
+  'Capy couldn’t seal your calendar on this device. Nothing was saved: try again.':
+    'O Capy não conseguiu proteger seu calendário neste dispositivo. Nada foi salvo: tente de novo.',
+  'Import a calendar first': 'Importe um calendário primeiro',
+  '1 event · Imported {when}': '1 evento · Importado {when}',
+  '{count} events · Imported {when}': '{count} eventos · Importado {when}',
+  'Capy couldn’t read this file. Choose an .ics file on this device.':
+    'O Capy não conseguiu ler este arquivo. Escolha um arquivo .ics neste dispositivo.',
+  'Capy couldn’t open your calendars on this device. Import them again':
+    'O Capy não conseguiu abrir seus calendários neste dispositivo. Importe-os de novo',
+  '{name} imported again: this copy replaces the older one.':
+    '{name} foi importado de novo: esta cópia substitui a anterior.',
+  '1 repeating event read at its first time only': '1 evento recorrente lido só na primeira vez',
+  '{count} repeating events read at their first time only':
+    '{count} eventos recorrentes lidos só na primeira vez',
+  'Couldn’t remove the calendar: {reason}': 'Não foi possível remover o calendário: {reason}',
   'This decision may contradict an earlier one.': 'Esta decisão pode contradizer uma anterior.',
   'Decision reminder': 'Lembrete de decisão',
   'Still true?': 'Ainda vale?',
