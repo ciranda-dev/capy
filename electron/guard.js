@@ -16,10 +16,12 @@ const LOCAL = new Set(['file:', 'data:', 'blob:', 'devtools:', 'chrome-extension
 
 let blobOrigin = null
 let devOrigin = null
+let extensionDir = null
 let windows = () => []
 
-function init({ getWindows, devServerUrl = null }) {
+function init({ getWindows, devServerUrl = null, extension = null }) {
   windows = getWindows
+  extensionDir = extension && path.dirname(extension)
   if (devServerUrl && !app.isPackaged) devOrigin = new URL(devServerUrl).origin
   const ses = session.defaultSession
   ses.setPermissionRequestHandler((contents, permission, callback) => {
@@ -63,7 +65,9 @@ function isAllowed(href) {
   } catch {
     return false
   }
-  if (LOCAL.has(url.protocol)) return url.protocol !== 'file:' || isOwn(href)
+  if (LOCAL.has(url.protocol)) {
+    return url.protocol !== 'file:' || isOwn(href) || isExtensionFile(url)
+  }
   return url.origin === blobOrigin || url.origin === devOrigin
 }
 
@@ -76,15 +80,23 @@ function isOwn(href) {
     return false
   }
   if (devOrigin && url.origin === devOrigin) return true
-  if (url.protocol !== 'file:') return false
-  // On Windows `url.pathname` is '/C:/Program Files/…', which never matches 'C:\Program Files\…'
-  let file
+  const file = fileOf(url)
+  return file !== null && (within(ROOT, file) || isAppFile(file))
+}
+
+function isExtensionFile(url) {
+  const file = fileOf(url)
+  return extensionDir !== null && file !== null && within(extensionDir, file)
+}
+
+// On Windows `url.pathname` is '/C:/Program Files/…', which never matches 'C:\Program Files\…'
+function fileOf(url) {
+  if (url.protocol !== 'file:') return null
   try {
-    file = path.normalize(fileURLToPath(url))
+    return path.normalize(fileURLToPath(url))
   } catch {
-    return false
+    return null
   }
-  return within(ROOT, file) || isAppFile(file)
 }
 
 function isAppFile(file) {

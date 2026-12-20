@@ -230,3 +230,8 @@
   color: var(--text-2);
   background: var(--border-muted);
 }
+
+.side__extension:empty,
+.rail__extension:empty {
+  display: none;
+}

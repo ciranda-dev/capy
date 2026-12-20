@@ -57,6 +57,7 @@ contextBridge.exposeInMainWorld('bridge', {
   setLook: (look) => ipcRenderer.send('app:look', look),
   openLegal: (doc) => ipcRenderer.send('app:open-legal', doc),
   licenses: () => ipcRenderer.invoke('app:licenses'),
+  extension: () => ipcRenderer.invoke('app:extension'),
   openNotice: (which) => ipcRenderer.invoke('app:open-notice', which),
   openLink: (url) => ipcRenderer.invoke('app:open-link', url),
   saveTextFile: (file) => ipcRenderer.invoke('app:save-text', file),
