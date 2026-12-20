@@ -201,10 +201,23 @@ onMe((me) => {
   else if (me === false) attempt(() => drafts.forgetAll(), null)
 })
 
+const forRooms = []
+let roomsIn = false
+const offRooms = bus.on('rooms', () => {
+  offRooms()
+  roomsIn = true
+  for (const command of forRooms.splice(0)) emitCommand(command)
+})
 if (bridge.onAppCommand) {
   bridge.onAppCommand((command) => {
-    if (!leaving.isLeaving()) events.emit(command.type, command)
+    if (typeof command.roomId === 'string' && !roomsIn) forRooms.push(command)
+    else emitCommand(command)
   })
+  bridge.commandsReady?.()
+}
+
+function emitCommand(command) {
+  if (!leaving.isLeaving()) events.emit(command.type, command)
 }
 if (bridge.setAppState) {
   let last = {}

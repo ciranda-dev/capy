@@ -27,6 +27,7 @@ const { createWordsClip } = require('./wordsclip')
 const { menuTemplate } = require('./menu')
 const notifications = require('./notifications')
 const dialogs = require('./dialogs')
+const { create: createCommands } = require('./commands')
 
 const ROOT = path.join(__dirname, '..')
 const POPOVER_WIDTH = 336
@@ -35,6 +36,7 @@ const isWindows = process.platform === 'win32'
 
 let mainWindow = () => null
 let showMainWindow = () => {}
+let commands = null
 let tray = null
 let popover = null
 let state = {
@@ -79,6 +81,11 @@ function t(text, vars) {
 function init({ getWindow, showWindow, log = null, diagnostics = null }) {
   mainWindow = getWindow
   showMainWindow = showWindow
+  commands = createCommands({ getWindow, isLocked })
+
+  ipcMain.on('app:commands-ready', (evt) => {
+    if (fromMain(evt)) commands.onReady(evt.sender)
+  })
 
   ipcMain.handle('app:show-log', (evt) => fromMain(evt) && dialogs.showLog(log))
   ipcMain.handle('app:diagnostics', (evt) => (fromMain(evt) && diagnostics ? diagnostics() : ''))
@@ -339,13 +346,8 @@ function command(cmd) {
   if (['open-room', 'new-room', 'open-settings'].includes(cmd.type)) {
     showMainWindow()
   }
-  tell(cmd)
+  commands.send(cmd)
   return true
-}
-
-function tell(cmd) {
-  const win = mainWindow()
-  if (win && !win.isDestroyed()) win.webContents.send('app:command', cmd)
 }
 
 function copyInvite() {
@@ -701,7 +703,8 @@ async function pinReset(why) {
   const forgot = await pinCall((pin) => pin.forget())
   if (forgot !== true) console.error('The PIN record could not be removed')
   unlock()
-  tell({ type: 'pin-reset', why })
+  const win = mainWindow()
+  if (win && !win.isDestroyed()) win.webContents.send('app:command', { type: 'pin-reset', why })
 }
 
 function destroy() {
