@@ -25,14 +25,20 @@ function commandOf({ execPath, packaged, windowsStore, appDir, storage, env }) {
   return { command: execPath, args: flags }
 }
 
+// Electron's main process on Windows gives process.stdin no handle, though fd 0 is the AI tool's pipe
+function stdinOf(app) {
+  if (process.platform !== 'win32') return process.stdin
+  try {
+    return new net.Socket({ fd: 0, readable: true, writable: false }).on('error', () => app.exit(1))
+  } catch {
+    return process.stdin
+  }
+}
+
 function serve(app, dir) {
   app.dock?.hide()
   relay(dir, {
-    // Electron's main process on Windows gives process.stdin no handle, though fd 0 is the AI tool's pipe
-    stdin:
-      process.platform === 'win32'
-        ? new net.Socket({ fd: 0, readable: true, writable: false })
-        : process.stdin,
+    stdin: stdinOf(app),
     stdout: process.stdout,
     stderr: process.stderr,
     // once what was written has reached the AI tool
