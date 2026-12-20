@@ -703,6 +703,8 @@ export default {
   Rename: 'Cambiar nombre',
   'More for this task': 'Más opciones de la tarea',
   'Assign…': 'Asignar…',
+  'Assigned by {name}': 'Asignada por {name}',
+  'Assigned by you': 'Asignada por ti',
   'Change the due day': 'Cambiar la fecha límite',
   'Set a due day': 'Poner una fecha límite',
   'Delete task': 'Eliminar tarea',
