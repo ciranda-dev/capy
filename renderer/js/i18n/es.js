@@ -2159,6 +2159,7 @@ export default {
   'The local network isn’t answering': 'La red local no responde',
   'Check your Wi-Fi or cable. Messages sync when you are back.':
     'Revisa el wifi o el cable. Los mensajes se sincronizan cuando vuelvas.',
+  'The local network answered.': 'La red local respondió.',
   'The local network didn’t answer.': 'La red local no respondió.',
   'On the local network': 'En la red local',
   'Looking for other devices on this network…': 'Buscando otros dispositivos en esta red…',
