@@ -41,12 +41,18 @@ import {
 import { transcriptView } from './notes/transcript.js'
 import { insightsView } from './notes/insights.js'
 import { exportButton } from './notes/export-menu.js'
+import { mineView, hasMine } from './notes/mine.js'
+import { commentsView, readComments, closeComments, commentAt } from './notes/comments.js'
+import { newComments } from './notes/comments-seen.js'
+import { lastOf } from './notes/comments-model.js'
 
 const TABS = liveWords(() => [
   ['minutes', t('Minutes')],
   ['transcript', t('Transcript')],
+  ['comments', t('Comments')],
   ['insights', t('Insights')],
   ['notes', t('Notes')],
+  ['mine', t('My notes')],
   ['canvas', t('Canvas')],
   ['polls', t('Polls')]
 ])
@@ -131,10 +137,13 @@ export function mount(element) {
   })
   afterCall.onChange((callId) => {
     if (!open || (callId !== null && open.callId !== callId)) return
-    if (open.tab === 'minutes' || open.tab === 'transcript') render()
+    if (open.tab === 'minutes' || open.tab === 'transcript' || open.tab === 'mine') render()
   })
   events.on('my-minutes', ({ roomId, callId }) => {
     if (open?.roomId === roomId && open.callId === callId) readMine(roomId, callId)
+  })
+  events.on('my-notes', ({ roomId, callId }) => {
+    if (open?.roomId === roomId && open.callId === callId) readMyNotes(roomId, callId)
   })
   found.onChange((callId) => {
     if (open?.callId === callId && open.tab === 'minutes') render()
@@ -144,6 +153,34 @@ export function mount(element) {
     board.board.load(message.elements)
     board.loaded = true
     if (open?.callId === board.callId) render()
+  })
+  bus.on('call-comments', (message) => {
+    if (open?.roomId !== message.roomId || open.callId !== message.callId) return
+    open.comments = message
+    render()
+  })
+  bus.on('error', (message) => {
+    if (message.request !== 'get-call-comments' || open?.roomId !== message.roomId) return
+    open.comments = { error: t(String(message.message || '')) }
+    render()
+  })
+  bus.on('calls', ({ roomId, calls }) => {
+    if (!open || open.roomId !== roomId || !open.comments?.comments) return
+    const call = listOf(calls).find((item) => item?.id === open.callId)
+    const shown = open.comments.comments
+    if (call && (call.comments !== shown.length || call.newestComment !== lastOf(shown))) {
+      readComments(roomId, open.callId)
+    }
+  })
+  bus.on('messages-changed', ({ roomId, messages: list }) => {
+    const waiting = listOf(open?.comments?.waiting)
+    if (open?.roomId !== roomId || waiting.length === 0) return
+    if (listOf(list).some((message) => waiting.includes(message?.id))) {
+      readComments(roomId, open.callId)
+    }
+  })
+  router.onPane((name) => {
+    if (name !== 'notes') closeComments()
   })
   router.onPane((name) => {
     if (name !== 'notes') {
@@ -166,7 +203,7 @@ function closeShared() {
 function ensureShared(roomId, callId) {
   if (shared?.callId === callId) return
   closeShared()
-  const next = { roomId, callId, loaded: false, view: null }
+  const next = { roomId, callId, loaded: false, empty: true, view: null }
   next.view = createNotes({
     roomId,
     callId,
@@ -174,8 +211,11 @@ function ensureShared(roomId, callId) {
     who: (key) => who(roomId, key),
     people: () => members.get(roomId) || [],
     readOnly: true,
-    onLoad: () => {
+    onChange: () => {
+      const empty = next.view.text().trim() === ''
+      if (next.loaded && empty === next.empty) return
       next.loaded = true
+      next.empty = empty
       if (open?.callId === callId) render()
     }
   })
@@ -257,13 +297,16 @@ function show(roomId, callId, tab = 'minutes', at, key = null, mark = null, sect
     key,
     mark,
     mine: null,
+    myNotes: null,
     section,
     source: 'mine'
   }
   router.setPane('notes')
   render()
   bus.send('get-notes', { roomId, callId })
+  readComments(roomId, callId)
   readMine(roomId, callId)
+  readMyNotes(roomId, callId)
   if (!tasks.has(roomId)) bus.send('get-tasks', { roomId })
   if (tab === 'minutes') {
     ai.ready('llm').then(() => {
@@ -279,6 +322,16 @@ function readMine(roomId, callId) {
     .then((mine) => {
       if (open?.roomId !== roomId || open.callId !== callId) return
       open.mine = mine
+      render()
+    })
+    .catch(() => {})
+}
+
+function readMyNotes(roomId, callId) {
+  request('get-my-notes', { roomId, callId }, 'my-notes', (message) => message.callId === callId)
+    .then((kept) => {
+      if (open?.roomId !== roomId || open.callId !== callId) return
+      open.myNotes = { lines: listOf(kept.lines), expanded: kept.expanded || null }
       render()
     })
     .catch(() => {})
@@ -445,7 +498,8 @@ function draw() {
   const has = {
     notes: !!sharedText(),
     canvas: !!board?.loaded && board.board.count() > 0,
-    polls: (notes?.polls || []).length > 0
+    polls: (notes?.polls || []).length > 0,
+    mine: hasMine(open.myNotes)
   }
   for (const [id, label] of TABS.filter(([id]) => has[id] !== false || id === open.tab)) {
     const tab = el('button', 'notes__tab' + (open.tab === id ? ' is-on' : ''))
@@ -454,6 +508,15 @@ function draw() {
     if (waits > 0) {
       const badge = el('span', 'notes__tab-count mono', String(waits))
       badge.setAttribute('aria-label', t('Suggestions waiting: {number}', { number: waits }))
+      tab.append(badge)
+    }
+    const fresh =
+      id === 'comments' && open.tab !== 'comments' && open.comments?.comments
+        ? newComments(roomId, callId, open.comments.comments)
+        : 0
+    if (fresh > 0) {
+      const badge = el('span', 'notes__tab-count mono', String(fresh))
+      badge.setAttribute('aria-label', t('New comments: {number}', { number: fresh }))
       tab.append(badge)
     }
     tab.type = 'button'
@@ -487,9 +550,24 @@ function draw() {
         const writing = afterCall.stateOf(callId)?.rows?.chapters || null
         body.append(chapters.card(roomId, callId, notes, { jump: jumpToChapter, writing }))
       }
-      body.append(transcriptView(roomId, notes, open, chapters))
+      body.append(
+        transcriptView(roomId, notes, open, chapters, {
+          comments: open.comments?.comments || [],
+          onComment: (ms) => commentHere(roomId, callId, ms)
+        })
+      )
+    } else if (open.tab === 'comments') {
+      body.append(
+        commentsView(roomId, callId, notes, open.comments, { render, openTranscript: jumpToMoment })
+      )
     } else if (open.tab === 'notes') body.append(sharedView(roomId, callId))
-    else if (open.tab === 'canvas') body.append(canvasView(roomId, callId))
+    else if (open.tab === 'mine') {
+      body.append(
+        open.myNotes
+          ? mineView(roomId, callId, notes, open.myNotes, { jump: jumpToMoment, render })
+          : el('p', 'notes__empty', t('Reading the notes…'))
+      )
+    } else if (open.tab === 'canvas') body.append(canvasView(roomId, callId))
     else if (open.tab === 'polls') body.append(pollsView(roomId, notes))
     else body.append(insightsView(roomId, notes))
   } catch (err) {
@@ -532,6 +610,17 @@ function restoreView(kept, body) {
   body.scrollTop = kept.top
   const target = kept.focus ? body.querySelectorAll(kept.focus.selector)[kept.focus.index] : null
   if (target && !target.disabled) target.focus({ preventScroll: true })
+}
+
+function jumpToMoment(ms) {
+  Object.assign(open, { tab: 'transcript', at: ms, found: ms, key: null, mark: null })
+  render()
+}
+
+function commentHere(roomId, callId, ms) {
+  open.tab = 'comments'
+  render()
+  commentAt(roomId, callId, ms)
 }
 
 function jumpToChapter(startMs) {

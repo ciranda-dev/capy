@@ -2853,6 +2853,13 @@ export default {
   'Let Capy use the local network in your firewall, then restart Capy.':
     'Libere o Capy para usar a rede local no seu firewall e depois reinicie o Capy.',
   'On the local network · {host}': 'Na rede local · {host}',
+  'Devices on this network reach you directly, without the internet.':
+    'Os aparelhos desta rede chegam até você direto, sem a internet.',
+  'The local network isn’t answering': 'A rede local não está respondendo',
+  'Check your Wi-Fi or cable. Messages sync when you are back.':
+    'Verifique o Wi-Fi ou o cabo. As mensagens sincronizam quando você voltar.',
+  'The local network answered.': 'A rede local respondeu.',
+  'The local network didn’t answer.': 'A rede local não respondeu.',
   'On the local network': 'Na rede local',
   'Looking for other devices on this network…': 'Procurando outros aparelhos nesta rede…',
   '1 other device found': '1 outro aparelho encontrado',
@@ -5718,6 +5725,53 @@ export default {
   'An AI wrote this and can make mistakes.': 'Uma IA escreveu isto e pode cometer erros.',
   'Heard at {time}, {name}': 'Dito aos {time}, por {name}',
   'Open the transcript at this moment': 'Abrir a transcrição neste momento',
+  '1 comment on the call': '1 comentário sobre a chamada',
+  '{count} comments on the call': '{count} comentários sobre a chamada',
+  'New|comments': 'Novos',
+  'Nobody sent a recording of this call to the room. A comment’s time opens the transcript there.':
+    'Ninguém enviou uma gravação desta chamada para a sala. O horário de um comentário abre a transcrição naquele momento.',
+  'Recording of the call': 'Gravação da chamada',
+  'Opening the recording…': 'Abrindo a gravação…',
+  'The recording isn’t on this computer yet.': 'A gravação ainda não está neste computador.',
+  'Couldn’t open the recording: {error}': 'Não foi possível abrir a gravação: {error}',
+  'This recording can’t be played here. Its message in the chat downloads it.':
+    'Esta gravação não pode ser reproduzida aqui. A mensagem dela no chat a baixa.',
+  'Moment of the call': 'Momento da chamada',
+  'A comment at {time}': 'Um comentário em {time}',
+  '{count} comments at {time}': '{count} comentários em {time}',
+  'Add a comment at {time}': 'Adicionar um comentário em {time}',
+  'Pause the recording, or pick a moment on the line, where you want to comment.':
+    'Pause a gravação, ou escolha um momento na linha, onde quiser comentar.',
+  'Pick a moment on the line, or a line of the transcript, where you want to comment.':
+    'Escolha um momento na linha, ou uma linha da transcrição, onde quiser comentar.',
+  'Write a comment…': 'Escreva um comentário…',
+  'Record a voice comment': 'Gravar um comentário de voz',
+  'Send voice comment': 'Enviar comentário de voz',
+  'Finish your voice message first.': 'Termine primeiro sua mensagem de voz.',
+  'Couldn’t send the voice comment.': 'Não foi possível enviar o comentário de voz.',
+  'Reading the comments…': 'Lendo os comentários…',
+  'Couldn’t read the comments: {error}': 'Não foi possível ler os comentários: {error}',
+  'No comments yet. Anyone in the room can add one at a moment of the call, by text or by voice.':
+    'Ainda não há comentários. Qualquer pessoa na sala pode adicionar um num momento da chamada, por texto ou por voz.',
+  '1 comment': '1 comentário',
+  '{count} comments': '{count} comentários',
+  'Play the recording from this moment': 'Reproduzir a gravação a partir deste momento',
+  '{time} into the call': '{time} da chamada',
+  'Delete comment': 'Apagar comentário',
+  'Delete this comment?': 'Apagar este comentário?',
+  'It’s deleted for everyone in the room.': 'Ele é apagado para todos na sala.',
+  'Voice comment': 'Comentário de voz',
+  'Comment on this moment': 'Comentar este momento',
+  'New comments: {number}': 'Comentários novos: {number}',
+  'That call isn’t in this room': 'Essa chamada não está nesta sala',
+  'That moment is after the call ended': 'Esse momento é depois do fim da chamada',
+  'Comment not found': 'Comentário não encontrado',
+  'Comments need an identity': 'Comentários precisam de uma identidade',
+  'A comment is a voice message or a text': 'Um comentário é uma mensagem de voz ou um texto',
+  'This call has all the comments it can keep':
+    'Esta chamada já tem todos os comentários que pode guardar',
+  'You have all the comments you can keep': 'Você já tem todos os comentários que pode guardar',
+  'That voice comment can’t be kept': 'Esse comentário de voz não pode ser guardado',
   'You’re recording': 'Você está gravando',
   'You and {names} are recording': 'Você e {names} estão gravando',
   '{name} is recording': '{name} está gravando',
@@ -5891,5 +5945,35 @@ export default {
   'to {name}': 'para {name}',
   'to the room': 'para a sala',
   'Owed to me': 'O que me devem',
-  'by {name}': 'de {name}'
+  'by {name}': 'de {name}',
+  'My notes': 'Minhas notas',
+  'My note': 'Minha nota',
+  'Only you see these. They stay on this computer.':
+    'Só você vê estas notas. Elas ficam neste computador.',
+  'Share to shared notes…': 'Compartilhar nas notas compartilhadas…',
+  'Share to shared notes?': 'Compartilhar nas notas compartilhadas?',
+  'Couldn’t save your notes: {error}': 'Não foi possível salvar suas notas: {error}',
+  'Written at {time} in the call': 'Escrita aos {time} da chamada',
+  'Write a note only you see': 'Escreva uma nota que só você vê',
+  'Shared to this call’s shared notes': 'Compartilhado nas notas compartilhadas desta chamada',
+  'Couldn’t share your notes: {error}': 'Não foi possível compartilhar suas notas: {error}',
+  'Your lines go at the end of this call’s shared notes, under your name. Everyone in the room can read them there. Your notes here stay as they are.':
+    'Suas linhas vão para o fim das notas compartilhadas desta chamada, com o seu nome. Todos na sala podem lê-las lá. Suas notas aqui ficam como estão.',
+  'Also share the AI’s points, marked as the AI’s':
+    'Compartilhar também os pontos da IA, marcados como da IA',
+  'Notes by {name}': 'Notas de {name}',
+  'Lines marked ✦ were added by an AI from the transcript and can be wrong.':
+    'As linhas marcadas com ✦ foram acrescentadas por uma IA a partir da transcrição e podem estar erradas.',
+  '✦ {text} ({time})': '✦ {text} ({time})',
+  'Added by the AI on this computer': 'Acrescentado pela IA neste computador',
+  'Your notes are read on this computer after the chapters.':
+    'Suas notas são lidas neste computador depois dos capítulos.',
+  'Adding points on this computer · {done} of {total} lines':
+    'Acrescentando pontos neste computador · {done} de {total} linhas',
+  'Adding points on this computer…': 'Acrescentando pontos neste computador…',
+  'Couldn’t add the points: {error}': 'Não foi possível acrescentar os pontos: {error}',
+  'The AI on this computer can add points from the transcript under each of your lines. Nothing leaves this computer.':
+    'A IA neste computador pode acrescentar pontos da transcrição embaixo de cada linha sua. Nada sai deste computador.',
+  'Your notes changed after the AI read them.': 'Suas notas mudaram depois que a IA as leu.',
+  'Expand with AI': 'Expandir com IA'
 }

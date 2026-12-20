@@ -336,8 +336,10 @@ function offer(recording, after = () => {}) {
       off()
       discard(recording)
     })
-    const { path, name, size } = recording
-    sendFiles({ id: recording.roomId }, [{ path, name, size, type: 'video/webm' }])
+    const { path, name, size, callId, offset } = recording
+    const anchored = typeof callId === 'string' && Number.isSafeInteger(offset) && offset >= 0
+    const extras = anchored ? { recording: { callId, offsetMs: offset } } : {}
+    sendFiles({ id: recording.roomId }, [{ path, name, size, type: 'video/webm' }], '', extras)
     modal.close()
     toast(t('Sending the recording to the room'))
   })

@@ -18,6 +18,7 @@ import { t } from '../../i18n.js'
 import { asksIn, asksCard, markSeen } from './asks.js'
 import { roomId, insights, askPast, messages, root, render, follow, el } from '../call.js'
 import { renderNotes, notesActivity, canvasOpen, canvas, notes } from './canvas-notes.js'
+import { renderMine } from './my-notes.js'
 import { setHand } from './controls.js'
 import {
   calls,
@@ -135,6 +136,14 @@ export function mountPanel() {
     primary: true,
     render: renderNotes,
     dot: () => notesActivity
+  })
+  addPanelTab({
+    id: 'mynotes',
+    get label() {
+      return t('My notes')
+    },
+    order: 6,
+    render: renderMine
   })
   addPanelTab({
     id: 'polls',

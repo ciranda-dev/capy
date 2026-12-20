@@ -454,7 +454,7 @@ export function bindMicHold(button, { allowed, room, failed }) {
   }
 }
 
-async function decodeOf(chunks) {
+export async function decodeOf(chunks) {
   try {
     const context = new window.AudioContext()
     const decoded = await context.decodeAudioData(await new Blob(chunks).arrayBuffer())
@@ -466,7 +466,7 @@ async function decodeOf(chunks) {
 }
 
 // length from the decoded audio, since Chromium slows timers in a window in the back
-function metaOf(decoded, measured) {
+export function metaOf(decoded, measured) {
   const limit = MAX_MS + GRACE_MS
   if (!decoded) return { duration: Math.min(measured, limit), waveform: [] }
   const samples = decoded.getChannelData(0)

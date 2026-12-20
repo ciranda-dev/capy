@@ -1,0 +1,335 @@
+/* A call's Comments tab (views/notes/comments.js): the replay over the call's line and its markers,
+   the composer, the comments; a comment's mark in the transcript; the comments line of a call's card */
+
+.call-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-inline-size: 820px;
+}
+
+.call-comments__replay {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.call-comments__video {
+  inline-size: 100%;
+  max-block-size: 40vh;
+  background: #000;
+  border-radius: var(--radius-lg);
+}
+
+.call-comments__player-wait {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px;
+  font-size: 14px;
+  color: var(--text-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.call-comments__player-wait .icon {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.call-comments__no-recording,
+.call-comments__hint,
+.call-comments__empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* The call from its start to its end: a click picks a moment, a marker goes to its comments. It
+   runs the way the recording's own bar does, which Chromium never mirrors */
+.call-comments__line {
+  direction: ltr;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.call-comments__track {
+  position: relative;
+  block-size: 24px;
+  margin-inline: 8px;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+}
+
+.call-comments__track::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 10px;
+  block-size: 4px;
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.call-comments__track:hover::before {
+  background: var(--border-muted);
+}
+
+.call-comments__track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.call-comments__head {
+  position: absolute;
+  inset-block: 2px;
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  background: var(--text);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.call-comments__marker {
+  position: absolute;
+  inset-block-start: 4px;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-inline-start: -8px;
+  padding: 0;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.call-comments__marker:hover {
+  background: var(--accent-hover);
+  transform: scale(1.2);
+}
+
+.call-comments__marker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.call-comments__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: 8px;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.call-comments__composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.call-comments__add,
+.call-comments__count {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.call-comments__input {
+  inline-size: 100%;
+  min-block-size: 72px;
+  resize: vertical;
+}
+
+.call-comments__error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.call-comments__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.call-comments__mic {
+  margin-inline-end: auto;
+}
+
+.call-comments__rec {
+  margin-inline-end: auto;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.call-comments__dot {
+  inline-size: 10px;
+  block-size: 10px;
+  background: var(--danger-strong);
+  border-radius: 50%;
+  animation: call-comments-rec 1.2s ease-in-out infinite;
+}
+
+@keyframes call-comments-rec {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.call-comments__review {
+  flex: 1 1 220px;
+  min-inline-size: 0;
+  block-size: 36px;
+}
+
+.call-comments__list-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.call-comments__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.call-comment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s;
+}
+
+.call-comment.is-found {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.call-comment__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.call-comment__name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.call-comment__delete {
+  margin-inline-start: auto;
+}
+
+.call-comment__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notes-mark--comment {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.notes-mark--comment .notes-mark__text {
+  white-space: pre-wrap;
+}
+
+.call-card:has(> .call-card__comments) {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.call-card__comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-3);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.call-card__comments:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.call-card__comments:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.call-card__comments .icon {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.call-card__comments.is-new {
+  color: var(--text-2);
+}
+
+.call-card__new {
+  padding: 1px 6px;
+  font-size: 11px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 640px) {
+  .call-comments__composer {
+    padding: 12px;
+  }
+
+  .call-comments__actions {
+    justify-content: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-comments__dot {
+    animation: none;
+  }
+
+  .call-comments__marker:hover {
+    transform: none;
+  }
+}
