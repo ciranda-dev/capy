@@ -77,3 +77,122 @@ test(
     t.alike(app.uncaught, [], 'nothing thrown')
   }
 )
+
+async function open(t) {
+  const { boot } = require('./helpers/boot-app.js')
+  const quiet = console.log
+  console.log = (...args) => {
+    if (typeof args[0] === 'string' && /^(TAP|#|ok|not ok|\s|1\.\.)/.test(args[0])) quiet(...args)
+  }
+  const app = await boot()
+  t.teardown(() => {
+    console.log = quiet
+    app.close()
+  })
+  app.frame({
+    type: 'identity',
+    state: 'ready',
+    me: { key: ME, tag: 'aaaa', name: 'Lia', look: 1, status: '', words: true }
+  })
+  await app.settle(1300)
+  const events = await app.load('js/events.js')
+  events.emit('open-settings', { tab: 'network' })
+  await app.settle(50)
+  const panel = document.querySelector('.net-panel')
+  const shown = () => ({
+    title: panel.querySelector('.set-hero__title').textContent,
+    pill: panel.querySelector('.net-state').textContent,
+    line: panel.querySelector('.set-hero__lede').textContent
+  })
+  const send = async (message) => {
+    app.frame(message)
+    await app.settle(10)
+  }
+  const mode = (active) =>
+    send({ type: 'bootstrap', nodes: [], mode: active, active: { nodes: [], mode: active } })
+  return { app, panel, shown, send, mode }
+}
+
+test('should say the local network’s state in each mode', { skip: isBare }, async (t) => {
+  const { app } = await open(t)
+  const { stateOf } = await app.load('js/views/settings/network.js')
+
+  t.alike(stateOf({ status: 'nearby' }, 'nearby'), {
+    tone: 'ok',
+    title: 'On the local network',
+    pill: 'Local network only',
+    line: 'Devices on this network reach you directly, without the internet.'
+  })
+  t.alike(
+    stateOf({ status: 'nearby' }, 'public'),
+    {
+      tone: 'warm',
+      title: 'On the local network',
+      pill: 'No internet',
+      line: 'Capy reaches the devices on this network until the internet is back.'
+    },
+    'the public mode moved to the local network while the internet is down'
+  )
+  t.is(stateOf({ status: 'nearby' }).pill, 'Local network only', 'before the mode is known')
+  t.alike(stateOf({ status: 'offline' }, 'nearby'), {
+    tone: 'danger',
+    title: 'Offline',
+    pill: 'The local network isn’t answering',
+    line: 'Check your Wi-Fi or cable. Messages sync when you are back.'
+  })
+  t.is(stateOf({ status: 'offline' }, 'public').pill, 'The network isn’t answering')
+  t.is(stateOf({ status: 'offline' }).line, 'Check your internet. Messages sync when you are back.')
+  t.is(
+    stateOf({ status: 'good' }, 'nearby').line,
+    'Your router keeps its port, so direct connections can be punched through it.',
+    'the public statuses read as before'
+  )
+})
+
+test(
+  'should head the network tab with the local network in the nearby mode',
+  { skip: isBare },
+  async (t) => {
+    const { shown, send, mode } = await open(t)
+
+    await send({ type: 'network', status: 'good', peers: 2, port: 49737 })
+    t.is(shown().title, 'Connected to the network')
+
+    await mode('nearby')
+    await send({ type: 'network', status: 'nearby', peers: 1, port: 49737 })
+    t.alike(shown(), {
+      title: 'On the local network',
+      pill: 'Local network only',
+      line: 'Devices on this network reach you directly, without the internet.'
+    })
+
+    await send({ type: 'network', status: 'offline', peers: 0, port: 49737 })
+    t.is(shown().pill, 'The local network isn’t answering')
+
+    await mode('public')
+    await send({ type: 'network', status: 'nearby', peers: 1, port: 49737 })
+    t.is(shown().pill, 'No internet', 'the running mode decides, read from the worker')
+  }
+)
+
+test(
+  'should say the local network didn’t answer a test in the nearby mode',
+  { skip: isBare },
+  async (t) => {
+    const { panel, send, mode } = await open(t)
+    const result = () => panel.querySelector('.net-test').textContent
+
+    await mode('nearby')
+    await send({
+      type: 'network',
+      status: 'offline',
+      peers: 0,
+      port: 49737,
+      test: { at: 1, asked: 3, answered: 0 }
+    })
+    t.is(result(), 'The local network didn’t answer.')
+
+    await mode('public')
+    t.is(result(), 'The network didn’t answer. Check your internet.')
+  }
+)

@@ -99,6 +99,18 @@ async function heard(h) {
     { ms: 120000 }
   )
   h.log(said)
+  const hero = await h.expect(
+    () => {
+      const head = document.querySelector('.net-hero')
+      return head?.querySelector('.net-state')?.textContent === 'Local network only'
+        ? head.querySelector('.set-hero__title')?.textContent
+        : null
+    },
+    'the tab heads with the local network, not the internet',
+    { ms: 60000 }
+  )
+  h.check(hero === 'On the local network', `title: ${hero}`)
+  await shot(h, 'heading-dark', '.net-hero')
 }
 
 async function shot(h, name, selector = '.net-modes') {
