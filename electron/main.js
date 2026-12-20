@@ -368,6 +368,7 @@ function sleep(ms) {
 }
 
 function showWindow({ inactive = false } = {}) {
+  if (closing || quitting) return
   if (!mainWindow) {
     createWindow({ inactive }).catch((err) => console.error('Failed to create window:', err))
     return

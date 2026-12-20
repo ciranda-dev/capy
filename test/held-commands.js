@@ -119,15 +119,44 @@ test('Mark as read waits for the room’s messages', { skip: isBare }, async (t)
   t.is(settings.get('lastRead')[TWO], id(2), 'and the room reads as read here')
 })
 
-test('a decision opens once its room is there', { skip: isBare }, async (t) => {
-  const { signIn, rooms, command, sentOf, chat } = await start(t)
-  await signIn()
-  await command({ type: 'open-panel', roomId: TWO, panel: 'decisions', callId: id(3) })
-  t.is(sentOf('get-decisions').length, 0)
-  await rooms()
-  t.is(chat.current?.id, TWO)
-  t.alike(sentOf('get-decisions').at(-1), { type: 'get-decisions', roomId: TWO })
-})
+test(
+  'a decision opens once its room, then its decisions, are there',
+  { skip: isBare },
+  async (t) => {
+    const { app, signIn, rooms, command, sentOf, chat } = await start(t)
+    await signIn()
+    await command({ type: 'open-panel', roomId: TWO, panel: 'decisions', callId: id(3) })
+    t.is(sentOf('get-decisions').length, 0)
+    await rooms()
+    t.is(chat.current?.id, TWO)
+    t.alike(sentOf('get-decisions').at(-1), { type: 'get-decisions', roomId: TWO })
+
+    const group = (callId, filter, texts) => ({
+      callId,
+      filter,
+      title: filter,
+      decisions: texts.map((text, i) => ({ id: filter + i, text, by: ME, at: NOW }))
+    })
+    app.frame({
+      type: 'decisions',
+      roomId: TWO,
+      groups: [
+        group(id(3), 'monday', ['Ship on Friday']),
+        group(id(4), 'tuesday', ['Hire', 'Move'])
+      ],
+      meetings: [
+        { filter: 'monday', title: 'Monday sync', startedAt: NOW },
+        { filter: 'tuesday', title: 'Tuesday sync', startedAt: NOW }
+      ]
+    })
+    await app.settle(40)
+    t.is(
+      document.querySelector('.decisions__meeting-label')?.textContent,
+      'Monday sync',
+      'the call of the notification'
+    )
+  }
+)
 
 test('a meeting opens once the upcoming list is in', { skip: isBare }, async (t) => {
   const { signIn, rooms, upcoming, command, detail } = await start(t)
@@ -138,6 +167,23 @@ test('a meeting opens once the upcoming list is in', { skip: isBare }, async (t)
   t.is(detail(), null, 'nothing before the list')
   await upcoming()
   t.is(detail(), 'Standup', 'the meeting in the list opens')
+})
+
+test('a call or a meeting to join waits for its room and the list', { skip: isBare }, async (t) => {
+  const { app, signIn, rooms, upcoming, command } = await start(t)
+  const events = await app.load('js/events.js')
+  const router = await app.load('js/router.js')
+  const meetings = []
+  events.on('open-call', (cmd) => cmd.meeting && meetings.push(cmd.meeting.meetingId))
+  await signIn()
+  await command({ type: 'open-call', roomId: TWO })
+  await command({ type: 'join-meeting', roomId: ONE, meetingId: 'm1', occurrence: '2026-12-21' })
+  t.not(router.currentPane(), 'call', 'no lobby before the rooms')
+  await rooms()
+  t.is(router.currentPane(), 'call', 'the lobby, once the rooms are in')
+  t.alike(meetings, [], 'no meeting before the list')
+  await upcoming()
+  t.alike(meetings, ['m1'], 'the meeting, once the list is in')
 })
 
 test('a sign-out between the click and the load replays nothing', { skip: isBare }, async (t) => {
