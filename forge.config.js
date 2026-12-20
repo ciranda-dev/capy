@@ -5,6 +5,7 @@ const plink = require('pear-link')
 
 const pkg = require('./package.json')
 const appName = pkg.productName ?? pkg.name
+const appManifest = path.join(__dirname, 'build', 'AppxManifest.xml')
 
 function getWindowsKitVersion() {
   const programFiles = process.env['PROGRAMFILES(X86)'] || process.env.PROGRAMFILES
@@ -97,7 +98,11 @@ module.exports = {
       name: '@electron-forge/maker-msix',
       platforms: ['win32'],
       config: {
-        appManifest: path.join(__dirname, 'build', 'AppxManifest.xml'),
+        appManifest,
+        // with no certificate given, make signs with one it creates for this publisher, which must be the manifest's
+        manifestVariables: {
+          publisher: /Publisher="([^"]+)"/.exec(fs.readFileSync(appManifest, 'utf-8'))[1]
+        },
         packageAssets: path.join(__dirname, 'build', 'msix-assets'),
         windowsKitVersion: getWindowsKitVersion(),
         ...(process.env.WINDOWS_SIGN_HOOK
@@ -220,10 +225,9 @@ module.exports = {
     preMake: async () => {
       fs.rmSync(path.join(__dirname, 'out', 'make'), { recursive: true, force: true })
 
-      const manifest = path.join(__dirname, 'build', 'AppxManifest.xml')
       const msixVersion = pkg.version.replace(/^(\d+\.\d+\.\d+)$/, '$1.0')
-      const xml = fs.readFileSync(manifest, 'utf-8')
-      fs.writeFileSync(manifest, xml.replace(/Version="[^"]*"/, `Version="${msixVersion}"`))
+      const xml = fs.readFileSync(appManifest, 'utf-8')
+      fs.writeFileSync(appManifest, xml.replace(/Version="[^"]*"/, `Version="${msixVersion}"`))
     },
     postMake: async (forgeConfig, results) => {
       for (const result of results) {
