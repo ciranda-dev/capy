@@ -77,7 +77,7 @@ function create({
   platform = process.platform,
   desktop = process.env.XDG_CURRENT_DESKTOP,
   run,
-  now = Date.now,
+  now = () => performance.now(),
   enabled,
   tray,
   quitting,
