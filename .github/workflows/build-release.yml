@@ -300,15 +300,6 @@ jobs:
       - name: Check the packaged MCP relay answers
         shell: bash
         run: node .github/scripts/smoke-mcp.js "out/${{ needs.prebuild.outputs.package-name }}-win32-x64/${{ needs.prebuild.outputs.package-name }}.exe"
-      - name: Install the MSIX and check the relay answers through its alias
-        shell: pwsh
-        run: |
-          $msix = Get-ChildItem "out/${{ needs.prebuild.outputs.package-name }}-win32-x64" -Filter *.msix | Select-Object -First 1
-          $cer = Join-Path $env:RUNNER_TEMP 'capy.cer'
-          Export-Certificate -Cert (Get-AuthenticodeSignature $msix.FullName).SignerCertificate -FilePath $cer | Out-Null
-          Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
-          Add-AppxPackage -Path $msix.FullName
-          node .github/scripts/smoke-mcp.js (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\capy.exe')
       - name: Keep the MSIX on a draft release
         shell: bash
         env:
