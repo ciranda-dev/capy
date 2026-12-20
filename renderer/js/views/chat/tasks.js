@@ -280,6 +280,7 @@ function row(task) {
     'div',
     { class: 'task__meta' },
     ownerChip(task),
+    assignedBy(task),
     dueChip(task),
     fromLink(room, task)
   )
@@ -338,6 +339,16 @@ function ownerChip(task) {
     safely(() => assign(task, chip))
   )
   return chip
+}
+
+function assignedBy(task) {
+  const by = typeof task.assignedBy === 'string' ? task.assignedBy : ''
+  if (!by || by === task.owner) return null
+  return h(
+    'span',
+    { class: 'task__by' },
+    by === getMe()?.key ? t('Assigned by you') : t('Assigned by {name}', { name: nameOf(room, by) })
+  )
 }
 
 function assign(task, anchor) {

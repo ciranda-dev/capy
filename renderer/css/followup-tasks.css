@@ -116,6 +116,11 @@
   text-decoration: underline;
 }
 
+.task__by {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
 .task__more {
   flex: none;
   opacity: 0;

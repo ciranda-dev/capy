@@ -5,6 +5,7 @@ const ME = 'a'.repeat(64)
 const ROOM = 'e'.repeat(64)
 const CALL = '001760850000000-0a1b2c3d'
 const OTHER_CALL = '001760860000000-0a1b2c3e'
+const BEA = 'b'.repeat(64)
 
 function decode(data) {
   try {
@@ -260,5 +261,48 @@ test(
       '1 decision the AI found is waiting'
     )
     t.ok(panel.querySelector('.decision'), 'and the decision is in the log')
+  }
+)
+
+test(
+  'should say who assigned a task, when it is someone else than its owner (3b)',
+  { skip: isBare },
+  async (t) => {
+    const { app, room } = await start(t, {
+      roomId: ROOM,
+      decisions: [],
+      tasks: [],
+      questions: null,
+      scanned: true
+    })
+    app.frame({
+      type: 'members',
+      roomId: ROOM,
+      members: [
+        { key: ME, name: 'Ana', tag: 'aaaa', look: 1, me: true, owner: true, role: 'owner' },
+        { key: BEA, name: 'Bea', tag: 'bbbb', look: 2, role: 'member' }
+      ]
+    })
+    app.frame({
+      type: 'tasks',
+      roomId: ROOM,
+      tasks: [
+        task('t1', 'Send the deck', { owner: ME, assignedBy: BEA }),
+        task('t2', 'Book the room', { owner: BEA, assignedBy: ME }),
+        task('t3', 'Write the notes', { owner: ME, assignedBy: ME }),
+        task('t4', 'Order the badges', { owner: ME })
+      ]
+    })
+    await app.settle(20)
+    const tasks = await app.load('js/views/chat/tasks.js')
+    tasks.renderTasks(room())
+    await app.settle(5)
+    const by = (id) =>
+      document.querySelector('aside.tasks .task[data-id="' + id + '"] .task__by')?.textContent ??
+      null
+    t.is(by('t1'), 'Assigned by Bea')
+    t.is(by('t2'), 'Assigned by you')
+    t.is(by('t3'), null, 'not for a task its owner took')
+    t.is(by('t4'), null, 'nor one an older app wrote')
   }
 )

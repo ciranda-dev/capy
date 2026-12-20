@@ -852,6 +852,8 @@ export default {
   Rename: 'إعادة تسمية',
   'More for this task': 'خيارات أخرى لهذه المهمة',
   'Assign…': 'إسناد…',
+  'Assigned by {name}': 'من إسناد {name}',
+  'Assigned by you': 'من إسنادك',
   'Change the due day': 'تغيير يوم الاستحقاق',
   'Set a due day': 'تحديد يوم الاستحقاق',
   'Delete task': 'حذف المهمة',

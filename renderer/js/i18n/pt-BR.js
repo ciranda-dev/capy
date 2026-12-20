@@ -799,6 +799,8 @@ export default {
   Rename: 'Renomear',
   'More for this task': 'Mais opções da tarefa',
   'Assign…': 'Atribuir…',
+  'Assigned by {name}': 'Atribuída por {name}',
+  'Assigned by you': 'Atribuída por você',
   'Change the due day': 'Mudar o prazo',
   'Set a due day': 'Definir um prazo',
   'Delete task': 'Apagar tarefa',
