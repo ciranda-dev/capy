@@ -2353,6 +2353,10 @@ export default {
   'On the local network · {host}': 'على الشبكة المحلية · {host}',
   'Devices on this network reach you directly, without the internet.':
     'تصل إليك الأجهزة على هذه الشبكة مباشرةً، دون الإنترنت.',
+  'No internet': 'لا يوجد إنترنت',
+  'Using the local network': 'يستخدم الشبكة المحلية',
+  'Devices on this network still reach you. Capy goes back to the internet when it returns.':
+    'لا تزال الأجهزة على هذه الشبكة تصل إليك. يعود Capy إلى الإنترنت عند عودة الاتصال.',
   'The local network isn’t answering': 'الشبكة المحلية لا تستجيب',
   'Check your Wi-Fi or cable. Messages sync when you are back.':
     'تحقق من Wi-Fi أو الكابل. تتزامن الرسائل عند عودتك.',

@@ -135,10 +135,23 @@ test('should say the local network’s state in its mode', { skip: isBare }, asy
     'The local network didn’t start'
   )
   t.is(
-    stateOf({ status: 'offline' }, 'public', { ...LAN, blocked: true }).pill,
-    'The network isn’t answering',
-    'the local network is only read in its own mode'
+    stateOf({ status: 'offline' }, 'public', { ...LAN, blocked: true }, 'darwin').pill,
+    'Capy can’t use the local network',
+    'public: why the move to the local network failed'
   )
+  t.is(stateOf({ status: 'offline' }, 'public', LAN).pill, 'The network isn’t answering')
+  t.alike(stateOf({ status: 'nearby' }, 'public', LAN), {
+    tone: 'warm',
+    title: 'No internet',
+    pill: 'Using the local network',
+    line: 'Devices on this network still reach you. Capy goes back to the internet when it returns.'
+  })
+  t.alike(stateOf({ status: 'checking' }, 'public', LAN), {
+    tone: 'checking',
+    title: 'Checking',
+    pill: 'Using the local network',
+    line: 'Looking for other devices on this network…'
+  })
   t.is(stateOf({ status: 'offline' }).line, 'Check your internet. Messages sync when you are back.')
   t.alike(stateOf({ status: 'checking' }, 'nearby'), {
     tone: 'checking',
@@ -250,6 +263,45 @@ test(
     t.is(result(), 'The network answered. You’re connected.')
     await network('offline', 5, 0)
     t.is(result(), 'The network didn’t answer. Check your internet.')
+    t.alike(app.uncaught, [], 'nothing thrown')
+  }
+)
+
+test(
+  'should say the public mode moved to the local network while the internet is gone, and came back',
+  { skip: isBare },
+  async (t) => {
+    const { app, panel, shown, send, bootstrap } = await open(t)
+    const result = () => panel.querySelector('.net-test').textContent
+
+    await bootstrap('public', 'public')
+    await send({ type: 'network', status: 'good', peers: 2, port: 49737 })
+    t.is(shown().title, 'Connected to the network')
+
+    await send({ type: 'nearby', ...LAN, nodes: 0 })
+    await send({ type: 'network', status: 'checking', peers: 0, port: 49737 })
+    t.is(shown().pill, 'Using the local network', 'looking on the local network')
+
+    await send({ type: 'nearby', ...LAN, nodes: 2 })
+    await send({
+      type: 'network',
+      status: 'nearby',
+      peers: 1,
+      port: 49737,
+      test: { at: 1, asked: 3, answered: 2 }
+    })
+    t.alike(shown(), {
+      title: 'No internet',
+      pill: 'Using the local network',
+      line: 'Devices on this network still reach you. Capy goes back to the internet when it returns.'
+    })
+    t.is(result(), 'The local network answered.')
+
+    await send({ type: 'nearby' })
+    await send({ type: 'network', status: 'checking', peers: 0, port: 49737 })
+    t.is(shown().pill, 'Joining the network', 'back on the public network')
+    await send({ type: 'network', status: 'good', peers: 2, port: 49737 })
+    t.is(shown().title, 'Connected to the network')
     t.alike(app.uncaught, [], 'nothing thrown')
   }
 )
