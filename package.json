@@ -82,6 +82,8 @@
     "@electron-forge/maker-msix": "^7.11.2",
     "@electron-forge/maker-rpm": "^7.11.2",
     "@electron-forge/maker-zip": "^7.11.2",
+    "@electron-forge/plugin-fuses": "^7.11.2",
+    "@electron/fuses": "^1.8.0",
     "@electron/node-gyp": "github:electron/node-gyp#06b29aafb7708acef8b3669835c8a7857ebc92d2",
     "app-builder-lib": "^26.8.1",
     "bare-crypto": "^1.15.4",
