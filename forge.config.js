@@ -2,6 +2,7 @@ const { execFileSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 const plink = require('pear-link')
+const { FuseV1Options, FuseVersion } = require('@electron/fuses')
 
 const pkg = require('./package.json')
 const appName = pkg.productName ?? pkg.name
@@ -263,6 +264,15 @@ module.exports = {
     {
       name: 'electron-forge-plugin-prune-prebuilds',
       config: {}
+    },
+    {
+      name: '@electron-forge/plugin-fuses',
+      config: {
+        version: FuseVersion.V1,
+        [FuseV1Options.RunAsNode]: false,
+        [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+        [FuseV1Options.EnableNodeCliInspectArguments]: false
+      }
     }
   ]
 }

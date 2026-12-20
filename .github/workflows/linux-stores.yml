@@ -67,7 +67,8 @@ jobs:
         with:
           allow-git: root
           clean-install: true
-          version: 20
+          # Electron 45's Node: the checks host the worker on it, and Node 20 crashes on its addons
+          version: 24
           registry-url: 'https://npm.pkg.github.com'
           node-auth-token: ${{ github.token }}
       - uses: holepunchto/actions/run-npm-script@v1
@@ -145,8 +146,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/smoke"
           cp .github/scripts/smoke-worker.js "$RUNNER_TEMP/smoke/"
           lib="/app/lib/$APP_ID"
-          dbus-run-session -- flatpak run --user --filesystem="$RUNNER_TEMP/smoke:ro" --env=ELECTRON_RUN_AS_NODE=1 \
-            --command="$lib/Capy" "$APP_ID" \
+          # the runner's Node hosts the worker as Capy's Electron does, whose RunAsNode fuse is off
+          node=$(realpath "$(command -v node)")
+          dbus-run-session -- flatpak run --user --filesystem="$RUNNER_TEMP/smoke:ro" --filesystem="$(dirname "$node"):ro" \
+            --command="$node" "$APP_ID" \
             "$RUNNER_TEMP/smoke/smoke-worker.js" "$lib/resources/app" '{"type":"get-feedback"}' feedback-reports
       - name: Lint the flatpak (flatpak-builder-lint, as Flathub does)
         run: |
@@ -168,7 +171,8 @@ jobs:
           smoke="$HOME/capy-smoke"
           mkdir -p "$smoke"
           cp .github/scripts/smoke-worker.js "$smoke/"
-          snap run --shell capy -c "TMPDIR=\"\$SNAP_USER_DATA\" ELECTRON_RUN_AS_NODE=1 \"\$SNAP/Capy\" '$smoke/smoke-worker.js' \"\$SNAP/resources/app\" '{\"type\":\"get-feedback\"}' feedback-reports"
+          cp "$(realpath "$(command -v node)")" "$smoke/node"
+          snap run --shell capy -c "TMPDIR=\"\$SNAP_USER_DATA\" '$smoke/node' '$smoke/smoke-worker.js' \"\$SNAP/resources/app\" '{\"type\":\"get-feedback\"}' feedback-reports"
       - name: Review the snap (review-tools, the Snap Store's automatic review)
         run: |
           if sudo snap install review-tools; then

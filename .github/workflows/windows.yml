@@ -32,5 +32,14 @@ jobs:
           script: postinstall:all
       - name: Make the MSIX
         run: npx electron-forge make --targets @electron-forge/maker-msix
+      # packaging needs Node 20; the checks host the worker on Electron 45's Node, as Node 20 crashes on its addons
+      - uses: holepunchto/actions/setup-node@v1
+        with:
+          version: 24
+      - name: Check the packaged worker boots
+        shell: bash
+        run: node .github/scripts/smoke-worker.js out/Capy-win32-x64/resources/app '{"type":"get-feedback"}' feedback-reports
+      - name: Check the Node fuses are off
+        run: node .github/scripts/check-fuses.js out/Capy-win32-x64/Capy.exe
       - name: Check the packaged MCP relay answers
         run: node .github/scripts/smoke-mcp.js out/Capy-win32-x64/Capy.exe
