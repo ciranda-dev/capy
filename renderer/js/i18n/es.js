@@ -2112,7 +2112,6 @@ export default {
   'Private DHT only': 'Solo la DHT privada',
   'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
     'Aislada. Capy pregunta solo a tus nodos, así que solo llegas a personas en la misma red privada.',
-  'Add a node to choose a mode.': 'Agrega un nodo para elegir un modo.',
   'Restart Capy to use the new network.': 'Reinicia Capy para usar la nueva red.',
   'A wrong node means Capy finds nobody': 'Un nodo equivocado hace que Capy no encuentre a nadie',
   'If people stop appearing, remove the nodes you added here.':
@@ -2130,6 +2129,32 @@ export default {
   'Capy finds nobody new until one answers. Connections that are already open stay.':
     'Capy no encuentra a nadie nuevo hasta que uno responda. Las conexiones ya abiertas siguen.',
   'Use private DHT only': 'Usar solo la DHT privada',
+  'Local network only': 'Solo la red local',
+  'No internet needed. Capy finds the devices on this Wi-Fi or cable network.':
+    'Sin internet. Capy encuentra los dispositivos de esta red wifi o por cable.',
+  'Add a node to use the private DHT only.': 'Agrega un nodo para usar solo la DHT privada.',
+  'No nodes added. Capy finds people on the local network.':
+    'No hay nodos agregados. Capy encuentra a las personas en la red local.',
+  'Capy stops asking this node.': 'Capy deja de preguntar a este nodo.',
+  'Use the local network only?': '¿Usar solo la red local?',
+  'Capy stops using the internet to find people. It finds the devices on this network, so you reach only people on the same Wi-Fi or cable network.':
+    'Capy deja de usar internet para encontrar personas. Encuentra los dispositivos de esta red, así que solo llegas a personas en la misma red wifi o por cable.',
+  'Some things need the internet': 'Algunas cosas necesitan internet',
+  'Pushes to phones and Capy’s updates wait until you go back to the public network.':
+    'Los avisos a los teléfonos y las actualizaciones de Capy esperan hasta que vuelvas a la red pública.',
+  'Use local network only': 'Usar solo la red local',
+  'The local network didn’t start': 'La red local no se inició',
+  'Restart Capy to try again.': 'Reinicia Capy para intentarlo de nuevo.',
+  'Capy can’t use the local network': 'Capy no puede usar la red local',
+  'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.':
+    'Activa Capy en Ajustes del Sistema → Privacidad y seguridad → Red local y luego reinicia Capy.',
+  'Let Capy use the local network in your firewall, then restart Capy.':
+    'Permite que Capy use la red local en tu firewall y luego reinicia Capy.',
+  'On the local network · {host}': 'En la red local · {host}',
+  'On the local network': 'En la red local',
+  'Looking for other devices on this network…': 'Buscando otros dispositivos en esta red…',
+  '1 other device found': '1 dispositivo más encontrado',
+  '{count} other devices found': '{count} dispositivos más encontrados',
   muted: 'silenciado',
   'Muted|chat': 'Silenciado',
   'Can post': 'Puede escribir',
