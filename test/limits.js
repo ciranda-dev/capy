@@ -36,6 +36,7 @@ const FIELDS = {
   decision: ['views/chat/decisions.js', 'views/call/marks.js'],
   dissent: ['views/chat/decisions.js'],
   noteBlock: ['views/call/note-rows.js'],
+  callComment: ['views/notes/comments.js'],
   canvasText: ['views/call/canvas/editor.js'],
   canvasComment: ['views/call/canvas/comments.js'],
   canvasItem: ['views/call/canvas/style.js'],

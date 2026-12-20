@@ -42,10 +42,14 @@ import { transcriptView } from './notes/transcript.js'
 import { insightsView } from './notes/insights.js'
 import { exportButton } from './notes/export-menu.js'
 import { mineView, hasMine } from './notes/mine.js'
+import { commentsView, readComments, closeComments, commentAt } from './notes/comments.js'
+import { newComments } from './notes/comments-seen.js'
+import { lastOf } from './notes/comments-model.js'
 
 const TABS = liveWords(() => [
   ['minutes', t('Minutes')],
   ['transcript', t('Transcript')],
+  ['comments', t('Comments')],
   ['insights', t('Insights')],
   ['notes', t('Notes')],
   ['mine', t('My notes')],
@@ -149,6 +153,34 @@ export function mount(element) {
     board.board.load(message.elements)
     board.loaded = true
     if (open?.callId === board.callId) render()
+  })
+  bus.on('call-comments', (message) => {
+    if (open?.roomId !== message.roomId || open.callId !== message.callId) return
+    open.comments = message
+    render()
+  })
+  bus.on('error', (message) => {
+    if (message.request !== 'get-call-comments' || open?.roomId !== message.roomId) return
+    open.comments = { error: t(String(message.message || '')) }
+    render()
+  })
+  bus.on('calls', ({ roomId, calls }) => {
+    if (!open || open.roomId !== roomId || !open.comments?.comments) return
+    const call = listOf(calls).find((item) => item?.id === open.callId)
+    const shown = open.comments.comments
+    if (call && (call.comments !== shown.length || call.newestComment !== lastOf(shown))) {
+      readComments(roomId, open.callId)
+    }
+  })
+  bus.on('messages-changed', ({ roomId, messages: list }) => {
+    const waiting = listOf(open?.comments?.waiting)
+    if (open?.roomId !== roomId || waiting.length === 0) return
+    if (listOf(list).some((message) => waiting.includes(message?.id))) {
+      readComments(roomId, open.callId)
+    }
+  })
+  router.onPane((name) => {
+    if (name !== 'notes') closeComments()
   })
   router.onPane((name) => {
     if (name !== 'notes') {
@@ -272,6 +304,7 @@ function show(roomId, callId, tab = 'minutes', at, key = null, mark = null, sect
   router.setPane('notes')
   render()
   bus.send('get-notes', { roomId, callId })
+  readComments(roomId, callId)
   readMine(roomId, callId)
   readMyNotes(roomId, callId)
   if (!tasks.has(roomId)) bus.send('get-tasks', { roomId })
@@ -477,6 +510,15 @@ function draw() {
       badge.setAttribute('aria-label', t('Suggestions waiting: {number}', { number: waits }))
       tab.append(badge)
     }
+    const fresh =
+      id === 'comments' && open.tab !== 'comments' && open.comments?.comments
+        ? newComments(roomId, callId, open.comments.comments)
+        : 0
+    if (fresh > 0) {
+      const badge = el('span', 'notes__tab-count mono', String(fresh))
+      badge.setAttribute('aria-label', t('New comments: {number}', { number: fresh }))
+      tab.append(badge)
+    }
     tab.type = 'button'
     tab.setAttribute('role', 'tab')
     tab.setAttribute('aria-selected', String(open.tab === id))
@@ -508,7 +550,16 @@ function draw() {
         const writing = afterCall.stateOf(callId)?.rows?.chapters || null
         body.append(chapters.card(roomId, callId, notes, { jump: jumpToChapter, writing }))
       }
-      body.append(transcriptView(roomId, notes, open, chapters))
+      body.append(
+        transcriptView(roomId, notes, open, chapters, {
+          comments: open.comments?.comments || [],
+          onComment: (ms) => commentHere(roomId, callId, ms)
+        })
+      )
+    } else if (open.tab === 'comments') {
+      body.append(
+        commentsView(roomId, callId, notes, open.comments, { render, openTranscript: jumpToMoment })
+      )
     } else if (open.tab === 'notes') body.append(sharedView(roomId, callId))
     else if (open.tab === 'mine') {
       body.append(
@@ -564,6 +615,12 @@ function restoreView(kept, body) {
 function jumpToMoment(ms) {
   Object.assign(open, { tab: 'transcript', at: ms, found: ms, key: null, mark: null })
   render()
+}
+
+function commentHere(roomId, callId, ms) {
+  open.tab = 'comments'
+  render()
+  commentAt(roomId, callId, ms)
 }
 
 function jumpToChapter(startMs) {
