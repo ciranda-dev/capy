@@ -2853,6 +2853,13 @@ export default {
   'Let Capy use the local network in your firewall, then restart Capy.':
     'Libere o Capy para usar a rede local no seu firewall e depois reinicie o Capy.',
   'On the local network · {host}': 'Na rede local · {host}',
+  'Devices on this network reach you directly, without the internet.':
+    'Os aparelhos desta rede chegam até você direto, sem a internet.',
+  'The local network isn’t answering': 'A rede local não está respondendo',
+  'Check your Wi-Fi or cable. Messages sync when you are back.':
+    'Verifique o Wi-Fi ou o cabo. As mensagens sincronizam quando você voltar.',
+  'The local network answered.': 'A rede local respondeu.',
+  'The local network didn’t answer.': 'A rede local não respondeu.',
   'On the local network': 'Na rede local',
   'Looking for other devices on this network…': 'Procurando outros aparelhos nesta rede…',
   '1 other device found': '1 outro aparelho encontrado',
