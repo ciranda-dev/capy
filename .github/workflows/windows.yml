@@ -32,7 +32,7 @@ jobs:
           script: postinstall:all
       - name: Make the MSIX
         run: npx electron-forge make --targets @electron-forge/maker-msix
-      - name: Check RunAsNode is off
+      - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js out/Capy-win32-x64/Capy.exe
       - name: Check the packaged MCP relay answers
         run: node .github/scripts/smoke-mcp.js out/Capy-win32-x64/Capy.exe

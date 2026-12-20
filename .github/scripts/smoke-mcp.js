@@ -36,7 +36,12 @@ bridge.listen(address, () => {
   relay.on('error', (err) => finish(false, err.message))
   relay.on('close', (code) => {
     if (code !== 0) return finish(false, 'the relay exited with ' + code)
-    finish(said === answer, 'the relay said ' + JSON.stringify(said))
+    // Electron on Windows writes a blank line before the app runs; a client reading JSON lines reads past it
+    const lines = said.split(/\r?\n/).filter(Boolean)
+    finish(
+      lines.length === 1 && lines[0] + '\n' === answer,
+      'the relay said ' + JSON.stringify(said)
+    )
   })
   relay.stdin.end(request)
 })
