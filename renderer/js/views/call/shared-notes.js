@@ -19,7 +19,7 @@ export function createNotes({
   readOnly = false,
   suggested = null,
   onActivity = () => {},
-  onLoad = () => {}
+  onChange = () => {}
 }) {
   const records = new Map()
   const overlay = new Map()
@@ -101,7 +101,7 @@ export function createNotes({
       if (block && block.by === from && block.text === draft.text) drafts.delete(from)
     }
     draw()
-    if (first) onLoad()
+    onChange()
     if (first && !readOnly) begin()
     else if (others) onActivity()
     if ([...overlay.values()].some((entry) => entry.dirty)) flushLater(0)

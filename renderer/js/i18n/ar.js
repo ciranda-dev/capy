@@ -5705,6 +5705,74 @@ export default {
   'An AI wrote this and can make mistakes.': 'كتب هذا ذكاءٌ اصطناعي، وقد يخطئ.',
   'Heard at {time}, {name}': 'قيل عند {time}، على لسان {name}',
   'Open the transcript at this moment': 'فتح النص المفرَّغ عند هذه اللحظة',
+  '1 comment on the call': 'تعليق واحد على المكالمة',
+  '{count} comments on the call': [
+    'لا تعليقات على المكالمة',
+    'تعليق واحد على المكالمة',
+    'تعليقان على المكالمة',
+    '{count} تعليقات على المكالمة',
+    '{count} تعليقًا على المكالمة',
+    '{count} تعليق على المكالمة'
+  ],
+  'New|comments': 'جديدة',
+  'Nobody sent a recording of this call to the room. A comment’s time opens the transcript there.':
+    'لم يرسل أحد تسجيلًا لهذه المكالمة إلى الغرفة. يفتح وقت التعليق النص المفرَّغ عند تلك اللحظة.',
+  'Recording of the call': 'تسجيل المكالمة',
+  'Opening the recording…': 'جارٍ فتح التسجيل…',
+  'The recording isn’t on this computer yet.': 'التسجيل ليس على هذا الكمبيوتر بعد.',
+  'Couldn’t open the recording: {error}': 'تعذّر فتح التسجيل: {error}',
+  'This recording can’t be played here. Its message in the chat downloads it.':
+    'لا يمكن تشغيل هذا التسجيل هنا. رسالته في الدردشة تنزّله.',
+  'Moment of the call': 'لحظة من المكالمة',
+  'A comment at {time}': 'تعليق عند {time}',
+  '{count} comments at {time}': [
+    '{count} تعليقات عند {time}',
+    '{count} تعليق عند {time}',
+    '{count} تعليقان عند {time}',
+    '{count} تعليقات عند {time}',
+    '{count} تعليقًا عند {time}',
+    '{count} تعليق عند {time}'
+  ],
+  'Add a comment at {time}': 'إضافة تعليق عند {time}',
+  'Pause the recording, or pick a moment on the line, where you want to comment.':
+    'أوقف التسجيل مؤقتًا، أو اختر لحظة على الخط، حيث تريد التعليق.',
+  'Pick a moment on the line, or a line of the transcript, where you want to comment.':
+    'اختر لحظة على الخط، أو سطرًا من النص المفرَّغ، حيث تريد التعليق.',
+  'Write a comment…': 'اكتب تعليقًا…',
+  'Record a voice comment': 'تسجيل تعليق صوتي',
+  'Send voice comment': 'إرسال التعليق الصوتي',
+  'Finish your voice message first.': 'أنهِ رسالتك الصوتية أولًا.',
+  'Couldn’t send the voice comment.': 'تعذّر إرسال التعليق الصوتي.',
+  'Reading the comments…': 'جارٍ قراءة التعليقات…',
+  'Couldn’t read the comments: {error}': 'تعذّرت قراءة التعليقات: {error}',
+  'No comments yet. Anyone in the room can add one at a moment of the call, by text or by voice.':
+    'لا تعليقات بعد. يمكن لأي شخص في الغرفة إضافة تعليق عند لحظة من المكالمة، نصيًا أو صوتيًا.',
+  '1 comment': 'تعليق واحد',
+  '{count} comments': [
+    'لا تعليقات',
+    'تعليق واحد',
+    'تعليقان',
+    '{count} تعليقات',
+    '{count} تعليقًا',
+    '{count} تعليق'
+  ],
+  'Play the recording from this moment': 'تشغيل التسجيل من هذه اللحظة',
+  '{time} into the call': 'عند {time} من المكالمة',
+  'Delete comment': 'حذف التعليق',
+  'Delete this comment?': 'حذف هذا التعليق؟',
+  'It’s deleted for everyone in the room.': 'سيُحذف لدى الجميع في الغرفة.',
+  'Voice comment': 'تعليق صوتي',
+  'Comment on this moment': 'التعليق على هذه اللحظة',
+  'New comments: {number}': 'تعليقات جديدة: {number}',
+  'That call isn’t in this room': 'تلك المكالمة ليست في هذه الغرفة',
+  'That moment is after the call ended': 'تلك اللحظة بعد انتهاء المكالمة',
+  'Comment not found': 'التعليق غير موجود',
+  'Comments need an identity': 'التعليقات تحتاج إلى هوية',
+  'A comment is a voice message or a text': 'التعليق رسالة صوتية أو نص',
+  'This call has all the comments it can keep':
+    'تحتوي هذه المكالمة على كل التعليقات التي يمكنها حفظها',
+  'You have all the comments you can keep': 'لديك كل التعليقات التي يمكنك حفظها',
+  'That voice comment can’t be kept': 'لا يمكن حفظ ذلك التعليق الصوتي',
   'You’re recording': 'أنت تسجّل',
   'You and {names} are recording': 'أنت و{names} تسجّلون',
   '{name} is recording': '{name} يسجّل',
@@ -5900,5 +5968,34 @@ export default {
   'to {name}': 'لـ{name}',
   'to the room': 'للغرفة',
   'Owed to me': 'ما لي على الآخرين',
-  'by {name}': 'على {name}'
+  'by {name}': 'على {name}',
+  'My notes': 'ملاحظاتي',
+  'My note': 'ملاحظتي',
+  'Only you see these. They stay on this computer.': 'لا يراها أحد غيرك، وتبقى على هذا الكمبيوتر.',
+  'Share to shared notes…': 'المشاركة في الملاحظات المشتركة…',
+  'Share to shared notes?': 'المشاركة في الملاحظات المشتركة؟',
+  'Couldn’t save your notes: {error}': 'تعذّر حفظ ملاحظاتك: {error}',
+  'Written at {time} in the call': 'كُتبت عند {time} من المكالمة',
+  'Write a note only you see': 'اكتب ملاحظة لا يراها أحد غيرك',
+  'Shared to this call’s shared notes': 'شوركت في الملاحظات المشتركة لهذه المكالمة',
+  'Couldn’t share your notes: {error}': 'تعذّرت مشاركة ملاحظاتك: {error}',
+  'Your lines go at the end of this call’s shared notes, under your name. Everyone in the room can read them there. Your notes here stay as they are.':
+    'تُضاف أسطرك إلى آخر الملاحظات المشتركة لهذه المكالمة تحت اسمك، ويستطيع كل من في الغرفة قراءتها هناك. وتبقى ملاحظاتك هنا كما هي.',
+  'Also share the AI’s points, marked as the AI’s':
+    'مشاركة نقاط الذكاء الاصطناعي أيضًا، مع الإشارة إلى أنها منه',
+  'Notes by {name}': 'ملاحظات {name}',
+  'Lines marked ✦ were added by an AI from the transcript and can be wrong.':
+    'الأسطر المعلَّمة بـ ✦ أضافها ذكاء اصطناعي من النص المفرَّغ، وقد تكون خاطئة.',
+  '✦ {text} ({time})': '✦ {text} ({time})',
+  'Added by the AI on this computer': 'أضافه الذكاء الاصطناعي على هذا الكمبيوتر',
+  'Your notes are read on this computer after the chapters.':
+    'تُقرأ ملاحظاتك على هذا الكمبيوتر بعد الفصول.',
+  'Adding points on this computer · {done} of {total} lines':
+    'جارٍ إضافة النقاط على هذا الكمبيوتر · {done} من {total} أسطر',
+  'Adding points on this computer…': 'جارٍ إضافة النقاط على هذا الكمبيوتر…',
+  'Couldn’t add the points: {error}': 'تعذّرت إضافة النقاط: {error}',
+  'The AI on this computer can add points from the transcript under each of your lines. Nothing leaves this computer.':
+    'يستطيع الذكاء الاصطناعي على هذا الكمبيوتر أن يضيف تحت كل سطر من أسطرك نقاطًا من النص المفرَّغ. لا يغادر شيء هذا الكمبيوتر.',
+  'Your notes changed after the AI read them.': 'تغيّرت ملاحظاتك بعد أن قرأها الذكاء الاصطناعي.',
+  'Expand with AI': 'التوسيع بالذكاء الاصطناعي'
 }

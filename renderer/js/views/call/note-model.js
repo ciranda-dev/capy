@@ -1,6 +1,8 @@
 export const KINDS = ['heading', 'text', 'bullet', 'check']
 export const MAX_TEXT = 500
 export const MAX_BLOCKS = 200
+export const MAX_OPS = 50 // the worker's MAX_NOTE_OPS
+export const MAX_RECORDS = 300 // the worker's MAX_NOTE_RECORDS
 export const LOCK_FOR = 6000
 export const SAVE_AFTER = 800
 export const DRAFT_EVERY = 150
@@ -44,6 +46,29 @@ export function afterIndex(list, block) {
 export function placeAfter(list, block) {
   const at = afterIndex(list, block)
   return between(at === 0 ? null : list[at - 1].pos, list[at]?.pos ?? null)
+}
+
+export function appendOps(blocks, adding, id = newId) {
+  if (lines(blocks).length + adding.length > MAX_BLOCKS) return null
+  if (blocks.length + adding.length > MAX_RECORDS) return null
+  let last = blocks.reduce((max, block) => (block.pos > max ? block.pos : max), '')
+  const ops = []
+  for (const { kind, text } of adding) {
+    last = between(last || null, null)
+    if (last === null) return null
+    ops.push({
+      id: id(),
+      kind,
+      text,
+      done: false,
+      owner: '',
+      task: '',
+      pos: last,
+      deleted: false,
+      base: 0
+    })
+  }
+  return ops
 }
 
 export function covers(block, fields) {

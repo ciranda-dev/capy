@@ -68,6 +68,9 @@ export function forgetRoom(id) {
   const threadRead = { ...(settings.get('threadRead') || {}) }
   delete threadRead[id]
   settings.set('threadRead', threadRead)
+  const commentsSeen = { ...settings.get('commentsSeen') }
+  delete commentsSeen[id]
+  settings.set('commentsSeen', commentsSeen)
   for (const key of ['mutedRooms', 'pinnedRooms']) {
     settings.set(
       key,
@@ -279,7 +282,9 @@ export function unreadCount(room) {
   for (let i = room.history.length - 1; i >= 0; i--) {
     const message = room.history[i]
     if (message.id <= lastRead) break
-    if (!message.mine && !isLine(message) && !isBlocked(room, message)) count++
+    if (!message.mine && !isLine(message) && !message.comment && !isBlocked(room, message)) {
+      count++
+    }
   }
   return count
 }
@@ -297,7 +302,8 @@ export function unreadMentions(room) {
 
 export function lastMessage(room) {
   for (let i = room.history.length - 1; i >= 0; i--) {
-    if (!isBlocked(room, room.history[i])) return room.history[i]
+    const message = room.history[i]
+    if (!isBlocked(room, message) && !message.comment) return message
   }
   return null
 }
@@ -318,7 +324,7 @@ export function isLine(message) {
 }
 
 export function inMainChat(message) {
-  return !message.thread || message.also === true
+  return (!message.thread || message.also === true) && !message.comment
 }
 
 export function threadsOf(room) {

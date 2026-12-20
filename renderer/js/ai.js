@@ -274,6 +274,7 @@ function onmessage(text) {
     case 'live-summary':
     case 'chapters':
     case 'my-minutes':
+    case 'my-notes-expanded':
     case 'similar':
     case 'related':
     case 'fitted':
@@ -288,6 +289,7 @@ function onmessage(text) {
     case 'minutes-progress':
     case 'detect-progress':
     case 'ambient-progress':
+    case 'my-notes-progress':
       attempt(() => waiting.get(message.id)?.onProgress?.(message.percentage, countsOf(message)))
       break
     case 'error':
@@ -387,6 +389,7 @@ const BUSY_OF = {
   translate: 'nmt',
   minutes: 'llm',
   detect: 'llm',
+  'my-notes-expand': 'llm',
   catchup: 'llm',
   'catchup-prime': 'llm',
   'translate-message': 'nmt',
@@ -609,6 +612,16 @@ export function detect(kind, payload, { onProgress } = {}) {
   const promise = (async () => {
     if (!(await ready('llm'))) throw noModelError()
     return ask(id, { t: 'detect', id, kind, ...payload }, onProgress)
+  })()
+  return { promise, cancel: () => send({ t: 'cancel', id }) }
+}
+
+export function expandMyNotes(notes, transcript, people, { onProgress } = {}) {
+  const id = 'mine-ai:' + ++nextId
+  const promise = (async () => {
+    if (!(await ready('llm'))) throw noModelError()
+    const language = settings.get('speechLanguage')
+    return ask(id, { t: 'my-notes-expand', id, notes, transcript, people, language }, onProgress)
   })()
   return { promise, cancel: () => send({ t: 'cancel', id }) }
 }

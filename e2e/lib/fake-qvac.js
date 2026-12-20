@@ -1,5 +1,6 @@
 const FramedStream = require('framed-stream')
 const detection = require('capy-worker/lib/detect')
+const expanding = require('capy-worker/lib/my-notes-expand')
 const translation = require('capy-worker/lib/translate')
 const similarity = require('capy-worker/lib/similar')
 
@@ -12,18 +13,20 @@ const MODELS = {
   embed: { model: 'EMBEDDINGGEMMA_300M_Q4_0', size: 2e8 }
 }
 
+let llmHere = true
+
 function status() {
-  const of = ({ model, size }) => ({
+  const of = ({ model, size }, here = true) => ({
     model,
-    loaded: true,
-    cached: true,
+    loaded: here,
+    cached: here,
     size,
-    downloaded: [model]
+    downloaded: here ? [model] : []
   })
   send({
     t: 'status',
     asr: of(MODELS.asr),
-    llm: of(MODELS.llm),
+    llm: of(MODELS.llm, llmHere),
     embed: of(MODELS.embed),
     memory: 32e9
   })
@@ -71,6 +74,18 @@ function complete(history, format) {
       })
     }
     return Promise.resolve(JSON.stringify({ decisions, tasks }))
+  }
+  if (name === 'my_notes_points') {
+    const note = (user.match(/<note>\n(.*)\n<\/note>/) || [])[1] || ''
+    const words = new Set(note.toLowerCase().match(/\p{L}{4,}/gu) || [])
+    const points = linesIn(user)
+      .filter((line) =>
+        (line.text.toLowerCase().match(/\p{L}{4,}/gu) || []).some((w) => words.has(w))
+      )
+      .map((line) => ({ line: line.n, text: line.text }))
+    points.push({ line: 1, text: 'The company moves to Mars next year' })
+    points.push({ line: 999, text: note })
+    return Promise.resolve(JSON.stringify({ points }))
   }
   if (name === 'agenda_item_now') {
     const agenda = [...user.matchAll(/^(\d+)\. (.*)$/gm)].map((m) => ({
@@ -193,6 +208,17 @@ pipe.on('data', (data) => {
     case 'detect':
       detect(msg).catch((err) => send({ t: 'error', id: msg.id, message: err.message }))
       return
+    case 'my-notes-expand':
+      expanding
+        .expand(msg, { complete, ctxSize: 8192 })
+        .then((expanded) =>
+          send({ t: 'my-notes-expanded', id: msg.id, expanded, model: MODELS.llm.model })
+        )
+        .catch((err) => send({ t: 'error', id: msg.id, message: err.message }))
+      return
+    case 'fake-models':
+      llmHere = msg.llm !== false
+      return status()
     case 'catchup-prime':
       return send({ t: 'catchup-primed', id: msg.id, callId: msg.callId, primed: true, ms: 0 })
     case 'catchup-drop':

@@ -1,0 +1,221 @@
+/* My notes: the call panel's private editor of lines (each with the moment of the call its words
+   were typed) and the call's notes' My notes tab, where your words are drawn as yours (a rail in
+   your accent) and the AI's points under them apart (the AI's mark, a quieter text, a chip to the
+   transcript's moment). Logical properties throughout, so an Arabic window mirrors it. */
+
+.call-ins__mine {
+  align-self: flex-start;
+  gap: 6px;
+}
+
+.my-notes__line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 8px;
+  min-height: 30px;
+  padding-block: 3px;
+  padding-inline: 10px 8px;
+  border-radius: 8px;
+}
+
+.my-notes__line::before {
+  content: '';
+  position: absolute;
+  inset-block: 5px 5px;
+  inset-inline: 0 auto;
+  width: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+.my-notes__line:hover,
+.my-notes__line:focus-within {
+  background: var(--surface);
+}
+
+.my-notes__time {
+  padding-top: 4px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-4);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+.my-notes__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.my-notes__share {
+  gap: 6px;
+}
+
+.my-notes-share__tick {
+  margin-top: 4px;
+}
+
+.my-notes-view {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.my-notes-view__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.my-notes-view__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.my-notes-view__private {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.my-notes-view__private .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.my-notes-view__ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.my-notes-view__ai-text {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.my-notes-view__ai .notes-step__bar {
+  flex: 1 1 100%;
+  height: 4px;
+  background: var(--surface-2);
+}
+
+.my-notes-view__expand {
+  gap: 6px;
+}
+
+.my-notes-view__list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-notes-view__line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.my-notes-view__own {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-inline-start: 12px;
+}
+
+.my-notes-view__own::before {
+  content: '';
+  position: absolute;
+  inset-block: 2px 2px;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.my-notes-view__text {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.my-notes-view__moment {
+  flex: none;
+  height: 22px;
+  padding: 0 7px;
+}
+
+.my-notes-view__points {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  margin-inline-start: 12px;
+  list-style: none;
+  background: color-mix(in oklab, var(--accent-soft) 55%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.my-notes-view__point {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.my-notes-view__point > .icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+  transform: translateY(1px);
+}
+
+.my-notes-view__point-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.my-notes-view__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.my-notes-view__notice {
+  flex: 1 1 240px;
+}

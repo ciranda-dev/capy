@@ -19,7 +19,7 @@
 ## Why Capy
 
 - **Rooms built around calls.** Voice and video calls for standups, 1:1s, interviews and retros, with the agenda, shared notes and a whiteboard in the call.
-- **Notes made on your device.** A transcript by speaker, the minutes, decisions and action items, written on your own computer with [QVAC](https://github.com/tetherto/qvac), never by a cloud service.
+- **Notes made on your device.** A transcript by speaker, the minutes, decisions and action items, written on your own computer with [QVAC](https://github.com/tetherto/qvac), never by a cloud service. Your own private notes from the call stay on your computer, with points from the transcript under each line, and go to the shared notes only if you share them.
 - **Secure rooms.** For 2 to 16 people: they keep nothing but their chat and are erased when the call ends.
 - **Peer to peer.** Rooms, messages and files go straight between the people in them, end-to-end encrypted.
 - **No accounts, no servers that can read them.** You sign in with 24 words that stay on your device.

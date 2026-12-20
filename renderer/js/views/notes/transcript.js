@@ -6,9 +6,18 @@ import { clock } from '../call/insights.js'
 import { copyButton } from '../../copy.js'
 import { who, nameOf, el } from './state.js'
 
-export function transcriptView(roomId, notes, { callId, found, key, mark }, chapters) {
+export function transcriptView(
+  roomId,
+  notes,
+  { callId, found, key, mark },
+  chapters,
+  { comments = [], onComment = null } = {}
+) {
   const list = el('ol', 'notes-transcript')
-  const marks = notes.marks || []
+  const marks = [
+    ...(notes.marks || []),
+    ...comments.map((comment) => ({ ...comment, kind: 'comment' }))
+  ].sort((a, b) => a.momentMs - b.momentMs)
   const wanted = mark ? marks.find((item) => item.id === mark) : null
   if (notes.segments.length === 0 && marks.length === 0) {
     const empty = el('p', 'notes__empty', t('Nothing was said, or nobody had transcription on.'))
@@ -80,6 +89,7 @@ export function transcriptView(roomId, notes, { callId, found, key, mark }, chap
             className: 'notes__copy-line'
           })
         )
+        if (onComment) head.append(commentButton(segment.startMs, onComment))
         turn.append(head, body)
         list.append(turn)
       }
@@ -101,6 +111,7 @@ export function transcriptView(roomId, notes, { callId, found, key, mark }, chap
 }
 
 function markView(roomId, mark, found) {
+  if (mark.kind === 'comment') return commentMark(roomId, mark)
   const item = el('li', 'notes-mark notes-mark--' + mark.kind + (found ? ' is-found' : ''))
   const kind = mark.kind === 'decision' ? t('Decision') : t('Task')
   const head = el('div', 'notes-mark__head')
@@ -113,4 +124,32 @@ function markView(roomId, mark, found) {
   item.append(head)
   if (mark.text) item.append(el('p', 'notes-mark__text', mark.text))
   return item
+}
+
+function commentMark(roomId, comment) {
+  const item = el('li', 'notes-mark notes-mark--comment')
+  const head = el('div', 'notes-mark__head')
+  head.append(
+    icon('message'),
+    el('span', 'notes-mark__kind', t('Comment')),
+    el('span', 'notes-mark__time mono', clock(comment.momentMs)),
+    el('span', 'notes-mark__by', nameOf(roomId, comment.by))
+  )
+  const text = el('p', 'notes-mark__text', comment.voice ? t('Voice comment') : comment.text)
+  if (!comment.voice) {
+    text.dir = 'auto'
+    text.translate = false
+  }
+  item.append(head, text)
+  return item
+}
+
+function commentButton(ms, onComment) {
+  const button = el('button', 'btn btn--icon btn--quiet notes__comment-line')
+  button.type = 'button'
+  button.setAttribute('aria-label', t('Comment on this moment'))
+  button.title = t('Comment on this moment')
+  button.append(icon('message'))
+  button.addEventListener('click', () => onComment(ms))
+  return button
 }
