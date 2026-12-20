@@ -212,6 +212,7 @@ module.exports = {
         pair
       )
       await h.js((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), pair)
+      await h.sleep(400)
       await h.shot('models-translation-fit')
       h.check(
         nmtFit.verdict === 'tight'

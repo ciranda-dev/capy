@@ -31,6 +31,7 @@ export function translationPanel(captions, changed) {
   let asked = false
   let lost = false
   let flashed = null
+  let fitsShown = ''
   const offs = []
 
   const name = (code) => languageName(code, ai.CAPTION_LANGUAGES)
@@ -121,11 +122,15 @@ export function translationPanel(captions, changed) {
     if (flashed === row.model) item.classList.add('is-flash')
     const text = el('span', 'ai-pair__text')
     text.append(title, line)
-    const fit = status?.cached ? attempt(() => ai.fitOf(row.model), null) : null
-    if (fit?.verdict === 'tight' && fit.beside === 'asr') {
+    const fit = status?.cached ? ai.fitOf(row.model) : null
+    if (fit?.verdict === 'tight' || fit?.verdict === 'too-large') {
       const warn = el('span', 'ai-model__flag ai-model__flag--warn ai-pair__fit')
-      warn.append(icon('alert'), el('span', '', t('May not fit beside the transcription model')))
-      warn.title = fitNumbers(fit)
+      const tight = fit.verdict === 'tight'
+      warn.append(
+        icon('alert'),
+        el('span', '', tight ? t('May not fit beside the transcription model') : fitNumbers(fit))
+      )
+      if (tight) warn.title = fitNumbers(fit)
       text.append(warn)
     }
     item.append(tile('globe', row.mine ? 2 : 3, 'set-tile ai-pair__tile'), text)
@@ -133,7 +138,12 @@ export function translationPanel(captions, changed) {
     return item
   }
 
+  function fitsNow() {
+    return JSON.stringify(rows().map((row) => ai.fitOf(row.model)))
+  }
+
   function paint() {
+    fitsShown = fitsNow()
     const shown = rows().filter((row) => !asked || lost || nmt.statusOf(row.model))
     list.replaceChildren(...shown.map((row) => attempt(() => rowOf(row), null)).filter(Boolean))
     if (lost) {
@@ -172,11 +182,6 @@ export function translationPanel(captions, changed) {
 
   return {
     element,
-    models() {
-      return rows()
-        .map((row) => row.model)
-        .filter((model) => nmt.statusOf(model)?.cached)
-    },
     show(intent) {
       for (const off of offs.splice(0)) off()
       offs.push(
@@ -186,7 +191,12 @@ export function translationPanel(captions, changed) {
             changed()
           })
         ),
-        ai.onStatus(safely(paint)),
+        // a status comes after each set the worker checks: repaint, and lose focus, only for a new answer
+        ai.onStatus(
+          safely(() => {
+            if (fitsNow() !== fitsShown) paint()
+          })
+        ),
         settings.onChange(
           'translateTo',
           safely(() => {

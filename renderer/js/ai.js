@@ -2,6 +2,7 @@ import * as settings from './settings.js'
 import { t } from './i18n.js'
 import { createStrain } from './media/adapt.js'
 import { attempt } from './safe.js'
+import { here as translationModels } from './nmt-models.js'
 import {
   MODELS,
   KEYS,
@@ -100,7 +101,7 @@ function listOfIds(ids) {
 }
 
 export function modelIds() {
-  return [...MODELS.asr, ...MODELS.llm].map((model) => model.id)
+  return [...MODELS.asr, ...MODELS.llm].map((model) => model.id).concat(translationModels())
 }
 
 let fitsAsked = -Infinity

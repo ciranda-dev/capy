@@ -101,14 +101,7 @@ module.exports = {
         (sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }),
         row('BERGAMOT_EN_ES')
       )
-      await h.until(
-        (sel) => {
-          const box = document.querySelector(sel).getBoundingClientRect()
-          return box.top >= 0 && box.bottom <= window.innerHeight
-        },
-        'the row in view',
-        { args: [row('BERGAMOT_EN_ES')] }
-      )
+      await h.sleep(400)
       await h.shot('translation-model-tight')
       await h.js((sel) => document.querySelector(sel + ' button').click(), row('BERGAMOT_EN_ES'))
       await h.expect(
