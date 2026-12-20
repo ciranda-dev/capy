@@ -107,7 +107,7 @@ jobs:
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
         run: sh .github/scripts/check-linux-app.sh "out/${{ needs.prebuild.outputs.package-name }}-linux-x64/resources/app"
-      - name: Check RunAsNode is off
+      - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js "out/${{ needs.prebuild.outputs.package-name }}-linux-x64/${{ needs.prebuild.outputs.package-name }}"
       - name: Check the AppImage needs no libfuse2 and has no usr/lib
         run: |
@@ -161,7 +161,7 @@ jobs:
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
         run: sh .github/scripts/check-linux-app.sh "out/${{ needs.prebuild.outputs.package-name }}-linux-arm64/resources/app"
-      - name: Check RunAsNode is off
+      - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js "out/${{ needs.prebuild.outputs.package-name }}-linux-arm64/${{ needs.prebuild.outputs.package-name }}"
       - name: Check the AppImage needs no libfuse2 and has no usr/lib
         run: |
@@ -216,7 +216,7 @@ jobs:
           macos_apple_id: ${{ secrets.APPLE_ID }}
           macos_apple_password: ${{ secrets.APPLE_PASSWORD }}
           macos_apple_team_id: ${{ secrets.APPLE_TEAM_ID }}
-      - name: Check RunAsNode is off
+      - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js "out/${{ needs.prebuild.outputs.package-name }}-darwin-arm64/${{ needs.prebuild.outputs.package-name }}.app"
 
   build-macos-x64:
@@ -257,7 +257,7 @@ jobs:
           macos_apple_id: ${{ secrets.APPLE_ID }}
           macos_apple_password: ${{ secrets.APPLE_PASSWORD }}
           macos_apple_team_id: ${{ secrets.APPLE_TEAM_ID }}
-      - name: Check RunAsNode is off
+      - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js "out/${{ needs.prebuild.outputs.package-name }}-darwin-x64/${{ needs.prebuild.outputs.package-name }}.app"
 
   build-win32:
@@ -296,7 +296,7 @@ jobs:
           node .github/scripts/smoke-worker.js
           "out/${{ needs.prebuild.outputs.package-name }}-win32-x64/resources/app"
           '{"type":"get-feedback"}' feedback-reports
-      - name: Check RunAsNode is off
+      - name: Check the Node fuses are off
         shell: bash
         run: node .github/scripts/check-fuses.js "out/${{ needs.prebuild.outputs.package-name }}-win32-x64/${{ needs.prebuild.outputs.package-name }}.exe"
       - name: Check the packaged MCP relay answers

@@ -1,5 +1,6 @@
 // AI tools: `Capy --mcp` is the MCP server an AI tool starts. It joins the tool's stdin and stdout to
 // the running Capy's socket (capy-worker's mcp-relay), so nothing in this process reads a room
+const net = require('net')
 const path = require('path')
 const relay = require('capy-worker/lib/mcp-relay')
 
@@ -27,7 +28,11 @@ function commandOf({ execPath, packaged, windowsStore, appDir, storage, env }) {
 function serve(app, dir) {
   app.dock?.hide()
   relay(dir, {
-    stdin: process.stdin,
+    // Electron's main process on Windows gives process.stdin no handle, though fd 0 is the AI tool's pipe
+    stdin:
+      process.platform === 'win32'
+        ? new net.Socket({ fd: 0, readable: true, writable: false })
+        : process.stdin,
     stdout: process.stdout,
     stderr: process.stderr,
     // once what was written has reached the AI tool
