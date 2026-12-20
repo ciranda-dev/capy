@@ -448,7 +448,7 @@ function fitFlag(fit) {
   return line
 }
 
-function fitNumbers(fit) {
+export function fitNumbers(fit) {
   if (fit.free === null) return t('May not fit this computer')
   const free = size(fit.free)
   if (fit.need === null) return t('May not fit: {free} of memory free', { free })

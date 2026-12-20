@@ -30,6 +30,7 @@ const snapPlugs = require('./snap')
 const links = require('./link')
 const lockstate = require('./lockstate')
 const notices = require('./notices')
+const mcp = require('./mcp')
 const pkg = require('../package.json')
 const { name, productName, version, upgrade } = pkg
 
@@ -73,6 +74,7 @@ const cmd = command(
   flag('--blind-peer-key|-b <blindPeerKey>', 'blind peer key').multiple(),
   flag('--blind-relay-key <blindRelayKey>', 'blind relay key').multiple(),
   flag('--feedback-key <feedbackKey>', 'feedback inbox key'),
+  flag('--mcp', 'serve the rooms you share with AI tools, over stdin and stdout'),
   arg('[link]', 'a capy:// link the system opens Capy with')
 )
 
@@ -98,10 +100,13 @@ process.on('unhandledRejection', report.onError)
 if (pearStore) app.setPath('userData', pearStore)
 const log = diskLog.createLog(path.join(app.getPath('userData'), 'logs'))
 report.useLog(log.write)
-log.write(
-  `app start: Capy ${version} (${app.isPackaged ? 'packaged' : 'dev'}) on ${process.platform} ` +
-    `${os.release()} ${process.arch}, Electron ${process.versions.electron}`
-)
+// an AI tool's `--mcp` is no start of Capy
+if (!cmd.flags.mcp) {
+  log.write(
+    `app start: Capy ${version} (${app.isPackaged ? 'packaged' : 'dev'}) on ${process.platform} ` +
+      `${os.release()} ${process.arch}, Electron ${process.versions.electron}`
+  )
+}
 function diagnosticsText() {
   log.write('diagnostics copied')
   return diskLog.diagnostics(
@@ -548,6 +553,17 @@ const RETRY_WAIT = 15 * 1000
 ipcMain.handle('app:keep-info', (evt) =>
   guard.fromApp(evt) ? { keeps: keeper.keeps, tray: keeper.trayUsable() } : null
 )
+ipcMain.handle('app:mcp-command', (evt) =>
+  guard.fromApp(evt)
+    ? mcp.commandOf({
+        execPath: process.execPath,
+        packaged: app.isPackaged,
+        appDir: path.join(__dirname, '..'),
+        storage: pearStore,
+        env: process.env
+      })
+    : null
+)
 ipcMain.handle('app:snap-access', (evt) =>
   guard.fromApp(evt) ? snapPlugs.access({ packaged: app.isPackaged }) : null
 )
@@ -602,18 +618,21 @@ ipcMain.handle('app:take-link', (evt, kind) => {
   return linkInbox.take(kind)
 })
 
-app.setAsDefaultProtocolClient(protocol)
+if (!cmd.flags.mcp) app.setAsDefaultProtocolClient(protocol)
 
-app.on('open-url', (evt, url) => {
-  evt.preventDefault()
-  handleDeepLink(url)
-})
+// an AI tool's `--mcp` takes no link: one here would open a window beside the running Capy
+if (!cmd.flags.mcp) {
+  app.on('open-url', (evt, url) => {
+    evt.preventDefault()
+    handleDeepLink(url)
+  })
+  if (typeof cmd.args.link === 'string') handleDeepLink(cmd.args.link)
+}
 
-if (typeof cmd.args.link === 'string') handleDeepLink(cmd.args.link)
-
-const lock = app.requestSingleInstanceLock()
-
-if (!lock) {
+// never the single-instance lock: a second Capy would quit and bring the running one's window up
+if (cmd.flags.mcp) {
+  mcp.serve(app, storageDir())
+} else if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
   app.on('second-instance', (evt, args) => {

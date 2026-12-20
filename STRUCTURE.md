@@ -10,6 +10,7 @@ workers/      one-line entry points that require the capy-worker package
 scripts/      build and ops scripts: third-party notices, LGPL sources, AppImage runtime, blind peer, feedback inbox
 test/         unit tests (brittle: Node with coverage, then Bare)
 e2e/          end-to-end scenarios: real apps talking over the DHT (see e2e/README.md)
+docs/         guides for people who use Capy (docs/ai-tools.md: AI tools over MCP)
 build/        icons, the MSIX manifest, macOS entitlements, tray icons
 brand/        logos and backgrounds
 flatpak/      the Flatpak manifest and its metainfo

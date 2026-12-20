@@ -9,6 +9,7 @@ import { confirmLeave } from './leave.js'
 import { mayRename, openRename } from './rename.js'
 import { mayAskToJoin, openAskToJoin } from './ask-to-join.js'
 import { mayShowRecordRule, openRecordRule } from './record-rule.js'
+import { mayShareWithAi, openAiTools } from './ai-tools.js'
 import { asksIn, myAsk } from '../call/asks.js'
 import { mayPicture, pictureItems } from './room-photo.js'
 import { shortWhen } from './format.js'
@@ -240,6 +241,8 @@ function roomMenu(room, anchor, api, event) {
       ...(mayShowRecordRule(room)
         ? [{ label: t('Who can record calls…'), run: () => openRecordRule(room) }]
         : []),
+      // whether AI tools on this computer may read it (never a secure room)
+      ...(mayShareWithAi(room) ? [{ label: t('AI tools…'), run: () => openAiTools(room) }] : []),
       ...(room.secure
         ? []
         : [{ label: t('Leave room'), danger: true, run: () => confirmLeave(room) }])

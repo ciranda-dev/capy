@@ -87,7 +87,8 @@ function window_(settings, platform) {
     window,
     TextDecoder: Decoder,
     performance: clock,
-    attempt: module_('renderer/js/safe.js').attempt
+    attempt: module_('renderer/js/safe.js').attempt,
+    translationModels: () => []
   })
   return {
     ai: { ...models, ...ai },

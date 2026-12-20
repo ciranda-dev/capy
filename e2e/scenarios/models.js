@@ -180,6 +180,46 @@ module.exports = {
         return sw?.getAttribute('aria-checked') === 'true' && !sw.disabled
       }, 'the transcription switch to come on with the model')
       await h.shot('models-downloaded')
+
+      const PAIR = 'BERGAMOT_PT_EN'
+      const pair = `.ai-trans .ai-pair[data-model="${PAIR}"]`
+      await h.until(
+        (sel) =>
+          /^Not downloaded/.test(
+            document.querySelector(sel + ' .ai-pair__status')?.textContent || ''
+          ),
+        'the translation model from Português, not downloaded',
+        { ms: 60000, args: [pair] }
+      )
+      await h.js((sel) => document.querySelector(sel + ' button').click(), pair)
+      await h.until(
+        (sel) =>
+          /^Downloaded/.test(document.querySelector(sel + ' .ai-pair__status')?.textContent || ''),
+        'the translation model to come',
+        { ms: 300000, args: [pair] }
+      )
+      const nmtFit = await h.until(
+        async (id) => {
+          const ai = await import('./js/ai.js')
+          const fit = ai.fitOf(id)
+          return fit && fit.verdict !== 'unknown' ? fit : null
+        },
+        "QVAC's answer on the translation model beside the transcription model",
+        { ms: 240000, args: [PAIR] }
+      )
+      const warn = await h.js(
+        (sel) => document.querySelector(sel + ' .ai-pair__fit')?.textContent.trim() ?? null,
+        pair
+      )
+      await h.js((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), pair)
+      await h.sleep(400)
+      await h.shot('models-translation-fit')
+      h.check(
+        nmtFit.verdict === 'tight'
+          ? nmtFit.beside === 'asr' && warn === 'May not fit beside the transcription model'
+          : warn === null,
+        `the translation model's row follows QVAC's answer: ${nmtFit.verdict}, "${warn}"`
+      )
     }
   }
 }

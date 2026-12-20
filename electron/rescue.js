@@ -7,7 +7,7 @@ function watch(win, opts) {
     onError,
     closing = () => false,
     ask = () => Promise.resolve(false),
-    now = Date.now,
+    now = () => performance.now(),
     setTimer = setTimeout,
     clearTimer = clearTimeout
   } = opts
