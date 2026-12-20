@@ -206,7 +206,7 @@ export function sharedCorner(card, id, size) {
     wireZoom(card, id)
     card.tabIndex = card.classList.contains('call__tile--deck') ? -1 : 0
   }
-  if (size === 'strip' || stageView.beside === id) corner.append(besideButton(id))
+  if (size === 'strip' || layout.beside === id) corner.append(besideButton(id))
   if (size !== 'strip') corner.append(fullButton(id))
   const min = card.querySelector(':scope > .call__min')
   const pin = card.querySelector(':scope > .call__pin')
@@ -268,10 +268,10 @@ function zoomTools(id) {
 }
 
 function besideButton(id) {
-  const on = stageView.beside === id
+  const on = layout.beside === id
   const label = on ? t('Back to the strip') : t('Side by side')
   const button = cornerButton('call__beside', 'sideBySide', label, label, () => {
-    stageView = toggleBeside(stageView, id)
+    stageView = toggleBeside(stageView, id, layout.beside)
     render()
     root.querySelector(`[data-tile="${window.CSS.escape(id)}"] .call__beside`)?.focus()
   })

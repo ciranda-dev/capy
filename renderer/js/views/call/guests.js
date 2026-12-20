@@ -22,6 +22,7 @@ import { toggleCanvas, canvasOpen, canvas } from './canvas-notes.js'
 import { paintShelf, chipOf } from './chips.js'
 import { lobby } from './join.js'
 import { people, devices, calls, nameOf } from './people.js'
+import { layout } from './stage.js'
 import { stageView, endFullScreen } from './zoom-tools.js'
 
 export let pinned = null
@@ -79,7 +80,7 @@ export function presentOnStage(key) {
 function viewerChose() {
   return chose(stageView, {
     pinnedByYou,
-    onStage: [pinned, stageView.beside, stageView.expanded].filter(Boolean)
+    onStage: [pinned, layout.beside, stageView.expanded].filter(Boolean)
   })
 }
 
@@ -99,10 +100,12 @@ export function pinOver(id, byYou) {
 }
 
 export function unpinGone(list) {
-  if (pinned && !list.some((item) => item.id === pinned)) {
-    pinned = null
-    pinnedByYou = false
-  }
+  if (!pinned || list.some((item) => item.id === pinned)) return
+  const here = new Set(list.map((item) => item.id))
+  const [next] = shelf.guests.filter((guest) => here.has(guest.id)).sort((a, b) => b.seq - a.seq)
+  const mine = list.find((item) => item.kind === 'screen' && item.person.me)
+  pinned = /^(screen|deck):/.test(pinned) ? (next?.id ?? mine?.id ?? null) : null
+  pinnedByYou = false
 }
 
 export function resetGuests() {
