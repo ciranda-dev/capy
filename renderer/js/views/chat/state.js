@@ -3,6 +3,7 @@ import * as bus from '../../bus.js'
 import { getMe, tagOf } from '../../me.js'
 import { lookOf } from '../../ui/avatar.js'
 import { forget as forgetDraft } from './drafts.js'
+import { attempt } from '../../safe.js'
 
 export const MAX_HISTORY = 10000
 export const MAX_RENDERED = 500
@@ -15,7 +16,34 @@ export const chat = {
   current: null,
   creating: false,
   joining: null,
-  autoOpen: true
+  autoOpen: true,
+  listed: false
+}
+
+const MAX_HELD = 10
+let held = []
+
+export function whenRoom(fn, { history = false } = {}) {
+  return (command) => meet({ fn, command, history })
+}
+
+export function retryHeld() {
+  const now = held
+  held = []
+  for (const entry of now) attempt(() => meet(entry))
+}
+
+function meet(entry) {
+  if (getMe() === false) return
+  if (!chat.listed) return hold(entry)
+  const room = rooms.get(entry.command?.roomId)
+  if (!room) return
+  if (entry.history && !room.loaded) return hold(entry)
+  entry.fn(entry.command)
+}
+
+function hold(entry) {
+  held = [...held, entry].slice(-MAX_HELD)
 }
 
 export function roomFor(id) {
@@ -109,6 +137,8 @@ export function resetRooms() {
   chat.creating = false
   chat.joining = null
   chat.autoOpen = true
+  chat.listed = false
+  held = []
 }
 
 export function listedRooms() {

@@ -81,7 +81,11 @@ function t(text, vars) {
 function init({ getWindow, showWindow, log = null, diagnostics = null }) {
   mainWindow = getWindow
   showMainWindow = showWindow
-  commands = createCommands({ getWindow, isLocked })
+  commands = createCommands({
+    getWindow,
+    openWindow: () => showMainWindow({ inactive: true }),
+    isLocked
+  })
 
   ipcMain.on('app:commands-ready', (evt) => {
     if (fromMain(evt)) commands.onReady(evt.sender)

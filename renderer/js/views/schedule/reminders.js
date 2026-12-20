@@ -3,8 +3,10 @@ import * as settings from '../../settings.js'
 import * as privacy from '../../privacy.js'
 import { icon } from '../../ui/icons.js'
 import { h } from '../chat/dom.js'
+import { getMe, onMe } from '../../me.js'
 import {
   upcomingItems,
+  isLoaded,
   onChange,
   roomName,
   roomMembers,
@@ -28,11 +30,13 @@ export const LEADS = liveWords(() => [
   ['15', t('15 minutes before')]
 ])
 const LATE = 60 * 1000
+const MAX_HELD = 10
 
 const bridge = window.bridge
 const fired = new Set()
 let banner = null
 let shown = null
+let held = []
 
 export function mountReminders() {
   banner = h('div', { class: 'reminder', role: 'status', 'aria-live': 'polite', hidden: true })
@@ -40,7 +44,16 @@ export function mountReminders() {
   events.on('open-call', ({ meeting }) => {
     if (shown && meeting?.meetingId === shown.meetingId) hideBanner()
   })
-  onChange(() => check())
+  onChange(() => {
+    check()
+    if (!isLoaded()) return
+    const now = held
+    held = []
+    for (const [command, fn] of now) attempt(() => withItem(command, fn))
+  })
+  onMe((me) => {
+    if (me === false) held = []
+  })
   settings.onChange('meetingReminder', () => check())
   setInterval(() => attempt(() => check()), 15 * 1000)
   events.on('open-meeting', (command) => withItem(command, (item) => openDetail(item)))
@@ -52,7 +65,13 @@ export function leadMinutes() {
   return value === 'off' ? null : Number(value)
 }
 
-function withItem({ meetingId, occurrence }, fn) {
+function withItem(command, fn) {
+  if (getMe() === false) return
+  if (!isLoaded()) {
+    held = [...held, [command, fn]].slice(-MAX_HELD)
+    return
+  }
+  const { meetingId, occurrence } = command
   const item = upcomingItems().find(
     (entry) => entry.meetingId === meetingId && entry.occurrence === occurrence
   )

@@ -19,7 +19,8 @@ import {
   forgetRoom,
   listedRooms,
   roomOrder,
-  seenHere
+  seenHere,
+  retryHeld
 } from './state.js'
 import { setSecureRooms, setShown, forgetSecure, erasedReason } from './secure.js'
 import { renderSidebar } from './sidebar.js'
@@ -90,6 +91,7 @@ export function wireWorker() {
     if (chat.current?.id === roomId && panelOpen === 'thread') renderThread(chat.current)
   })
   bus.on('rooms', ({ rooms: sent }) => {
+    chat.listed = true
     const list = records(sent).filter((item) => typeof item.id === 'string')
     const added = list.filter((item) => roomFor(item.id).name === null)
     for (const item of list) {
@@ -139,6 +141,7 @@ export function wireWorker() {
     }
     renderSidebar()
     publishState()
+    retryHeld()
   })
 
   bus.on('older-joiner', ({ roomId }) => {
@@ -213,6 +216,7 @@ export function wireWorker() {
     const firstBatch = !room.loaded
     room.loaded = true
     const fresh = list.filter((message) => insertMessage(room, message) !== -1)
+    if (firstBatch) retryHeld()
     if (fresh.length === 0) return
     if (room === chat.current && firstBatch) {
       if (room.newFrom === null) room.newFrom = firstUnread(room)

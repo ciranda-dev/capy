@@ -159,6 +159,7 @@ export function forgetDecisions(roomId) {
 
 export function resetDecisions() {
   found.clear()
+  wantedCall = null
   query = ''
   filter = ''
   editing = null
