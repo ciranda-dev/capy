@@ -88,6 +88,28 @@ module.exports = {
         'Download, on a click',
         { ms: 30000, args: [row('BERGAMOT_EN_ES')] }
       )
+      await h.expect(
+        (sel) =>
+          document.querySelector(sel + ' .ai-pair__fit')?.textContent ===
+            'May not fit beside the transcription model' &&
+          document.querySelector(sel + ' .ai-pair__fit').title ===
+            'May not fit: needs about 3.0 GB, 2.0 GB of memory free',
+        'once it is here, QVAC is asked and its no beside the transcription model is said',
+        { ms: 30000, args: [row('BERGAMOT_EN_ES')] }
+      )
+      await h.js(
+        (sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }),
+        row('BERGAMOT_EN_ES')
+      )
+      await h.until(
+        (sel) => {
+          const box = document.querySelector(sel).getBoundingClientRect()
+          return box.top >= 0 && box.bottom <= window.innerHeight
+        },
+        'the row in view',
+        { args: [row('BERGAMOT_EN_ES')] }
+      )
+      await h.shot('translation-model-tight')
       await h.js((sel) => document.querySelector(sel + ' button').click(), row('BERGAMOT_EN_ES'))
       await h.expect(
         (sel) =>

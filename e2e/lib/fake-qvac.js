@@ -15,7 +15,10 @@ const MODELS = {
 
 let llmHere = true
 
-function status() {
+// a computer this busy: each translation model here may not fit beside the transcription model
+const TIGHT = { verdict: 'tight', need: 3e9, needs: 'about', free: 2e9, beside: 'asr' }
+
+function status(fit = {}) {
   const of = ({ model, size }, here = true) => ({
     model,
     loaded: here,
@@ -28,7 +31,8 @@ function status() {
     asr: of(MODELS.asr),
     llm: of(MODELS.llm, llmHere),
     embed: of(MODELS.embed),
-    memory: 32e9
+    memory: 32e9,
+    fit
   })
 }
 
@@ -162,6 +166,16 @@ pipe.on('data', (data) => {
   switch (msg.t) {
     case 'status':
       return status()
+    case 'fit':
+      status(
+        Object.fromEntries(
+          (Array.isArray(msg.models) ? msg.models : [])
+            .filter((model) => nmtHere.has(model))
+            .map((model) => [model, TIGHT])
+        )
+      )
+      if (msg.id !== undefined) send({ t: 'fitted', id: msg.id })
+      return
     case 'load':
       return send({ t: 'loaded', kind: msg.kind, model: MODELS[msg.kind].model })
     case 'unload':
