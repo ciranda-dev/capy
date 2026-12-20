@@ -290,6 +290,10 @@ jobs:
           windows_signing_method: cert_pfx
           windows_cert_pfx_base64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
           windows_cert_password: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+      # packaging needs Node 20; the checks host the worker on Electron 45's Node, as Node 20 crashes on its addons
+      - uses: holepunchto/actions/setup-node@v1
+        with:
+          version: 24
       - name: Check the packaged worker boots
         shell: bash
         run: >-
