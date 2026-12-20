@@ -67,7 +67,8 @@ jobs:
         with:
           allow-git: root
           clean-install: true
-          version: 20
+          # Electron 45's Node: the checks host the worker on it, and Node 20 crashes on its addons
+          version: 24
           registry-url: 'https://npm.pkg.github.com'
           node-auth-token: ${{ github.token }}
       - uses: holepunchto/actions/run-npm-script@v1

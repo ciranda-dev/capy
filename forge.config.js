@@ -263,7 +263,12 @@ module.exports = {
     },
     {
       name: '@electron-forge/plugin-fuses',
-      config: { version: FuseVersion.V1, [FuseV1Options.RunAsNode]: false }
+      config: {
+        version: FuseVersion.V1,
+        [FuseV1Options.RunAsNode]: false,
+        [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+        [FuseV1Options.EnableNodeCliInspectArguments]: false
+      }
     }
   ]
 }

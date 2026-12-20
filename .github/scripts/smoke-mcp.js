@@ -34,7 +34,7 @@ bridge.listen(address, () => {
   relay.stdout.on('data', (data) => (said += data))
   relay.stderr.on('data', (data) => process.stdout.write('[relay stderr] ' + data))
   relay.on('error', (err) => finish(false, err.message))
-  relay.on('exit', (code) => {
+  relay.on('close', (code) => {
     if (code !== 0) return finish(false, 'the relay exited with ' + code)
     finish(said === answer, 'the relay said ' + JSON.stringify(said))
   })
