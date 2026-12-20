@@ -2,7 +2,7 @@ export const FIT = { scale: 1, x: 0, y: 0 }
 const zoomed = (zoom) => !!zoom && zoom.scale > 1.001
 
 export function emptyView() {
-  return { zoom: {}, beside: null, expanded: null }
+  return { zoom: {}, beside: null, back: null, expanded: null }
 }
 
 export function zoomOf(view, id) {
@@ -16,8 +16,9 @@ export function setZoom(view, id, next) {
   return { ...view, zoom }
 }
 
-export function toggleBeside(view, id) {
-  return { ...view, beside: view.beside === id ? null : id }
+// back: taken back to the strip, so nothing goes beside by itself while it is still shared
+export function toggleBeside(view, id, shown) {
+  return shown === id ? { ...view, beside: null, back: id } : { ...view, beside: id, back: null }
 }
 
 export function setExpanded(view, id) {
@@ -31,6 +32,7 @@ export function keepOnly(view, ids) {
   return {
     zoom,
     beside: here.has(view.beside) ? view.beside : null,
+    back: here.has(view.back) ? view.back : null,
     expanded: view.expanded === 'canvas' || here.has(view.expanded) ? view.expanded : null
   }
 }
@@ -51,7 +53,12 @@ export function layoutOf(view, { ids = [], shared = [], pinned = null, canvas = 
   }
   const main = canvas ? 'canvas' : here.has(pinned) ? pinned : null
   if (!main) return { main: null, beside: null, strip: [...ids], expanded: false }
-  const beside = sharing.has(view.beside) && view.beside !== main ? view.beside : null
+  const chosen = sharing.has(view.beside) && view.beside !== main ? view.beside : null
+  const other =
+    !sharing.has(view.back) && sharing.has(main)
+      ? shared.find((id) => sharing.has(id) && id !== main)
+      : null
+  const beside = chosen || other || null
   return {
     main,
     beside,

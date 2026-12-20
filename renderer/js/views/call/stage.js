@@ -338,7 +338,7 @@ export function noteShape(id, w, h) {
   shapes.set(id, { w, h })
   if (!roomId || lobby) return
   if (id !== layout.main && id !== layout.beside) return
-  if (id === layout.main && wantUnder() !== layout.under) {
+  if (wantUnder() !== layout.under) {
     scheduleRender()
     return
   }
@@ -357,8 +357,13 @@ export function setShape(card, id) {
 }
 
 function wantUnder(under = layout.under) {
-  if (!layout.main || layout.main === 'canvas' || layout.beside || layout.expanded) return false
-  return stripUnder({ shape: shapes.get(layout.main), box: stageBox, strip: stripSize(), under })
+  if (!layout.main || layout.main === 'canvas' || layout.expanded) return false
+  const main = shapes.get(layout.main)
+  const beside = layout.beside ? shapes.get(layout.beside) : null
+  if (layout.beside && !(main && beside)) return false
+  // two side by side take equal halves, so the wider picture sets the shape
+  const shape = beside ? { w: 2 * Math.max(main.w / main.h, beside.w / beside.h), h: 1 } : main
+  return stripUnder({ shape, box: stageBox, strip: stripSize(), under })
 }
 
 function stripSize() {
