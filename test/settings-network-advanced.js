@@ -111,6 +111,7 @@ test(
       failed: false
     })
     t.is(cleanBootstrap({ nodes: [], nearby: { nodes: -2 } }).nearby.nodes, 0)
+    t.is(cleanNearby({ type: 'nearby' }), null, 'no fields: back on the public network')
     t.is(cleanBootstrap({ nodes: Array.from({ length: 40 }, (_, i) => i + ':1') }).nodes.length, 16)
     t.alike(reachOf(undefined), { state: 'none', text: 'Not tested', tone: '' })
     t.alike(reachOf('checking'), { state: 'checking', text: 'Checking', tone: 'accent' })
@@ -505,6 +506,27 @@ test(
     app.frame({ type: 'nearby', ...nearby, nodes: 3 })
     await app.settle(10)
     t.ok(line.hidden)
+    t.alike(app.uncaught, [], 'nothing thrown')
+  }
+)
+
+test(
+  'should show the local network while the public mode uses it, and hide it when back',
+  { skip: isBare },
+  async (t) => {
+    const { app, card, bootstrap } = await open(t)
+    const line = card.querySelector('.net-nearby')
+    await bootstrap([], 'public', false)
+    t.ok(line.hidden, 'on the public network')
+
+    app.frame({ type: 'nearby', host: '192.168.1.20', nodes: 2, blocked: false, failed: false })
+    await app.settle(10)
+    t.absent(line.hidden)
+    t.is(line.textContent, 'On the local network · 192.168.1.201 other device found')
+
+    app.frame({ type: 'nearby' })
+    await app.settle(10)
+    t.ok(line.hidden, 'back on the public network')
     t.alike(app.uncaught, [], 'nothing thrown')
   }
 )

@@ -2153,6 +2153,10 @@ export default {
   'On the local network · {host}': 'En la red local · {host}',
   'Devices on this network reach you directly, without the internet.':
     'Los dispositivos de esta red llegan a ti directamente, sin internet.',
+  'No internet': 'Sin internet',
+  'Using the local network': 'Usando la red local',
+  'Devices on this network still reach you. Capy goes back to the internet when it returns.':
+    'Los dispositivos de esta red siguen llegando a ti. Capy vuelve a internet cuando regrese la conexión.',
   'The local network isn’t answering': 'La red local no responde',
   'Check your Wi-Fi or cable. Messages sync when you are back.':
     'Revisa el wifi o el cable. Los mensajes se sincronizan cuando vuelvas.',
@@ -5413,5 +5417,37 @@ export default {
     'La IA en esta computadora puede agregar puntos de la transcripción debajo de cada una de tus líneas. Nada sale de esta computadora.',
   'Your notes changed after the AI read them.':
     'Tus notas cambiaron después de que la IA las leyera.',
-  'Expand with AI': 'Ampliar con IA'
+  'Expand with AI': 'Ampliar con IA',
+  'AI tools…': 'Herramientas de IA…',
+  'AI tools': 'Herramientas de IA',
+  'Let AI tools read this room': 'Dejar que las herramientas de IA lean esta sala',
+  'Its messages, call transcripts, minutes, decisions and tasks. They can’t write anything. Only on this computer.':
+    'Sus mensajes, transcripciones de llamadas, actas, decisiones y tareas. No pueden escribir nada. Solo en esta computadora.',
+  'What the others say here is theirs too: share it only with a tool they would agree to. Nobody else in the room is told.':
+    'Lo que dicen los demás aquí también es suyo: compártelo solo con una herramienta que aceptarían. Nadie más en la sala recibe aviso.',
+  'Set up AI tools…': 'Configurar herramientas de IA…',
+  'An AI tool you run on this computer, such as Claude Code, can read the rooms you share with it.':
+    'Una herramienta de IA que uses en esta computadora, como Claude Code, puede leer las salas que compartas con ella.',
+  'Listed the shared rooms': 'Listó las salas compartidas',
+  Searched: 'Buscó',
+  'Listed the calls': 'Listó las llamadas',
+  'Read a call’s notes': 'Leyó las notas de una llamada',
+  'Read the decisions': 'Leyó las decisiones',
+  'Read the tasks': 'Leyó las tareas',
+  'Stop sharing every room': 'Dejar de compartir todas las salas',
+  'An AI tool on this computer, such as Claude Code, can read the rooms you share with it: their messages, call transcripts, minutes, decisions and tasks. It can’t write anything. Every room starts off: share one from its menu, AI tools.':
+    'Una herramienta de IA en esta computadora, como Claude Code, puede leer las salas que compartas con ella: sus mensajes, transcripciones de llamadas, actas, decisiones y tareas. No puede escribir nada. Todas las salas empiezan desactivadas: comparte una desde su menú, Herramientas de IA.',
+  'Connect an AI tool': 'Conectar una herramienta de IA',
+  'Add Capy to it as an MCP server with this command. Capy needs to be open.':
+    'Agrega Capy como servidor MCP con este comando. Capy tiene que estar abierto.',
+  'Shared rooms': 'Salas compartidas',
+  'Reading now': 'Leyendo ahora',
+  'Last reads': 'Últimas lecturas',
+  'Stop sharing': 'Dejar de compartir',
+  'No room is shared with AI tools.': 'Ninguna sala está compartida con herramientas de IA.',
+  'An AI tool': 'Una herramienta de IA',
+  'Connected {time}': 'Conectada {time}',
+  'No AI tool is reading now.': 'Ninguna herramienta de IA está leyendo ahora.',
+  'A secure room is never shared with AI tools':
+    'Una sala segura nunca se comparte con herramientas de IA'
 }

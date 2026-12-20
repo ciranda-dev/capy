@@ -1,5 +1,6 @@
 import { t } from '../../i18n.js'
 import { erasePanel } from './logout.js'
+import { aiToolsPanel } from './ai-tools.js'
 import { lockRows } from './lock.js'
 import { guardPane } from './dialog.js'
 import { safely } from '../../safe.js'
@@ -94,6 +95,7 @@ function build(root) {
   )
 
   const lock = lockRows()
+  const tools = aiToolsPanel()
   const device = panel(
     { title: t('This device') },
     rows(lock.row),
@@ -136,11 +138,16 @@ function build(root) {
     capyTip(t("Turning off read receipts hides everyone else's from you too. Fair's fair.")),
     screen,
     device,
+    tools,
     erasePanel()
   )
   return {
     show(intent) {
       lock.refresh().catch(() => {})
+      // from a room's AI tools, this card in view
+      if (intent === 'ai-tools') {
+        requestAnimationFrame(() => tools.scrollIntoView?.({ block: 'start' }))
+      }
       if (intent === 'lock') {
         requestAnimationFrame(() => {
           lock.row.scrollIntoView?.({ block: 'center' })

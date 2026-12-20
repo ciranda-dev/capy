@@ -93,18 +93,19 @@ function remind(options, roomId, meeting, { show, command, t }) {
   notification.show()
 }
 
-function askNotice(options, roomId, { show, command }) {
+function openNotice(options, open, { show, command }) {
   const notification = new Notification({
     title: String(options.title || 'Capy').slice(0, 120),
     body: String(options.body || '').slice(0, 300),
     silent: !!options.silent
   })
+  notification.roomId = open.roomId
   notifications.add(notification)
   const forget = () => notifications.delete(notification)
   notification.on('click', () => {
     forget()
     show()
-    command({ type: 'open-call', roomId })
+    command(open)
   })
   notification.on('close', forget)
   notification.show()
@@ -116,6 +117,10 @@ function meetingOf(value) {
   if (typeof meetingId !== 'string' || !/^\d{15}-[0-9a-f]{8}$/.test(meetingId)) return null
   if (typeof occurrence !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(occurrence)) return null
   return { meetingId, occurrence }
+}
+
+function callIdOf(value) {
+  return typeof value === 'string' && /^\d{15}-[0-9a-f]{8}$/.test(value) ? value : null
 }
 
 function clearRoom(roomId) {
@@ -132,7 +137,8 @@ module.exports = {
   closeNotifications,
   lockedNotice,
   remind,
-  askNotice,
+  openNotice,
   meetingOf,
+  callIdOf,
   clearRoom
 }

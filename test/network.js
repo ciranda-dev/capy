@@ -40,7 +40,10 @@ const ALLOWED = [
   { file: 'electron/screen.js', name: 'openExternal' },
   { file: 'electron/shell.js', name: 'openExternal' },
   { file: 'capy-worker/workers/web.js', name: 'bare-fetch / bare-http' },
-  { file: 'capy-worker/workers/lib/linkpreview.js', name: 'fetch(' }
+  { file: 'capy-worker/workers/lib/linkpreview.js', name: 'fetch(' },
+  // AI tools: a socket in the storage folder (a named pipe on Windows), never the network
+  { file: 'capy-worker/workers/lib/mcp-bridge.js', name: 'net / tcp sockets' },
+  { file: 'capy-worker/workers/lib/mcp-relay.js', name: 'net / tcp sockets' }
 ]
 const LINK_PREVIEW_CLIENTS = ['bare-fetch', 'bare-http1', 'bare-https']
 
@@ -91,6 +94,36 @@ test('should make no web request from the app, the view or the workers', (t) => 
     })
   }
   t.alike(found, [], found.length ? found.join('\n') : 'none')
+})
+
+// the allow entries above for capy-worker's AI tools: a local socket path or pipe name, never a host or port
+test('should open the AI tools socket only by a path, never by a host or port', (t) => {
+  const read = (name) =>
+    fs
+      .readFileSync(path.join(WORKER, 'workers', 'lib', name), 'utf8')
+      .split('\n')
+      .map(codeOf)
+      .join('\n')
+  const bridge = read('mcp-bridge.js')
+  const relay = read('mcp-relay.js')
+  const calls = (code) =>
+    [...code.matchAll(/\b(?:net\.\w+|\w+\.(?:listen|connect))\([^)]*\)?/g)].map((m) => m[0])
+  t.alike(calls(bridge), [
+    'net.createServer({ allowHalfOpen: true }, (socket)',
+    'server.listen(address, resolve)'
+  ])
+  t.alike(calls(relay), ['net.connect(address.path)'])
+  t.ok(
+    /const address =\s*this\.pipes === null\s*\?\s*path\.join\(this\.dir, 'mcp\.sock'\)\s*:\s*path\.join\(this\.pipes, /.test(
+      bridge
+    ),
+    'the bridge listens on a file in the storage folder, or a pipe in the pipes folder'
+  )
+  t.ok(
+    /JSON\.stringify\(\{ path: address, token \}\)/.test(bridge),
+    'and writes that path for the relay'
+  )
+  t.absent(/\b(port|host|hostname)\b/i.test(bridge + relay), 'no host or port anywhere')
 })
 
 test('should depend on no HTTP client but the link previews’', (t) => {
