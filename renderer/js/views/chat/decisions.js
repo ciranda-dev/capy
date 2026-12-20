@@ -15,12 +15,15 @@ import { TEXT } from '../../limits.js'
 import { limitWrap } from '../../ui/limit.js'
 import { toast } from '../../ui/toast.js'
 import { fileName, fileNameOf, decisionsMarkdown, saveText } from '../../export.js'
+import { aiNotice } from '../../ui/ai-notice.js'
+import * as register from '../../decision-register.js'
 
 let ui = null
 let room = null
 let query = ''
 let filter = ''
 let editing = null
+let asking = null
 const found = new Map()
 const LATE = 20000
 let waiting = null
@@ -99,6 +102,7 @@ export function mountDecisions(element, { close }) {
     })
   )
   onFound(safely(() => room && drawList()))
+  register.onChange(() => room && drawList())
   onPreparing(() => room && drawList())
   bus.on(
     'decisions',
@@ -315,6 +319,15 @@ function drawGroups() {
   ui.list.querySelector('.decision__edit')?.focus()
 }
 
+function sendFor(type, callId, id, fields) {
+  bus.send(type, { roomId: room.id, callId, id, ...fields })
+}
+
+function decisionOf(callId, id) {
+  const group = found.get(room?.id)?.groups.find((one) => one.callId === callId)
+  return listOf(group?.decisions).find((one) => one?.id === id) ?? null
+}
+
 function markHere() {
   if (!room || room.secure || inCall !== room.id) return null
   const button = h(
@@ -384,12 +397,7 @@ function row(group, decision) {
     editing === decision.id
       ? editor(text, (changed) => {
           if (changed !== decision.text) {
-            bus.send('edit-decision', {
-              roomId: room.id,
-              callId: group.callId,
-              id: decision.id,
-              text: changed
-            })
+            sendFor('edit-decision', group.callId, decision.id, { text: changed })
           }
         })
       : h(
@@ -414,59 +422,287 @@ function row(group, decision) {
     'li',
     { class: 'decision', dataset: { id: textOf(decision.id, 200) } },
     moment,
-    h('div', { class: 'decision__body' }, words, by)
-  )
-  if (mine) {
-    const more = iconButton('more', t('More for this decision'), {
-      class: 'btn btn--sm btn--icon btn--quiet decision__more'
-    })
-    more.addEventListener(
-      'click',
-      safely(() =>
-        showMenu(
-          more,
-          [
-            {
-              label: t('Edit'),
-              run: () => {
-                editing = decision.id
-                drawList()
-              }
-            },
-            {
-              label: t('Withdraw decision'),
-              danger: true,
-              run: () =>
-                bus.send('withdraw-decision', {
-                  roomId: room.id,
-                  callId: group.callId,
-                  id: decision.id
-                })
-            }
-          ],
-          { align: 'end' }
-        )
-      )
+    h(
+      'div',
+      { class: 'decision__body' },
+      words,
+      by,
+      stillTrue(group, decision),
+      ...listOf(decision.replaces).map((one) => replacedLine(one)),
+      ...listOf(decision.dissents).map((one) => dissentLine(one)),
+      asking?.id === decision.id && askingField(group, decision),
+      mine && conflicts(group, decision)
     )
-    item.append(more)
-  }
+  )
+  const more = iconButton('more', t('More for this decision'), {
+    class: 'btn btn--sm btn--icon btn--quiet decision__more'
+  })
+  more.addEventListener(
+    'click',
+    safely(() => showMenu(more, menuOf(group, decision, mine), { align: 'end' }))
+  )
+  item.append(more)
   return item
 }
 
-function editor(text, save) {
+function menuOf(group, decision, mine) {
+  const ask = (what) => () => {
+    asking = { id: decision.id, what }
+    drawList()
+  }
+  const send = (type, fields) => sendFor(type, group.callId, decision.id, fields)
+  const dissented = listOf(decision.dissents).some((one) => one.by === getMe()?.key)
+  return [
+    mine && {
+      label: t('Edit'),
+      run: () => {
+        editing = decision.id
+        drawList()
+      }
+    },
+    { label: t('Ask “Still true?” on a day…'), run: ask('due') },
+    !mine && {
+      label: dissented ? t('Change why I disagree…') : t('I disagree…'),
+      run: ask('dissent')
+    },
+    dissented && {
+      label: t('Take back my disagreement'),
+      run: () => send('dissent-decision', { reason: '' })
+    },
+    mine && {
+      label: t('Withdraw decision'),
+      danger: true,
+      run: () => send('withdraw-decision', {})
+    }
+  ].filter(Boolean)
+}
+
+function stillTrue(group, decision) {
+  const review = decision.review
+  if (!review) return null
+  const who = nameOf(room, review.by)
+  if (review.verdict === 'true') {
+    return h(
+      'p',
+      { class: 'decision__review' },
+      h('span', { class: 'chip chip--ok' }, t('Still true')),
+      t('{name} checked it, {day}', { name: who, day: shortDay(review.at) })
+    )
+  }
+  if (review.verdict === 'outdated') {
+    const by = review.replacedBy && decisionOf(review.replacedBy.callId, review.replacedBy.id)
+    return h(
+      'p',
+      { class: 'decision__review' },
+      h('span', { class: 'chip chip--warn' }, t('No longer true')),
+      by
+        ? t('Replaced by “{text}”, said {name}', { text: textOf(by.text, 300), name: who })
+        : t('Said {name}, {day}', { name: who, day: shortDay(review.at) })
+    )
+  }
+  if (!review.due) return null
+  const day = longDay(review.due)
+  if (review.due > register.today()) {
+    return h(
+      'p',
+      { class: 'decision__review' },
+      h('span', { class: 'chip' }, icon('bell'), t('“Still true?” on {day}', { day }))
+    )
+  }
+  const answer = (verdict, label) => {
+    const button = h('button', { type: 'button', class: 'btn btn--sm' }, label)
+    button.addEventListener(
+      'click',
+      safely(() => sendFor('review-decision', group.callId, decision.id, { verdict }))
+    )
+    return button
+  }
+  return h(
+    'div',
+    { class: 'decision__ask', role: 'group', 'aria-label': t('Still true?') },
+    h(
+      'p',
+      { class: 'decision__ask-title' },
+      icon('bell'),
+      t('Is this still true? The room asked for {day}.', { day })
+    ),
+    h(
+      'div',
+      { class: 'decision__ask-actions' },
+      answer('true', t('Still true')),
+      answer('outdated', t('No longer true'))
+    )
+  )
+}
+
+function replacedLine({ callId, id }) {
+  const old = decisionOf(callId, id)
+  if (!old) return null
+  return h(
+    'p',
+    { class: 'decision__note' },
+    t('Replaces “{text}”', { text: textOf(old.text, 300) })
+  )
+}
+
+function dissentLine(dissent) {
+  const mine = dissent.by === getMe()?.key
+  return h(
+    'p',
+    { class: 'decision__dissent' },
+    h(
+      'strong',
+      { class: 'decision__name' },
+      mine ? t('You disagree') : t('{name} disagrees', { name: nameOf(room, dissent.by) })
+    ),
+    ' ',
+    textOf(dissent.reason, 300)
+  )
+}
+
+function askingField(group, decision) {
+  const send = (type, fields) => sendFor(type, group.callId, decision.id, fields)
+  if (asking.what === 'due') {
+    return dayField((due) => send('review-decision', { due }))
+  }
+  const mine = listOf(decision.dissents).find((one) => one.by === getMe()?.key)
+  return editor(mine?.reason ?? '', (reason) => reason && send('dissent-decision', { reason }), {
+    limit: TEXT.dissent,
+    placeholder: t('Why do you disagree?'),
+    label: t('Why you disagree')
+  })
+}
+
+function dayField(save) {
+  const tomorrow = register.today(new Date(Date.now() + 86400000))
+  const input = h('input', {
+    type: 'date',
+    class: 'input input--sm decision__edit decision__day',
+    min: tomorrow,
+    value: tomorrow,
+    'aria-label': t('The day the room asks “Still true?”')
+  })
+  let finished = false
+  const finish = (keep) => {
+    if (finished) return
+    finished = true
+    asking = null
+    if (keep && input.value >= tomorrow) save(input.value)
+    drawList()
+  }
+  input.addEventListener(
+    'keydown',
+    safely((event) => {
+      if (event.key === 'Enter') finish(true)
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        finish(false)
+      }
+    })
+  )
+  input.addEventListener(
+    'blur',
+    safely(() => finish(true))
+  )
+  return input
+}
+
+function conflicts(group, decision) {
+  const cites = register.conflictsOf(room.id, group.callId, decision.id).filter((cite) => {
+    const old = decisionOf(cite.callId, cite.id)
+    return old && old.review?.verdict !== 'outdated'
+  })
+  if (cites.length === 0) return null
+  const dismiss = () => register.dismissConflict(room.id, group.callId, decision.id)
+  return h(
+    'div',
+    {
+      class: 'decision__conflict',
+      role: 'group',
+      'aria-label': t('May contradict an earlier decision')
+    },
+    h(
+      'p',
+      { class: 'decision__conflict-title' },
+      icon('sparkle'),
+      t('May contradict an earlier decision')
+    ),
+    ...cites.map((cite) => {
+      const at = clock(numberOf(cite.momentMs, 0))
+      const moment = h(
+        'button',
+        {
+          type: 'button',
+          class: 'chip chip--btn chip--mono',
+          title: t('Open the notes at this moment'),
+          'aria-label': t('Open the notes at {time}', { time: at })
+        },
+        at
+      )
+      moment.addEventListener(
+        'click',
+        safely(() => openNotes(cite.callId, 'transcript', cite.momentMs, cite.id))
+      )
+      const replaces = h(
+        'button',
+        { type: 'button', class: 'btn btn--sm' },
+        t('This one replaces it')
+      )
+      replaces.addEventListener(
+        'click',
+        safely(() => {
+          sendFor('review-decision', cite.callId, cite.id, {
+            verdict: 'outdated',
+            replacedBy: group.callId + '/' + decision.id
+          })
+          dismiss()
+        })
+      )
+      return h(
+        'div',
+        { class: 'decision__cite' },
+        h('p', { class: 'decision__cite-text' }, '“' + textOf(cite.text, 300) + '”'),
+        h(
+          'p',
+          { class: 'decision__cite-who' },
+          moment,
+          t('{name}, {day}', { name: nameOf(room, cite.by), day: shortDay(cite.startedAt) })
+        ),
+        replaces
+      )
+    }),
+    h(
+      'div',
+      { class: 'decision__ask-actions' },
+      h(
+        'button',
+        { type: 'button', class: 'btn btn--sm btn--quiet', onclick: safely(dismiss) },
+        t('No conflict')
+      )
+    ),
+    aiNotice()
+  )
+}
+
+function editor(
+  text,
+  save,
+  { limit = TEXT.decision, placeholder = t('What was decided?'), label = t('Decision') } = {}
+) {
   const input = h('input', {
     type: 'text',
     class: 'input input--sm decision__edit',
     value: text,
-    placeholder: t('What was decided?'),
-    'aria-label': t('Decision')
+    placeholder,
+    'aria-label': label
   })
-  const { wrap, held } = limitWrap(input, TEXT.decision)
+  const { wrap, held } = limitWrap(input, limit)
   let finished = false
   const finish = (keep) => {
     if (finished) return
     finished = true
     editing = null
+    asking = null
     if (keep && held.ok()) save(input.value.trim())
     drawList()
   }
@@ -564,6 +800,15 @@ function openNotes(callId, tab, at, mark) {
 
 function fold(text) {
   return String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+}
+
+function longDay(day) {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString(lang, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric'
+  })
 }
 
 function shortDay(ms) {

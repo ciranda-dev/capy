@@ -1,4 +1,7 @@
 import * as router from '../../router.js'
+import * as events from '../../events.js'
+import { tagOf } from '../../me.js'
+import { commitments, onChange as onCommitments } from '../../commitments.js'
 import { icon } from '../../ui/icons.js'
 import { attempt, each, listOf, numberOf, report, safely } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
@@ -67,6 +70,11 @@ export function mountUpcoming(element) {
   root = element
   root.classList.add('upcoming')
   onChange(
+    safely(() => {
+      if (router.currentPane() === 'upcoming') render()
+    })
+  )
+  onCommitments(
     safely(() => {
       if (router.currentPane() === 'upcoming') render()
     })
@@ -204,7 +212,7 @@ function draw() {
     main.append(h('ol', { class: 'upcoming__rows' }, brokenItem('li', 'upcoming-row')))
   }
 
-  const side = h('aside', { class: 'upcoming__side' }, calendar(now), legend(now))
+  const side = h('aside', { class: 'upcoming__side' }, calendar(now), legend(now), ledger())
   root.replaceChildren(header, h('div', { class: 'upcoming__body' }, main, side))
 }
 
@@ -649,6 +657,55 @@ function legend(now) {
       )
     )
   )
+}
+
+function ledger() {
+  const { owe, owed } = commitments()
+  const part = (title, items, who) =>
+    h(
+      'section',
+      { class: 'ledger__part' },
+      h(
+        'h3',
+        { class: 'ledger__title' },
+        title,
+        h('span', { class: 'mono' }, String(items.length))
+      ),
+      items.length === 0
+        ? h('p', { class: 'ledger__empty' }, t('Nothing open'))
+        : h('ol', { class: 'ledger__rows' }, ...items.map((item) => ledgerRow(item, who(item))))
+    )
+  return h(
+    'section',
+    { class: 'upcoming-week ledger' },
+    h('h2', {}, t('Commitments')),
+    part(t('What I owe'), owe, (item) =>
+      item.with ? t('to {name}', { name: nameOf(item) }) : t('to the room')
+    ),
+    part(t('Owed to me'), owed, (item) => t('by {name}', { name: nameOf(item) }))
+  )
+}
+
+function nameOf(item) {
+  return item.name || '#' + tagOf(item.with)
+}
+
+function ledgerRow(item, who) {
+  const open = h(
+    'button',
+    { type: 'button', class: 'ledger__row' },
+    h('span', { class: 'ledger__task', dir: 'auto' }, item.title),
+    h(
+      'span',
+      { class: 'ledger__meta' },
+      [who, roomName(item.roomId), item.due].filter(Boolean).join(' · ')
+    )
+  )
+  open.addEventListener(
+    'click',
+    safely(() => events.emit('open-panel', { roomId: item.roomId, panel: 'tasks' }))
+  )
+  return h('li', {}, open)
 }
 
 function shiftMonth(step) {
