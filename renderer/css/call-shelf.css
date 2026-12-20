@@ -43,6 +43,10 @@
   z-index: 2;
 }
 
+.call__tile--screen:has(> .call__stop-share) .call__name--screen {
+  max-width: calc(100% - 220px);
+}
+
 .call__tile--screen .call__pin {
   z-index: 3;
 }

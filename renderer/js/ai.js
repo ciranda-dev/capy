@@ -275,6 +275,7 @@ function onmessage(text) {
     case 'chapters':
     case 'my-minutes':
     case 'similar':
+    case 'related':
     case 'fitted':
       settle(message.id, message)
       break
@@ -583,6 +584,14 @@ export async function similar(texts, groups) {
       pair.a >= 0 &&
       pair.b < texts.length &&
       pair.a !== pair.b
+  )
+}
+
+export async function related(texts) {
+  const id = 'related:' + ++nextId
+  const { matches } = await ask(id, { t: 'related', id, texts })
+  return (Array.isArray(matches) ? matches : []).filter(
+    (match) => Number.isInteger(match?.i) && match.i >= 0 && match.i < texts.length - 1
   )
 }
 

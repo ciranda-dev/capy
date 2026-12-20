@@ -3,7 +3,17 @@ import * as settings from '../../settings.js'
 import * as privacy from '../../privacy.js'
 import { icon } from '../../ui/icons.js'
 import { h } from '../chat/dom.js'
-import { upcomingItems, onChange, roomName, timeRange, join, joinable } from './state.js'
+import {
+  upcomingItems,
+  onChange,
+  roomName,
+  roomMembers,
+  nameOf,
+  timeRange,
+  join,
+  joinable
+} from './state.js'
+import { between } from '../../commitments.js'
 import { openDetail } from './detail.js'
 import { t, liveWords } from '../../i18n.js'
 import { chirp } from '../../media/tones.js'
@@ -69,7 +79,8 @@ function remind(item, lead, now) {
     minutes <= 0
       ? t('{title} is starting', { title: item.title })
       : t('{title} starts in {count} min', { title: item.title, count: minutes })
-  const body = roomName(item.roomId) + ' · ' + timeRange(item)
+  const owed = owedLine(item.roomId)
+  const body = roomName(item.roomId) + ' · ' + timeRange(item) + (owed ? '\n' + owed : '')
   if (bridge.notify && !settings.get('dnd') && settings.get('notifications') !== false) {
     const hidden = privacy.on()
     bridge.notify({
@@ -122,7 +133,8 @@ function refreshBanner(now) {
     { type: 'button', class: 'reminder__text' },
     icon('bell'),
     h('strong', { class: 'reminder__title' }, text),
-    h('span', { class: 'reminder__where' }, roomName(item.roomId) + ' · ' + timeRange(item))
+    h('span', { class: 'reminder__where' }, roomName(item.roomId) + ' · ' + timeRange(item)),
+    h('span', { class: 'reminder__owed' }, owedLine(item.roomId))
   )
   open.addEventListener('click', () => openDetail(item))
   banner.replaceChildren(open)
@@ -141,6 +153,22 @@ function refreshBanner(now) {
     banner.append(go)
   }
   banner.append(close)
+}
+
+function owedLine(roomId) {
+  const people = roomMembers(roomId)
+    .filter((member) => !member.me)
+    .map((member) => member.key)
+  const { owe, owed } = between(people)
+  const said = [
+    ...owe.map((one) =>
+      t('You owe {name} “{title}”', { name: nameOf(roomId, one.with), title: one.title })
+    ),
+    ...owed.map((one) =>
+      t('{name} owes you “{title}”', { name: nameOf(roomId, one.with), title: one.title })
+    )
+  ]
+  return said.join(' · ')
 }
 
 function hideBanner() {

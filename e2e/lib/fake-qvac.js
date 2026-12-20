@@ -1,6 +1,7 @@
 const FramedStream = require('framed-stream')
 const detection = require('capy-worker/lib/detect')
 const translation = require('capy-worker/lib/translate')
+const similarity = require('capy-worker/lib/similar')
 
 const pipe = new FramedStream(Bare.IPC)
 const send = (msg) => pipe.write(JSON.stringify(msg))
@@ -38,7 +39,7 @@ function linesIn(content) {
 
 function complete(history, format) {
   const user = history[1].content
-  const name = format.json_schema.name
+  const name = format.jsonSchema.name
   if (name === 'found_in_the_talk') {
     const lines = linesIn(user)
     const called = /^The call was on \w+, (\d{4}-\d{2}-\d{2})\./m.exec(user)?.[1]
@@ -198,6 +199,12 @@ pipe.on('data', (data) => {
       return send({ t: 'catchup-dropped', callId: msg.callId ?? null })
     case 'translate-message':
       return translateMessage(msg)
+    case 'related':
+      return send({
+        t: 'related',
+        id: msg.id,
+        matches: similarity.nearestOf(wordVectors(msg.texts))
+      })
     case 'nmt-status':
       return send({ t: 'nmt-status', models: nmtStatus(msg.models) })
     case 'nmt-load':
@@ -247,6 +254,12 @@ function nmtLoad(model) {
       send({ t: 'loaded', kind: 'nmt', model })
     }, 1500)
   }
+}
+
+function wordVectors(texts) {
+  const words = texts.map((text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+  const all = [...new Set(words.flat())]
+  return words.map((list) => all.map((word) => list.filter((one) => one === word).length))
 }
 
 function translateMessage(msg) {

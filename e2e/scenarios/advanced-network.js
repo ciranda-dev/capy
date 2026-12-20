@@ -38,12 +38,12 @@ module.exports = {
         'under the Connection card'
       )
       h.check(
-        await h.js(() =>
-          [...document.querySelectorAll('.net-mode')].every(
-            (mode) => mode.getAttribute('aria-disabled') === 'true'
-          )
-        ),
-        'no nodes: no mode to choose'
+        (await h.js(() =>
+          [...document.querySelectorAll('.net-mode')]
+            .map((mode) => mode.getAttribute('aria-disabled'))
+            .join()
+        )) === 'false,true,false',
+        'no nodes: the private DHT can’t be chosen, the others can'
       )
       await shot(h, 'empty-dark')
 
@@ -201,10 +201,9 @@ module.exports = {
       }
       await h.expect(
         () =>
-          [...document.querySelectorAll('.net-mode')].every(
-            (mode) => mode.getAttribute('aria-disabled') === 'true'
-          ),
-        'no nodes left: public again, no mode to choose'
+          document.querySelectorAll('.net-mode')[0]?.getAttribute('aria-checked') === 'true' &&
+          document.querySelectorAll('.net-mode')[1]?.getAttribute('aria-disabled') === 'true',
+        'no nodes left: public again, the private DHT off'
       )
     }
   }

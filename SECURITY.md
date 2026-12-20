@@ -1275,8 +1275,15 @@ watches the log live: a modified app can note when it saw the record.
 
 - **What it is.** The HyperDHT bootstrap nodes this device starts from, as `IPv4:port` (one at a
   time, or the whole line `capy-kit key` prints). "Public DHT plus your nodes" starts from
-  HyperDHT's own nodes and these; "Private DHT only" from these alone. HyperDHT takes its
-  bootstrap nodes only when it starts, so a change is used from Capy's next start.
+  HyperDHT's own nodes and these; "Private DHT only" from these alone; "Local network only" from
+  a DHT of the devices on this network (and these). HyperDHT takes its bootstrap nodes only when
+  it starts, so a change is used from Capy's next start.
+- **Local network only.** Each device runs a node of a DHT that lives only on the local
+  network and finds the others by multicast (group 239.255.70.79, port 49740, hop limit 1, so it
+  never leaves the network). Anyone on that network can see that a Capy device is there and its
+  local address and port, and, as on a private DHT, the topics announced and looked up (hashes,
+  never a room's name, key or content). Connections stay Noise-encrypted end to end. On a Mac
+  it needs the Local Network permission; without it the card says so.
 - **Where it lives.** `bootstrap-nodes.json` in the app's folder on this device only: it is not
   in the account, never syncs to your other devices, and Log out and erase leaves it, like the
   window's size. A file Capy didn't write is read as no nodes.

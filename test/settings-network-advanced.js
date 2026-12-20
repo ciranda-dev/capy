@@ -55,8 +55,15 @@ async function open(t) {
     field.value = value
     field.dispatchEvent(new Event('input'))
   }
-  const bootstrap = async (nodes, mode = 'public', restart = false) => {
-    app.frame({ type: 'bootstrap', nodes, mode, active: { nodes: [], mode: 'public' }, restart })
+  const bootstrap = async (nodes, mode = 'public', restart = false, nearby = null) => {
+    app.frame({
+      type: 'bootstrap',
+      nodes,
+      mode,
+      active: { nodes: [], mode: 'public' },
+      restart,
+      nearby
+    })
     await app.settle(10)
   }
   return { app, card, field, hint, add, modes, toasts, type, bootstrap }
@@ -67,20 +74,43 @@ test(
   { skip: isBare },
   async (t) => {
     const { app } = await open(t)
-    const { cleanBootstrap, reachOf, addProblem } = await app.load(
+    const { cleanBootstrap, cleanNearby, reachOf, addProblem } = await app.load(
       'js/views/settings/network-advanced.js'
     )
     t.is(cleanBootstrap(null), null)
     t.alike(cleanBootstrap({ nodes: [NODE, 7, null, NODE, ''], mode: 'private', restart: true }), {
       nodes: [NODE, '7'],
       mode: 'private',
-      restart: true
+      restart: true,
+      nearby: null
     })
     t.alike(
       cleanBootstrap({ nodes: [], mode: 'private', restart: 'yes' }),
-      { nodes: [], mode: 'public', restart: false },
+      { nodes: [], mode: 'public', restart: false, nearby: null },
       'no node: the public network, whatever the mode says'
     )
+    t.alike(
+      cleanBootstrap({
+        nodes: [],
+        mode: 'nearby',
+        nearby: { host: '192.168.1.20', nodes: 3.7, blocked: 1, failed: true, extra: 'x' }
+      }),
+      {
+        nodes: [],
+        mode: 'nearby',
+        restart: false,
+        nearby: { host: '192.168.1.20', nodes: 3, blocked: false, failed: true }
+      },
+      'nearby needs no node, and its status is read field by field'
+    )
+    t.is(cleanBootstrap({ nodes: [], mode: 'nearby', nearby: 'yes' }).nearby, null)
+    t.alike(cleanNearby({ host: 7, nodes: 'x' }), {
+      host: '7',
+      nodes: 0,
+      blocked: false,
+      failed: false
+    })
+    t.is(cleanBootstrap({ nodes: [], nearby: { nodes: -2 } }).nearby.nodes, 0)
     t.is(cleanBootstrap({ nodes: Array.from({ length: 40 }, (_, i) => i + ':1') }).nodes.length, 16)
     t.alike(reachOf(undefined), { state: 'none', text: 'Not tested', tone: '' })
     t.alike(reachOf('checking'), { state: 'checking', text: 'Checking', tone: 'accent' })
@@ -99,6 +129,46 @@ test(
     t.is(addProblem(undefined), 'Something went wrong. Try again.')
   }
 )
+
+test('should say what the local network is doing', { skip: isBare }, async (t) => {
+  const { app } = await open(t)
+  const { nearbyOf } = await app.load('js/views/settings/network-advanced.js')
+  const at = (nodes, more) => ({
+    host: '192.168.1.20',
+    nodes,
+    blocked: false,
+    failed: false,
+    ...more
+  })
+  t.is(nearbyOf(null), null, 'not in nearby: nothing to say')
+  t.alike(nearbyOf(at(1)), {
+    tone: 'info',
+    title: 'On the local network · 192.168.1.20',
+    text: 'Looking for other devices on this network…'
+  })
+  t.is(nearbyOf(at(0)).text, 'Looking for other devices on this network…', 'not even its own yet')
+  t.is(nearbyOf(at(2)).text, '1 other device found', 'its own node isn’t counted')
+  t.is(nearbyOf(at(5)).text, '4 other devices found')
+  t.is(nearbyOf(at(1, { host: null })).title, 'On the local network')
+  t.alike(nearbyOf(at(1, { blocked: true }), 'darwin'), {
+    tone: 'alert',
+    title: 'Capy can’t use the local network',
+    text: 'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.'
+  })
+  t.is(
+    nearbyOf(at(1, { blocked: true }), 'linux').text,
+    'Let Capy use the local network in your firewall, then restart Capy.'
+  )
+  t.alike(
+    nearbyOf(at(1, { blocked: true, failed: true }), 'darwin'),
+    {
+      tone: 'alert',
+      title: 'The local network didn’t start',
+      text: 'Restart Capy to try again.'
+    },
+    'not started says more than blocked'
+  )
+})
 
 test(
   'should show the card from the worker’s reply, empty or with nodes',
@@ -124,18 +194,22 @@ test(
     t.is(card.querySelector('.set-card__title').textContent, 'Advanced network')
     t.ok(card.textContent.includes('No nodes added. Capy uses the public network.'))
     t.absent(card.querySelector('.net-node-row'), 'no rows')
-    t.ok(
-      [...modes].every((mode) => mode.getAttribute('aria-disabled') === 'true'),
-      'no mode to choose'
+    t.alike(
+      [...modes].map((mode) => mode.getAttribute('aria-disabled')),
+      ['false', 'true', 'false'],
+      'the private DHT needs a node, the local network doesn’t'
     )
-    t.ok(
-      [...modes].every((mode) => mode.getAttribute('aria-checked') === 'false'),
-      'none picked'
+    t.alike(
+      [...modes].map((mode) => mode.getAttribute('aria-checked')),
+      ['true', 'false', 'false'],
+      'the public network'
     )
+    t.is(modes[1].tabIndex, -1, 'off out of the tab order')
     t.alike(hints(), [
       'No nodes added. Capy uses the public network.',
-      'Add a node to choose a mode.'
+      'Add a node to use the private DHT only.'
     ])
+    t.ok(card.querySelector('.net-nearby').hidden, 'no local network line')
     t.ok(card.querySelector('.net-restart').hidden, 'no restart line')
     t.is(card.querySelector('.net-count').textContent, '', 'no count')
     modes[1].click()
@@ -150,6 +224,7 @@ test(
     t.is(card.querySelector('.net-count').textContent, '2')
     t.is(modes[0].getAttribute('aria-checked'), 'true', 'public plus your nodes')
     t.is(modes[1].getAttribute('aria-checked'), 'false')
+    t.is(modes[2].getAttribute('aria-checked'), 'false')
     t.ok([...modes].every((mode) => mode.getAttribute('aria-disabled') === 'false'))
     t.alike(hints(), [], 'the list in their place')
     t.alike(app.uncaught, [], 'nothing thrown')
@@ -327,6 +402,112 @@ test('should remove a node and pick the mode after their confirms', { skip: isBa
   t.alike(sentOf(app, 'set-bootstrap-mode').pop(), { type: 'set-bootstrap-mode', mode: 'public' })
   t.alike(app.uncaught, [], 'nothing thrown')
 })
+
+test(
+  'should pick the local network after its confirm and show what it hears',
+  { skip: isBare },
+  async (t) => {
+    const { app, card, modes, toasts, bootstrap } = await open(t)
+    await bootstrap([])
+    const line = card.querySelector('.net-nearby')
+    modes[2].click()
+    await app.settle(10)
+    let dialog = document.querySelector('dialog.set-modal')
+    t.is(dialog.querySelector('.set-modal__title').textContent, 'Use the local network only?')
+    t.is(
+      dialog.querySelector('.set-modal__warning-title').textContent,
+      'Some things need the internet'
+    )
+    ;[...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click()
+    await app.settle(10)
+    t.is(sentOf(app, 'set-bootstrap-mode').length, 0, 'Cancel keeps the mode')
+
+    modes[2].click()
+    await app.settle(10)
+    dialog = document.querySelector('dialog.set-modal')
+    dialog.querySelector('.btn--primary').click()
+    await app.settle(10)
+    t.alike(sentOf(app, 'set-bootstrap-mode').pop(), { type: 'set-bootstrap-mode', mode: 'nearby' })
+    await bootstrap([], 'nearby', true)
+    t.is(toasts(), 'Saved')
+    t.alike(
+      [...modes].map((mode) => mode.getAttribute('aria-checked')),
+      ['false', 'false', 'true']
+    )
+    t.ok(card.textContent.includes('No nodes added. Capy finds people on the local network.'))
+    t.ok(line.hidden, 'saved but not running yet: the restart line says it')
+    t.absent(card.querySelector('.net-restart').hidden)
+
+    const nearby = { host: '192.168.1.20', nodes: 3, blocked: false, failed: false }
+    await bootstrap([], 'nearby', false, nearby)
+    t.absent(line.hidden)
+    t.ok(line.classList.contains('net-strip--info'))
+    t.is(line.querySelector('strong').textContent, 'On the local network · 192.168.1.20')
+    t.ok(line.textContent.endsWith('2 other devices found'))
+
+    await bootstrap([], 'nearby', false, { ...nearby, blocked: true })
+    t.absent(line.classList.contains('net-strip--info'), 'blocked reads as a warning')
+    t.is(line.querySelector('strong').textContent, 'Capy can’t use the local network')
+
+    await bootstrap([NODE], 'nearby', false, nearby)
+    const remove = [...card.querySelector('.net-node-row').querySelectorAll('button')].find(
+      (b) => b.textContent === 'Remove'
+    )
+    remove.click()
+    await app.settle(10)
+    dialog = document.querySelector('dialog.set-modal')
+    t.is(
+      dialog.querySelector('.set-modal__foot').textContent,
+      'Capy stops asking this node.',
+      'no node left still means the local network'
+    )
+    ;[...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click()
+    await app.settle(10)
+
+    modes[0].click()
+    await app.settle(10)
+    t.absent(document.querySelector('dialog.set-modal[open]'), 'back to public asks nothing')
+    t.alike(sentOf(app, 'set-bootstrap-mode').pop(), { type: 'set-bootstrap-mode', mode: 'public' })
+    await bootstrap([NODE], 'public', true)
+    t.ok(line.hidden, 'the line goes with the mode')
+    t.alike(app.uncaught, [], 'nothing thrown')
+  }
+)
+
+test(
+  'should follow what the worker says of the local network as it changes',
+  { skip: isBare },
+  async (t) => {
+    const { app, card, bootstrap } = await open(t)
+    const line = card.querySelector('.net-nearby')
+    const nearby = { host: '192.168.1.20', nodes: 1, blocked: false, failed: false }
+    await bootstrap([], 'nearby', false, nearby)
+    const asked = sentOf(app, 'get-bootstrap').length
+    const title = line.querySelector('strong')
+    t.is(
+      line.textContent,
+      'On the local network · 192.168.1.20Looking for other devices on this network…'
+    )
+
+    app.frame({ type: 'nearby', ...nearby, nodes: 2 })
+    await app.settle(10)
+    t.ok(line.textContent.endsWith('1 other device found'))
+    t.is(line.querySelector('strong'), title, 'the same line, its words changed in place')
+
+    app.frame({ type: 'nearby', ...nearby, nodes: 2, blocked: true })
+    await app.settle(10)
+    t.is(line.querySelector('strong').textContent, 'Capy can’t use the local network')
+    t.absent(line.classList.contains('net-strip--info'))
+    t.is(sentOf(app, 'get-bootstrap').length, asked, 'it never asks: the worker tells')
+
+    await bootstrap([NODE], 'public', true, nearby)
+    t.ok(line.hidden, 'saved back to public: the restart line speaks, not this one')
+    app.frame({ type: 'nearby', ...nearby, nodes: 3 })
+    await app.settle(10)
+    t.ok(line.hidden)
+    t.alike(app.uncaught, [], 'nothing thrown')
+  }
+)
 
 test(
   'should offer the app’s restart while the saved network isn’t the running one',

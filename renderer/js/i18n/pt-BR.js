@@ -2814,7 +2814,6 @@ export default {
   'Private DHT only': 'Só a DHT privada',
   'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
     'Isolada. O Capy pergunta só aos seus nós, então você só alcança pessoas na mesma rede privada.',
-  'Add a node to choose a mode.': 'Adicione um nó para escolher um modo.',
   'Restart Capy to use the new network.': 'Reinicie o Capy para usar a nova rede.',
   'A wrong node means Capy finds nobody': 'Um nó errado faz o Capy não achar ninguém',
   'If people stop appearing, remove the nodes you added here.':
@@ -2832,6 +2831,32 @@ export default {
   'Capy finds nobody new until one answers. Connections that are already open stay.':
     'O Capy não encontra ninguém novo até um deles responder. As conexões já abertas continuam.',
   'Use private DHT only': 'Usar só a DHT privada',
+  'Local network only': 'Só a rede local',
+  'No internet needed. Capy finds the devices on this Wi-Fi or cable network.':
+    'Sem internet. O Capy encontra os aparelhos desta rede Wi-Fi ou cabeada.',
+  'Add a node to use the private DHT only.': 'Adicione um nó para usar só a DHT privada.',
+  'No nodes added. Capy finds people on the local network.':
+    'Nenhum nó adicionado. O Capy encontra as pessoas na rede local.',
+  'Capy stops asking this node.': 'O Capy para de consultar este nó.',
+  'Use the local network only?': 'Usar só a rede local?',
+  'Capy stops using the internet to find people. It finds the devices on this network, so you reach only people on the same Wi-Fi or cable network.':
+    'O Capy deixa de usar a internet para encontrar pessoas. Ele encontra os aparelhos desta rede, então você só alcança pessoas na mesma rede Wi-Fi ou cabeada.',
+  'Some things need the internet': 'Algumas coisas precisam da internet',
+  'Pushes to phones and Capy’s updates wait until you go back to the public network.':
+    'Os avisos para celulares e as atualizações do Capy esperam até você voltar para a rede pública.',
+  'Use local network only': 'Usar só a rede local',
+  'The local network didn’t start': 'A rede local não iniciou',
+  'Restart Capy to try again.': 'Reinicie o Capy para tentar de novo.',
+  'Capy can’t use the local network': 'O Capy não consegue usar a rede local',
+  'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.':
+    'Ative o Capy em Ajustes do Sistema → Privacidade e Segurança → Rede Local e depois reinicie o Capy.',
+  'Let Capy use the local network in your firewall, then restart Capy.':
+    'Libere o Capy para usar a rede local no seu firewall e depois reinicie o Capy.',
+  'On the local network · {host}': 'Na rede local · {host}',
+  'On the local network': 'Na rede local',
+  'Looking for other devices on this network…': 'Procurando outros aparelhos nesta rede…',
+  '1 other device found': '1 outro aparelho encontrado',
+  '{count} other devices found': '{count} outros aparelhos encontrados',
   muted: 'silenciado',
   'Muted|chat': 'Silenciado',
   'Can post': 'Pode escrever',
@@ -5831,5 +5856,39 @@ export default {
   '1 repeating event read at its first time only': '1 evento recorrente lido só na primeira vez',
   '{count} repeating events read at their first time only':
     '{count} eventos recorrentes lidos só na primeira vez',
-  'Couldn’t remove the calendar: {reason}': 'Não foi possível remover o calendário: {reason}'
+  'Couldn’t remove the calendar: {reason}': 'Não foi possível remover o calendário: {reason}',
+  'This decision may contradict an earlier one.': 'Esta decisão pode contradizer uma anterior.',
+  'Decision reminder': 'Lembrete de decisão',
+  'Still true?': 'Ainda vale?',
+  'Still true? “{text}”': 'Ainda vale? “{text}”',
+  'Ask “Still true?” on a day…': 'Perguntar “Ainda vale?” num dia…',
+  'Change why I disagree…': 'Mudar por que discordo…',
+  'I disagree…': 'Discordo…',
+  'Take back my disagreement': 'Retirar minha discordância',
+  'Still true': 'Ainda vale',
+  '{name} checked it, {day}': '{name} conferiu, {day}',
+  'No longer true': 'Não vale mais',
+  'Replaced by “{text}”, said {name}': 'Substituída por “{text}”, disse {name}',
+  'Said {name}, {day}': 'Disse {name}, {day}',
+  '“Still true?” on {day}': '“Ainda vale?” em {day}',
+  'Is this still true? The room asked for {day}.': 'Isto ainda vale? A sala pediu para {day}.',
+  'Replaces “{text}”': 'Substitui “{text}”',
+  'You disagree': 'Você discorda',
+  '{name} disagrees': '{name} discorda',
+  'Why do you disagree?': 'Por que você discorda?',
+  'Why you disagree': 'Por que você discorda',
+  'The day the room asks “Still true?”': 'O dia em que a sala pergunta “Ainda vale?”',
+  'May contradict an earlier decision': 'Pode contradizer uma decisão anterior',
+  'This one replaces it': 'Esta a substitui',
+  '{name}, {day}': '{name}, {day}',
+  'No conflict': 'Sem conflito',
+  'You owe {name} “{title}”': 'Você deve a {name} “{title}”',
+  '{name} owes you “{title}”': '{name} te deve “{title}”',
+  'Nothing open': 'Nada em aberto',
+  Commitments: 'Compromissos',
+  'What I owe': 'O que eu devo',
+  'to {name}': 'para {name}',
+  'to the room': 'para a sala',
+  'Owed to me': 'O que me devem',
+  'by {name}': 'de {name}'
 }

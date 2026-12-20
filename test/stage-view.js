@@ -49,7 +49,8 @@ test('a choice stays when another share starts or stops (9b)', (t) => {
   t.alike(s.keepOnly(view, [DECK]).zoom, {})
   t.is(s.keepOnly(s.setExpanded(view, SCREEN), [DECK]).expanded, null)
   t.is(s.keepOnly(s.setExpanded(view, 'canvas'), []).expanded, 'canvas')
-  t.is(s.toggleBeside(s.toggleBeside(view, SCREEN), SCREEN).beside, null, 'the same press undoes')
+  const back = s.toggleBeside(s.toggleBeside(view, SCREEN), SCREEN, SCREEN)
+  t.alike([back.beside, back.back], [null, SCREEN], 'the same press takes it back to the strip')
 })
 
 test('should lay the stage out from what was chosen', (t) => {
@@ -64,8 +65,14 @@ test('should lay the stage out from what was chosen', (t) => {
   })
   t.alike(s.layoutOf(none, { ids, shared, pinned: SCREEN }), {
     main: SCREEN,
+    beside: DECK,
+    strip: [ANA, BRUNO],
+    expanded: false
+  })
+  t.alike(s.layoutOf(none, { ids: [SCREEN, ANA, BRUNO], shared: [SCREEN], pinned: SCREEN }), {
+    main: SCREEN,
     beside: null,
-    strip: [DECK, ANA, BRUNO],
+    strip: [ANA, BRUNO],
     expanded: false
   })
   const beside = s.toggleBeside(none, DECK)
@@ -82,11 +89,15 @@ test('should lay the stage out from what was chosen', (t) => {
     expanded: false
   })
   t.is(s.layoutOf(beside, { ids, shared }).beside, null, 'nothing main: no beside, the grid')
-  t.is(s.layoutOf(beside, { ids, shared, pinned: DECK }).beside, null, 'never beside itself')
+  t.is(
+    s.layoutOf(beside, { ids, shared, pinned: DECK }).beside,
+    SCREEN,
+    'never beside itself: the other share goes there'
+  )
   t.is(
     s.layoutOf(s.toggleBeside(none, ANA), { ids, shared, pinned: SCREEN }).beside,
-    null,
-    'only a shared thing goes beside'
+    DECK,
+    'a person never goes beside: the other share does'
   )
   t.alike(s.layoutOf(s.setExpanded(beside, SCREEN), { ids, shared, pinned: SCREEN }), {
     main: SCREEN,
@@ -102,6 +113,38 @@ test('should lay the stage out from what was chosen', (t) => {
   )
   t.is(s.layoutOf(s.setExpanded(none, ANA), { ids, shared }).expanded, false, 'a person: no')
   t.is(s.layoutOf(none, { ids, shared, pinned: 'person:gone' }).main, null, 'a pin that went')
+})
+
+test('several shares: the next goes beside the main one by itself, until taken back', (t) => {
+  const CRIS = 'screen:cris'
+  const ids = [SCREEN, CRIS, ANA, BRUNO]
+  const shared = [SCREEN, CRIS]
+  const none = s.emptyView()
+  t.alike(s.layoutOf(none, { ids, shared, pinned: CRIS }), {
+    main: CRIS,
+    beside: SCREEN,
+    strip: [ANA, BRUNO],
+    expanded: false
+  })
+  t.alike(
+    s.layoutOf(none, { ids: [DECK, ...ids], shared: [DECK, ...shared], pinned: CRIS }),
+    { main: CRIS, beside: DECK, strip: [SCREEN, ANA, BRUNO], expanded: false },
+    'a third waits in the strip'
+  )
+  t.is(s.layoutOf(none, { ids, shared, pinned: ANA }).beside, null, 'a person pinned: none')
+  t.is(s.layoutOf(none, { ids, shared }).beside, null, 'nothing main: the grid')
+  t.absent(s.chose(none, { onStage: [CRIS, SCREEN] }), 'what goes there by itself is no choice')
+  const back = s.toggleBeside(none, SCREEN, SCREEN)
+  t.alike(s.layoutOf(back, { ids, shared, pinned: CRIS }), {
+    main: CRIS,
+    beside: null,
+    strip: [SCREEN, ANA, BRUNO],
+    expanded: false
+  })
+  t.is(s.keepOnly(back, ids).back, SCREEN, 'taken back, it stays in the strip')
+  t.is(s.keepOnly(back, [CRIS, ANA, BRUNO]).back, null, 'until it stops: then pairs come again')
+  t.absent(s.chose(back), 'and a new share still takes the stage')
+  t.is(s.toggleBeside(back, SCREEN, null).beside, SCREEN, 'pressed again, it goes beside')
 })
 
 test('1.0.18: the strip goes under a shared screen only when that gives its picture more room', (t) => {

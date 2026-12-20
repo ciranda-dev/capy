@@ -2312,7 +2312,6 @@ export default {
   'Private DHT only': 'DHT الخاصة فقط',
   'Isolated. Capy asks only your nodes, so you reach only people on the same private network.':
     'معزولة. Capy يسأل عقدك فقط، فتصل فقط إلى من هم على الشبكة الخاصة نفسها.',
-  'Add a node to choose a mode.': 'أضف عقدة لاختيار الوضع.',
   'Restart Capy to use the new network.': 'أعد تشغيل Capy لاستخدام الشبكة الجديدة.',
   'A wrong node means Capy finds nobody': 'عقدة خاطئة تعني أن Capy لا يجد أحدًا',
   'If people stop appearing, remove the nodes you added here.':
@@ -2330,6 +2329,39 @@ export default {
   'Capy finds nobody new until one answers. Connections that are already open stay.':
     'لا يجد Capy أي شخص جديد حتى تستجيب إحداها. الاتصالات المفتوحة تبقى.',
   'Use private DHT only': 'استخدام DHT الخاصة فقط',
+  'Local network only': 'الشبكة المحلية فقط',
+  'No internet needed. Capy finds the devices on this Wi-Fi or cable network.':
+    'دون إنترنت. يجد Capy الأجهزة على شبكة Wi-Fi أو الشبكة السلكية هذه.',
+  'Add a node to use the private DHT only.': 'أضف عقدة لاستخدام DHT الخاصة فقط.',
+  'No nodes added. Capy finds people on the local network.':
+    'لا عقد مضافة. Capy يجد الأشخاص على الشبكة المحلية.',
+  'Capy stops asking this node.': 'يتوقف Capy عن سؤال هذه العقدة.',
+  'Use the local network only?': 'استخدام الشبكة المحلية فقط؟',
+  'Capy stops using the internet to find people. It finds the devices on this network, so you reach only people on the same Wi-Fi or cable network.':
+    'يتوقف Capy عن استخدام الإنترنت للعثور على الأشخاص. يجد الأجهزة على هذه الشبكة، فتصل فقط إلى من هم على شبكة Wi-Fi أو الشبكة السلكية نفسها.',
+  'Some things need the internet': 'بعض الأشياء تحتاج إلى الإنترنت',
+  'Pushes to phones and Capy’s updates wait until you go back to the public network.':
+    'تنتظر الإشعارات إلى الهواتف وتحديثات Capy حتى تعود إلى الشبكة العامة.',
+  'Use local network only': 'استخدام الشبكة المحلية فقط',
+  'The local network didn’t start': 'لم تبدأ الشبكة المحلية',
+  'Restart Capy to try again.': 'أعد تشغيل Capy للمحاولة مرة أخرى.',
+  'Capy can’t use the local network': 'لا يستطيع Capy استخدام الشبكة المحلية',
+  'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.':
+    'فعّل Capy في إعدادات النظام ← الخصوصية والأمن ← الشبكة المحلية، ثم أعد تشغيل Capy.',
+  'Let Capy use the local network in your firewall, then restart Capy.':
+    'اسمح لـ Capy باستخدام الشبكة المحلية في جدار الحماية، ثم أعد تشغيل Capy.',
+  'On the local network · {host}': 'على الشبكة المحلية · {host}',
+  'On the local network': 'على الشبكة المحلية',
+  'Looking for other devices on this network…': 'جارٍ البحث عن أجهزة أخرى على هذه الشبكة…',
+  '1 other device found': 'وُجد جهاز آخر واحد',
+  '{count} other devices found': [
+    'لم يوجد أي جهاز آخر',
+    'وُجد جهاز آخر واحد',
+    'وُجد جهازان آخران',
+    'وُجدت {count} أجهزة أخرى',
+    'وُجد {count} جهازًا آخر',
+    'وُجد {count} جهاز آخر'
+  ],
   muted: 'مكتوم',
   'Muted|chat': 'مكتوم',
   'Can post': 'يمكنه الكتابة',
@@ -5822,5 +5854,40 @@ export default {
     '{count} حدثًا متكررًا قُرئ في أول موعد له فقط',
     '{count} حدث متكرر قُرئ في أول موعد له فقط'
   ],
-  'Couldn’t remove the calendar: {reason}': 'تعذّرت إزالة التقويم: {reason}'
+  'Couldn’t remove the calendar: {reason}': 'تعذّرت إزالة التقويم: {reason}',
+  'This decision may contradict an earlier one.': 'قد يتعارض هذا القرار مع قرار سابق.',
+  'Decision reminder': 'تذكير بقرار',
+  'Still true?': 'هل ما زال قائمًا؟',
+  'Still true? “{text}”': 'هل ما زال قائمًا؟ «{text}»',
+  'Ask “Still true?” on a day…': 'اسأل «هل ما زال قائمًا؟» في يوم…',
+  'Change why I disagree…': 'غيّر سبب اعتراضي…',
+  'I disagree…': 'أعترض…',
+  'Take back my disagreement': 'اسحب اعتراضي',
+  'Still true': 'ما زال قائمًا',
+  '{name} checked it, {day}': 'راجعه {name}، {day}',
+  'No longer true': 'لم يعد قائمًا',
+  'Replaced by “{text}”, said {name}': 'استُبدل بـ«{text}»، قال {name}',
+  'Said {name}, {day}': 'قال {name}، {day}',
+  '“Still true?” on {day}': '«هل ما زال قائمًا؟» يوم {day}',
+  'Is this still true? The room asked for {day}.':
+    'هل ما زال هذا قائمًا؟ طلبت الغرفة ذلك ليوم {day}.',
+  'Replaces “{text}”': 'يحلّ محل «{text}»',
+  'You disagree': 'أنت تعترض',
+  '{name} disagrees': '{name} يعترض',
+  'Why do you disagree?': 'لماذا تعترض؟',
+  'Why you disagree': 'سبب اعتراضك',
+  'The day the room asks “Still true?”': 'اليوم الذي تسأل فيه الغرفة «هل ما زال قائمًا؟»',
+  'May contradict an earlier decision': 'قد يتعارض مع قرار سابق',
+  'This one replaces it': 'هذا القرار يحلّ محله',
+  '{name}, {day}': '{name}، {day}',
+  'No conflict': 'لا تعارض',
+  'You owe {name} “{title}”': 'عليك لـ{name} «{title}»',
+  '{name} owes you “{title}”': 'على {name} لك «{title}»',
+  'Nothing open': 'لا شيء معلّق',
+  Commitments: 'الالتزامات',
+  'What I owe': 'ما عليّ',
+  'to {name}': 'لـ{name}',
+  'to the room': 'للغرفة',
+  'Owed to me': 'ما لي على الآخرين',
+  'by {name}': 'على {name}'
 }

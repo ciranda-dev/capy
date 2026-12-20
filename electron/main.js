@@ -2,6 +2,7 @@ const { app, BrowserWindow, dialog, ipcMain, screen, session } = require('electr
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
+const { pathToFileURL } = require('url')
 const PearRuntime = require('pear-runtime')
 const FramedStream = require('framed-stream')
 
@@ -14,6 +15,7 @@ const roomFiles = require('./files')
 const secure = require('./secure')
 const contextMenu = require('./contextmenu')
 const guard = require('./guard')
+const { extensionEntry } = require('./extension')
 const keep = require('./keep')
 const throttle = require('./throttle')
 const attention = require('./attention')
@@ -129,6 +131,11 @@ app.commandLine.appendSwitch('disable-http-cache')
 ipcMain.on('pkg', (evt) => {
   evt.returnValue = guard.fromApp(evt) ? pkg : null
 })
+
+let extensionUi = null
+ipcMain.handle('app:extension', (evt) =>
+  guard.fromApp(evt) && extensionUi ? pathToFileURL(extensionUi).href : null
+)
 
 function getAppPath() {
   if (!app.isPackaged) return null
@@ -632,9 +639,15 @@ if (!lock) {
     }
     if (updates && (await guardian.offerMove().catch(report.onError))) return
     guardian.init()
+    try {
+      extensionUi = extensionEntry()
+    } catch (err) {
+      report.onError(err)
+    }
     guard.init({
       getWindows: () => BrowserWindow.getAllWindows(),
-      devServerUrl: process.env.PEAR_DEV_SERVER_URL
+      devServerUrl: process.env.PEAR_DEV_SERVER_URL,
+      extension: extensionUi
     })
     noDiskCopies(session.defaultSession)
     if (isMac && !app.isPackaged) app.dock.setIcon(path.join(__dirname, '..', 'build', 'icon.png'))

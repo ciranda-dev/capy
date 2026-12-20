@@ -36,7 +36,7 @@ export function advancedNetwork() {
   const field = append(el('div', 'set-field'), label, append(el('div', 'net-add'), box, add), hint)
 
   const list = el('div', 'set-rows net-nodes')
-  const empty = el('p', 'set-hint', t('No nodes added. Capy uses the public network.'))
+  const empty = el('p', 'set-hint')
 
   const modes = el('div', 'net-modes')
   modes.setAttribute('role', 'radiogroup')
@@ -49,8 +49,20 @@ export function advancedNetwork() {
     t('Private DHT only'),
     t('Isolated. Capy asks only your nodes, so you reach only people on the same private network.')
   )
-  modes.append(publicMode, privateMode)
-  const noMode = el('p', 'set-hint', t('Add a node to choose a mode.'))
+  const nearbyMode = modeCard(
+    t('Local network only'),
+    t('No internet needed. Capy finds the devices on this Wi-Fi or cable network.')
+  )
+  modes.append(publicMode, privateMode, nearbyMode)
+  const noMode = el('p', 'set-hint', t('Add a node to use the private DHT only.'))
+
+  const nearby = el('div', 'net-strip net-nearby')
+  nearby.setAttribute('role', 'status')
+  nearby.hidden = true
+  const nearbyTitle = el('strong')
+  const nearbyLine = document.createTextNode('')
+  const nearbyText = append(el('p', 'net-strip__text'), nearbyTitle, nearbyLine)
+  let nearbyShown = null
 
   const restartLabel = fitLabel([t('Restart now'), t('Restarting…')])
   const restartNow = button('', 'btn btn--sm btn--primary')
@@ -84,6 +96,7 @@ export function advancedNetwork() {
     empty,
     modes,
     noMode,
+    nearby,
     restart,
     warning
   )
@@ -111,6 +124,10 @@ export function advancedNetwork() {
     'click',
     safely(() => pickMode('private'))
   )
+  nearbyMode.addEventListener(
+    'click',
+    safely(() => pickMode('nearby'))
+  )
   restartNow.addEventListener('click', safely(relaunch))
 
   bus.on('bootstrap', (message) => {
@@ -118,6 +135,11 @@ export function advancedNetwork() {
     if (!next) return
     saved = next
     attempt(paint, null)
+  })
+  bus.on('nearby', (message) => {
+    if (!saved) return
+    saved.nearby = cleanNearby(message)
+    attempt(paintNearby, null)
   })
 
   function paint() {
@@ -135,18 +157,39 @@ export function advancedNetwork() {
     for (const node of nodes) paintRow(node)
     list.hidden = nodes.length === 0
     empty.hidden = nodes.length > 0
+    empty.textContent =
+      mode === 'nearby'
+        ? t('No nodes added. Capy finds people on the local network.')
+        : t('No nodes added. Capy uses the public network.')
     noMode.hidden = nodes.length > 0
     for (const [choice, id] of [
       [publicMode, 'public'],
-      [privateMode, 'private']
+      [privateMode, 'private'],
+      [nearbyMode, 'nearby']
     ]) {
-      choice.setAttribute('aria-checked', String(nodes.length > 0 && mode === id))
-      choice.setAttribute('aria-disabled', String(nodes.length === 0))
-      choice.tabIndex = nodes.length === 0 ? -1 : 0
+      const off = id === 'private' && nodes.length === 0
+      choice.setAttribute('aria-checked', String(mode === id))
+      choice.setAttribute('aria-disabled', String(off))
+      choice.tabIndex = off ? -1 : 0
     }
+    paintNearby()
     restart.hidden = !saved.restart
     add.classList.toggle('is-busy', adding)
     add.setAttribute('aria-busy', String(adding))
+  }
+
+  function paintNearby() {
+    const state = saved.mode === 'nearby' ? nearbyOf(saved.nearby, window.bridge?.platform) : null
+    nearby.hidden = !state
+    if (!state) return
+    // a status region is read aloud on every change, so only a real one touches it
+    if (nearbyShown?.tone !== state.tone) {
+      nearby.classList.toggle('net-strip--info', state.tone === 'info')
+      nearby.replaceChildren(icon(state.tone === 'info' ? 'wifi' : 'alert'), nearbyText)
+    }
+    if (nearbyTitle.textContent !== state.title) nearbyTitle.textContent = state.title
+    if (nearbyLine.data !== state.text) nearbyLine.data = state.text
+    nearbyShown = state
   }
 
   function rowOf(node) {
@@ -253,9 +296,12 @@ export function advancedNetwork() {
     const ok = await confirmDialog({
       title: t('Remove this node?'),
       value: node,
-      foot: t(
-        'Capy stops asking this node. With no node left, Capy uses the public network again.'
-      ),
+      foot:
+        saved?.mode === 'nearby'
+          ? t('Capy stops asking this node.')
+          : t(
+              'Capy stops asking this node. With no node left, Capy uses the public network again.'
+            ),
       confirmLabel: t('Remove node'),
       danger: true
     })
@@ -265,8 +311,9 @@ export function advancedNetwork() {
   }
 
   async function pickMode(mode) {
-    if (!saved || saved.nodes.length === 0 || saved.mode === mode) return
-    if (mode === 'private' && !(await askPrivate())) return
+    if (!saved || saved.mode === mode) return
+    if (mode === 'private' && (saved.nodes.length === 0 || !(await askPrivate()))) return
+    if (mode === 'nearby' && !(await askNearby())) return
     const answer = await ask('set-bootstrap-mode', { mode }, 'bootstrap')
     toast(answer.reply ? t('Saved') : t('Something went wrong. Try again.'))
   }
@@ -282,6 +329,20 @@ export function advancedNetwork() {
         text: t('Capy finds nobody new until one answers. Connections that are already open stay.')
       },
       confirmLabel: t('Use private DHT only')
+    })
+  }
+
+  function askNearby() {
+    return confirmDialog({
+      title: t('Use the local network only?'),
+      body: t(
+        'Capy stops using the internet to find people. It finds the devices on this network, so you reach only people on the same Wi-Fi or cable network.'
+      ),
+      warning: {
+        title: t('Some things need the internet'),
+        text: t('Pushes to phones and Capy’s updates wait until you go back to the public network.')
+      },
+      confirmLabel: t('Use local network only')
     })
   }
 
@@ -347,8 +408,60 @@ export function cleanBootstrap(message) {
     .slice(0, MAX_NODES)
   return {
     nodes: [...new Set(nodes)],
-    mode: nodes.length > 0 && message.mode === 'private' ? 'private' : 'public',
-    restart: message.restart === true
+    mode:
+      message.mode === 'nearby'
+        ? 'nearby'
+        : nodes.length > 0 && message.mode === 'private'
+          ? 'private'
+          : 'public',
+    restart: message.restart === true,
+    nearby: cleanNearby(message.nearby)
+  }
+}
+
+export function cleanNearby(nearby) {
+  if (!nearby || typeof nearby !== 'object') return null
+  return {
+    host: textOf(nearby.host, 60) || null,
+    nodes: Math.max(0, Math.floor(numberOf(nearby.nodes, 0))),
+    blocked: nearby.blocked === true,
+    failed: nearby.failed === true
+  }
+}
+
+export function nearbyOf(nearby, platform) {
+  if (!nearby) return null
+  if (nearby.failed) {
+    return {
+      tone: 'alert',
+      title: t('The local network didn’t start'),
+      text: t('Restart Capy to try again.')
+    }
+  }
+  if (nearby.blocked) {
+    return {
+      tone: 'alert',
+      title: t('Capy can’t use the local network'),
+      text:
+        platform === 'darwin'
+          ? t(
+              'Turn Capy on in System Settings → Privacy & Security → Local Network, then restart Capy.'
+            )
+          : t('Let Capy use the local network in your firewall, then restart Capy.')
+    }
+  }
+  const others = Math.max(0, nearby.nodes - 1)
+  return {
+    tone: 'info',
+    title: nearby.host
+      ? t('On the local network · {host}', { host: nearby.host })
+      : t('On the local network'),
+    text:
+      others === 0
+        ? t('Looking for other devices on this network…')
+        : others === 1
+          ? t('1 other device found')
+          : t('{count} other devices found', { count: others })
   }
 }
 

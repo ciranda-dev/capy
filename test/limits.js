@@ -34,6 +34,7 @@ const FIELDS = {
   checkin: ['views/schedule/checkin-dialog.js'],
   taskTitle: ['views/chat/tasks.js', 'views/call/marks.js'],
   decision: ['views/chat/decisions.js', 'views/call/marks.js'],
+  dissent: ['views/chat/decisions.js'],
   noteBlock: ['views/call/note-rows.js'],
   canvasText: ['views/call/canvas/editor.js'],
   canvasComment: ['views/call/canvas/comments.js'],

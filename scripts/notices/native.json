@@ -353,11 +353,11 @@
     },
     "qvac-fabric": {
       "name": "qvac-fabric (llama.cpp and ggml, forked by Tether)",
-      "version": "12429.1.0",
+      "version": "12429.2.0",
       "license": "MIT",
       "url": "https://github.com/tetherto/qvac-fabric-llm.cpp",
       "files": {
-        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric-llm.cpp/v12429.1.0/LICENSE"
+        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric-llm.cpp/v12429.2.0/LICENSE"
       }
     },
     "qvac-fabric-speech": {
@@ -891,6 +891,7 @@
     },
     "rabin-native": { "version": "2.0.0", "contains": [{ "lib": "librabin" }] },
     "fs-native-extensions": { "version": "1.5.1", "contains": [{ "lib": "libuv-1.51.0" }] },
+    "bare-dgram": { "version": "1.1.2", "contains": [] },
     "bare-dns": {
       "version": "2.3.5",
       "contains": [{ "lib": "c-ares", "linking": "static" }, { "lib": "libintrusive" }]
@@ -924,11 +925,11 @@
       ]
     },
     "@qvac/fabric": {
-      "version": "0.36.1",
+      "version": "0.38.0",
       "contains": [{ "lib": "qvac-fabric" }, { "lib": "opencl-icd-loader" }, { "lib": "libcxx" }]
     },
     "@qvac/fabric-*": {
-      "version": "0.36.1",
+      "version": "0.38.0",
       "contains": [
         { "lib": "qvac-fabric" },
         { "lib": "opencl-icd-loader" },
@@ -958,7 +959,7 @@
       ]
     },
     "@qvac/llm-llamacpp": {
-      "version": "0.77.0",
+      "version": "0.79.0",
       "contains": [
         { "lib": "qvac-addon-cpp" },
         { "lib": "picojson" },
@@ -969,11 +970,11 @@
       ]
     },
     "@qvac/embed-llamacpp": {
-      "version": "0.62.0",
+      "version": "0.63.0",
       "contains": [{ "lib": "qvac-addon-cpp" }, { "lib": "opencl-icd-loader" }, { "lib": "libcxx" }]
     },
     "@qvac/asr-ggml-*": {
-      "version": "0.16.0",
+      "version": "0.17.0",
       "contains": [
         { "lib": "qvac-fabric-speech" },
         { "lib": "parakeet-cpp" },
@@ -982,7 +983,7 @@
       ]
     },
     "@qvac/translation-nmtcpp": {
-      "version": "0.30.0",
+      "version": "0.32.0",
       "contains": [
         { "lib": "bergamot-translator", "linking": "static" },
         { "lib": "marian-dev", "linking": "static" },

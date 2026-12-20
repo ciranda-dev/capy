@@ -145,7 +145,7 @@ function wireEvents() {
   events.on('open-panel', ({ roomId, panel, callId } = {}) => {
     const room = rooms.get(roomId)
     if (!room || room.secure || !['decisions', 'tasks'].includes(panel)) return
-    if (chat.current !== room) openRoom(room)
+    if (chat.current !== room || router.currentPane() !== 'chat') openRoom(room)
     if (panelOpen !== panel) togglePanel(panel)
     if (panel === 'decisions' && callId) showCallDecisions(callId)
   })
