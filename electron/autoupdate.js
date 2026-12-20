@@ -58,7 +58,10 @@ function init(opts) {
     return viewNow()
   })
   powerMonitor.on('suspend', () => machine.suspend())
-  powerMonitor.on('resume', () => machine.resume())
+  powerMonitor.on('resume', () => {
+    machine.resume()
+    ctx.toWorker({ type: 'system-resume' })
+  })
   timer = setInterval(look, LOOK_MS)
 }
 

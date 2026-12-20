@@ -9,10 +9,11 @@ function load(t) {
   const os = require('os')
   const Module = require('module')
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'capy-chain-'))
+  const power = {}
   const electron = {
     app: { getPath: () => userData, isPackaged: true },
     ipcMain: { on() {}, handle() {} },
-    powerMonitor: { on() {}, getSystemIdleTime: () => 0 },
+    powerMonitor: { on: (name, fn) => (power[name] = fn), getSystemIdleTime: () => 0 },
     session: {}
   }
   const at = require.resolve('electron')
@@ -31,7 +32,7 @@ function load(t) {
     else delete require.cache[at]
     fs.rmSync(userData, { recursive: true, force: true })
   })
-  return { auto, userData }
+  return { auto, userData, power }
 }
 
 function windowOf() {
@@ -128,3 +129,22 @@ test(
     t.pass('a frame cut short is let be')
   }
 )
+
+test('a wake tells the worker, so its download watch waits again', { skip: isBare }, (t) => {
+  const { auto, power } = load(t)
+  const { win } = windowOf()
+  const told = []
+  auto.init({
+    getWindow: () => win,
+    isProtecting: () => false,
+    closing: () => false,
+    apply: () => Promise.resolve({ ok: true }),
+    afterUpdate: () => {},
+    toWorker: (message) => told.push(message),
+    platform: 'darwin'
+  })
+  power.suspend()
+  t.alike(told, [], 'not on the way to sleep')
+  power.resume()
+  t.alike(told, [{ type: 'system-resume' }])
+})

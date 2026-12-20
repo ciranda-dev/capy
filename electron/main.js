@@ -702,6 +702,10 @@ if (cmd.flags.mcp) {
         closing: () => closing || quitting,
         apply: applyUpdate,
         afterUpdate,
+        toWorker: (message) => {
+          const pipe = workers.get(mainWorkerSpecifier)
+          if (pipe && !pipe.destroyed) pipe.write(JSON.stringify(message))
+        },
         platform: process.platform
       })
     )
