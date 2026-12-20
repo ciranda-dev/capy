@@ -2855,9 +2855,6 @@ export default {
   'On the local network · {host}': 'Na rede local · {host}',
   'Devices on this network reach you directly, without the internet.':
     'Os aparelhos desta rede chegam até você direto, sem a internet.',
-  'No internet': 'Sem internet',
-  'Capy reaches the devices on this network until the internet is back.':
-    'O Capy chega aos aparelhos desta rede até a internet voltar.',
   'The local network isn’t answering': 'A rede local não está respondendo',
   'Check your Wi-Fi or cable. Messages sync when you are back.':
     'Verifique o Wi-Fi ou o cabo. As mensagens sincronizam quando você voltar.',

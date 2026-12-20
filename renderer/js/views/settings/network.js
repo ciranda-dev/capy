@@ -7,7 +7,7 @@ import { el, append, hero, pill, panel, button } from './ui.js'
 import { guardPane } from './dialog.js'
 import { attempt, numberOf, safely, textOf } from '../../safe.js'
 import { canCopy, copyButton, copyText } from '../../copy.js'
-import { advancedNetwork, cleanBootstrap, cleanNearby, nearbyOf } from './network-advanced.js'
+import { advancedNetwork, cleanNearby, nearbyOf } from './network-advanced.js'
 
 export const id = 'network'
 export const label = () => t('Network')
@@ -152,9 +152,9 @@ function build(root) {
     attempt(paint, null)
   })
   bus.on('bootstrap', (message) => {
-    const active = cleanBootstrap(message?.active)
-    if (!active) return
-    mode = active.mode
+    const running = message?.active?.mode
+    if (!MODES.includes(running)) return
+    mode = running
     nearby = cleanNearby(message.nearby)
     attempt(paint, null)
   })
@@ -183,10 +183,10 @@ function build(root) {
     test.disabled = testing
     testLabel.show(testing ? t('Testing…') : t('Test again'))
     const last = net?.test
-    const silent =
-      mode === 'nearby'
-        ? t('The local network didn’t answer.')
-        : t('The network didn’t answer. Check your internet.')
+    const local = mode === 'nearby' || net?.status === 'nearby'
+    const silent = local
+      ? t('The local network didn’t answer.')
+      : t('The network didn’t answer. Check your internet.')
     const done = last && last.asked !== null && last.answered !== null ? last : null
     if (testing) result.textContent = t('Checking the network…')
     else if (!done) {
@@ -194,10 +194,9 @@ function build(root) {
     } else if (done.asked === 0) result.textContent = t('Not on the network yet. Try again soon.')
     else if (done.answered === 0) result.textContent = silent
     else {
-      result.textContent =
-        mode === 'nearby'
-          ? t('The local network answered.')
-          : t('The network answered. You’re connected.')
+      result.textContent = local
+        ? t('The local network answered.')
+        : t('The network answered. You’re connected.')
     }
   }
 
@@ -332,19 +331,12 @@ export function stateOf(net, mode = null, nearby = null, platform = window.bridg
             : t('Some people may take longer to reach you. Rooms still work.')
       }
     case 'nearby':
-      return mode !== 'public'
-        ? {
-            tone: 'ok',
-            title: t('On the local network'),
-            pill: t('Local network only'),
-            line: t('Devices on this network reach you directly, without the internet.')
-          }
-        : {
-            tone: 'warm',
-            title: t('On the local network'),
-            pill: t('No internet'),
-            line: t('Capy reaches the devices on this network until the internet is back.')
-          }
+      return {
+        tone: 'ok',
+        title: t('On the local network'),
+        pill: t('Local network only'),
+        line: t('Devices on this network reach you directly, without the internet.')
+      }
     case 'offline': {
       if (mode !== 'nearby') {
         return {
@@ -366,12 +358,16 @@ export function stateOf(net, mode = null, nearby = null, platform = window.bridg
       return {
         tone: 'checking',
         title: t('Checking'),
-        pill: t('Joining the network'),
-        line: t('Capy is finding its way onto the network.')
+        pill: mode === 'nearby' ? t('Local network only') : t('Joining the network'),
+        line:
+          mode === 'nearby'
+            ? t('Looking for other devices on this network…')
+            : t('Capy is finding its way onto the network.')
       }
   }
 }
 
+const MODES = ['public', 'private', 'nearby']
 const CHIP_TONES = { ok: 'ok', warm: 'warn', danger: 'danger', checking: 'accent' }
 
 function natName(nat) {
