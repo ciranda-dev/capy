@@ -43,7 +43,8 @@ const ALLOWED = [
   { file: 'capy-worker/workers/lib/linkpreview.js', name: 'fetch(' },
   // AI tools: a socket in the storage folder (a named pipe on Windows), never the network
   { file: 'capy-worker/workers/lib/mcp-bridge.js', name: 'net / tcp sockets' },
-  { file: 'capy-worker/workers/lib/mcp-relay.js', name: 'net / tcp sockets' }
+  { file: 'capy-worker/workers/lib/mcp-relay.js', name: 'net / tcp sockets' },
+  { file: 'electron/mcp.js', name: 'net / tcp sockets' }
 ]
 const LINK_PREVIEW_CLIENTS = ['bare-fetch', 'bare-http1', 'bare-https']
 
@@ -113,6 +114,16 @@ test('should open the AI tools socket only by a path, never by a host or port', 
     'server.listen(address, resolve)'
   ])
   t.alike(calls(relay), ['net.connect(address.path)'])
+  const own = fs
+    .readFileSync(path.join(ROOT, 'electron', 'mcp.js'), 'utf8')
+    .split('\n')
+    .map(codeOf)
+    .join('\n')
+  t.alike(
+    calls(own),
+    ['net.Socket({ fd: 0, readable: true, writable: false })'],
+    'Capy --mcp opens only its own stdin'
+  )
   t.ok(
     /const address =\s*this\.pipes === null\s*\?\s*path\.join\(this\.dir, 'mcp\.sock'\)\s*:\s*path\.join\(this\.pipes, /.test(
       bridge
