@@ -12,10 +12,14 @@
   "capy": {
     "blindPeers": [
       "1q6jhgre43fpfxga7krswmrhz6dmaz6fzu3ya8up4ces1u7e1soy",
-      "3xmtiq8pduy4wmc9iotoesfyzymme5987jjzqyfx5agfa8ssw54o"
+      "3xmtiq8pduy4wmc9iotoesfyzymme5987jjzqyfx5agfa8ssw54o",
+      "enstzy8gd3dt8xch47rimujaf3ochhxezfi9nhpstadn45w34tey"
     ],
     "pushPeers": [
       "1q6jhgre43fpfxga7krswmrhz6dmaz6fzu3ya8up4ces1u7e1soy"
+    ],
+    "watchPeers": [
+      "enstzy8gd3dt8xch47rimujaf3ochhxezfi9nhpstadn45w34tey"
     ],
     "blindRelays": [
       "ichjogqhysrcfzrhny97w5dpwdegdrtgqr3tk6hbrx31qgmtggeo"
