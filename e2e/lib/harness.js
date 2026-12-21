@@ -70,7 +70,14 @@ if (scenario.fakeQvac) {
 // the app's blind peers, relays and feedback inbox are real servers, so a test never writes to them
 const appPkg = require(path.join(appDir, 'package.json'))
 if (appPkg.capy) {
-  appPkg.capy = { ...appPkg.capy, blindPeers: [], pushPeers: [], blindRelays: [], feedbackKey: '' }
+  appPkg.capy = {
+    ...appPkg.capy,
+    blindPeers: [],
+    pushPeers: [],
+    watchPeers: [],
+    blindRelays: [],
+    feedbackKey: ''
+  }
 }
 require(appMain)
 

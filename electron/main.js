@@ -89,6 +89,8 @@ const storeInstall =
 const updates = cmd.flags.updates && !storeInstall
 const blindPeers = [...(pkg.capy?.blindPeers || []), ...(cmd.flags.blindPeerKey || [])]
 const pushPeers = pkg.capy?.pushPeers || null
+// a watch's push goes only through these, whose push gateway is the watch's
+const watchPeers = pkg.capy?.watchPeers || []
 const blindRelays = [...(pkg.capy?.blindRelays || []), ...(cmd.flags.blindRelayKey || [])]
 const feedbackKey = cmd.flags.feedbackKey || pkg.capy?.feedbackKey || ''
 const e2eCallLimit = Number(process.env.CAPY_E2E_CALL_LIMIT) || 0
@@ -218,7 +220,9 @@ function getWorker(specifier) {
     }, BOOT_SLOW_MS)
   }
   if (specifier === mainWorkerSpecifier && blindPeers.length) {
-    pipe.write(JSON.stringify({ type: 'blind-peers', keys: blindPeers, push: pushPeers }))
+    pipe.write(
+      JSON.stringify({ type: 'blind-peers', keys: blindPeers, push: pushPeers, watch: watchPeers })
+    )
   }
   if (specifier === mainWorkerSpecifier && blindRelays.length) {
     pipe.write(JSON.stringify({ type: 'blind-relays', keys: blindRelays }))
