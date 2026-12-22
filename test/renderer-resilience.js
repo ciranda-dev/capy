@@ -360,6 +360,7 @@ class FakeAudioDecoder extends FakeDecoder {}
 
 function voiceModule({ encoderClass = null } = {}) {
   const nodes = []
+  const denoised = []
   FakeAudioDecoder.all = []
   const reported = spy()
   const clock = fakeClock()
@@ -383,6 +384,10 @@ function voiceModule({ encoderClass = null } = {}) {
   }
   const scope = {
     ...mediaImports(),
+    connectDenoised: (context, source, sink, options) => {
+      denoised.push(options)
+      source.connect(sink)
+    },
     Date: clock.Date,
     performance: clock.performance,
     window: {
@@ -416,8 +421,37 @@ function voiceModule({ encoderClass = null } = {}) {
   }
   const reorder = load('media/reorder.js', {}, ['createReorder'])
   scope.createReorder = reorder.createReorder
-  return { scope, nodes, reported, clock }
+  return { scope, nodes, reported, clock, denoised }
 }
+
+test('a lost voice frame is played from the one before it, joined and fading, not as silence', async (t) => {
+  const { scope, nodes } = voiceModule()
+  const { createPlayer, concealed } = load('media/voice.js', scope, ['createPlayer', 'concealed'])
+  const player = await createPlayer(() => {})
+  const bytes = new Uint8Array(70)
+  for (const seq of [1, 2, 4, 5]) player.push('ana', seq, 0, bytes)
+  const posted = []
+  const [node] = nodes
+  node.port.postMessage = (samples) => posted.push(Float32Array.from(samples))
+  const wave = (start) => (samples) => {
+    for (let i = 0; i < samples.length; i++) samples[i] = 0.5 * Math.sin((start + i) / 20)
+  }
+  const [decoder] = FakeAudioDecoder.all
+  for (const start of [0, 960, 2880]) {
+    decoder.init.output({ numberOfFrames: 960, copyTo: wave(start), close() {} })
+  }
+  t.is(posted.length, 4, 'two frames heard, the lost one, then the next')
+  const [, before, lost] = posted
+  t.is(lost[0], before[959], 'it starts where the last one ended: no click')
+  const rms = (samples) => Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length)
+  t.ok(rms(lost) > 0.5 * rms(before), 'and it is heard, not silence')
+  t.ok(rms(lost.subarray(860)) < rms(lost.subarray(0, 100)), 'fading')
+  t.ok(Math.abs(lost[959]) < 0.01, 'down to nothing by the next frame')
+  const [first, second] = [concealed(before, 0, 2), concealed(before, 1, 2)]
+  t.ok(Math.abs(second[0] - first[959]) < 0.01, 'a second lost frame goes on from the first')
+  t.ok(rms(second) < rms(first), 'quieter still')
+  player.close()
+})
 
 test('a voice decoder that errors is rebuilt, and a bad packet costs only itself', async (t) => {
   const { scope, reported, clock } = voiceModule()
@@ -491,10 +525,12 @@ test('a voice encoder that errors is rebuilt, and one that keeps failing is repo
       this.init.error(new Error('encoder failed'))
     }
   }
-  const { scope, nodes } = voiceModule({ encoderClass: FakeAudioEncoder })
+  const { scope, nodes, denoised } = voiceModule({ encoderClass: FakeAudioEncoder })
   const { startSending } = load('media/voice.js', scope, ['startSending'])
   const broken = spy()
-  const sender = await startSending({}, () => {}, { onBroken: broken })
+  const onSlow = () => {}
+  const sender = await startSending({}, () => {}, { onBroken: broken, onSlow })
+  t.is(denoised[0].onSlow, onSlow, 'the denoiser can say the computer is too slow')
   const capture = nodes[0]
   const piece = () => capture.port.onmessage({ data: new Float32Array(960) })
 
