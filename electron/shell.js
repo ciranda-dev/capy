@@ -118,10 +118,10 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
   })
   ipcMain.handle('app:canPromptTouchID', () => canPromptTouchID())
   ipcMain.handle('app:promptTouchID', async (evt, reason) => {
-    if (!fromMain(evt)) return false
-    const ok = await promptTouchID(reason)
-    if (ok) unlock()
-    return ok
+    if (!fromMain(evt)) return { ok: false, cancelled: true }
+    const answer = await promptTouchID(reason)
+    if (answer.ok) unlock()
+    return answer
   })
   ipcMain.handle('app:lock', (evt, on = true) => {
     if (!fromMain(evt) || on === false) return false
@@ -131,8 +131,15 @@ function init({ getWindow, showWindow, log = null, diagnostics = null }) {
     if (!fromMain(evt)) return null
     const status = await pinCall((pin) => pin.status())
     return status?.failed
-      ? { set: true, broken: true, waitMs: 0, left: 0, keychain: false }
+      ? { set: true, broken: true, failed: true, waitMs: 0, left: 0, keychain: false }
       : status
+  })
+  ipcMain.handle('app:pin-open-damaged', async (evt) => {
+    if (!fromMain(evt)) return false
+    if ((await pinCall((pin) => pin.damaged())) !== true) return false
+    console.error('Capy opened without its PIN: the PIN record could not be read')
+    unlock()
+    return true
   })
   ipcMain.handle('app:pin-set', (evt, value) =>
     fromMain(evt) ? pinCall((pin) => pin.set(value)) : refused
@@ -641,13 +648,19 @@ function canPromptTouchID() {
     : false
 }
 
+// Touch ID still there after an error means the person refused it, in any language; LAError's English words catch a lockout too
+const TOUCH_REFUSED = /cancel|fallback|retry limit|valid credentials|not successful|locked out/i
+
 async function promptTouchID(reason) {
-  if (!canPromptTouchID()) return false
+  if (!canPromptTouchID()) return { ok: false, cancelled: false }
   try {
     await systemPreferences.promptTouchID(String(reason || 'unlock Capy').slice(0, 120))
-    return true
-  } catch {
-    return false
+    return { ok: true, cancelled: false }
+  } catch (err) {
+    return {
+      ok: false,
+      cancelled: canPromptTouchID() || TOUCH_REFUSED.test(String(err?.message || ''))
+    }
   }
 }
 

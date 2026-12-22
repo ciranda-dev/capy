@@ -8,8 +8,24 @@ import { attempt, numberOf, report, safely, textOf } from '../../safe.js'
 import { el, append, button } from './ui.js'
 import { iconOf, platformName, phaseOf } from './device-facts.js'
 import { deviceLabel, isCode, typeName } from '../../device-label.js'
+import { askLock, lockReasonOf } from './lock.js'
+import { getMe } from '../../me.js'
+import {
+  askSendState,
+  cancelSend,
+  expectSend,
+  nameOfSend,
+  onSendState,
+  sendFailed,
+  sendLeft,
+  sendState,
+  sendStopFailed,
+  sendTile,
+  sendViewOf
+} from './words-send.js'
 
 const CLOSES_AFTER = 3000
+const WORDS_WAIT = 20000
 const HOUR = 60 * 60 * 1000
 const NONE = { state: 'none', expires: 0, name: '', platform: '', code: '', slow: false }
 const UNUSED = ['none', 'open', 'cancelled']
@@ -61,8 +77,47 @@ export function isDialogOpen() {
   return open !== null
 }
 
-export function answer(accept) {
-  bus.send('device-link-answer', { accept: accept === true })
+export function answer(accept, words = false) {
+  bus.send(
+    'device-link-answer',
+    accept === true && words === true ? { accept: true, words: true } : { accept: accept === true }
+  )
+}
+
+const askKeyOf = (now) => [now.platform, now.code, now.name, now.expires].join(':')
+
+export async function acceptAsk(words = false) {
+  const asked = askKeyOf(state)
+  const name = askerOf(state)
+  let reason = 'failed'
+  try {
+    reason = await askLock(
+      words
+        ? {
+            touch: t('send your recovery words'),
+            pin: t('Enter your PIN to send your 24 words to the new device.'),
+            confirm: {
+              title: t('Add {name} and send it your 24 words?', { name }),
+              body: t(
+                'It gets your rooms and messages, and can then add devices and show the words.'
+              )
+            }
+          }
+        : {
+            touch: t('add a device'),
+            pin: t('Enter your PIN to add a device.'),
+            confirm: {
+              title: t('Add {name}?', { name }),
+              body: t('It gets your rooms and messages.')
+            }
+          }
+    )
+  } catch (err) {
+    report(err)
+  }
+  if (state.state !== 'asked' || askKeyOf(state) !== asked) return 'stale'
+  if (reason === 'ok') answer(true, words)
+  return reason
 }
 
 export function askerOf(state) {
@@ -145,6 +200,21 @@ function build() {
   const closeEnd = button(t('Close'), 'btn')
   const again = button('', 'btn btn--primary')
   again.append(icon('qr'), el('span', '', t('Make a new link')))
+  const stopWords = button(t('Stop sending'), 'btn btn--quiet')
+  const wordsBox = el('input', 'check')
+  wordsBox.type = 'checkbox'
+  wordsBox.id = 'dlink-words'
+  const wordsRow = el('label', 'check-row dlink__words')
+  wordsRow.htmlFor = wordsBox.id
+  wordsRow.append(wordsBox, el('span', '', t('Also send the 24 words to this device')))
+  wordsRow.hidden = getMe()?.words !== true
+  const lockLine = el('p', 'input-hint is-invalid dlink__lock')
+  lockLine.setAttribute('aria-live', 'polite')
+  let locking = false
+  let sentWords = false
+  let expected = false
+  let wordsLate = false
+  let wordsTimer = null
 
   let copiedTimer = null
   copy.addEventListener(
@@ -183,11 +253,38 @@ function build() {
   )
   accept.addEventListener(
     'click',
-    safely(() => {
+    safely(async () => {
+      if (locking) return
+      lockLine.textContent = ''
+      const words = wordsBox.checked && getMe()?.words === true
+      locking = true
+      accept.disabled = decline.disabled = wordsBox.disabled = true
+      let reason = 'failed'
+      try {
+        reason = await acceptAsk(words)
+      } finally {
+        locking = false
+        accept.disabled = decline.disabled = wordsBox.disabled = false
+      }
+      if (!dialog.open || reason === 'stale') return
+      if (reason !== 'ok') {
+        lockLine.textContent = lockReasonOf(reason)
+        return
+      }
       accept.disabled = decline.disabled = true
-      answer(true)
+      sentWords = words
     })
   )
+  stopWords.addEventListener(
+    'click',
+    safely(() => {
+      stopWords.disabled = true
+      cancelSend()
+    })
+  )
+  const offWords = onSendState(() => {
+    if (sentWords && state.state === 'added') attempt(paint, null)
+  })
   for (const one of [close, closeButton, closeEnd]) {
     one.addEventListener(
       'click',
@@ -319,6 +416,27 @@ function build() {
     foot.className = 'dlink__foot'
     actions.classList.remove('actions--fill')
     clearTimeout(closeTimer)
+    if (phase === 'live' || phase === 'none') {
+      sentWords = expected = wordsLate = false
+      clearTimeout(wordsTimer)
+    }
+    if (phase !== 'asked') {
+      wordsBox.checked = false
+      lockLine.textContent = ''
+    }
+    if (state.state === 'added' && sentWords && !expected) {
+      expected = true
+      expectSend(state.code)
+      askSendState()
+      clearTimeout(wordsTimer)
+      wordsTimer = setTimeout(
+        safely(() => {
+          wordsLate = true
+          paint()
+        }),
+        WORDS_WAIT
+      )
+    }
     let say = ''
     if (failed) {
       title.textContent = t('Add a device')
@@ -380,16 +498,52 @@ function build() {
       const tile = el('div', 'stage stage--asked')
       tile.append(
         says(),
-        el('p', 'stage__line', t('This is what the device says it is. Not yours? Decline.'))
+        el('p', 'stage__line', t('This is what the device says it is. Not yours? Decline.')),
+        wordsRow,
+        lockLine
       )
       stage.replaceChildren(tile)
       drawnQr = null
       timed('{time} left to answer.')
-      accept.disabled = decline.disabled = false
+      accept.disabled = decline.disabled = wordsBox.disabled = locking
       accept.setAttribute('aria-busy', 'false')
       acceptLabel.show(t('Accept'))
       actionsOf(decline, accept)
       say = t('Add this device?')
+    } else if (state.state === 'added' && sentWords) {
+      const words = sendState()
+      const ours = !!words.code && words.code === state.code
+      const view =
+        (ours && sendViewOf(words, nameOfSend(words), sendFailed())) ||
+        (wordsLate
+          ? {
+              tone: 'no',
+              icon: 'alert',
+              lines: [
+                [t('The words didn’t go to {name}.', { name }), true],
+                [t('Send them from Recovery words → Send to another device.'), false]
+              ],
+              busy: false
+            }
+          : sendViewOf({ state: 'starting' }, name))
+      if (ours && words.state !== 'none') clearTimeout(wordsTimer)
+      title.textContent = t('{name} is added.', { name })
+      sub.replaceChildren(
+        el(
+          'p',
+          '',
+          t(
+            'Your 24 words go to it next. It asks there first: open Capy on it and accept. Keep Capy open here until then.'
+          )
+        )
+      )
+      stage.replaceChildren(sendTile(view))
+      drawnQr = null
+      const time = ours ? sendLeft(words) : ''
+      foot.textContent = sendStopFailed() || (time ? t('{time} left to answer.', { time }) : '')
+      stopWords.disabled = !view.busy
+      actionsOf(view.busy ? stopWords : null, closeEnd)
+      say = view.lines[0][0]
     } else if (state.state === 'added') {
       title.textContent = t('Add a device')
       sub.replaceChildren(
@@ -522,6 +676,11 @@ function build() {
   }
 
   function tick() {
+    if (sentWords && state.state === 'added') {
+      const time = sendState().code === state.code ? sendLeft() : ''
+      if (time && !sendStopFailed()) foot.textContent = t('{time} left to answer.', { time })
+      return
+    }
     const phase = phaseOf(state.state)
     if (!['live', 'asked', 'busy', 'none'].includes(phase)) return
     const time = foot.querySelector('b')
@@ -533,6 +692,8 @@ function build() {
     clearTimeout(closeTimer)
     clearTimeout(copiedTimer)
     offError()
+    offWords()
+    clearTimeout(wordsTimer)
     open = null
     if (UNUSED.includes(state.state)) {
       bus.send('device-link-cancel')

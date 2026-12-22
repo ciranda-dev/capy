@@ -319,6 +319,49 @@
 .dlink .actions {
   margin-top: 18px;
 }
+.dlink__words {
+  justify-content: center;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.watch-code {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.watch-code__boxes {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+.watch-code__field {
+  display: grid;
+  gap: 6px;
+  text-align: start;
+}
+.watch-code__field:first-child .input {
+  width: 7.5em;
+}
+.watch-code__field:last-child .input {
+  width: 10.5em;
+}
+.watch-code .input__control {
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.watch-code__dot {
+  padding-block-end: 12px;
+  font-size: 22px;
+  color: var(--text-4);
+}
+.watch-code__hint {
+  margin: 0;
+  text-align: center;
+}
 
 .ask-card {
   display: flex;

@@ -17,15 +17,16 @@ function fakeKdf() {
 async function fakeMain(t, { touch = false } = {}) {
   const pin = require('../electron/pin')
   const dir = await t.tmp()
+  const file = path.join(dir, 'pin-lock.json')
   const store = pin.createPinLock({
-    file: path.join(dir, 'pin-lock.json'),
+    file,
     kdf: fakeKdf(),
     params: { N: 16, r: 1, p: 1, keylen: 32 }
   })
-  const main = { store, locked: false, tries: [], set: [], removed: 0 }
+  const main = { store, file, locked: false, tries: [], set: [], removed: 0 }
   const bridge = globalThis.bridge
   bridge.canPromptTouchID = () => Promise.resolve(touch)
-  bridge.promptTouchID = () => Promise.resolve(false)
+  bridge.promptTouchID = () => Promise.resolve({ ok: false, cancelled: true })
   bridge.lock = () => {
     main.locked = true
     return Promise.resolve(true)
@@ -42,6 +43,11 @@ async function fakeMain(t, { touch = false } = {}) {
     return answer
   }
   bridge.pinChange = (current, next) => store.change(current, next)
+  globalThis.bridge.pinOpenDamaged = async () => {
+    if ((await store.damaged()) !== true) return false
+    main.locked = false
+    return true
+  }
   bridge.pinRemove = async (current) => {
     const answer = await store.remove(current)
     if (answer.ok) main.removed++
@@ -49,7 +55,8 @@ async function fakeMain(t, { touch = false } = {}) {
   }
   bridge.promptTouchID = () => {
     main.touched = (main.touched || 0) + 1
-    return Promise.resolve(main.finger === true)
+    const ok = main.finger === true
+    return Promise.resolve({ ok, cancelled: !ok })
   }
   return main
 }
@@ -188,6 +195,151 @@ test('Touch ID opens Capy, and only Touch ID: no PIN, no Forgot', { skip: isBare
   await app.settle(1300)
   t.absent(document.querySelector('.lock'), 'the finger opened it')
   t.is(document.getElementById('app').dataset.view, 'main')
+})
+
+test(
+  'a damaged PIN: the lock screen opens without it, then offers a new one',
+  { skip: isBare },
+  async (t) => {
+    const fs = require('fs')
+    const app = await booted(t)
+    const main = await fakeMain(t)
+    await main.store.set(RIGHT)
+    fs.writeFileSync(main.file, 'not a record')
+    const opens = globalThis.bridge.pinOpenDamaged
+    globalThis.bridge.pinOpenDamaged = () => Promise.resolve(false)
+    app.frame({
+      type: 'identity',
+      state: 'ready',
+      me: { key: ME, tag: 'aaaa', name: 'Ana', look: 1 }
+    })
+    await app.settle(60)
+    const lock = document.querySelector('.lock')
+    t.ok(main.locked, 'main holds the lock')
+    t.is(lock.querySelector('.lock__sub').textContent, 'Your PIN couldn’t be read')
+    t.is(lock.querySelectorAll('.pin__cell').length, 0, 'no PIN to type')
+    t.alike(
+      [...lock.querySelectorAll('button')].map((b) => b.textContent),
+      ['Open Capy'],
+      'one button, and no Forgot your PIN?'
+    )
+    lock.querySelector('.lock__way button').click()
+    await app.settle(30)
+    t.ok(document.querySelector('.lock'), 'main said no: still locked')
+    t.is(lineOf(lock), 'Capy couldn’t check the PIN. Try again.')
+    globalThis.bridge.pinOpenDamaged = opens
+    lock.querySelector('.lock__way button').click()
+    await app.settle(60)
+    t.absent(document.querySelector('.lock'), 'opened')
+    t.absent(main.locked, 'by main, which saw the damaged record')
+    t.alike(main.tries, [], 'no PIN tried')
+    const notice = [...document.querySelectorAll('dialog')].find((d) => d.className === 'set-modal')
+    t.is(notice?.querySelector('.set-modal__title').textContent, 'Your PIN couldn’t be read')
+    ;[...notice.querySelectorAll('button')].find((b) => b.textContent === 'Set a new PIN').click()
+    await app.settle(30)
+    const dialog = document.querySelector('dialog.pin-dialog')
+    t.is(dialog.querySelector('.set-modal__title').textContent, 'Set a PIN')
+    await type(app, dialog.querySelector('.pin__input'), '222222')
+    await type(app, dialog.querySelector('.pin__input'), '222222')
+    t.alike(main.set, ['222222'], 'set over the damaged record')
+    const status = await main.store.status()
+    t.ok(status.set && !status.damaged, 'a working PIN again')
+  }
+)
+
+test('a damaged PIN with Touch ID: the finger opens it', { skip: isBare }, async (t) => {
+  const fs = require('fs')
+  const app = await booted(t)
+  const main = await fakeMain(t, { touch: true })
+  await main.store.set(RIGHT)
+  fs.writeFileSync(main.file, 'not a record')
+  main.finger = false
+  app.frame({
+    type: 'identity',
+    state: 'ready',
+    me: { key: ME, tag: 'aaaa', name: 'Ana', look: 1 }
+  })
+  await app.settle(60)
+  const lock = document.querySelector('.lock')
+  t.is(main.touched, 1, 'Touch ID first')
+  t.alike(
+    [...lock.querySelectorAll('.lock__alt button')].map((b) => b.textContent),
+    ['Try Touch ID again'],
+    'a cancel: Touch ID again, no PIN and no way around it'
+  )
+  main.finger = true
+  lock.querySelector('.lock__alt .btn').click()
+  await app.settle(60)
+  t.absent(document.querySelector('.lock'), 'the finger opened it')
+  const notice = [...document.querySelectorAll('dialog')].find((d) => d.className === 'set-modal')
+  t.is(notice?.querySelector('.set-modal__title').textContent, 'Your PIN couldn’t be read')
+  ;[...notice.querySelectorAll('button')].find((b) => b.textContent === 'Not now').click()
+  await app.settle(30)
+  t.ok((await main.store.status()).damaged, 'Not now leaves it as it is')
+})
+
+test(
+  'a wait whose record can’t be saved: the gate still asks the PIN',
+  { skip: isBare },
+  async (t) => {
+    const fs = require('fs')
+    const app = await booted(t)
+    const main = await fakeMain(t)
+    app.frame({
+      type: 'identity',
+      state: 'ready',
+      me: { key: ME, tag: 'aaaa', name: 'Ana', look: 1 }
+    })
+    await app.settle(1300)
+    await main.store.set(RIGHT)
+    for (let i = 0; i < 5; i++) await main.store.verify(WRONG)
+    const outer = JSON.parse(fs.readFileSync(main.file, 'utf8'))
+    outer.record.waitFrom = Date.now() + 24 * 3600e3
+    fs.writeFileSync(main.file, JSON.stringify(outer))
+    const rename = fs.renameSync
+    fs.renameSync = () => {
+      throw Object.assign(new Error('disk full'), { code: 'ENOSPC' })
+    }
+    t.teardown(() => (fs.renameSync = rename))
+    const { askLock } = await app.load('js/views/settings/lock.js')
+    const answer = askLock({
+      touch: 'do it',
+      pin: 'Enter your PIN to do it.',
+      confirm: { title: 'Do it now?', body: 'This is what happens.' }
+    })
+    await app.settle(60)
+    const dialog = document.querySelector('dialog.pin-dialog')
+    t.ok(dialog, 'the PIN is asked, not skipped')
+    t.ok(lineOf(dialog).includes('Try again in'), 'with the wait')
+    ;[...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Cancel').click()
+    t.is(await answer, 'cancelled')
+    t.absent(main.touched, 'no Touch ID or question past it')
+  }
+)
+
+test('tries used up: the lock screen still refuses', { skip: isBare }, async (t) => {
+  const fs = require('fs')
+  const app = await booted(t)
+  const main = await fakeMain(t)
+  await main.store.set(RIGHT)
+  const outer = JSON.parse(fs.readFileSync(main.file, 'utf8'))
+  outer.record.fails = 100
+  fs.writeFileSync(main.file, JSON.stringify(outer))
+  app.frame({
+    type: 'identity',
+    state: 'ready',
+    me: { key: ME, tag: 'aaaa', name: 'Ana', look: 1 }
+  })
+  await app.settle(60)
+  const lock = document.querySelector('.lock')
+  t.is(lock.querySelector('.lock__sub').textContent, 'Enter your PIN')
+  t.ok(lineOf(lock).includes('can’t be checked'))
+  t.alike(
+    [...lock.querySelectorAll('.lock__alt button')].map((b) => b.textContent),
+    ['Forgot your PIN?']
+  )
+  t.alike(await globalThis.bridge.pinOpenDamaged(), false, 'main opens nothing for it')
+  t.ok(document.querySelector('.lock'))
 })
 
 test(

@@ -127,7 +127,7 @@ module.exports = {
       )
       await h.clickSelector('.side__update-later')
       await h.expect(
-        () => !document.querySelector('.side__update:not(.side__update--nudge):not([hidden])'),
+        () => !document.querySelector('.side__update:not(.side__nudge):not([hidden])'),
         'Later puts it away'
       )
 

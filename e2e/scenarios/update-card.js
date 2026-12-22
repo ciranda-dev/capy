@@ -60,7 +60,7 @@ module.exports = {
           h.check(same(fixed[part], now[part]), `${label}: the ${part} keeps its box`)
         }
       }
-      const card = '.side__update:not(.side__update--nudge):not([hidden])'
+      const card = '.side__update:not(.side__nudge):not([hidden])'
 
       worker('updating')
       await h.expect(

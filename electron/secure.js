@@ -36,7 +36,7 @@ function set(value, forRoom = value) {
 
 function apply(win) {
   if (win.isDestroyed()) return
-  win.setContentProtection(on)
+  win.setContentProtection(on || win.capyUncaptured === true)
   if (!on) return
   win.webContents.closeDevTools()
   if (win.capySecureWatch) return

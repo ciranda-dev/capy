@@ -184,7 +184,14 @@ test('100 wrong tries in a row: the PIN opens nothing any more (NIST SP 800-63B)
   const calls = kdf.calls
   t.alike(await store.verify(RIGHT), { ok: false, waitMs: 0, left: 0, broken: true })
   t.is(kdf.calls, calls, 'not even checked')
-  t.is((await store.status()).broken, true, 'only "Forgot your PIN?" is left')
+  t.alike(
+    await store.status(),
+    { set: true, broken: true, waitMs: 0, left: 0, keychain: false },
+    'used up, not damaged: only "Forgot your PIN?" is left'
+  )
+  t.alike(await store.set('222222'), { ok: false, reason: 'set' }, 'no new PIN over it')
+  t.alike(await store.change(RIGHT, '222222'), { ok: false, waitMs: 0, left: 0, broken: true })
+  t.alike(await store.remove(RIGHT), { ok: false, waitMs: 0, left: 0, broken: true })
   await store.forget()
   t.alike(await store.set(RIGHT), { ok: true })
 })
@@ -251,6 +258,31 @@ test('a clock set back never makes a wait longer than itself', async (t) => {
   t.is((await after.verify(RIGHT)).ok, true)
 })
 
+test('a clock set back and a record that can’t be saved: the wait still holds', async (t) => {
+  const { c, make, lock: store } = await setup(t)
+  await store.set(RIGHT)
+  for (let i = 0; i < 5; i++) await store.verify(WRONG)
+  c.wall -= 24 * 3600e3
+  const after = make()
+  const rename = fs.renameSync
+  fs.renameSync = () => {
+    throw Object.assign(new Error('disk full'), { code: 'ENOSPC' })
+  }
+  try {
+    t.alike(
+      await after.status(),
+      { set: true, broken: false, waitMs: 30e3, left: 0, keychain: false },
+      'the wait, not a failure'
+    )
+    t.alike(await after.verify(RIGHT), { ok: false, waitMs: 30e3, left: 0 }, 'the PIN not checked')
+    c.steady += 10e3
+    t.is((await after.status()).waitMs, 20e3, 'counted down on the steady clock')
+    t.is(await after.damaged(), false, 'and never opened as damaged')
+  } finally {
+    fs.renameSync = rename
+  }
+})
+
 test('a clock set forward doesn’t end a wait in the same run', async (t) => {
   const { c, make, lock: store } = await setup(t)
   await store.set(RIGHT)
@@ -290,7 +322,7 @@ test('the record is written whole, readable by this user only', async (t) => {
   )
 })
 
-test('a damaged, cut short or swapped record locks, and only forgetting it opens', async (t) => {
+test('a damaged, cut short or swapped record is skipped, and a new PIN goes over it', async (t) => {
   const cases = {
     'cut short': (text) => text.slice(0, text.length - 9),
     'not JSON': () => 'not a record',
@@ -325,20 +357,39 @@ test('a damaged, cut short or swapped record locks, and only forgetting it opens
     const calls = kdf.calls
     t.alike(
       await store.status(),
-      { set: true, broken: true, waitMs: 0, left: 0, keychain: false },
-      `${what}: locked`
+      { set: true, broken: true, damaged: true, waitMs: 0, left: 0, keychain: false },
+      `${what}: damaged`
     )
-    t.alike(await store.verify(RIGHT), { ok: false, waitMs: 0, left: 0, broken: true })
-    t.alike(await store.remove(RIGHT), { ok: false, waitMs: 0, left: 0, broken: true })
-    t.alike(await store.change(RIGHT, '222222'), { ok: false, waitMs: 0, left: 0, broken: true })
-    t.alike(await store.set(RIGHT), { ok: false, reason: 'set' }, `${what}: not replaced`)
+    const damaged = { ok: false, waitMs: 0, left: 0, broken: true, damaged: true }
+    t.alike(await store.verify(RIGHT), damaged)
+    t.alike(await store.remove(RIGHT), damaged)
+    t.alike(await store.change(RIGHT, '222222'), damaged)
     t.is(kdf.calls, calls, `${what}: nothing checked`)
-    t.is(await store.forget(), true)
-    t.is((await store.status()).set, false, `${what}: forgotten`)
+    t.alike(await store.set('222222'), { ok: true }, `${what}: a new PIN over it`)
+    t.alike(await store.status(), { set: true, broken: false, waitMs: 0, left: 5, keychain: false })
+    t.is((await store.verify('222222')).ok, true, `${what}: the new PIN opens`)
   }
   const { file, lock: store } = await setup(t)
   fs.mkdirSync(file)
+  t.is((await store.status()).damaged, true)
+})
+
+test('only a damaged record opens without the PIN, never a wait or used-up tries', async (t) => {
+  const { c, file, lock: store } = await setup(t)
+  t.is(await store.damaged(), false, 'no PIN')
+  await store.set(RIGHT)
+  t.is(await store.damaged(), false, 'a working PIN')
+  for (let i = 0; i < pin.FREE; i++) await store.verify(WRONG)
+  t.ok((await store.status()).waitMs > 0)
+  t.is(await store.damaged(), false, 'a wait')
+  for (let i = pin.FREE; i < pin.MAX_FAILS; i++) {
+    c.pass(3600e3)
+    await store.verify(WRONG)
+  }
   t.is((await store.status()).broken, true)
+  t.is(await store.damaged(), false, 'used-up tries')
+  fs.writeFileSync(file, 'not a record')
+  t.is(await store.damaged(), true, 'a damaged record')
 })
 
 test('change and remove ask for the current PIN, and a wrong one counts', async (t) => {
@@ -357,7 +408,7 @@ test('change and remove ask for the current PIN, and a wrong one counts', async 
   t.is(await store.forget(), true, 'forgetting nothing is fine')
 })
 
-test('sealed by the keychain where there is one, and locked when it refuses', async (t) => {
+test('sealed by the keychain where there is one, and damaged when it refuses', async (t) => {
   const seal = fakeSeal()
   const { file, make, lock: store } = await setup(t, { seal })
   t.is((await store.status()).keychain, true, 'a PIN set here would be sealed')
@@ -375,16 +426,16 @@ test('sealed by the keychain where there is one, and locked when it refuses', as
   bytes[bytes.byteLength - 1] ^= 1
   tampered.data = b4a.toString(bytes, 'base64')
   fs.writeFileSync(file, JSON.stringify(tampered))
-  t.is((await store.status()).broken, true, 'a changed byte locks')
+  t.is((await store.status()).damaged, true, 'a changed byte is a damaged record')
   await store.forget()
   await store.set(RIGHT)
 
   seal.broken = true
-  t.is((await store.status()).broken, true)
+  t.is((await store.status()).damaged, true)
   seal.broken = false
   seal.on = false
-  t.is((await store.status()).broken, true, 'a sealed record needs its keychain')
-  t.is((await store.verify(RIGHT)).broken, true)
+  t.is((await store.status()).damaged, true, 'a sealed record needs its keychain')
+  t.is((await store.verify(RIGHT)).damaged, true)
 })
 
 test('no keychain: a plain record only this user reads, and Settings knows', async (t) => {
@@ -437,7 +488,14 @@ test('no PIN: the keychain is not asked at all on a Mac or on Windows, only on L
   seal.available = () => ++asked > 0
   const { file, lock: store } = await setup(t, { seal, platform: 'darwin' })
   fs.writeFileSync(file, 'not a record')
-  t.alike(await store.status(), { set: true, broken: true, waitMs: 0, left: 0, keychain: true })
+  t.alike(await store.status(), {
+    set: true,
+    broken: true,
+    damaged: true,
+    waitMs: 0,
+    left: 0,
+    keychain: true
+  })
   t.is(asked, 0)
 })
 

@@ -13,8 +13,20 @@ import { pinInput } from '../../ui/pin-input.js'
 import { showAnswer } from '../lock.js'
 import { confirmDialog } from './dialog.js'
 import { getDevices, onDevices, askDevices } from './device-list.js'
-import { wordsDeviceOf, dateOf } from './device-facts.js'
-import { attempt, safely } from '../../safe.js'
+import { wordsDeviceOf, wordsTargetsOf, dateOf, iconOf, lineOf } from './device-facts.js'
+import { lockReasonOf, offerNewPin } from './lock.js'
+import {
+  askSendState,
+  isSendBusy,
+  nameOfSend,
+  sendFailed,
+  onSendState,
+  openWordsSend,
+  sendState,
+  sendViewOf,
+  sendWordsTo
+} from './words-send.js'
+import { attempt, report, safely } from '../../safe.js'
 import {
   el,
   append,
@@ -164,6 +176,29 @@ export function render(root) {
   const forgetPanel = panel({ title: t('Keep the words on one device') }, rows(forgetRow))
   forgetPanel.querySelector('.set-card__copy')?.append(forgetDesc)
 
+  const sendList = rows()
+  const sendNone = el(
+    'p',
+    'set-card__desc',
+    t(
+      'No other device can take them yet. Add one in Settings → Devices first; a watch never keeps them.'
+    )
+  )
+  const sendNote = el('p', 'input-hint is-invalid')
+  sendNote.setAttribute('aria-live', 'polite')
+  const sendPanel = panel(
+    {
+      title: t('Send to another device'),
+      description: t(
+        'The device you pick asks first, then keeps your 24 words too: it can add devices and show them, as this one does.'
+      )
+    },
+    sendList,
+    sendNone,
+    sendNote
+  )
+  sendPanel.classList.add('words-send-panel')
+
   const whereTitle = el('span')
   const whereLine = el('div', 'set-item__sub')
   const whereRow = row({ icon: 'key', tone: 3, title: '' })
@@ -179,7 +214,7 @@ export function render(root) {
     )
   )
 
-  root.append(top.head, card, quiz, keptPanel, forgetPanel, linked)
+  root.append(top.head, card, quiz, sendPanel, keptPanel, forgetPanel, linked)
 
   settings.onChange('backupChecked', paintMeta)
   settings.onChange('wordsShown', paintMeta)
@@ -189,11 +224,55 @@ export function render(root) {
   onDevices((next) => {
     devices = next
     attempt(paintWhere, null)
+    attempt(paintSend, null)
   })
+  onMe(() => attempt(paintSend, null))
+  onSendState(() => attempt(paintSend, null))
   paintHidden()
   paintMeta()
   paintWhere()
   paintKept()
+  paintSend()
+
+  function paintSend() {
+    const me = getMe()
+    sendPanel.hidden = !me || me.words !== true
+    if (sendPanel.hidden) return
+    const live = sendState()
+    const targets = wordsTargetsOf(devices || [])
+    sendNone.hidden = targets.length > 0
+    sendList.hidden = targets.length === 0
+    sendList.replaceChildren(
+      ...targets.map((device) => {
+        const mine = live.device === device.key
+        const view = mine ? sendViewOf(live, nameOfSend(live, devices), sendFailed()) : null
+        const go = button(t('Send the words'), 'btn')
+        go.addEventListener(
+          'click',
+          safely(async () => {
+            sendNote.textContent = ''
+            const reason = await sendWordsTo(device)
+            sendNote.textContent = lockReasonOf(reason)
+          })
+        )
+        go.disabled = isSendBusy()
+        const show = button(t('Show'), 'btn btn--quiet')
+        show.addEventListener(
+          'click',
+          safely(() => openWordsSend())
+        )
+        const element = row({
+          icon: iconOf(device.platform),
+          tone: 0,
+          title: device.name,
+          description: view ? view.lines[0][0] : lineOf(device),
+          actions: mine && view?.busy ? [show] : [go]
+        })
+        element.querySelector('.set-item__name > span')?.classList.add('dev-name')
+        return element
+      })
+    )
+  }
 
   function linkedHere() {
     return getMe()?.words === false
@@ -308,7 +387,7 @@ export function render(root) {
   async function pinSet() {
     if (!bridge.pinStatus) return null
     const status = await bridge.pinStatus().catch(() => null)
-    return status?.set === true ? status : null
+    return status?.set === true && !status.damaged ? status : null
   }
 
   async function prepareReveal() {
@@ -387,10 +466,10 @@ export function render(root) {
       if (asking) return
       asking = true
       line.textContent = t('Touch ID is asking…')
-      const ok = await bridge.promptTouchID(t('show your recovery words')).catch(() => false)
+      const answer = await bridge.promptTouchID(t('show your recovery words')).catch(() => null)
       asking = false
       if (!gate.isConnected) return
-      if (ok) {
+      if (answer?.ok === true) {
         gateOpen = true
         line.textContent = ''
         show()
@@ -446,6 +525,7 @@ export function render(root) {
     if (me) reminders.markShown(me.key)
     grid.replaceChildren(...words.map((text, index) => cell(index, text, false)))
     sheet.classList.add('is-shown')
+    offerNewPin().catch(report)
     hide.hidden = copy.hidden = save.hidden = false
     warning.classList.remove('is-off')
     left = SHOWN_FOR
@@ -527,7 +607,8 @@ export function render(root) {
     if (!words && !gateOpen) {
       const status = await pinSet()
       if ((await canTouch()) && !pinChosen) {
-        if (!(await bridge.promptTouchID(t('test your recovery words')).catch(() => false))) return
+        const answer = await bridge.promptTouchID(t('test your recovery words')).catch(() => null)
+        if (answer?.ok !== true) return
         gateOpen = true
       } else if (status) {
         if (gatePin) gatePin.focus()
@@ -627,6 +708,7 @@ export function render(root) {
   return {
     show(intent) {
       askDevices()
+      askSendState()
       const ready = !words && !gateOpen ? prepareReveal().catch(() => {}) : Promise.resolve()
       if (linkedHere()) return
       if (intent === 'check') {

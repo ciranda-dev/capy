@@ -28,7 +28,7 @@ module.exports = {
       await h.until(
         () =>
           document
-            .querySelector('.side__update--nudge:not([hidden])')
+            .querySelector('.side__nudge:not([hidden])')
             ?.textContent.includes('Save your 24 words'),
         'the reminder to save the words, with the first room'
       )

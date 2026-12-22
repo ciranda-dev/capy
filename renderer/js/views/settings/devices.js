@@ -9,6 +9,7 @@ import { fitLabel } from '../../ui/fit.js'
 import { el, append, hero, pill, panel, rows, row, button, capyTip, tile } from './ui.js'
 import { getDevices, onDevices, askDevices } from './device-list.js'
 import { openDeviceLink, askLinkState } from './device-link.js'
+import { openWatchLink } from './watch-link.js'
 import { openRename } from './device-rename.js'
 import { confirmForgetWords } from './recovery.js'
 import {
@@ -55,6 +56,21 @@ function build(root) {
     'click',
     safely(() => openDeviceLink())
   )
+  const watch = button(t('Add a watch'), 'btn')
+  watch.addEventListener(
+    'click',
+    safely(() => openWatchLink())
+  )
+  const watchLine = el('div', 'set-item__sub')
+  watchLine.id = 'devices-watch-line'
+  const watchRow = row({
+    icon: 'watch',
+    tone: 3,
+    title: t('Apple Watch'),
+    description: t('On the watch, open Capy: it shows four digits and six letters.'),
+    actions: [watch]
+  })
+  watchRow.querySelector('.set-item__info')?.append(watchLine)
   const addPanel = panel(
     { title: t('Add a device') },
     rows(
@@ -64,7 +80,8 @@ function build(root) {
         title: t('Show a code or a link'),
         description: t('On the new device: I already use Capy → Link to my account.'),
         actions: [add]
-      })
+      }),
+      watchRow
     )
   )
   addPanel.querySelector('.set-card__copy')?.append(addLine)
@@ -113,6 +130,19 @@ function build(root) {
     add.disabled = state !== 'words'
     if (add.disabled) add.setAttribute('aria-describedby', addLine.id)
     else add.removeAttribute('aria-describedby')
+    watchLine.textContent =
+      state === 'words'
+        ? ''
+        : state === 'linked'
+          ? t(
+              'Add it from {name}, the device that keeps your 24 words, or send the words here from {name} first (Recovery words → Send to another device).',
+              { name: keeper.name }
+            )
+          : t('A watch is added from the device that keeps your 24 words.')
+    watchLine.hidden = state === 'words'
+    watch.disabled = state !== 'words'
+    if (watch.disabled) watch.setAttribute('aria-describedby', watchLine.id)
+    else watch.removeAttribute('aria-describedby')
     tipHost.replaceChildren(
       capyTip(
         state === 'words'

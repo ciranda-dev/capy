@@ -401,7 +401,12 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
   const [decline, accept] = card.querySelectorAll('button')
   t.is(decline.textContent, 'Decline', 'Decline first')
   accept.click()
-  await app.settle(10)
+  await app.settle(20)
+  const question = () =>
+    [...document.querySelectorAll('dialog')].filter((d) => d.className === 'set-modal').pop()
+  t.is(question().querySelector('.set-modal__title').textContent, 'Add iPhone?', 'asked first')
+  ;[...question().querySelectorAll('button')].find((b) => b.textContent === 'Continue').click()
+  await app.settle(20)
   t.alike(sentOf(app, 'device-link-answer').pop(), { type: 'device-link-answer', accept: true })
   const cardText = () => document.querySelector('.ask-cards').textContent
   const ios = { expires: Date.now() + 400000, name: 'iPhone', platform: 'ios', code: '' }
@@ -457,7 +462,9 @@ test('should make a link, ask before adding, and never twice', { skip: isBare },
     b.textContent.includes('Accept')
   )
   acceptButton.click()
-  await app.settle(10)
+  await app.settle(20)
+  ;[...question().querySelectorAll('button')].find((b) => b.textContent === 'Continue').click()
+  await app.settle(20)
   app.frame({ type: 'device-link-state', state: 'accepting', ...asking })
   await app.settle(10)
   t.is(steps.querySelector('.set-modal__title').textContent, 'Adding iPhone')
@@ -638,7 +645,7 @@ test(
     bridge.canPromptTouchID = () => Promise.resolve(true)
     bridge.promptTouchID = () => {
       asked++
-      return Promise.resolve(false)
+      return Promise.resolve({ ok: false, cancelled: true })
     }
     bridge.pinStatus = () => Promise.resolve({ set: true, waitMs: 0, left: 5 })
     await signIn(app)
