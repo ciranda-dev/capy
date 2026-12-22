@@ -377,6 +377,15 @@
   color: var(--text-2);
 }
 
+.lobby__note {
+  align-self: flex-start;
+  white-space: normal;
+}
+
+.lobby__note[hidden] {
+  display: none;
+}
+
 .lobby__faces {
   display: flex;
 }

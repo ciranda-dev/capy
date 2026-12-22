@@ -14,15 +14,29 @@ import { markButton } from './marks.js'
 import { canReact, openReactions } from './reactions.js'
 import { secureOf } from '../chat/secure.js'
 import { attempt, report } from '../../safe.js'
-import { t, rtl } from '../../i18n.js'
+import { t, rtl, lang } from '../../i18n.js'
 import { startRecording, stopRecording, recordingIn, ruleFor } from './record.js'
 import { callNote, refusal } from './record-model.js'
 import { studioIn, studioHost, startStudio, stopStudio, joinStudio, leaveStudio } from './studio.js'
 import { roomId, leave, floats, el, BAR_BUTTON, render, root, deck } from '../call.js'
-import { cameraButton, screenStream, toggleScreen, camera, switchCamera } from './camera.js'
+import {
+  cameraButton,
+  screenStream,
+  toggleScreen,
+  camera,
+  switchCamera,
+  audioOnly,
+  setAudioOnly,
+  AUDIO_ONLY_TIP,
+  soundOffered,
+  soundPaused,
+  sharingSound,
+  soundStream,
+  pauseSound
+} from './camera.js'
 import { canvasOpen, canvasActivity, toggleCanvas } from './canvas-notes.js'
 import { announce } from './guests.js'
-import { micButton, player, mic, switchMic } from './mic.js'
+import { micButton, player, soundPlayer, mic, switchMic } from './mic.js'
 import {
   calls,
   amOwner,
@@ -122,7 +136,12 @@ function toggleReactions(button) {
 }
 
 export function syncRecorders(list) {
-  const keys = list.filter((person) => person.recording).map((person) => person.key)
+  // one key per activity, so recording on top of telling voices apart is told too
+  const keys = list.flatMap((person) =>
+    ['recording', 'studio', 'voices']
+      .filter((activity) => person[activity])
+      .map((activity) => person.key + ':' + activity)
+  )
   const started = keys.some((key) => !recorders.has(key))
   recorders.clear()
   for (const key of keys) recorders.add(key)
@@ -136,9 +155,10 @@ export function recordingBanner() {
     me: person.me,
     recording: person.recording,
     studio: person.studio,
+    voices: person.voices,
     name: person.me ? '' : nameOf(person.key)
   }))
-  return callNote(people, t)
+  return callNote(people, t, lang)
 }
 
 export function syncStudio(list) {
@@ -303,6 +323,17 @@ function moreMenu(anchor) {
       }
     })
   }
+  const audio = audioOnly()
+  items.push({
+    label: t('Audio only'),
+    icon: 'videoOff',
+    checked: audio,
+    className: 'call-more__audio',
+    ariaLabel: audio
+      ? t('Turn off audio only')
+      : t('Turn on audio only: no video goes out or comes in'),
+    run: () => setAudioOnly(!audio)
+  })
   items.push({
     label: t('Microphone, camera and speaker'),
     icon: 'settings',
@@ -345,7 +376,12 @@ function recordButton() {
       roomId,
       name: recordingName(),
       scene: recordScene,
-      voices: () => [player?.tap(), mic && !mic.muted ? mic.stream : null]
+      voices: () => [
+        player?.tap(),
+        soundPlayer?.tap(),
+        soundPaused ? null : soundStream,
+        mic && !mic.muted ? mic.stream : null
+      ]
     })
   })
   return button
@@ -438,9 +474,11 @@ function shareMenu(anchor) {
         on: sharing,
         className: 'call-share__screen',
         run: () => {
-          toggleScreen(anchor)
+          if (audioOnly() && !sharing) showTip(anchor, AUDIO_ONLY_TIP())
+          else toggleScreen(anchor)
         }
       },
+      soundItem(sharing),
       {
         label: presenting ? t('Stop presenting the PDF') : t('Present a PDF'),
         icon: 'document',
@@ -462,6 +500,19 @@ function shareMenu(anchor) {
     ],
     { above: true }
   )
+}
+
+function soundItem(sharing) {
+  if (sharing ? !sharingSound() : !soundOffered) return null
+  const checked = sharing ? !soundPaused : settings.get('shareSound') === true
+  return {
+    label: t('Share sound'),
+    icon: 'volume',
+    checked,
+    on: checked,
+    className: 'call-share__sound',
+    run: () => (sharing ? pauseSound(checked) : settings.set('shareSound', !checked))
+  }
 }
 
 function withDevices(button, kind) {
@@ -624,6 +675,7 @@ function pickDevice(kind, id) {
   if (kind === 'videoinput') switchCamera().catch(report)
   if (kind === 'audiooutput') {
     Promise.resolve(player?.useSpeaker()).catch(report)
+    Promise.resolve(soundPlayer?.useSpeaker()).catch(report)
     Promise.resolve(applySpeaker()).catch(report)
   }
 }

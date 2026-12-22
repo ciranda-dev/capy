@@ -10,6 +10,13 @@ import { renderAgenda, onAgenda, meetingOfCall, agendaOf } from './agenda.js'
 import * as found from '../../found.js'
 import { onCheckins } from '../schedule/checkin.js'
 import { renderPolls, onPoll } from './polls.js'
+import {
+  renderQuestions,
+  onQuestions,
+  readQuestions,
+  unseenQuestions,
+  seeQuestions
+} from './questions.js'
 import { addPanelTab, panelTabs, panelTabOf, primaryTabs, overflowTabs } from './panel.js'
 import { fitLabel } from '../../ui/fit.js'
 import { secureOf } from '../chat/secure.js'
@@ -158,6 +165,15 @@ export function mountPanel() {
     dot: () => pollsActivity
   })
   addPanelTab({
+    id: 'questions',
+    get label() {
+      return t('Questions')
+    },
+    order: 8,
+    render: renderQuestions,
+    dot: (panel) => !!panel.callId && unseenQuestions(panel.callId)
+  })
+  addPanelTab({
     id: 'insights',
     get label() {
       return t('Insights')
@@ -191,6 +207,14 @@ export function mountPanel() {
       if (!seen) pollsActivity = true
       paintDots()
     }
+  })
+  onQuestions(({ roomId: id, callId }) => {
+    if (id !== roomId) return
+    if (panelOpen() && panelTab === 'questions') seeQuestions(callId)
+    paintDots()
+  })
+  bus.on('questions-changed', ({ roomId: id }) => {
+    if (id === roomId && !secureOf(id)) readQuestions(id, callIds.get(id))
   })
 }
 
@@ -282,7 +306,7 @@ export function paintDots() {
     const el = root.querySelector(`.call-ins__tabs [data-panel-tab="${tab.id}"]`)
     if (el) el.classList.toggle('has-dot', lit)
     else if (lit && !tab.primary) more = true
-    if (lit && (tab.id === 'messages' || tab.id === 'polls' || !open)) button = true
+    if (lit && (['messages', 'polls', 'questions'].includes(tab.id) || !open)) button = true
   }
   if (!open && hostIn(roomId) && asksIn(roomId).length > 0) button = true
   root.querySelector('.call-ins__more')?.classList.toggle('has-dot', more)

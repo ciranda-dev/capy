@@ -9,7 +9,7 @@ import * as backdrop from '../../media/backdrop.js'
 import { openPopover, statusChip } from '../../ui/backdrop.js'
 import { applySpeaker } from '../../media/tones.js'
 import { openPrepare } from '../schedule/prepare.js'
-import { t, liveWords } from '../../i18n.js'
+import { t, liveWords, lang } from '../../i18n.js'
 import { report, attempt, within } from '../../safe.js'
 import { createLobbyCard } from './connection.js'
 import { someoneElseOnline, startAloneNote } from '../chat/secure.js'
@@ -19,9 +19,16 @@ import { micDenied, cameraDenied, cameraBusy } from '../../media/denied.js'
 import { fitLabel } from '../../ui/fit.js'
 import { toast } from '../../ui/toast.js'
 import { ASK_AGAIN } from './ask-model.js'
-import { deviceFields, fillDevices, transcribeField } from './lobby-fields.js'
+import {
+  deviceFields,
+  fillDevices,
+  transcribeField,
+  audioOnlyField,
+  roomField
+} from './lobby-fields.js'
 import { drawAsk, drawFaces, names } from './lobby-ask.js'
 import { el } from '../call.js'
+import { callNote } from './record-model.js'
 
 const OPENING_WAIT = 20000
 
@@ -54,7 +61,8 @@ export function openLobby(
 ) {
   const state = {
     micOn: settings.get('joinWithMic') !== false,
-    cameraOn: withCamera ?? settings.get('joinWithCamera') === true,
+    cameraOn:
+      settings.get('audioOnly') !== true && (withCamera ?? settings.get('joinWithCamera') === true),
     mic: null,
     camera: null,
     micError: '',
@@ -164,6 +172,8 @@ export function openLobby(
   who.setAttribute('role', 'status')
   who.setAttribute('aria-live', 'polite')
   const alone = () => !!secure && state.people.length === 0 && !someoneElseOnline(members())
+  // what the call already records or keeps, before anyone joins it
+  const note = el('p', 'chip chip--danger lobby__note')
   const faces = el('div', 'lobby__faces')
   const join = el('button', 'btn btn--primary btn--lg lobby__join')
   join.type = 'button'
@@ -210,10 +220,11 @@ export function openLobby(
       return
     }
     settings.set('joinWithMic', state.micOn)
-    settings.set('joinWithCamera', state.cameraOn)
+    if (settings.get('audioOnly') !== true) settings.set('joinWithCamera', state.cameraOn)
     const handed = {
       mic: state.micOn ? state.mic : null,
-      camera: state.cameraOn ? state.camera : null
+      camera: state.cameraOn ? state.camera : null,
+      audioOnly: settings.get('audioOnly') === true
     }
     onJoin(handed)
   }
@@ -222,6 +233,13 @@ export function openLobby(
   const refreshDevices = () => fillDevices(fields.selects, state)
 
   const transcribe = transcribeField(secure)
+  const audio = audioOnlyField((on) => {
+    if (!on || !state.cameraOn) return
+    state.cameraOn = false
+    closeCam()
+    draw()
+  })
+  const voices = secure ? null : roomField(room.id)
 
   const lastTime =
     meeting && !secure
@@ -243,11 +261,14 @@ export function openLobby(
     ...[
       heading,
       who,
+      note,
       faces,
       join,
       link?.element,
       fields.element,
-      secure ? null : transcribe.element
+      audio.element,
+      secure ? null : transcribe.element,
+      voices?.element
     ].filter(Boolean)
   )
 
@@ -269,6 +290,10 @@ export function openLobby(
   })
   camToggle.addEventListener('click', () => {
     state.cameraOn = !state.cameraOn
+    if (state.cameraOn && settings.get('audioOnly') === true) {
+      settings.set('audioOnly', false)
+      audio.sync()
+    }
     if (state.cameraOn && state.backdropStopped) backdrop.save({ mode: 'off' })
     state.backdropStopped = false
     if (state.cameraOn) openCam()
@@ -472,6 +497,12 @@ export function openLobby(
 
     const others = state.people
     const start = others.length === 0
+    note.textContent = callNote(
+      others.map((person) => ({ ...person, name: person.name || '#' + person.tag })),
+      t,
+      lang
+    )
+    note.hidden = !note.textContent
     sub.textContent = start
       ? t('Nobody is in the call yet')
       : t('{count} in call', { count: others.length })
@@ -569,6 +600,7 @@ export function openLobby(
       link?.close()
       offDevices()
       transcribe.close()
+      voices?.close()
       offBackdrop()
       offBackdropStatus()
       popover?.close()

@@ -45,17 +45,28 @@ function cells(count, box, cols = Math.ceil(Math.sqrt(count))) {
   }))
 }
 
-export function recordingNote(people, t) {
-  const me = people.some((person) => person.me && person.recording)
+export function recordingNote(people, t, lang = 'en') {
+  return activityNote(people, 'recording', t, lang, {
+    mine: t('You’re recording'),
+    one: (name) => t('{name} is recording', { name }),
+    many: (names) => t('{names} are recording', { names })
+  })
+}
+
+// you go first in the same list as the others, as the phone says it
+function activityNote(people, activity, t, lang, say) {
+  const me = people.some((person) => person.me && person[activity])
   const names = people
-    .filter((person) => !person.me && person.recording)
+    .filter((person) => !person.me && person[activity])
     .map((person) => person.name)
-  if (names.length === 0) return me ? t('You’re recording') : ''
-  const list = names.join(', ')
-  if (me) return t('You and {names} are recording', { names: list })
-  return names.length === 1
-    ? t('{name} is recording', { name: list })
-    : t('{names} are recording', { names: list })
+  if (names.length === 0) return me ? say.mine : ''
+  if (!me && names.length === 1) return say.one(names[0])
+  return say.many(listOf(lang, me ? [t('You'), ...names] : names))
+}
+
+// British English, as the app's own words: "Ana, Bo and Cy"
+function listOf(lang, names) {
+  return new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang).format(names)
 }
 
 export function refused(current, { request, roomId, id, source }) {
@@ -67,20 +78,38 @@ export function refused(current, { request, roomId, id, source }) {
   return null
 }
 
-export function studioNote(people, t) {
-  const me = people.some((person) => person.me && person.studio)
-  const names = people.filter((person) => !person.me && person.studio).map((person) => person.name)
-  if (names.length === 0) return me ? t('You’re recording in studio mode') : ''
-  const list = names.join(', ')
-  if (me) return t('You and {names} are recording in studio mode', { names: list })
-  return names.length === 1
-    ? t('{name} is recording in studio mode', { name: list })
-    : t('{names} are recording in studio mode', { names: list })
+export function studioNote(people, t, lang = 'en') {
+  return activityNote(people, 'studio', t, lang, {
+    mine: t('You’re recording in studio mode'),
+    one: (name) => t('{name} is recording in studio mode', { name }),
+    many: (names) => t('{names} are recording in studio mode', { names })
+  })
 }
 
-export function callNote(people, t) {
+// a computer that keeps its own microphone to tell apart the voices of the people at it
+export function voicesNote(people, t, lang = 'en') {
+  const me = people.some((person) => person.me && person.voices)
+  const names = people.filter((person) => !person.me && person.voices).map((person) => person.name)
+  const notes = me ? [t('This computer is telling apart the voices of the people with you')] : []
+  if (names.length === 1) {
+    notes.push(
+      t('{name}’s computer is telling apart the voices of the people with them', { name: names[0] })
+    )
+  } else if (names.length > 1) {
+    notes.push(
+      t('The computers of {names} are telling apart the voices of the people with them', {
+        names: listOf(lang, names)
+      })
+    )
+  }
+  return notes.join(' · ')
+}
+
+export function callNote(people, t, lang = 'en') {
   const others = people.map((person) => (person.studio ? { ...person, recording: false } : person))
-  return [studioNote(people, t), recordingNote(others, t)].filter(Boolean).join(' · ')
+  return [studioNote(people, t, lang), recordingNote(others, t, lang), voicesNote(people, t, lang)]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 export function ruleOf(message) {
