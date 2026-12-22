@@ -7,7 +7,7 @@ import { foldedGuests } from './shelf.js'
 import { layoutOf, stripUnder } from './stage-view.js'
 import { t } from '../../i18n.js'
 import { root, scheduleRender, el, roomId, render } from '../call.js'
-import { videoPlayer } from './camera.js'
+import { videoPlayer, audioOnly } from './camera.js'
 import { canvasOpen, canvas } from './canvas-notes.js'
 import { pinned, shelf } from './guests.js'
 import { lobby } from './join.js'
@@ -305,10 +305,13 @@ export function syncView() {
     .map((guest) => guest.id)
     .filter((id) => id.startsWith('screen:'))
     .map((id) => id.slice('screen:'.length))
-  const camera = paged ? [...drawnCameras].sort() : null
-  const screen = folded.length
-    ? (calls.get(roomId) || []).map((person) => person.key).filter((key) => !folded.includes(key))
-    : null
+  const audio = audioOnly()
+  const camera = audio ? [] : paged ? [...drawnCameras].sort() : null
+  const screen = audio
+    ? []
+    : folded.length
+      ? (calls.get(roomId) || []).map((person) => person.key).filter((key) => !folded.includes(key))
+      : null
   const said = JSON.stringify({ camera, screen })
   if (said === viewSaid) return
   viewSaid = said

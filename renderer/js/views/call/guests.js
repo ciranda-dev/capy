@@ -22,6 +22,7 @@ import { toggleCanvas, canvasOpen, canvas } from './canvas-notes.js'
 import { paintShelf, chipOf } from './chips.js'
 import { lobby } from './join.js'
 import { people, devices, calls, nameOf } from './people.js'
+import { audioOnly } from './camera.js'
 import { layout } from './stage.js'
 import { stageView, endFullScreen } from './zoom-tools.js'
 
@@ -56,7 +57,7 @@ export function stageItems() {
           me: false,
           device: true,
           speaking: device.speaking === true,
-          video: device.video === true,
+          video: device.video === true && !audioOnly(),
           screen: false,
           handAt: null,
           quality: null,
@@ -122,7 +123,7 @@ export function endGuests() {
 export function guestList() {
   const list = []
   for (const person of calls.get(roomId) || []) {
-    if (person.me || !person.screen) continue
+    if (person.me || !person.screen || audioOnly()) continue
     list.push({ id: 'screen:' + person.key, kind: 'screen', by: person.key, sig: 'screen' })
   }
   const view = deck.view

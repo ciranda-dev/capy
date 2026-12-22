@@ -1,0 +1,107 @@
+.float-body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+.float {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.float__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--panel);
+  -webkit-app-region: drag;
+}
+
+.float__stage.is-speaking {
+  box-shadow: inset 0 0 0 2px var(--success);
+}
+
+.float__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.float__who {
+  position: absolute;
+  inset-inline-start: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding: 2px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: var(--radius-pill);
+}
+
+.float__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--surface);
+  border-top: 1px solid var(--surface-2);
+}
+
+.float__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  -webkit-app-region: drag;
+}
+
+.float__room {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.float__time {
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.float__btn {
+  --_h: 34px;
+  flex: none;
+  -webkit-app-region: no-drag;
+}
+
+.float__btn .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.float.is-private .float__stage > *,
+.float.is-private .float__room {
+  filter: blur(10px);
+}
+
+@media (max-width: 260px) {
+  .float__info {
+    display: none;
+  }
+}
