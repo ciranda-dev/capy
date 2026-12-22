@@ -90,6 +90,8 @@ if (process.env.MAC_CODESIGN_IDENTITY) {
 
 module.exports = {
   packagerConfig,
+  // uiohook-napi ships N-API prebuilds for every platform: building it again needs a compiler the runners may not have
+  rebuildConfig: { ignoreModules: ['uiohook-napi'] },
 
   makers: [
     {
