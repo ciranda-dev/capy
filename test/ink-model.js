@@ -49,16 +49,16 @@ test('should keep a pinned line until it is cleared, and fade a line that never 
 
 test('should clear only your own lines, or every line when the sharer clears', (t) => {
   const state = createInk()
-  applyInk(state, 'b', line('1', [[0, 0]], { pinned: true }))
-  applyInk(state, 'c', line('1', [[0, 0]], { pinned: true }))
-  applyInk(state, SCREEN, line('1', [[0, 0]], { pinned: true }))
+  applyInk(state, 'b', line('1', [[0, 0]], { pinned: true }), 0)
+  applyInk(state, 'c', line('1', [[0, 0]], { pinned: true }), 0)
+  applyInk(state, SCREEN, line('1', [[0, 0]], { pinned: true }), 0)
   t.is(state.lines.size, 3, 'lines of the same id from two people are apart')
-  applyInk(state, 'b', { screen: SCREEN, kind: 'clear' })
+  applyInk(state, 'b', { screen: SCREEN, kind: 'clear' }, 0)
   t.alike(
     [...state.lines.values()].map((l) => l.from),
     ['c', SCREEN]
   )
-  applyInk(state, SCREEN, { screen: SCREEN, kind: 'clear' })
+  applyInk(state, SCREEN, { screen: SCREEN, kind: 'clear' }, 0)
   t.is(state.lines.size, 0)
 })
 
@@ -92,8 +92,8 @@ test('should send a line in pieces the worker takes, and one even with no new po
 
 test('should keep at most 200 lines a person, dropping their oldest', (t) => {
   const state = createInk()
-  for (let i = 0; i < 201; i++) applyInk(state, 'b', line(String(i), [[0, 0]], { pinned: true }))
-  applyInk(state, 'c', line('x', [[0, 0]], { pinned: true }))
+  for (let i = 0; i < 201; i++) applyInk(state, 'b', line(String(i), [[0, 0]], { pinned: true }), 0)
+  applyInk(state, 'c', line('x', [[0, 0]], { pinned: true }), 0)
   t.is(state.lines.size, 201)
   t.absent(state.lines.has('b/0'), 'the oldest of theirs went')
   t.ok(state.lines.has('c/x'), 'nobody else’s')
