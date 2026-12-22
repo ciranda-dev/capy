@@ -20,7 +20,8 @@ const table = evaluate(read('js', 'limits.js'), [
 
 const FIELDS = {
   nickname: ['views/settings/profile.js', 'views/onboarding/name.js'],
-  status: ['views/settings/profile.js'],
+  voiceName: ['views/notes/voices.js'],
+  status: ['views/chat/status.js'],
   roomName: ['views/chat/newroom.js', 'views/chat/rename.js'],
   message: ['views/chat/composer.js', 'views/chat/thread.js', 'views/call/messages.js'],
   pollQuestion: ['views/call/poll-composer.js'],
@@ -37,6 +38,10 @@ const FIELDS = {
   dissent: ['views/chat/decisions.js'],
   noteBlock: ['views/call/note-rows.js'],
   callComment: ['views/notes/comments.js'],
+  question: ['views/call/questions.js'],
+  lineEdit: ['views/notes/transcript.js'],
+  speakerName: ['views/notes/transcript.js'],
+  glossaryTerm: ['views/notes/glossary.js'],
   canvasText: ['views/call/canvas/editor.js'],
   canvasComment: ['views/call/canvas/comments.js'],
   canvasItem: ['views/call/canvas/style.js'],
@@ -48,10 +53,12 @@ const FIELDS = {
   feedback: ['views/feedback/report.js'],
   join: ['views/chat/newroom.js'],
   fileName: ['views/chat/filespanel.js', 'views/chat/filesdialogs.js'],
-  reportNote: ['ui/report-abuse.js']
+  reportNote: ['ui/report-abuse.js'],
+  contactName: ['views/people.js'],
+  contactNote: ['views/people.js'],
+  messageRequest: ['views/people.js']
 }
 const NOT_TYPED = {
-  contactName: 'a copy of a profile’s name, the account’s',
   taskOwner: 'picked from the room’s people, or the name the AI found as said',
   taskDue: 'picked in a date field, or the day the AI found as said',
   mention: 'an @name picked from the room’s people (COUNT.mentionsPerMessage in mentions.js)',
@@ -61,7 +68,9 @@ const NOT_TYPED = {
   deckName: 'a PDF’s file name, from the disk',
   segment: 'the transcript, the AI worker’s',
   segmentLang: 'the transcript’s language, the AI worker’s',
+  slide: 'a slide’s text, read from the PDF presented',
   minutes: 'the minutes, the AI worker’s',
+  voiceText: 'a voice message’s transcript, Whisper’s',
   model: 'the model’s name, the AI worker’s'
 }
 

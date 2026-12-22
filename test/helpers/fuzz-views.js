@@ -57,6 +57,7 @@ async function modules(app) {
       connection: await load('js/views/call/connection.js'),
       captions: await load('js/views/call/captions.js'),
       polls: await load('js/views/call/polls.js'),
+      questions: await load('js/views/call/questions.js'),
       round: await load('js/views/call/round.js'),
       breakout: await load('js/views/call/breakout.js'),
       agenda: await load('js/views/call/agenda.js'),
@@ -82,6 +83,21 @@ const PANELS = {
   polls: (m) => {
     const content = el()
     m.call.polls.renderPolls(content, { roomId: ROOM, callId: CALL, who, people: () => [ME, BO] })
+    return content
+  },
+  questions: (m) => {
+    const content = el()
+    m.call.questions.renderQuestions(content, {
+      roomId: ROOM,
+      callId: CALL,
+      who,
+      people: () => [ME, BO]
+    })
+    return content
+  },
+  notesQuestions: (m) => {
+    const content = el()
+    content.append(m.call.questions.questionsTab(ROOM, CALL, { who, jump: () => {} }))
     return content
   },
   round: (m) =>

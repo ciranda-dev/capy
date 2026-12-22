@@ -8,12 +8,13 @@ import { t, words, lang } from './js/i18n.js'
 import { onMe, getMe, getState } from './js/me.js'
 import { lockMethod } from './js/lock.js'
 import { lockScreen } from './js/views/lock.js'
-import { pinDialog } from './js/views/settings/lock.js'
+import { offerNewPin, pinDialog } from './js/views/settings/lock.js'
 import * as onboarding from './js/views/onboarding.js'
 import * as chat from './js/views/chat.js'
 import * as call from './js/views/call.js'
 import * as notes from './js/views/notes.js'
 import * as schedule from './js/views/schedule.js'
+import * as people from './js/views/people.js'
 import * as settingsView from './js/views/settings.js'
 import * as errors from './js/errors.js'
 import * as reportStrip from './js/views/feedback/strip.js'
@@ -26,6 +27,7 @@ import { cleanStatus } from './js/views/settings/about.js'
 import * as drafts from './js/views/chat/drafts.js'
 import * as leaving from './js/views/leaving.js'
 import * as extension from './js/extension.js'
+import { startWordsOffer } from './js/views/words-offer.js'
 
 window.capyStarted = true
 
@@ -62,6 +64,7 @@ attempt(() =>
 attempt(() => call.mount(document.getElementById('pane-call')))
 attempt(() => notes.mount(document.getElementById('pane-notes')))
 attempt(() => schedule.mount(document.getElementById('pane-upcoming')))
+attempt(() => people.mount(document.getElementById('pane-people')))
 attempt(() => settingsView.mount(document.getElementById('view-settings')))
 extension
   .start({
@@ -112,6 +115,7 @@ onMe(async (me) => {
     hideSplash(asked)
     const now = getMe()
     attempt(() => router.go(now ? 'main' : 'onboarding'))
+    attempt(() => startWordsOffer())
     bridge.commandsReady?.()
     return
   }
@@ -135,8 +139,10 @@ async function unlock() {
   const method = lockMethod({ pin: pin?.set === true, lock: settings.lock(), touch })
   if (method === 'off') return false
   await bridge.lock?.().catch(() => {})
-  const how = await lockScreen({ touch, pin: method === 'pin' })
+  const damaged = pin?.damaged === true
+  const how = await lockScreen({ touch, pin: method === 'pin' && !damaged, damaged })
   if (how === 'reset') await pinDialog('reset').catch(() => false)
+  if (how === 'damaged') await offerNewPin().catch(() => false)
   return true
 }
 

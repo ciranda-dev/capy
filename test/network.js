@@ -30,14 +30,22 @@ const ALLOWED = [
   { file: 'renderer/js/views/chat/filesview.js', name: 'fetch(' },
   { file: 'renderer/js/views/chat/clips.js', name: 'fetch(' },
   { file: 'renderer/js/views/chat/voice.js', name: 'fetch(' },
+  { file: 'renderer/js/views/chat/voice-texts.js', name: 'fetch(' },
   { file: 'renderer/js/copy.js', name: 'fetch(' },
   { file: 'renderer/js/media/backdrop.js', name: 'fetch(' },
   { file: 'renderer/vendor/backdrop/index.js', name: 'fetch(' },
+  // its own wasm and model, next to it; the URL is the location its worklet gives itself, never opened
+  { file: 'renderer/vendor/deepfilternet/dist/deepfilternet.js', name: 'fetch(' },
+  {
+    file: 'renderer/vendor/deepfilternet/dist/assets/deepfilternet-worklet-processor.js',
+    name: 'a web URL'
+  },
   { file: 'renderer/js/invite.js', name: 'a web URL' },
   { file: 'capy-worker/workers/lib/blobserver.js', name: 'a web URL' },
   { file: 'electron/main.js', name: 'loadURL' },
   { file: 'electron/savepdf.js', name: 'loadURL' },
   { file: 'electron/screen.js', name: 'openExternal' },
+  { file: 'electron/callkeys.js', name: 'openExternal' },
   { file: 'electron/shell.js', name: 'openExternal' },
   { file: 'capy-worker/workers/web.js', name: 'bare-fetch / bare-http' },
   { file: 'capy-worker/workers/lib/linkpreview.js', name: 'fetch(' },

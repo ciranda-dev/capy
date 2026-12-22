@@ -84,7 +84,7 @@ export function form(entry, count, code = lang) {
 
 const FSI = '\u2068'
 const PDI = '\u2069'
-const isolate = (value) => (typeof value === 'string' && value ? FSI + value + PDI : value)
+export const isolate = (value) => (typeof value === 'string' && value ? FSI + value + PDI : value)
 
 export function t(text, vars) {
   const out = speak(text, vars)

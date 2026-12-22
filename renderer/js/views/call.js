@@ -11,10 +11,11 @@ import '../media/voice.js'
 import '../media/camera.js'
 import './call/screen.js'
 import { createDeck } from './call/deck.js'
+import { keepPage } from './call/slides.js'
 import '../ui/backdrop.js'
 import { chime } from '../media/tones.js'
 import { callChanged, resetRing } from './call/ring.js'
-import { unlinkedIn, headcount, routeLabel } from './call/limit.js'
+import { unlinkedIn, headcount, routeLabel, isHuddle } from './call/limit.js'
 import './call/pages.js'
 import { clock } from './call/insights.js'
 import './call/quality.js'
@@ -26,6 +27,7 @@ import * as found from '../found.js'
 import './call/found-tab.js'
 import { tickRound, dropRound } from './call/round.js'
 import { dropPolls } from './call/polls.js'
+import { dropQuestions } from './call/questions.js'
 import {
   onBreakout,
   breakoutBar,
@@ -73,11 +75,16 @@ import {
   backdropNote,
   poorNote,
   mountVideo,
+  mountSound,
   camera,
   screenStream,
-  fullCamera
+  fullCamera,
+  audioOnly,
+  setAudioOnly
 } from './call/camera.js'
+import { mountInk, resetInk } from './call/screen-ink.js'
 import { closeCanvas, closeNotes } from './call/canvas-notes.js'
+import { openFloat, closeFloat, drawFloat } from './call/float.js'
 import {
   canvasSign,
   canvasSaid,
@@ -109,6 +116,7 @@ import {
   endGuests
 } from './call/guests.js'
 import { mountJoin, lobby, closeLobby, prepare } from './call/join.js'
+import { mountKeys } from './call/keys.js'
 import {
   mic,
   muteMic,
@@ -195,7 +203,8 @@ export const deck = createDeck({
   roomId: () => roomId,
   who: (key) => who(roomId, key),
   changed: () => presentDeck(),
-  moved: () => guestsMoved()
+  moved: () => guestsMoved(),
+  slide: keepPage
 })
 export const captions = createCaptions({ who: (key) => who(roomId, key) })
 export const messages = messagesTab({ onChange: () => paintDots() })
@@ -337,11 +346,14 @@ export function mount(element) {
   })
 
   mountMic()
+  mountKeys()
   mountVideo()
+  mountSound()
+  mountInk()
   events.on(
     'open-call',
-    whenRoom(({ roomId: id, camera: withCamera, meeting = null }) =>
-      prepare(id, { camera: withCamera, meeting })
+    whenRoom(({ roomId: id, camera: withCamera, meeting = null, huddle = false }) =>
+      prepare(id, { camera: withCamera, meeting, huddle })
     )
   )
   onBreakout((id) => {
@@ -392,7 +404,12 @@ export function mount(element) {
   })
 }
 
-export function open(id, { mic: openMic = null, camera: openCam = null } = {}, meeting = null) {
+export function open(
+  id,
+  { mic: openMic = null, camera: openCam = null, audioOnly: audio = false } = {},
+  meeting = null,
+  { huddle = false } = {}
+) {
   if (roomId === id) return show()
   if (roomId) leave({ quiet: true })
   roomId = id
@@ -405,18 +422,14 @@ export function open(id, { mic: openMic = null, camera: openCam = null } = {}, m
   resetView()
   insights = null
   startConnections()
-  startWaiting(id)
+  startWaiting(id, huddle)
   resetWarnings()
-  bus.send(
-    'join-call',
-    meeting
-      ? {
-          roomId: id,
-          askToJoin: true,
-          meeting: { meetingId: meeting.meetingId, occurrence: meeting.occurrence }
-        }
-      : { roomId: id, askToJoin: true }
-  )
+  bus.send('join-call', {
+    roomId: id,
+    askToJoin: true,
+    ...(meeting && { meeting: { meetingId: meeting.meetingId, occurrence: meeting.occurrence } }),
+    ...(huddle && { huddle: true })
+  })
   if (meeting) pickTab('agenda')
   if (!secureOf(id)) bus.send('get-recording-rule', { roomId: id })
   bus.send('call-load', ai.busy())
@@ -439,9 +452,11 @@ export function open(id, { mic: openMic = null, camera: openCam = null } = {}, m
   captions.reset()
   captions.setOn(settings.get('captions') === true)
   if (settings.get('transcribe') !== false && !secureOf(id)) ai.load('asr').catch(() => {})
+  setAudioOnly(audio)
   if (openMic) adoptMic(openMic)
   if (openCam) startCamera(openCam)
   show()
+  attempt(openFloat)
 }
 
 export function followLoad(me) {
@@ -501,6 +516,7 @@ export function leave({ quiet = false, tell = true, toChat = tell } = {}) {
   step(stopMic)
   step(() => stopCamera({ tell: false }))
   step(() => stopScreen({ tell: false }))
+  step(resetInk)
   step(endStudio) // after the camera, which it would otherwise open again at the call's size
   step(() => deck.close())
   endGuests()
@@ -516,9 +532,13 @@ export function leave({ quiet = false, tell = true, toChat = tell } = {}) {
   insights = null
   step(stopConnections)
   roomId = null
+  step(keepAwake)
+  step(closeFloat)
+  step(() => setAudioOnly(false))
   step(() => ai.resetStrain())
   step(() => dropRound(id))
   step(() => dropPolls(id))
+  step(() => dropQuestions(id))
   resetPolls()
   step(() => dropBreakout(id))
   barDrawn = null
@@ -545,6 +565,7 @@ function tick() {
   if (panelTab === 'agenda') attempt(() => tickAgenda(panels.insights, callIds.get(roomId)))
   attempt(() => tickRound(roomId))
   attempt(() => feedFound())
+  attempt(drawFloat)
   attempt(() => tickBreakout(roomId))
   attempt(() => {
     if (canvasSign() !== canvasSaid) paintShelf()
@@ -593,6 +614,8 @@ export function ordinal(n) {
 
 export function render() {
   attempt(draw)
+  attempt(drawFloat)
+  attempt(keepAwake)
   attempt(() => {
     const kind = document.querySelector('#call-dock .call-dock__kind')
     const text = callKind() + ' · '
@@ -600,7 +623,18 @@ export function render() {
   })
 }
 
+let awake = false
+function keepAwake() {
+  const video = !!camera || !!screenStream || people().some((one) => one.video || one.screen)
+  const now = roomId !== null && !audioOnly() && video
+  if (now === awake) return
+  awake = now
+  window.bridge.callAwake?.(now)
+}
+
 function callKind() {
+  if (isHuddle(people())) return t('Huddle')
+  if (audioOnly()) return t('Audio only')
   return people().some((person) => person.video) ? t('Video call') : t('Voice call')
 }
 

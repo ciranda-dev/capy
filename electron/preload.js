@@ -87,6 +87,16 @@ contextBridge.exposeInMainWorld('bridge', {
   commandsReady: () => ipcRenderer.send('app:commands-ready'),
   notify: (options) => ipcRenderer.send('app:notify', options),
   ringing: (on) => ipcRenderer.send('app:ringing', on === true),
+  floatBack: () => ipcRenderer.send('app:float-back'),
+  callAwake: (on) => ipcRenderer.send('call:awake', on),
+  callKeys: (keys) => ipcRenderer.invoke('call:keys', keys),
+  freeShortcut: (accelerator) => ipcRenderer.invoke('call:free-shortcut', accelerator),
+  talkAccess: (ask) => ipcRenderer.invoke('call:talk-access', ask === true),
+  onCallKey: (listener) => {
+    const wrap = (evt, key) => listener(key)
+    ipcRenderer.on('call:key', wrap)
+    return () => ipcRenderer.removeListener('call:key', wrap)
+  },
   canPromptTouchID: () => ipcRenderer.invoke('app:canPromptTouchID'),
   promptTouchID: (reason) => ipcRenderer.invoke('app:promptTouchID', reason),
   lock: (on = true) => ipcRenderer.invoke('app:lock', on !== false),
@@ -95,11 +105,26 @@ contextBridge.exposeInMainWorld('bridge', {
   pinVerify: (pin) => ipcRenderer.invoke('app:pin-verify', pin),
   pinChange: (current, next) => ipcRenderer.invoke('app:pin-change', current, next),
   pinRemove: (current) => ipcRenderer.invoke('app:pin-remove', current),
+  pinOpenDamaged: () => ipcRenderer.invoke('app:pin-open-damaged'),
   screenPicker: () => ipcRenderer.invoke('screen:picker'),
   screenSources: () => ipcRenderer.invoke('screen:sources'),
-  chooseScreen: (id) => ipcRenderer.invoke('screen:choose', id),
+  chooseScreen: (id, sound) => ipcRenderer.invoke('screen:choose', id, sound === true),
   screenAccess: () => ipcRenderer.invoke('screen:access'),
   openScreenSettings: () => ipcRenderer.invoke('screen:openSettings'),
+  inkOpen: (where) => ipcRenderer.invoke('ink:open', where),
+  inkPaint: (message) => ipcRenderer.send('ink:paint', message),
+  inkTool: (state) => ipcRenderer.send('ink:tool', state),
+  inkClose: () => ipcRenderer.send('ink:close'),
+  onInkDrawn: (listener) => {
+    const wrap = (evt, ink) => listener(ink)
+    ipcRenderer.on('ink:drawn', wrap)
+    return () => ipcRenderer.removeListener('ink:drawn', wrap)
+  },
+  onInkTool: (listener) => {
+    const wrap = (evt, state) => listener(state)
+    ipcRenderer.on('ink:tool', wrap)
+    return () => ipcRenderer.removeListener('ink:tool', wrap)
+  },
   pdfPick: (words) => ipcRenderer.invoke('pdf:pick', words),
   pickRoomFiles: (options) => ipcRenderer.invoke('files:pick', options),
   roomFileSaveTo: (options) => ipcRenderer.invoke('files:save-to', options),
