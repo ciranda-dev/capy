@@ -5,6 +5,8 @@ export const MAX_EDITS = COUNT.editsPerMessage
 function isLine(message) {
   return (
     !!message.left ||
+    !!message.joined ||
+    !!message.removed ||
     message.renamed !== undefined ||
     message.pictured !== undefined ||
     message.asking !== undefined ||

@@ -14,7 +14,7 @@ import './chat/secure.js'
 import { renderSidebar, focusSearch, setCollapsed, restoreCollapsed } from './chat/sidebar.js'
 import './chat/header.js'
 import './chat/pins.js'
-import './chat/members.js'
+import { renderMembers } from './chat/members.js'
 import './chat/tasks.js'
 import { showCallDecisions } from './chat/decisions.js'
 import './chat/filespanel.js'
@@ -22,6 +22,7 @@ import './chat/filespage.js'
 import './chat/reports.js'
 import './chat/insights.js'
 import './chat/ask.js'
+import './chat/voice-texts.js'
 import './chat/thread.js'
 import * as messages from './chat/messages.js'
 import './chat/composer.js'
@@ -33,8 +34,9 @@ import './chat/files.js'
 import './chat/flooding.js'
 import './chat/invitecard.js'
 import { listOf } from '../safe.js'
+import { onGroups } from '../groups.js'
 import { Modal, modalHead, modalActions } from './chat/modal.js'
-import { isDeviceLink } from '../invite.js'
+import { isDeviceLink, isContactLink } from '../invite.js'
 import './call/limit.js'
 import './call/asks.js'
 import '../ballots.js'
@@ -61,6 +63,11 @@ export function mount({ sidebar, pane }) {
   wireEvents()
   keepTexts(() => peopleTexts())
   onLanguage(() => relabel())
+  onGroups(() => {
+    if (!chat.current) return
+    if (panelOpen === 'members') renderMembers(chat.current)
+    messages.render('keep')
+  })
   document.addEventListener('keydown', (event) => {
     if (router.currentView() !== 'main' || !(event.metaKey || event.ctrlKey)) return
     const key = event.key.toLowerCase()
@@ -106,6 +113,7 @@ async function takeInviteLink() {
   const link = await bridge.takeInviteLink().catch(() => null)
   if (typeof link !== 'string' || !link) return
   if (isDeviceLink(link)) signedInAlready()
+  else if (isContactLink(link)) events.emit('add-contact', { link })
   else openInviteLink(link)
 }
 

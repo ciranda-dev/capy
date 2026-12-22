@@ -33,6 +33,8 @@ test('someone else’s signed message in an open room may be reported, and nothi
   t.absent(mayReportMessage(open, { ...message, locked: true }), 'one this computer can’t read')
   t.absent(mayReportMessage(open, { ...message, refused: 'long' }))
   t.absent(mayReportMessage(open, { ...message, left: true }), 'Capy’s own lines')
+  t.absent(mayReportMessage(open, { ...message, joined: true }))
+  t.absent(mayReportMessage(open, { ...message, removed: true }))
   t.absent(mayReportMessage(open, { ...message, renamed: 'New' }))
   t.absent(mayReportMessage(open, { ...message, pictured: 'removed' }))
   t.absent(mayReportMessage(open, { ...message, meeting: { id: 'm' } }), 'a meeting’s card')

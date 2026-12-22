@@ -6,11 +6,12 @@ import { t } from '../../i18n.js'
 import { toast } from '../../ui/toast.js'
 import { icon } from '../../ui/icons.js'
 import { h } from './dom.js'
-import { chat, lastReadOf, inMainChat } from './state.js'
+import { chat, lastReadOf, inMainChat, isLine, roomFace } from './state.js'
 import { setShown, protectionNote, eraseClock } from './secure.js'
 import { mountSidebar, renderSidebar, flashRow } from './sidebar.js'
 import { mountHeader, renderHeader, setPanelOpen } from './header.js'
 import { mountPins, renderPins } from './pins.js'
+import { mountHuddle } from './huddle.js'
 import { mountMembers, renderMembers } from './members.js'
 import { mountTasks, renderTasks, focusTasks } from './tasks.js'
 import { mountDecisions, showDecisions, renderDecisions } from './decisions.js'
@@ -52,6 +53,7 @@ export function mountPane(pane, sidebar) {
     t('You’re muted in this room. You can still read it, and write again once you’re unmuted.')
   )
   const floodNote = mountFlooding()
+  const huddle = h('section', { class: 'huddle', 'aria-label': t('Huddle'), hidden: true })
   const membersPanel = h('aside', { class: 'members', 'aria-label': t('Members'), hidden: true })
   const tasksPanel = h('aside', { class: 'members tasks', 'aria-label': t('Tasks'), hidden: true })
   const decisionsPanel = h('aside', {
@@ -96,6 +98,7 @@ export function mountPane(pane, sidebar) {
         removedNote,
         mutedNote,
         floodNote,
+        huddle,
         composerForm,
         h(
           'p',
@@ -208,6 +211,7 @@ export function mountPane(pane, sidebar) {
     }
   })
   mountPins(pinned, { jumpTo: (id) => messages.jumpTo(id) })
+  mountHuddle(huddle)
   messages.mountMessages(wrap, {
     onRead() {
       renderSidebar()
@@ -215,7 +219,10 @@ export function mountPane(pane, sidebar) {
     }
   })
   composer.mountComposer(composerForm, { note: paneUi.noteLine })
-  mountDrop(roomView.querySelector('.chat-main'), () => chat.current?.name || t('this room'))
+  mountDrop(
+    roomView.querySelector('.chat-main'),
+    () => (chat.current && roomFace(chat.current).name) || t('this room')
+  )
 
   router.register('main', {
     show() {
@@ -281,8 +288,9 @@ export function firstUnread(room) {
   const lastRead = lastReadOf(room)
   if (!lastRead) return null
   return (
-    room.history.find((message) => message.id > lastRead && !message.mine && inMainChat(message))
-      ?.id ?? null
+    room.history.find(
+      (message) => message.id > lastRead && !message.mine && !isLine(message) && inMainChat(message)
+    )?.id ?? null
   )
 }
 

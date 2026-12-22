@@ -7,6 +7,7 @@ export function mayReportMessage(room, message) {
   if (message.mine || message.verified !== true) return false
   if (message.deleted || message.locked || message.refused) return false
   if (message.left || message.renamed !== undefined || message.pictured !== undefined) return false
+  if (message.joined || message.removed) return false
   if (message.asking !== undefined) return false
   if (message.recordingRule !== undefined) return false
   if (message.meeting) return false

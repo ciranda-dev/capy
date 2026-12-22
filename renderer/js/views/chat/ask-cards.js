@@ -8,6 +8,7 @@ import { onMe } from '../../me.js'
 import {
   linkState,
   onLinkState,
+  acceptAsk,
   answer,
   isDialogOpen,
   openDeviceLink,
@@ -141,10 +142,13 @@ export function mountAskCards({ onReveal = () => {} } = {}) {
     if (link === 'asked' || link === 'busy' || link === 'adding') {
       const busy = link !== 'asked'
       const decline = cardButton(t('Decline'), 'btn--quiet', () => answer(false))
-      const accept = cardButton(t('Accept'), 'btn--primary', () => {
+      const accept = cardButton(t('Accept'), 'btn--primary', async () => {
         link = 'busy'
         paint()
-        answer(true)
+        if ((await acceptAsk()) !== 'ok' && link === 'busy') {
+          link = 'asked'
+          paint()
+        }
       })
       decline.disabled = accept.disabled = busy
       const line =

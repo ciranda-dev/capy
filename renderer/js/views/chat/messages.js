@@ -4,6 +4,7 @@ import '../../settings.js'
 import * as router from '../../router.js'
 import * as afterCall from '../../after-call.js'
 import * as found from '../../found.js'
+import * as missed from './missed.js'
 import { icon } from '../../ui/icons.js'
 import '../../ui/veil.js'
 import { heldTop, holdAfterScroll } from '../../ui/follow-scroll.js'
@@ -71,7 +72,7 @@ onBallots(({ roomId }) => {
   if (room?.id === roomId) render('keep')
 })
 
-for (const on of [afterCall.onChange, found.onChange]) {
+for (const on of [afterCall.onChange, found.onChange, missed.onChange]) {
   on((callId) => {
     if (room && (callId === null || room.calls.some((call) => call.id === callId))) render('keep')
   })

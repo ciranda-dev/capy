@@ -500,6 +500,80 @@ button.recap-card__tile:hover {
   }
 }
 
+.recap-missed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+}
+
+.recap-missed__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.recap-missed__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-hover);
+}
+
+.recap-missed__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.recap-missed__text.is-muted {
+  color: var(--text-3);
+}
+
+.recap-missed > .btn {
+  align-self: flex-start;
+}
+
+.follow-up__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.follow-up__status {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.follow-up__text {
+  width: 100%;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.follow-up__limit {
+  display: block;
+  min-height: 16px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.follow-up__notice {
+  margin-top: 6px;
+}
+
+.follow-up__actions {
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
 .notes-agenda__foot {
   display: flex;
   margin-top: 10px;

@@ -246,7 +246,7 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   t.alike(actions('role'), [], 'no role change')
   t.is(title('post'), 'Muted', 'muted is worth knowing')
   t.alike(actions('post'), [])
-  t.alike(foot(), ['Close'], 'Close alone')
+  t.alike(foot(), ['Add contact', 'Message', 'Close'], 'Add contact, Message, then Close')
   members({ ...rory, runs: false, grants: [] })
   await app.settle(20)
   t.alike(rowsOf(), ['role', 'report'], 'can post goes without saying')
@@ -269,7 +269,7 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   t.is(row('removed').querySelector('.set-tile').dataset.tone, 'danger')
   t.alike(actions('removed'), ['Let back in'])
   t.alike(chips(), ['removed'])
-  t.alike(foot(), ['Close'])
+  t.alike(foot(), ['Add contact', 'Message', 'Close'])
   press(row('removed').querySelector('button'))
   t.is(sent('set-banned').at(-1).banned, false)
   members({ ...rory, banned: true, grants: [], runs: false })
@@ -282,6 +282,7 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   t.alike(chips(), ['blocked'])
   t.alike(rowsOf(), ['removed'])
   nothingOfTrust('blocked')
+  t.alike(foot(), ['Close'], 'no Add contact nor Message for a blocked person')
   t.is(sent('set-contact').length, 0, 'the card sends no set-contact')
 
   contacts({
@@ -316,6 +317,26 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   )
   nothingOfTrust('the owner')
 
+  const addButton = () => $('[data-focus="add"]')
+  t.is(addButton().textContent, 'Add contact')
+  press(addButton())
+  t.alike(
+    sent('contact-save').map(({ link }) => link),
+    [BO],
+    'a contact request by their key'
+  )
+  t.ok(addButton().disabled, 'it waits for the contacts')
+  contacts({ saved: true, state: 'sent' })
+  await app.settle(20)
+  t.alike(foot(), ['Request sent', 'Message', 'Close'])
+  t.ok(addButton().disabled, 'sent: nothing more to press')
+  contacts({ state: 'asked' })
+  await app.settle(20)
+  t.alike(foot(), ['Accept', 'Message', 'Close'], 'they asked: Accept')
+  contacts({ saved: true, state: 'mutual', nickname: 'Ro' })
+  await app.settle(20)
+  t.alike(foot(), ['Message', 'Close'], 'a mutual contact has Message alone')
+
   press([...card().querySelectorAll('.trust-person__foot button')].at(-1))
   t.absent(card().open, 'Close closes it')
 
@@ -332,6 +353,17 @@ test('should show a person’s card and send what its controls do', { skip: isBa
   t.absent(trust.showContacts, 'no Verify contacts dialog')
   t.absent(trust.showBlocked, 'no Blocked people dialog')
   t.is(sent('set-contact').length, 0, 'nothing sent a set-contact')
+
+  trust.showPerson(rory, { roomId: ROOM, roomName: 'Room' })
+  await app.settle(20)
+  press($('[data-focus="message"]'))
+  await app.settle(20)
+  t.alike(
+    sent('contact-direct').map(({ key }) => key),
+    [BO],
+    'Message opens the direct room'
+  )
+  t.absent(card()?.open, 'and the card closes')
 
   t.is(app.uncaught.length, 0, 'nothing thrown')
 })

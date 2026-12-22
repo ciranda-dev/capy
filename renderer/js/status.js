@@ -1,13 +1,18 @@
 import * as bus from './bus.js'
 import * as settings from './settings.js'
 import { getMe, onMe } from './me.js'
+import { t, clockLocale } from './i18n.js'
 
 const HOUR = 60 * 60 * 1000
+const LEADING_EMOJI =
+  /^(\p{Extended_Pictographic}(?:\u{FE0F}|\p{Emoji_Modifier}|\u{200D}\p{Extended_Pictographic}\u{FE0F}?)*)\s*/u
+
+export const MEETING = '📅'
 const STATUSES = ['active', 'away', 'busy', 'invisible']
 
 const listeners = new Set()
 
-let state = { status: 'active', until: 0, now: 'active' }
+let state = { status: 'active', until: 0, now: 'active', meeting: false }
 let heard = false
 
 export function current() {
@@ -44,7 +49,8 @@ bus.on('status', (message) => {
   state = {
     status: known(message.status),
     until: Number(message.until) || 0,
-    now: known(message.now)
+    now: known(message.now),
+    meeting: message.meeting === true
   }
   heard = true
   if (busy() && !wasBusy) {
@@ -84,4 +90,43 @@ export function untilTomorrow() {
   tomorrow.setDate(now.getDate() + 1)
   tomorrow.setHours(9, 0, 0, 0)
   return tomorrow.getTime()
+}
+
+export function clearsAt(kind, now = new Date()) {
+  if (kind === '30m') return now.getTime() + HOUR / 2
+  if (kind === '1h') return now.getTime() + HOUR
+  const end = new Date(now)
+  if (kind === 'week') end.setDate(end.getDate() + ((7 - end.getDay()) % 7))
+  if (kind !== 'today' && kind !== 'week') return 0
+  end.setHours(23, 59, 59, 999)
+  return end.getTime()
+}
+
+export function splitStatus(status) {
+  const text = typeof status === 'string' ? status : ''
+  const found = LEADING_EMOJI.exec(text)
+  return found ? { emoji: found[1], text: text.slice(found[0].length) } : { emoji: '', text }
+}
+
+export function untilLabel(clears) {
+  const at = new Date(clears)
+  const time = { hour: '2-digit', minute: '2-digit' }
+  const when =
+    at.toDateString() === new Date().toDateString()
+      ? at.toLocaleTimeString(clockLocale, time)
+      : at.toLocaleString(clockLocale, {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          ...time
+        })
+  return t('Until {time}', { time: when })
+}
+
+export function shownStatus(person) {
+  const over = person.clears > 0 && person.clears <= Date.now()
+  if (typeof person.status === 'string' && person.status && !over) {
+    return person.status.slice(0, 200)
+  }
+  return person.meeting === true ? MEETING + ' ' + t('In a meeting') : ''
 }

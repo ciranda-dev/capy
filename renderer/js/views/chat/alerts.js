@@ -27,7 +27,7 @@ const mentioned = new Map()
 
 export function notify(room, message) {
   if (!bridge.notify || message.mine || room.name === null || settings.get('dnd')) return
-  if (message.left) return
+  if (message.left || message.joined || message.removed) return
   if (message.renamed !== undefined) return
   if (message.pictured !== undefined) return
   if (message.asking !== undefined) return

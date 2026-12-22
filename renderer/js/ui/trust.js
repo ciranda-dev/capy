@@ -1,4 +1,5 @@
 import * as bus from '../bus.js'
+import * as events from '../events.js'
 import { t } from '../i18n.js'
 import { icon } from './icons.js'
 import { fitLabel } from './fit.js'
@@ -6,6 +7,7 @@ import { avatar, setPhoto, lookOf, LOOKS } from './avatar.js'
 import { attempt, each, listOf, report, safely, textOf } from '../safe.js'
 import { brokenItem } from './broken.js'
 import * as privacy from '../privacy.js'
+import { onMe } from '../me.js'
 import { mayReportPerson } from '../report-rules.js'
 import { openReportAbuse } from './report-abuse.js'
 import { modal, shellOf, button, el } from './trust-modal.js'
@@ -20,6 +22,7 @@ import {
   roleLine
 } from './person-lines.js'
 import { showInviteQr, inviteChip, qrMark, qrSvg } from './invite-qr.js'
+import { shownStatus, untilLabel } from '../status.js'
 
 export { showInviteQr, inviteChip, qrMark, qrSvg }
 
@@ -39,7 +42,16 @@ export function cleanContact(raw) {
     blocked: !!raw.blocked,
     rooms: each(listOf(raw.rooms), (room) => ({ ...room, name: textOf(room?.name, 100) })),
     grants: listOf(raw.grants).filter((role) => Object.hasOwn(ROLE_ACTIONS, role)),
-    role: textOf(raw.role, 20)
+    role: textOf(raw.role, 20),
+    saved: !!raw.saved,
+    state: ['mutual', 'sent', 'asked'].includes(raw.state) ? raw.state : null,
+    nickname: textOf(raw.nickname, 100),
+    orgs: listOf(raw.orgs)
+      .map((org) => textOf(org, 100))
+      .filter(Boolean),
+    note: textOf(raw.note, 600),
+    online: !!raw.online,
+    adding: listOf(raw.adding).filter((id) => typeof id === 'string')
   }
 }
 
@@ -51,6 +63,16 @@ bus.on(
     for (const fn of [...listeners]) attempt(() => fn(contacts))
   })
 )
+
+onMe((me) => {
+  if (me) return bus.send('get-contacts')
+  contacts = []
+  for (const fn of [...listeners]) attempt(() => fn(contacts))
+})
+
+export function contactOf(key) {
+  return contacts.find((contact) => contact.key === key) || null
+}
 
 export function onContacts(fn) {
   listeners.add(fn)
@@ -107,6 +129,8 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
       name: member.name,
       look: member.look,
       status: textOf(member.status, 100),
+      clears: Number.isSafeInteger(member.clears) ? member.clears : 0,
+      meeting: member.meeting === true || contact?.meeting === true,
       online: !!member.online,
       presence: member.presence,
       me: !!member.me,
@@ -116,6 +140,7 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
       muted: !!member.muted,
       banned: !!member.banned,
       blocked: contact ? contact.blocked : !!member.blocked,
+      state: contact ? contact.state : undefined,
       rooms: listOf(contact?.rooms)
         .filter((room) => !roomId || textOf(room?.id, 200) !== roomId)
         .map((room) => room.name)
@@ -123,9 +148,13 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
     }
   }
   const PARTS = [
-    ['head', head, 'name tag look online presence status role blocked banned muted rooms'],
+    [
+      'head',
+      head,
+      'name tag look online presence status clears meeting role blocked banned muted rooms'
+    ],
     ['rows', rows, 'name role grants runs muted banned'],
-    ['foot', foot, 'runs banned']
+    ['foot', foot, 'me runs banned blocked state']
   ]
   const draw = (force = false) => {
     const p = person()
@@ -171,10 +200,14 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
     const meta = el('div', 'trust-person__meta')
     meta.id = id + '-meta'
     meta.append(el('span', 'trust-person__presence', presenceOf(p)))
-    if (p.status) {
-      const status = el('span', 'trust-person__status', p.status)
+    const shown = shownStatus(p)
+    if (shown) {
+      const status = el('span', 'trust-person__status', shown)
       status.dir = 'auto'
       meta.append(dot(), status)
+    }
+    if (p.status && p.clears > Date.now()) {
+      meta.append(dot(), el('span', 'trust-person__until', untilLabel(p.clears)))
     }
     const face = avatar({
       key: p.key,
@@ -222,7 +255,35 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
     const close = button(t('Close'), 'btn btn--quiet')
     close.dataset.focus = 'close'
     close.addEventListener('click', () => shell.close())
-    foot.replaceChildren(start, close)
+    foot.replaceChildren(start, ...contactActions(p), close)
+  }
+
+  const contactActions = (p) => {
+    if (p.me || p.blocked || p.state === undefined || here.secure) return []
+    const message = button(t('Message'), 'btn btn--primary')
+    message.dataset.focus = 'message'
+    message.addEventListener(
+      'click',
+      safely(() => {
+        events.emit('message-contact', { key: member.key })
+        shell.close()
+      })
+    )
+    if (p.state === 'mutual') return [message]
+    const add = button(
+      p.state === 'asked' ? t('Accept') : p.state === 'sent' ? t('Request sent') : t('Add contact'),
+      'btn'
+    )
+    add.dataset.focus = 'add'
+    add.disabled = p.state === 'sent'
+    add.addEventListener(
+      'click',
+      safely(() => {
+        add.disabled = true
+        bus.send('contact-save', { link: member.key })
+      })
+    )
+    return [add, message]
   }
 
   const announce = () => {
@@ -453,6 +514,7 @@ function personCard(first, roomId, roomName, here = { banned: false, secure: fal
   const offErrors = bus.on(
     'error',
     safely((message) => {
+      if (message?.request === 'contact-save') return draw(true)
       if (!ROOM_REQUESTS.has(message?.request) || message.roomId !== roomId) return
       waitRoom = false
       draw(true)

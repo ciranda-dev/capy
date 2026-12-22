@@ -16,6 +16,7 @@ import { mayEdit } from './edit-rules.js'
 import { translationRows, translateNow, hideTranslation } from './translate.js'
 import { translatable } from '../../translate-model.js'
 import { isPinned } from './bubble.js'
+import { available, read } from '../../read-aloud.js'
 import { room, ui } from './messages.js'
 
 export function togglePin(id) {
@@ -47,6 +48,9 @@ export function mountContextMenu() {
     const rows = translationRows(room, message, () => bubble)
     const ids = rows.length === 1 ? ['translate'] : ['untranslate', 'translate-to']
     rows.forEach((row, i) => items.push({ id: ids[i], label: row.label, value: message.id }))
+    if (readable(message)) {
+      items.push({ id: 'read-aloud', label: t('Read aloud'), value: message.id })
+    }
   })
   events.on(
     'context-command',
@@ -59,7 +63,8 @@ export function mountContextMenu() {
           id: message.id,
           thread: id === 'edit-thread'
         })
-      } else if (id === 'translate') translateNow(room, message)
+      } else if (id === 'read-aloud') readAloud(message)
+      else if (id === 'translate') translateNow(room, message)
       else if (id === 'untranslate') hideTranslation(message.id)
       else if (id === 'translate-to') {
         const row = translationRows(room, message, () => bubbleOf(message.id)).find(
@@ -97,6 +102,7 @@ export function menuItems(message, { inThread = false, anchor = () => ui.more } 
     })
   }
   if (translatable(room, message)) items.push(...translationRows(room, message, anchor))
+  if (readable(message)) items.push({ label: t('Read aloud'), run: () => readAloud(message) })
   if (canCopy() && !message.deleted && !message.locked) {
     if (isPoll(message)) {
       items.push({ label: t('Copy text'), run: () => copyText(pollText(room, message)) })
@@ -151,6 +157,15 @@ export function menuItems(message, { inThread = false, anchor = () => ui.more } 
     items.push({ label: t('Delete for everyone'), danger: true, run })
   }
   return items
+}
+
+function readable(message) {
+  return translatable(room, message) && available()
+}
+
+function readAloud(message) {
+  const name = room.members.get(message.from)?.name || t('Unnamed')
+  read(message.text, t('Message from {name}', { name }), { secure: !!room.secure })
 }
 
 function myRole() {

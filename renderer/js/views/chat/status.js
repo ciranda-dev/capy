@@ -1,9 +1,48 @@
+import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { h, personAvatar } from './dom.js'
 import { icon } from '../../ui/icons.js'
+import { select } from '../../ui/select.js'
 import { Modal, modalHead } from './modal.js'
 import { capyElement } from './capy.js'
+import { getMe } from '../../me.js'
+import { TEXT } from '../../limits.js'
+import { safely, textOf, within } from '../../safe.js'
 import * as status from '../../status.js'
+
+const SUGGESTIONS = [
+  { emoji: status.MEETING, text: () => t('In a meeting'), lasts: '1h' },
+  { emoji: '🚌', text: () => t('Commuting'), lasts: '30m' },
+  { emoji: '🤒', text: () => t('Out sick'), lasts: 'today' },
+  { emoji: '🌴', text: () => t('On vacation'), lasts: 'week' },
+  { emoji: '🏡', text: () => t('Working remotely'), lasts: 'today' }
+]
+const EMOJIS = [
+  '💬',
+  '📅',
+  '🍜',
+  '☕',
+  '🚌',
+  '🏡',
+  '🎧',
+  '💻',
+  '🤒',
+  '🌴',
+  '✈️',
+  '🎉',
+  '🎯',
+  '🧘',
+  '📚',
+  '🔕'
+]
+const CLEARS = [
+  { value: 'never', label: () => t('Don’t clear') },
+  { value: '30m', label: () => t('30 minutes') },
+  { value: '1h', label: () => t('1 hour') },
+  { value: 'today', label: () => t('Today') },
+  { value: 'week', label: () => t('This week') },
+  { value: 'custom', label: () => t('Choose a date and time') }
+]
 
 const PICKS = [
   { value: 'active', label: () => t('Active'), line: () => t('Others see you’re here'), art: 'hi' },
@@ -41,6 +80,7 @@ const TIMED = ['away', 'busy', 'invisible']
 export function openStatus() {
   const modal = new Modal({ label: t('Your status') })
   modal.dialog.classList.add('modal-dialog--status')
+  const note = statusNote(modal)
   const list = h('div', {
     class: 'status-list',
     role: 'radiogroup',
@@ -160,10 +200,221 @@ export function openStatus() {
       'div',
       { class: 'modal__form modal__form--status' },
       modalHead(t('Your status'), t('What people in your rooms see next to your name.')),
+      note,
       list
     )
   )
   modal.onClose = status.onChange(render)
+}
+
+function statusNote(modal) {
+  const me = getMe() || {}
+  const live = !(me.clears > 0 && me.clears <= Date.now())
+  const saved = status.splitStatus(live ? me.status : '')
+  const clears = live && me.status ? Number(me.clears) || 0 : 0
+  let emoji = saved.emoji
+  let saving = false
+
+  const face = h('button', {
+    type: 'button',
+    class: 'status-note__emoji',
+    'aria-label': t('Choose an emoji'),
+    'aria-expanded': 'false'
+  })
+  const input = h('input', {
+    class: 'input__control',
+    'aria-label': t('Status'),
+    placeholder: t('What’s your status?'),
+    autocomplete: 'off',
+    dir: 'auto'
+  })
+  input.value = saved.text
+  const wipe = h('button', {
+    type: 'button',
+    class: 'btn btn--icon btn--quiet status-note__wipe',
+    'aria-label': t('Clear status'),
+    title: t('Clear status')
+  })
+  wipe.append(icon('x'))
+  const field = h('div', { class: 'input status-note__field' }, face, input, wipe)
+
+  const emojis = h('div', {
+    class: 'status-note__emojis',
+    role: 'group',
+    'aria-label': t('Emoji'),
+    hidden: true
+  })
+  for (const char of EMOJIS) {
+    emojis.append(
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'status-note__pick',
+          onclick: () => {
+            emoji = char
+            emojis.hidden = true
+            face.setAttribute('aria-expanded', 'false')
+            paint()
+            input.focus()
+          }
+        },
+        char
+      )
+    )
+  }
+  face.addEventListener('click', () => {
+    emojis.hidden = !emojis.hidden
+    face.setAttribute('aria-expanded', String(!emojis.hidden))
+  })
+
+  const suggest = h('div', { class: 'status-note__suggest' })
+  for (const pick of SUGGESTIONS) {
+    suggest.append(
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'status-note__suggestion',
+          onclick: () => {
+            emoji = pick.emoji
+            input.value = pick.text()
+            when.value = pick.lasts
+            paint()
+            save.focus()
+          }
+        },
+        h('span', { class: 'status-note__suggestion-emoji', 'aria-hidden': 'true' }, pick.emoji),
+        h('span', { class: 'status-note__suggestion-text' }, pick.text()),
+        h(
+          'span',
+          { class: 'status-note__suggestion-lasts' },
+          CLEARS.find((c) => c.value === pick.lasts).label()
+        )
+      )
+    )
+  }
+
+  const options = CLEARS.map((choice) => ({ value: choice.value, label: choice.label() }))
+  if (clears > Date.now()) options.unshift({ value: 'keep', label: status.untilLabel(clears) })
+  const when = select({
+    label: t('Clear after'),
+    className: 'input input--select status-note__when',
+    options,
+    value: clears > Date.now() ? 'keep' : 'never'
+  })
+  const day = h('input', {
+    type: 'datetime-local',
+    class: 'input input--mono status-note__day',
+    'aria-label': t('Clears at'),
+    hidden: true
+  })
+  when.addEventListener('change', () => paint())
+  day.addEventListener('input', () => paint())
+
+  const error = h('p', { class: 'modal__error', role: 'alert' })
+  const save = h('button', { type: 'button', class: 'btn btn--primary' }, t('Save'))
+  const hint = h(
+    'p',
+    { class: 'status-note__hint' },
+    t('With no status, people see {meeting} while you’re in a call or a calendar event.', {
+      meeting: status.MEETING + ' ' + t('In a meeting')
+    })
+  )
+
+  const text = () => {
+    const words = input.value.trim()
+    return emoji ? (emoji + ' ' + words).trim() : words
+  }
+  const clearsOf = () => {
+    if (!text()) return 0
+    if (when.value === 'keep') return clears
+    if (when.value === 'custom') return day.value ? new Date(day.value).getTime() : NaN
+    return status.clearsAt(when.value)
+  }
+  const paint = () => {
+    face.replaceChildren(emoji ? h('span', { class: 'status-note__face' }, emoji) : icon('smile'))
+    wipe.hidden = !emoji && !input.value
+    suggest.hidden = !!(emoji || input.value)
+    day.hidden = when.value !== 'custom'
+    const at = clearsOf()
+    const fits = text().length <= TEXT.status.max
+    const later = at === 0 || at > Date.now()
+    const picking = when.value === 'custom' && !day.value
+    error.textContent = !fits
+      ? t('Status must be at most {count} characters', { count: TEXT.status.max })
+      : later
+        ? ''
+        : t('Pick a time still to come')
+    const changed = text() !== [saved.emoji, saved.text].filter(Boolean).join(' ') || at !== clears
+    if (picking) error.textContent = ''
+    save.disabled = saving || picking || !changed || !fits || !later
+  }
+
+  input.addEventListener('input', paint)
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing && !save.disabled) save.click()
+  })
+  wipe.addEventListener('click', () => {
+    emoji = ''
+    input.value = ''
+    when.value = clears > Date.now() ? 'never' : when.value
+    paint()
+    input.focus()
+  })
+  save.addEventListener(
+    'click',
+    safely(async () => {
+      paint()
+      if (save.disabled || !me.key) return
+      saving = true
+      paint()
+      const statusText = text()
+      const done = Promise.race([
+        bus.once(
+          'identity',
+          (message) => message.state === 'ready' && message.me?.status === statusText
+        ),
+        bus.once('error', (message) => message.request === 'set-profile')
+      ])
+      const now = getMe() || me
+      bus.send('set-profile', {
+        name: now.name,
+        look: now.look,
+        status: statusText,
+        clears: clearsOf()
+      })
+      const result = await within(done, 20000, 'no answer').catch(() => ({
+        type: 'error',
+        message: 'Something went wrong. Try again.'
+      }))
+      saving = false
+      if (result?.type === 'error') {
+        paint()
+        error.textContent = t(textOf(result.message, 300) || 'Something went wrong. Try again.')
+        return
+      }
+      modal.close()
+    })
+  )
+  paint()
+  return h(
+    'div',
+    { class: 'status-note' },
+    field,
+    emojis,
+    suggest,
+    h(
+      'div',
+      { class: 'status-note__row' },
+      h('span', { class: 'status-note__label' }, t('Clear after')),
+      when
+    ),
+    day,
+    hint,
+    error,
+    h('div', { class: 'actions status-note__actions' }, save)
+  )
 }
 
 function rtl() {
@@ -172,6 +423,7 @@ function rtl() {
 
 export function meStatusButton(me, { version } = {}) {
   const state = status.current()
+  const shown = status.shownStatus({ status: textOf(me.status, 200), meeting: state.meeting })
   const button = h('button', {
     type: 'button',
     class: 'side__me-status',
@@ -192,7 +444,13 @@ export function meStatusButton(me, { version } = {}) {
       'span',
       { class: 'side__me-text' },
       h('span', { class: 'side__me-name' }, me.name || t('You')),
-      h('span', { class: 'side__me-meta mono' }, '#' + me.tag + (version ? ' · v' + version : ''))
+      shown
+        ? h('span', { class: 'side__me-meta side__me-meta--status', dir: 'auto' }, shown)
+        : h(
+            'span',
+            { class: 'side__me-meta mono' },
+            '#' + me.tag + (version ? ' · v' + version : '')
+          )
     )
   )
   button.addEventListener('click', () => openStatus())
