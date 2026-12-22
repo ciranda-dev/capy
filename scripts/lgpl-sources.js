@@ -58,6 +58,11 @@ function library(id, lib) {
     }
     const build = path.join(dir, 'build', `${name}-${pkg.version}`)
     copyAddon(at, build)
+    // what the npm package leaves out of the source it builds, from its repository
+    for (const [file, url] of Object.entries(part.files || {})) {
+      fs.mkdirSync(path.dirname(path.join(build, file)), { recursive: true })
+      run('curl', ['-sSfL', '-o', path.join(build, file), url])
+    }
     const patched = !!part.port && fs.existsSync(path.join(build, part.port, 'patches'))
     builds.push({
       name,
@@ -187,7 +192,7 @@ function copyAddon(from, to) {
     recursive: true,
     filter: (file) => {
       const rel = path.relative(from, file).split(path.sep)
-      return rel[0] !== 'prebuilds' && rel[0] !== 'node_modules'
+      return rel[0] !== 'prebuilds' && rel[0] !== 'node_modules' && rel[0] !== 'build'
     }
   })
 }
@@ -200,6 +205,19 @@ function howBuilt(lib, builds) {
     ''
   ]
   for (const build of builds) {
+    if (build.name === 'uiohook-napi') {
+      lines.push(
+        `${build.name} ${build.version} builds libuiohook with node-gyp from binding.gyp, as a static`,
+        'library inside uiohook_napi.node. The patched source it builds is in',
+        `build/${build.name}-${build.version}/libuiohook/ (its patch, from its repository:`,
+        `build/${build.name}-${build.version}/src/libuiohook.patch). To use a modified libuiohook,`,
+        'replace that folder, run npx node-gyp rebuild, and put build/Release/uiohook_napi.node in',
+        `place of node_modules/${build.name}/prebuilds/<platform>-<arch>/uiohook-napi.node inside`,
+        'Capy.',
+        ''
+      )
+      continue
+    }
     const port = build.port ? `${build.port}/port.cmake` : 'CMakeLists.txt'
     lines.push(
       `${build.name} ${build.version} builds it and links it statically into its addon`,

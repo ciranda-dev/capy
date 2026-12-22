@@ -5,7 +5,8 @@ import { attempt, report, safely } from './safe.js'
 
 export const MODELS = {
   llama: 'LLAMA_3_2_1B_INST_Q4_0',
-  gemma: 'EMBEDDINGGEMMA_300M_Q4_0'
+  gemma: 'EMBEDDINGGEMMA_300M_Q4_0',
+  supertonic: 'TTS_MULTILINGUAL_SUPERTONIC3_Q8_0'
 }
 
 export function accepted(kind) {
@@ -42,6 +43,17 @@ function words(kind) {
           'Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.'
         ),
         t('Downloading it means you accept that license and its Acceptable Use Policy.')
+      ],
+      confirm: t('Accept and download')
+    }
+  }
+  if (kind === 'supertonic') {
+    return {
+      title: t('Download Supertonic 3?'),
+      lines: [
+        t(
+          'Supertonic 3 is under the BigScience Open RAIL-M License. Downloading it means you accept that license and its use restrictions, among them: don’t use its voice to impersonate anyone, and say it is machine-made when you share what it reads.'
+        )
       ],
       confirm: t('Accept and download')
     }

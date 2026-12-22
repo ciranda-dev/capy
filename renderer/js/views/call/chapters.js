@@ -51,7 +51,7 @@ export function createChapters({ nameOf, space, onChange: changed }) {
 
   const transcriptOf = (roomId, notes) =>
     spokenOf(notes).map((segment) => ({
-      name: attempt(() => nameOf(roomId, segment.key), ''),
+      name: segment.name || attempt(() => nameOf(roomId, segment.key), ''),
       startMs: numberOf(segment.startMs),
       endMs: numberOf(segment.endMs),
       text: segment.text

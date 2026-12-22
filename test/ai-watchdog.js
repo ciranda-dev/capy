@@ -2,7 +2,9 @@ const test = require('brittle')
 const fs = require('fs')
 const path = require('path')
 
-const FILE = path.join(__dirname, '..', 'renderer', 'js', 'ai.js')
+const FILES = ['ai-picked.js', 'ai.js'].map((name) =>
+  path.join(__dirname, '..', 'renderer', 'js', name)
+)
 const ADAPT = path.join(__dirname, '..', 'renderer', 'js', 'media', 'adapt.js')
 
 function adapt() {
@@ -22,9 +24,9 @@ function models() {
 }
 
 function load() {
-  const source = fs
-    .readFileSync(FILE, 'utf8')
-    .replace(/^import[\s\S]*?from\s+'[^']+'\s*$/gm, '')
+  const source = FILES.map((file) => fs.readFileSync(file, 'utf8'))
+    .join('\n')
+    .replace(/^(import|export \{)[\s\S]*?from\s+'[^']+'\s*$/gm, '')
     .replace(/^export /gm, '')
   let now = 1000
   let timers = []

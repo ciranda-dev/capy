@@ -1,11 +1,13 @@
 import * as events from '../../events.js'
 import * as router from '../../router.js'
+import * as settings from '../../settings.js'
 import { icon, CAPY_MARK } from '../../ui/icons.js'
 import { t } from '../../i18n.js'
 import { el, append, hero, pill, panel, rows, row, button, keys } from './ui.js'
 import { hasLegal, openLegal } from '../../legal.js'
 import { state as autoState, sentence, putOff, heldByCall } from '../../auto-update.js'
 import { guardPane } from './dialog.js'
+import { muteShortcut, shortcutNames } from '../../keys.js'
 import { openLicenses } from './licenses.js'
 import { attempt, numberOf, report, safely, settle, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
@@ -202,12 +204,20 @@ function build(root, { open } = {}) {
     help.append(item)
   }
 
+  const muteRow = shortcut(t('Mute or unmute'), t('In a call, from any app'), [])
+  const paintMute = () => {
+    muteRow.hidden = !muteShortcut()
+    muteRow.querySelector('.set-keys').replaceWith(keys(...shortcutNames(muteShortcut())))
+  }
+  paintMute()
+  settings.onChange('muteShortcut', paintMute)
   const shortcuts = rows(
     shortcut(t('Search rooms'), t('Jump to a room by its name'), [mod, 'K']),
     shortcut(t('Settings'), t('Open this page from anywhere'), [mod, ',']),
     shortcut(t('Back to rooms'), t('Close settings'), ['Esc']),
     shortcut(t('Mark a decision'), t('In a call, at this moment'), [mod, '⇧', 'D']),
-    shortcut(t('Mark a task'), t('In a call, at this moment'), [mod, '⇧', 'T'])
+    shortcut(t('Mark a task'), t('In a call, at this moment'), [mod, '⇧', 'T']),
+    muteRow
   )
 
   root.append(

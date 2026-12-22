@@ -235,3 +235,138 @@
 .rail__extension:empty {
   display: none;
 }
+
+.side-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.side-group + .side-group {
+  margin-top: 10px;
+}
+
+.side-group__head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.side-group__toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: start;
+  color: var(--text-3);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.side-group__toggle:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.side-group__chevron {
+  display: flex;
+  color: var(--text-4);
+  transition: transform 0.15s var(--ease);
+}
+
+.side-group__chevron .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.side-group__toggle[aria-expanded='false'] .side-group__chevron {
+  transform: rotate(-90deg);
+}
+
+:root[dir='rtl'] .side-group__toggle[aria-expanded='false'] .side-group__chevron {
+  transform: rotate(90deg);
+}
+
+.side-group__mark,
+.rail-group__mark,
+.org-tag__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.side-group__mark {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+.side-group__mark--personal {
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+
+.side-group__mark .icon,
+.org-tag__mark .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.side-group__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-group__count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-4);
+}
+
+.side-group--org .side-group__rooms {
+  margin-inline-start: 17px;
+  padding-inline-start: 6px;
+  border-inline-start: 2px solid var(--accent-border);
+}
+
+.side-group__empty {
+  margin: 2px 10px 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+.rail-group {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.rail-group__mark {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  border-radius: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-group__chevron {
+    transition: none;
+  }
+}

@@ -85,3 +85,25 @@ test('should still say when you spoke with no words, and with no tag at all', as
   await speak(transcriber, clock)
   t.alike(segments, [{ startMs: 0, endMs: 500, text: '', lang: '', saidIn: undefined }])
 })
+
+test('should tell the speech model the room’s names, as they are when the words go', async (t) => {
+  const asked = []
+  const createTranscriber = transcriberWith({
+    transcribe: (pcm, options) => {
+      asked.push(options)
+      return Promise.resolve({ text: 'Ask João', language: 'pt' })
+    }
+  })
+  const clock = { now: 0 }
+  let terms = ['João']
+  const transcriber = createTranscriber({
+    clock: () => clock.now,
+    transcribing: () => true,
+    terms: () => terms,
+    onSegment: () => {}
+  })
+  const done = speak(transcriber, clock)
+  terms = ['João', 'QVAC']
+  await done
+  t.alike(asked, [{ terms: ['João', 'QVAC'] }])
+})

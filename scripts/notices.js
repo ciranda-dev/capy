@@ -156,12 +156,32 @@ function collect({
   })
 
   const copied = new Set((fixed.included || []).map((entry) => entry.npm).filter(Boolean))
-  const shipped = modules ? installed(modules) : production(root)
+  // .github/scripts/install-enterprise.sh installs capy-enterprise with --no-save
+  const shipped = modules ? installed(modules) : production(root, ['capy-enterprise'])
   const packages = shipped
     .filter(
-      ({ pkg }) => pkg.name !== app.name && pkg.name !== 'capy-worker' && !copied.has(pkg.name)
+      ({ pkg }) =>
+        pkg.name !== app.name &&
+        pkg.name !== 'capy-worker' &&
+        pkg.name !== 'capy-enterprise' &&
+        !copied.has(pkg.name)
     )
     .sort((a, b) => (a.pkg.name < b.pkg.name ? -1 : a.pkg.name > b.pkg.name ? 1 : 0))
+  const enterprise = shipped.find(({ pkg }) => pkg.name === 'capy-enterprise')
+  if (enterprise) {
+    const text = readText(path.join(enterprise.dir, 'LICENSE'))
+    sections.capy.push({
+      id: 'capy-enterprise',
+      name: 'Capy Enterprise',
+      version: enterprise.pkg.version,
+      license: 'Capy Enterprise License',
+      copyright: copyrightLines(text),
+      url: '',
+      note: 'Capy Enterprise is a commercial extension by Ciranda, under the Capy Enterprise License. It is not open source and the AGPL does not cover it.',
+      texts: text ? [addText(text, 'Capy Enterprise License')] : []
+    })
+    if (!text) problems.push(`capy-enterprise@${enterprise.pkg.version} has no LICENSE`)
+  }
   const libraries = new Map()
   const use = (part, where) => {
     const odd = partProblem(part)
@@ -379,7 +399,6 @@ function collect({
   }
 
   included(root, fixed.included || [], {
-    app,
     hosts: fixed.hosts,
     sections,
     problems,

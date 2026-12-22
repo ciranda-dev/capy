@@ -119,6 +119,11 @@ export function chime(kind) {
     setTimeout(() => out.disconnect(), 900)
     return
   }
+  if (kind === 'mute' || kind === 'unmute') {
+    note(out, at, kind === 'mute' ? 440 : 660, 0.12, 0.06)
+    setTimeout(() => out.disconnect(), 400)
+    return
+  }
   if (kind === 'record') {
     note(out, at, 659.25, 0.4, 0.08)
     note(out, at + 0.16, 659.25, 0.4, 0.08)

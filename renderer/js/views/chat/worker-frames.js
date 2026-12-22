@@ -42,7 +42,7 @@ import { clipUpdate, resetClips } from './clips.js'
 import { voiceUpdate, resetVoice } from './voice.js'
 import { resetFiles } from './attachments.js'
 import { renderFlooding, forgetFlooding } from './flooding.js'
-import { listOf } from '../../safe.js'
+import { listOf, textOf } from '../../safe.js'
 import { unlinkedIn } from '../call/limit.js'
 import { onAsks } from '../call/asks.js'
 import { mountBallots, onBallots } from '../../ballots.js'
@@ -104,13 +104,26 @@ export function wireWorker() {
       room.at = Number.isFinite(item.info?.at) ? item.info.at : 0
       room.joined = Number.isFinite(item.info?.joined) ? item.info.joined : null
       room.secure = item.secure || null
+      room.dm = item.info?.direct === true
+      const wasWaiting = room.direct?.waiting === true
+      room.direct =
+        typeof item.direct?.key === 'string'
+          ? {
+              key: item.direct.key,
+              name: textOf(item.direct.name, 100) || item.name,
+              waiting: item.direct.waiting === true
+            }
+          : null
       room.banned = item.banned === true
       room.chatMuted = item.muted === true
       const syncing = Boolean(item.syncing)
       const refused = Boolean(item.refused)
       const waiting = Boolean(item.waiting)
       const changed =
-        room.syncing !== syncing || room.refused !== refused || room.waiting !== waiting
+        room.syncing !== syncing ||
+        room.refused !== refused ||
+        room.waiting !== waiting ||
+        wasWaiting !== (room.direct?.waiting === true)
       room.syncing = syncing
       room.refused = refused
       room.broken = item.broken === true
@@ -289,17 +302,18 @@ export function wireWorker() {
 
   bus.on('call', ({ roomId, people, mine }) => {
     const room = roomFor(roomId)
-    const before = listOf(room.call)
-      .map((person) => person?.key)
-      .join()
+    const shape = (list) =>
+      JSON.stringify(listOf(list).map((person) => [person?.key, person?.huddle]))
+    const before = shape(room.call)
     const unlinkedBefore = room.unlinked ?? 0
     room.unlinked = unlinkedIn(roomId)
     room.call = records(people)
     const me = getMe()
     if (me && records(mine).length > 0 && !room.call.some((person) => person.me)) {
-      room.call.push({ key: me.key, me: false, mine: true })
+      const huddle = records(mine).some((device) => device.huddle === true)
+      room.call.push({ key: me.key, me: false, mine: true, huddle })
     }
-    const same = room.call.map((person) => person.key).join() === before
+    const same = shape(room.call) === before
     if (same && room.unlinked === unlinkedBefore) return
     if (room === chat.current) renderHeader(room)
     if (room === chat.current && room.secure) renderNote(room)
@@ -383,6 +397,10 @@ export function wireWorker() {
     if (request === 'older' && roomId) roomFor(roomId).askedOlder = false
     if (message === MUTED) {
       toast(t('You’re muted in this room'))
+      return
+    }
+    if (message === 'Wait for them to reply') {
+      toast(t('Wait for them to reply'))
       return
     }
     if (request === 'add-message') toast(t("Couldn't send your message. Try again."))

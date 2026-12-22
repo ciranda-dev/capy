@@ -24,6 +24,7 @@ import { brokenItem } from '../../ui/broken.js'
 import { TEXT } from '../../limits.js'
 import { limitField } from '../../ui/limit.js'
 import { shortDay } from './task-meta.js'
+import { slideId } from '../notes/slides-model.js'
 
 const SEARCH_DELAY = 150
 const INDEX_DELAY = 3000
@@ -295,7 +296,9 @@ function statusLine(index) {
   return [
     h('span', { class: 'ask__dot' }),
     index.calls === 0
-      ? t('No calls with notes yet: search covers the messages')
+      ? index.total > 0
+        ? t('Voice messages and pictures ready to ask about, on this computer')
+        : t('No calls with notes yet: search covers the messages')
       : index.calls === 1
         ? t('1 call ready to ask about, on this computer')
         : t('{count} calls ready to ask about, on this computer', { count: index.calls })
@@ -410,25 +413,35 @@ function withCitations(current) {
 function citationButton(citation) {
   const button = h(
     'button',
-    { type: 'button', class: 'ask-cite mono', title: t('Open the notes at this moment') },
+    {
+      type: 'button',
+      class: 'ask-cite mono',
+      title:
+        citation.messageId && !citation.callId
+          ? t('Show the message')
+          : t('Open the notes at this moment')
+    },
     textOf(citation.n, 10)
   )
   button.addEventListener(
     'click',
-    safely(() => openAt(citation.callId, citation.kind, citation.startMs))
+    safely(() => openCited(citation))
   )
   return button
 }
 
 function sourceRow(citation) {
-  const day = shortDay(Number(textOf(citation.callId, 40).slice(0, 15)))
+  const messageId = textOf(citation.messageId, 40)
+  const day = shortDay(Number((messageId || textOf(citation.callId, 40)).slice(0, 15)))
   const time = clock(numberOf(citation.startMs, 0))
   const where =
     citation.kind === 'minutes'
       ? t('Minutes')
       : citation.kind === 'decisions'
         ? t('Decisions at {time}', { time })
-        : t('Transcript at {time}', { time })
+        : citation.kind === 'slides'
+          ? t('Slides at {time}', { time })
+          : t('Transcript at {time}', { time })
   const quote = textOf(citation.text, 5000)
     .split('\n')
     .slice(1)
@@ -445,16 +458,35 @@ function sourceRow(citation) {
       h(
         'span',
         { class: 'ask-source__text' },
-        h('span', { class: 'ask-source__where' }, t('Call, {day} · {where}', { day, where })),
+        h(
+          'span',
+          { class: 'ask-source__where' },
+          !messageId
+            ? t('Call, {day} · {where}', { day, where })
+            : citation.kind === 'picture'
+              ? t('Picture, {day}', { day })
+              : t('Voice message, {day}', { day })
+        ),
         h('span', { class: 'ask-source__quote' }, quote + (quote.length === 180 ? '…' : ''))
       )
     )
   )
   row.firstChild.addEventListener(
     'click',
-    safely(() => openAt(citation.callId, citation.kind, citation.startMs))
+    safely(() => openCited(citation))
   )
   return row
+}
+
+function openCited(citation) {
+  if (citation.messageId) openMessage(textOf(citation.messageId, 40), citation.callId)
+  else openAt(citation.callId, citation.kind, citation.startMs)
+}
+
+// a voice comment lives in its call's notes, not in the chat
+function openMessage(id, callId) {
+  if (callId) events.emit('open-notes', { roomId: room.id, callId, tab: 'comments' })
+  else jumpTo(id)
 }
 
 function openAt(callId, kind, startMs, key, mark) {
@@ -463,8 +495,8 @@ function openAt(callId, kind, startMs, key, mark) {
     callId,
     tab: kind === 'minutes' ? 'minutes' : 'transcript',
     at: kind === 'minutes' ? undefined : startMs,
-    key: kind === 'minutes' || kind === 'decision' ? undefined : key,
-    mark: kind === 'decision' ? mark : undefined
+    key: kind === 'transcript' ? key : undefined,
+    mark: kind === 'decision' || kind === 'slide' ? mark : undefined
   })
 }
 
@@ -518,6 +550,12 @@ function resultsView(found) {
       ...each(
         found.messages,
         (message) => {
+          const kind =
+            message.kind === 'voice'
+              ? t('Voice message')
+              : message.kind === 'picture'
+                ? t('Picture')
+                : ''
           const row = h(
             'button',
             { type: 'button', class: 'ask-hit' },
@@ -525,13 +563,14 @@ function resultsView(found) {
               'span',
               { class: 'ask-hit__who' },
               nameOf(room, message.from),
-              h('span', { class: 'ask-hit__time mono' }, shortDay(message.at))
+              h('span', { class: 'ask-hit__time mono' }, shortDay(message.at)),
+              ...(kind ? [h('span', { class: 'ask-hit__time' }, kind)] : [])
             ),
             h('span', { class: 'ask-hit__text' }, ...marked(message.text, message.ranges))
           )
           row.addEventListener(
             'click',
-            safely(() => jumpTo(message.id))
+            safely(() => openMessage(message.id, message.callId))
           )
           return row
         },
@@ -551,11 +590,11 @@ function hitRow(call, hit) {
           { class: 'ask-hit__who ask-hit__who--field' },
           (typeof hit.field === 'string' && FIELDS[hit.field]) || t('Minutes')
         )
-      : hit.kind === 'decision'
+      : hit.kind === 'decision' || hit.kind === 'slide'
         ? h(
             'span',
             { class: 'ask-hit__who ask-hit__who--field' },
-            t('Decision'),
+            hit.kind === 'slide' ? t('Slide') : t('Decision'),
             h('span', { class: 'ask-hit__time mono' }, clock(numberOf(hit.startMs, 0)))
           )
         : h(
@@ -575,10 +614,10 @@ function hitRow(call, hit) {
     safely(() =>
       openAt(
         call.callId,
-        hit.kind === 'minutes' ? 'minutes' : hit.kind === 'decision' ? 'decision' : 'transcript',
+        ['minutes', 'decision', 'slide'].includes(hit.kind) ? hit.kind : 'transcript',
         hit.startMs,
         hit.key,
-        hit.id
+        hit.kind === 'slide' ? slideId(hit) : hit.id
       )
     )
   )

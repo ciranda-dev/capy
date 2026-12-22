@@ -1,4 +1,5 @@
 import { useSpeaker } from './devices.js'
+import { connectDenoised } from './denoise.js'
 
 const RATE = 48000
 const PREBUFFER = 0.08
@@ -7,7 +8,7 @@ export async function startMonitor(stream, { playing = false } = {}) {
   const context = new window.AudioContext({ sampleRate: RATE })
   await context.audioWorklet.addModule(new URL('./worklets/capture.js', import.meta.url))
   const capture = new window.AudioWorkletNode(context, 'capy-capture')
-  context.createMediaStreamSource(stream).connect(capture)
+  await connectDenoised(context, context.createMediaStreamSource(stream), capture)
   capture.connect(context.destination)
   const playback = context.createGain()
   playback.connect(context.destination)

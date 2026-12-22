@@ -17,7 +17,7 @@ const bridge = window.bridge
 const AGAIN_MS = 30000
 
 export function mountNudges({ others = [], now = Date.now } = {}) {
-  const card = h('div', { class: 'side__update side__update--nudge', role: 'region' })
+  const card = h('div', { class: 'side__nudge', role: 'region' })
   card.hidden = true
   let shown = null
   let call = false
@@ -141,41 +141,28 @@ export function mountNudges({ others = [], now = Date.now } = {}) {
         card.hidden = true
         check()
       })
-    const go = h('button', { type: 'button', class: 'btn btn--primary' }, copy.go)
+    const go = h('button', { type: 'button', class: 'btn btn--sm btn--primary' }, copy.go)
     go.addEventListener(
       'click',
       act(() => events.emit('open-settings', copy.open))
     )
-    const later = h('button', { type: 'button', class: 'btn' }, t('Later'))
+    const later = h('button', { type: 'button', class: 'btn btn--sm btn--quiet' }, t('Later'))
     later.addEventListener(
       'click',
       act((key) => reminders.putOff(key, kind, now()))
     )
-    const never = h(
-      'button',
-      { type: 'button', class: 'btn btn--quiet btn--sm side__update-anyway' },
-      t('Don’t remind me')
-    )
+    const never = h('button', { type: 'button', class: 'side__nudge-never' }, t('Don’t remind me'))
     never.addEventListener(
       'click',
       act((key) => reminders.turnAway(key, kind))
     )
     card.dataset.nudge = which
     card.setAttribute('aria-label', copy.title)
+    // the why is one hover away, so the card never pushes the room list out of a short window
+    card.title = copy.body
     card.replaceChildren(
-      h(
-        'div',
-        { class: 'side__update-head' },
-        h('span', { class: 'side__update-tile' }, icon(copy.icon)),
-        h(
-          'div',
-          { class: 'side__update-who' },
-          h('span', { class: 'side__update-title' }, copy.title)
-        )
-      ),
-      h('p', { class: 'side__update-body' }, copy.body),
-      h('div', { class: 'actions actions--fill side__update-actions' }, go, later),
-      never
+      h('p', { class: 'side__nudge-line' }, icon(copy.icon), h('span', {}, copy.title)),
+      h('div', { class: 'side__nudge-actions' }, go, later, never)
     )
     card.hidden = false
   }

@@ -83,7 +83,7 @@ export function entriesOf(segments, nameOf) {
     .sort((a, b) => a.startMs - b.startMs)
     .map((segment) => ({
       key: segment.key,
-      name: nameOf(segment.key),
+      name: segment.name || nameOf(segment.key),
       startMs: segment.startMs,
       text: segment.text
     }))

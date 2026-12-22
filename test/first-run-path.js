@@ -37,7 +37,7 @@ function sentOf(app, type) {
 
 const button = (text, root = document) =>
   [...root.querySelectorAll('button')].find((one) => one.textContent.trim() === text)
-const nudge = () => document.querySelector('.side__update--nudge')
+const nudge = () => document.querySelector('.side__nudge')
 const stored = () => JSON.parse(localStorage.getItem('capy:settings') || '{}')
 
 test('the reminders’ rules, one card at a time', { skip: isBare }, async (t) => {
@@ -102,7 +102,7 @@ test(
     await app.settle(50)
     t.absent(nudge().hidden, 'the first room: the card')
     t.ok(nudge().textContent.includes('Save your 24 words'))
-    t.ok(nudge().textContent.includes('Nobody can reset them, not even us.'))
+    t.ok(nudge().title.includes('Nobody can reset them, not even us.'), 'the why on hover')
 
     const before = Date.now()
     button('Later', nudge()).click()

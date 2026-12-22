@@ -1,9 +1,11 @@
 import * as events from '../../events.js'
 import * as router from '../../router.js'
+import * as settings from '../../settings.js'
+import { startMic } from '../../media/mic.js'
 import { toast } from '../../ui/toast.js'
 import { mountRing, lobbyOpened } from './ring.js'
 import { fullOf, fullText } from './limit.js'
-import { openLobby } from './lobby.js'
+import { openLobby, MIC_ERRORS } from './lobby.js'
 import { secureOf, setShown, someoneElseOnline, startAloneNote } from '../chat/secure.js'
 import { t } from '../../i18n.js'
 import {
@@ -20,6 +22,7 @@ import { announce } from './guests.js'
 import { who, rooms, devices, holdsYou, othersIn, members, hostsOf } from './people.js'
 
 export let lobby = null
+let droppingIn = null
 
 export function mountJoin() {
   mountRing({
@@ -43,8 +46,9 @@ export function mountJoin() {
   })
 }
 
-export function prepare(id, { camera: withCamera, meeting = null } = {}) {
+export function prepare(id, { camera: withCamera, meeting = null, huddle = false } = {}) {
   if (roomId === id) return show()
+  if (droppingIn === id) return
   if (secureOf(id) && othersIn(id).length === 0 && !someoneElseOnline(members.get(id) || [])) {
     toast(startAloneNote())
     return
@@ -52,6 +56,7 @@ export function prepare(id, { camera: withCamera, meeting = null } = {}) {
   const full = fullOf(id)
   if (full) return toast(fullText(full))
   closeLobby()
+  if (huddle && !roomId && joinMode(id).mode === 'join') return dropIn(id)
   const secure = secureOf(id)
   setShown('lobby', id)
   const handle = openLobby(root, {
@@ -91,6 +96,27 @@ export function prepare(id, { camera: withCamera, meeting = null } = {}) {
   lobbyOpened(id)
   router.setPane('call')
   events.emit('sidebar', { collapsed: true, temporary: true })
+}
+
+// no lobby, so the mic choice the lobby last saved
+async function dropIn(id) {
+  droppingIn = id
+  let mic = null
+  try {
+    if (settings.get('joinWithMic') !== false) mic = await startMic(() => {})
+  } catch (err) {
+    toast(MIC_ERRORS[err.name] || t("Couldn't open the microphone."))
+  } finally {
+    droppingIn = null
+  }
+  const full = fullOf(id)
+  if (roomId !== null || full || lobby || joinMode(id).mode !== 'join') {
+    mic?.stop()
+    if (roomId === id) return show()
+    if (full) toast(fullText(full))
+    return
+  }
+  open(id, { mic, audioOnly: settings.get('audioOnly') === true }, null, { huddle: true })
 }
 
 export function closeLobby(options) {

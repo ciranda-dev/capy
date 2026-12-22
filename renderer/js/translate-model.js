@@ -28,6 +28,7 @@ export function translatable(room, message) {
     return false
   }
   if (message.left || message.renamed !== undefined || message.pictured !== undefined) return false
+  if (message.joined || message.removed) return false
   if (message.asking !== undefined || message.recordingRule !== undefined) return false
   return typeof message.text === 'string' && message.text.trim() !== ''
 }

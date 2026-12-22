@@ -193,6 +193,45 @@ function frames() {
         open: true
       }
     },
+    questions: {
+      type: 'questions',
+      roomId: ROOM,
+      callId: CALL,
+      moderates: true,
+      anonymous: true,
+      questions: [
+        {
+          id: '1'.repeat(32),
+          seq: 1,
+          text: 'Why Friday?',
+          momentMs: 1000,
+          anon: false,
+          by: BO,
+          mine: false,
+          votes: 2,
+          voted: true,
+          answered: true,
+          answeredMs: 5000,
+          hidden: false,
+          pinned: true
+        },
+        {
+          id: '2'.repeat(32),
+          seq: 2,
+          text: 'And the docs?',
+          momentMs: 2000,
+          anon: true,
+          by: '',
+          mine: true,
+          votes: 0,
+          voted: false,
+          answered: false,
+          answeredMs: null,
+          hidden: true,
+          pinned: false
+        }
+      ]
+    },
     round: {
       type: 'round',
       roomId: ROOM,

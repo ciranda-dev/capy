@@ -23,6 +23,7 @@ function buildDialog(
     value = null,
     warning,
     confirmLabel,
+    cancelLabel = null,
     danger = false,
     check = null,
     foot = null,
@@ -60,7 +61,7 @@ function buildDialog(
       dialog.append(box)
     }
 
-    const cancel = el('button', 'btn btn--quiet', t('Cancel'))
+    const cancel = el('button', 'btn btn--quiet', cancelLabel ? textOf(cancelLabel) : t('Cancel'))
     cancel.type = 'button'
     const confirm = el(
       'button',

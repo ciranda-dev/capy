@@ -243,7 +243,7 @@ test('a part of an addon for some arches is listed only in their builds', { skip
     packages: [
       {
         name: '@qvac/fabric-linux',
-        json: { license: 'Apache-2.0', version: '0.38.0', addon: true }
+        json: { license: 'Apache-2.0', version: '0.40.0', addon: true }
       }
     ]
   })
@@ -277,7 +277,7 @@ test("an MPL library's source is its file when it has no git", { skip: isBare },
   )
 })
 
-function backdropApp(t, { version = '0.1.0', manifest = {}, extra = {}, installed = true } = {}) {
+function backdropApp(t, { locked = '0.1.0', manifest = {}, extra = {}, installed = true } = {}) {
   const crypto = require('crypto')
   const LICENSE = 'Apache License\nVersion 2.0, January 2004\n\nCopyright 2026 Ciranda\n'
   const NOTICE =
@@ -295,8 +295,11 @@ function backdropApp(t, { version = '0.1.0', manifest = {}, extra = {}, installe
     ...manifest
   })
   for (const [name, text] of Object.entries(extra)) files['renderer/vendor/backdrop/' + name] = text
+  files['package-lock.json'] = JSON.stringify({
+    packages: { 'node_modules/@ciranda/backdrop': { version: locked } }
+  })
   return app(t, {
-    deps: { '@ciranda/backdrop': version },
+    deps: { '@ciranda/backdrop': '^0.1.0' },
     packages: installed
       ? [
           {
@@ -346,12 +349,12 @@ test(
   'a vendored npm package at another version, or edited by hand, stops the build',
   { skip: isBare },
   (t) => {
-    const bumped = backdropApp(t, { version: '0.1.1' })().problems
+    const bumped = backdropApp(t, { locked: '0.1.1' })().problems
     t.ok(
       bumped.some((line) =>
-        line.includes('is @ciranda/backdrop 0.1.0 and package.json depends on 0.1.1')
+        line.includes('is @ciranda/backdrop 0.1.0 and package-lock.json resolves 0.1.1')
       ),
-      'package.json bumped, the copy not vendored again'
+      'the lock moved on, the copy not vendored again'
     )
     const edited = backdropApp(t, { manifest: { files: { 'index.js': 'f'.repeat(64) } } })()
       .problems
@@ -429,6 +432,54 @@ test(
     const freetype = native.find((one) => one.id === 'lib:freetype')
     t.is(freetype.license, 'FTL', 'FreeType under its own license, never the GPL')
     t.ok(made.texts[freetype.texts[0]].text.includes('FreeType'), 'with its text')
+  }
+)
+
+test(
+  'capy-enterprise is not open source: Capy shows its license, and lists what it depends on',
+  { skip: isBare },
+  (t) => {
+    const collect = app(t, {
+      packages: [
+        {
+          name: 'capy-enterprise',
+          json: { license: 'SEE LICENSE IN LICENSE', version: '0.1.0' },
+          files: {
+            LICENSE:
+              'Capy Enterprise License\n\nCopyright (c) 2026 Ciranda. All rights reserved.\n',
+            'node_modules/protomux-rpc-client/package.json': JSON.stringify({
+              name: 'protomux-rpc-client',
+              version: '2.4.1',
+              license: 'Apache-2.0'
+            })
+          }
+        }
+      ]
+    })
+    const { problems, notices: made } = collect()
+    t.alike(problems, [], 'its license stops nothing')
+    const own = made.sections.find((s) => s.id === 'capy').items
+    const enterprise = own.find((item) => item.id === 'capy-enterprise')
+    t.is(enterprise.version, '0.1.0')
+    t.is(
+      enterprise.note,
+      'Capy Enterprise is a commercial extension by Ciranda, under the Capy Enterprise License. It is not open source and the AGPL does not cover it.'
+    )
+    t.alike(enterprise.copyright, ['Copyright (c) 2026 Ciranda. All rights reserved.'])
+    t.ok(made.texts[enterprise.texts[0]].text.startsWith('Capy Enterprise License'))
+    const npm = made.sections.find((s) => s.id === 'npm').items
+    t.absent(
+      npm.some((item) => item.name === 'capy-enterprise'),
+      'not a third party'
+    )
+    t.ok(
+      npm.some((item) => item.name === 'protomux-rpc-client' && item.license === 'Apache-2.0'),
+      'its dependency is'
+    )
+    const unlicensed = app(t, {
+      packages: [{ name: 'capy-enterprise', json: { license: 'SEE LICENSE IN LICENSE' } }]
+    })().problems
+    t.alike(unlicensed, ['capy-enterprise@1.0.0 has no LICENSE'], 'never without its license')
   }
 )
 

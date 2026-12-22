@@ -83,11 +83,13 @@ export async function createBackdrop({ model = MODEL_URL, sha256: expected, work
   if (model instanceof Uint8Array) bytes = model
   else if (model instanceof ArrayBuffer) bytes = new Uint8Array(model)
   else {
-    const response = await fetch(model)
-    if (!response.ok) {
-      throw new BackdropError('The model could not be read: ' + response.status, 'model')
+    try {
+      const response = await fetch(model)
+      if (!response.ok) throw new Error('HTTP ' + response.status)
+      bytes = new Uint8Array(await response.arrayBuffer())
+    } catch (err) {
+      throw new BackdropError('The model could not be read: ' + err.message, 'model')
     }
-    bytes = new Uint8Array(await response.arrayBuffer())
   }
   const want = expected ?? (model === MODEL_URL ? MODEL_SHA256 : null)
   if (want) {
@@ -119,6 +121,7 @@ class Backdrop {
     if (!track || track.kind !== 'video') {
       throw new BackdropError('A video track is needed', 'track')
     }
+    if (track.readyState === 'ended') throw new BackdropError('The track has ended', 'track')
     const effect = new Effect(this, track, options)
     this.effects.add(effect)
     return effect
@@ -162,6 +165,8 @@ class Effect {
     const processor = new globalThis.MediaStreamTrackProcessor({ track: source })
     const generator = new globalThis.MediaStreamTrackGenerator({ kind: 'video' })
     this.track = generator
+    this.processor = processor
+    this.started = false
     // The effect's own track stops the effect (and the camera, with stopSource) when it is stopped
     const nativeStop = generator.stop.bind(generator)
     this.nativeStop = nativeStop
@@ -193,6 +198,7 @@ class Effect {
         if (this.stopped) return bitmap?.close()
         const transfer = [processor.readable, generator.writable, model]
         if (bitmap) transfer.push(bitmap)
+        this.started = true
         this.worker.postMessage(
           {
             type: 'start',
@@ -219,14 +225,14 @@ class Effect {
       if (data.state === 'running') this.settle.resolve(this)
       if (data.state === 'failed' || data.state === 'ended') {
         const err = new BackdropError(
-          data.message || 'The background effect stopped: ' + data.reason,
+          data.message || 'The background effect stopped' + (data.reason ? ': ' + data.reason : ''),
           data.reason || data.state
         )
         this.settle.reject(err)
         for (const [, check] of this.checks) check.reject(err)
         this.checks.clear()
-        // fail closed here too: the effect's track ends whatever the worker managed
-        if (data.state === 'failed') this.end()
+        // fail closed here too: the effect ends as with stop(), whatever the worker managed
+        this.stop()
       }
       const event = { state: this.state, reason: this.reason, message: data.message || null }
       for (const fn of this.listeners.state) fn(event)
@@ -264,9 +270,9 @@ class Effect {
   // check({ durationMs, limitMs }) → Promise<{ ok, p50, p95, frames }>: the time of each frame
   // drawn over the next durationMs (2 s), and whether its p95 is within limitMs (CHECK_MS)
   check({ durationMs = 2000, limitMs } = {}) {
-    if (this.stopped || this.state === 'failed') {
+    if (this.stopped) {
       return Promise.reject(
-        new BackdropError('The effect is not running', this.reason || 'stopped')
+        new BackdropError('The effect is not running', this.reason || this.state)
       )
     }
     const id = this.nextCheck++
@@ -289,10 +295,6 @@ class Effect {
     return () => set.delete(fn)
   }
 
-  end() {
-    this.nativeStop()
-  }
-
   // Stops the effect: its track ends (and the camera too, with stopSource)
   stop() {
     if (this.stopped) return
@@ -300,6 +302,8 @@ class Effect {
     this.worker.postMessage({ type: 'stop' })
     setTimeout(() => this.worker.terminate(), 1000)
     this.nativeStop()
+    // the camera's frames were never handed to the worker
+    if (!this.started) this.processor.readable.cancel?.().catch(() => {})
     if (this.stopSource) this.source.stop()
     this.backdrop.effects.delete(this)
     if (this.state !== 'failed' && this.state !== 'ended') {

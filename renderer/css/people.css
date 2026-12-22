@@ -1,0 +1,298 @@
+.pane__people {
+  flex-direction: column;
+  overflow: auto;
+  background: var(--bg);
+}
+
+.people__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 30px 36px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.people__header h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.people__body {
+  width: min(800px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 36px 40px;
+}
+
+.people__search {
+  max-width: 360px;
+}
+
+.people__list {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.people__note {
+  margin: 0;
+  color: var(--text-4);
+}
+
+.people__group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+
+.people__group-title > .mono {
+  padding: 1px 7px;
+  font-size: 11px;
+  color: var(--text-4);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.people__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline-end: 10px;
+  border-radius: 12px;
+}
+
+.person-row:hover {
+  background: var(--surface-2);
+}
+
+.person-row__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+}
+
+button.person-row__open {
+  cursor: pointer;
+}
+
+.person-row--request {
+  align-items: flex-start;
+}
+
+.person-row--request .person-row__actions {
+  padding-block-start: 14px;
+}
+
+.person-row__message {
+  display: -webkit-box;
+  margin-block-start: 4px;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.person-row__real {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+}
+
+.person-row .avatar__online {
+  border-color: var(--bg);
+}
+
+.person-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.person-row__name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.person-row__line {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person-row__actions {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 0;
+}
+
+.people__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 24px;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: 20px;
+}
+
+.people__empty p {
+  max-width: 420px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+.contact-add__form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  text-align: start;
+}
+
+.contact-add__row {
+  display: flex;
+  gap: 8px;
+}
+
+.contact-add__row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-add__title {
+  margin: 22px 0 12px;
+  padding-top: 20px;
+  font-size: 15px;
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+}
+
+.contact-add__mine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-add .trust-qr__code {
+  width: 200px;
+  height: 200px;
+}
+
+.people__offer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+
+.people__offer .link-card {
+  max-width: 520px;
+  margin-block-start: 4px;
+}
+
+.invite-card__actions {
+  flex: none;
+  gap: 6px;
+}
+
+.contact-card .avatar,
+.contact-card__action {
+  flex: none;
+}
+
+.person-detail__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.person-detail__who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.person-detail__who .modal__head {
+  margin: 0;
+}
+
+.person-detail__real {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.person-detail__go {
+  justify-content: flex-start;
+  margin: 14px 0 6px;
+}
+
+.person-detail__note {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.members__add {
+  align-self: flex-start;
+}
+
+.members__search {
+  margin-block-start: 4px;
+}
+
+.members__picker {
+  max-height: 50vh;
+  margin: 4px 0 8px;
+  overflow: auto;
+}
+
+.member--pick {
+  cursor: pointer;
+}

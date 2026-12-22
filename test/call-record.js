@@ -13,6 +13,7 @@ const NAMES = [
   'layoutTiles',
   'recordingNote',
   'studioNote',
+  'voicesNote',
   'callNote',
   'ruleOf',
   'ruleOptions',
@@ -100,8 +101,12 @@ test('the banner names who records, you as You, and nobody while nobody does', (
   t.is(r.recordingNote([{ name: 'Ana' }, { me: true }], say), '')
   t.is(r.recordingNote([me, { name: 'Ana' }], say), 'You’re recording')
   t.is(r.recordingNote([ana, { me: true }], say), 'Ana is recording')
-  t.is(r.recordingNote([ana, bo], say), 'Ana, Bo are recording')
+  t.is(r.recordingNote([ana, bo], say), 'Ana and Bo are recording')
   t.is(r.recordingNote([ana, me], say), 'You and Ana are recording')
+  t.is(r.recordingNote([ana, bo, me], say), 'You, Ana and Bo are recording', 'you first, one list')
+  const pt = (text, vars) =>
+    say({ You: 'Você', '{names} are recording': '{names} estão gravando' }[text] || text, vars)
+  t.is(r.recordingNote([ana, me], pt, 'pt-BR'), 'Você e Ana estão gravando', 'in its language')
 })
 
 test('the rule: three choices, Everyone when the worker says nothing it knows', (t) => {
@@ -159,7 +164,7 @@ test('the studio line names its hosts, and the banner the others who record afte
   t.is(r.studioNote([bo, me], say), '')
   t.is(r.studioNote([{ ...me, studio: true }, bo], say), 'You’re recording in studio mode')
   t.is(r.studioNote([ana, bo], say), 'Ana is recording in studio mode')
-  t.is(r.studioNote([ana, cy], say), 'Ana, Cy are recording in studio mode')
+  t.is(r.studioNote([ana, cy], say), 'Ana and Cy are recording in studio mode')
   t.is(
     r.studioNote([ana, { ...me, studio: true }], say),
     'You and Ana are recording in studio mode'
@@ -171,5 +176,25 @@ test('the studio line names its hosts, and the banner the others who record afte
   t.is(
     r.callNote([{ ...me, studio: true }, bo], say),
     'You’re recording in studio mode · Bo is recording'
+  )
+})
+
+test('everyone in the call sees whose computer tells apart the voices of the people at it', (t) => {
+  const ana = { name: 'Ana', voices: true }
+  const bo = { name: 'Bo', voices: true }
+  const me = { me: true, voices: true }
+  t.is(r.voicesNote([{ name: 'Ana' }, { me: true }], say), '')
+  t.is(
+    r.voicesNote([ana], say),
+    'Ana’s computer is telling apart the voices of the people with them'
+  )
+  t.is(
+    r.voicesNote([ana, bo], say),
+    'The computers of Ana and Bo are telling apart the voices of the people with them'
+  )
+  t.is(r.voicesNote([me], say), 'This computer is telling apart the voices of the people with you')
+  t.is(
+    r.callNote([{ name: 'Bo', recording: true }, ana], say),
+    'Bo is recording · Ana’s computer is telling apart the voices of the people with them'
   )
 })

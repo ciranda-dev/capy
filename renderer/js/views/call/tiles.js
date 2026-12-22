@@ -16,6 +16,7 @@ import { mic } from './mic.js'
 import { waiting, rangOut, hands, runsFor } from './people.js'
 import { setShape } from './stage.js'
 import { sharedCorner } from './zoom-tools.js'
+import { inkOver } from './screen-ink.js'
 
 export let meTile = null
 export const drawnCameras = new Set()
@@ -156,6 +157,7 @@ function screenTile({ id, person }, size) {
   if (picture) {
     if (size !== 'main') picture.style.transform = ''
     card.append(picture)
+    if (size === 'main') inkOver(card, person.key, picture)
   }
   const name = el('span', 'call__name call__name--screen')
   name.append(icon('screenShare'), el('span', 'call__name-text', label))

@@ -107,6 +107,19 @@
   color: var(--text-4);
 }
 
+.group__org {
+  display: inline-block;
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  margin-inline: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
 .group--mine {
   justify-content: flex-end;
 }
@@ -509,6 +522,48 @@
   flex: 1;
   height: 1px;
   background: var(--border-strong);
+}
+
+.people-line__body {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 80%;
+}
+
+.people-line__faces {
+  display: inline-flex;
+  flex: none;
+}
+
+.people-line__faces .avatar {
+  font-size: 10px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.people-line__faces .avatar + .avatar {
+  margin-inline-start: -4px;
+}
+
+.people-line__name {
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  font: inherit;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.people-line__name:hover {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.people-line__name:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .bubble-actions {

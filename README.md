@@ -19,7 +19,12 @@
 ## Why Capy
 
 - **Rooms built around calls.** Voice and video calls for standups, 1:1s, interviews and retros, with the agenda, shared notes and a whiteboard in the call.
-- **Notes made on your device.** A transcript by speaker, the minutes, decisions and action items, written on your own computer with [QVAC](https://github.com/tetherto/qvac), never by a cloud service. Your own private notes from the call stay on your computer, with points from the transcript under each line, and go to the shared notes only if you share them.
+- **Your rooms and your company's.** With Capy Enterprise, your organization's rooms sit in the same list as your own, in the same app.
+- **Huddles and Q&A.** Start a huddle that rings nobody, and open a Q&A in a call where people vote the questions up.
+- **Clear sound.** Noise suppression on your computer, a global mute shortcut, push-to-talk and audio-only calls, and a small call window that floats over your work.
+- **Hybrid rooms.** One computer in a meeting room names the voices of the people around it in the transcript.
+- **Status and contacts.** An emoji and a line of text that clear themselves, "In a meeting" while you are in a call, and contacts you message once they accept.
+- **Notes made on your device.** A transcript by speaker, the minutes, decisions and action items, written on your own computer with [QVAC](https://github.com/tetherto/qvac), never by a cloud service. Your own private notes from the call stay on your computer, with points from the transcript under each line, and go to the shared notes only if you share them. Each room keeps its own names and terms for the transcript, and you can fix a line or rename a speaker. Capy can read messages and notes aloud.
 - **Secure rooms.** For 2 to 16 people: they keep nothing but their chat and are erased when the call ends.
 - **Peer to peer.** Rooms, messages and files go straight between the people in them, end-to-end encrypted.
 - **Memory for your AI tools.** Share a room with an AI tool on your computer, such as Claude Code, and it can read its notes, decisions and tasks, never write ([docs/ai-tools.md](docs/ai-tools.md)).
@@ -29,11 +34,11 @@
 
 | System              | Package                              | Version | Status     |
 | ------------------- | ------------------------------------ | ------- | ---------- |
-| macOS 13 or later   | `.dmg` for Apple silicon and Intel   | 1.1.0   | Beta       |
-| Windows 10 or later | `.msix` (x64)                        | 1.1.0   | Test build |
-| Linux               | Snap Store, AppImage (x64 and ARM64) | 1.1.0   | Test build |
+| macOS 13 or later   | `.dmg` for Apple silicon and Intel   | 1.2.0   | Beta       |
+| Windows 10 or later | `.msix` (x64)                        | 1.2.0   | Test build |
+| Linux               | Snap Store, AppImage (x64 and ARM64) | 1.2.0   | Test build |
 
-Capy for iPhone and Android is [capy-mobile](https://github.com/ciranda-dev/capy-mobile).
+Capy for iPhone and Android is [capy-mobile](https://github.com/ciranda-dev/capy-mobile). Add your Apple Watch from the Mac (or from the phone); it then works on its own, with no iPhone nearby.
 
 ## Install
 

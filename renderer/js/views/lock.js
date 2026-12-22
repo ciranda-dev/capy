@@ -95,7 +95,7 @@ export function firstWay({ touch = false, pin = false } = {}) {
   return pin ? 'pin' : 'none'
 }
 
-export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
+export function lockScreen({ touch = false, pin: hasPin = true, damaged = false } = {}) {
   return new Promise((resolve) => {
     const root = el('div', 'lock')
     root.setAttribute('role', 'dialog')
@@ -132,6 +132,13 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
     const usePin = button('', 'btn btn--quiet')
     usePin.append(fitLabel([t('Use PIN instead')]).element)
     usePin.addEventListener('click', () => showPin())
+    const open = button(t('Open Capy'), 'btn btn--primary')
+    open.addEventListener('click', () => openDamaged())
+    const openLine = el('p', 'pin__line')
+    openLine.setAttribute('aria-live', 'polite')
+    const openWay = el('div', 'pin')
+    openWay.append(el('div', 'lock__way-box'), openLine)
+    openWay.firstChild.append(open)
     const forgot = button(t('Forgot your PIN?'), 'btn btn--quiet')
     forgot.addEventListener('click', () => askForgot())
     const spacer = () => el('span', 'lock__spacer')
@@ -153,6 +160,7 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
 
     const start = firstWay({ touch, pin: hasPin })
     if (start === 'touch') askTouch()
+    else if (damaged) showOpen()
     else showPin()
 
     async function askTouch() {
@@ -167,9 +175,10 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
       if (document.activeElement && root.contains(document.activeElement)) {
         document.activeElement.blur()
       }
-      const ok = await bridge.promptTouchID(t('unlock Capy')).catch(() => false)
+      const answer = await bridge.promptTouchID(t('unlock Capy')).catch(() => null)
       if (done) return
-      if (ok) return finish('open')
+      if (answer?.ok === true) return finish(damaged ? 'damaged' : 'open')
+      if (damaged && (answer?.cancelled !== true || !(await touchStill()))) return showOpen()
       finger.className = 'lock__finger lock__finger--failed'
       fingerText.textContent = t('Touch ID didn’t open Capy')
       fingerLine.textContent = t('Cancelled or not recognised. The PIN’s tries aren’t touched.')
@@ -188,7 +197,8 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
         .then((status) => {
           if (done || !status) return
           stop()
-          if (status.broken) stop = showAnswer(pin, { ok: false, broken: true })
+          if (status.damaged) showOpen()
+          else if (status.broken) stop = showAnswer(pin, { ok: false, broken: true })
           else if (status.waitMs > 0) stop = showAnswer(pin, { ok: false, ...status })
         })
         .catch(report)
@@ -200,8 +210,40 @@ export function lockScreen({ touch = false, pin: hasPin = true } = {}) {
       const answer = await bridge.pinVerify(value).catch(() => null)
       pin.input.readOnly = false
       if (answer?.ok === true) return finish('open')
+      if (answer?.damaged) return showOpen()
       stop()
       stop = showAnswer(pin, answer)
+    }
+
+    function showOpen() {
+      if (done) return
+      stop()
+      damaged = true
+      sub.textContent = t('Your PIN couldn’t be read')
+      openLine.textContent = ''
+      way.replaceChildren(openWay)
+      alt.replaceChildren(spacer(), spacer())
+      open.focus()
+    }
+
+    async function openDamaged() {
+      if (done) return
+      open.disabled = true
+      const opened = await bridge.pinOpenDamaged().catch(() => false)
+      open.disabled = false
+      if (opened === true) return finish('damaged')
+      const now = await bridge.pinStatus().catch(() => null)
+      if (done) return
+      if (now?.damaged) {
+        openLine.textContent = t('Capy couldn’t check the PIN. Try again.')
+        return
+      }
+      hasPin = true
+      showPin()
+    }
+
+    function touchStill() {
+      return Promise.resolve(bridge.canPromptTouchID?.()).catch(() => false)
     }
 
     async function askForgot() {

@@ -49,6 +49,8 @@ test(
       ['one whose key isn’t here', { locked: true }],
       ['one longer than a message', { refused: 'long' }],
       ['a line: someone left', { left: true }],
+      ['a line: someone joined', { joined: true }],
+      ['a line: someone removed', { removed: true }],
       ['a line: renamed', { renamed: 'New' }],
       ['a line: a picture', { pictured: 'set' }],
       ['a line: Ask to join', { asking: 'on' }],

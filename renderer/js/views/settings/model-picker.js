@@ -199,7 +199,7 @@ export function modelPicker(kind, name, retry = () => {}) {
     try {
       await ai.download(kind, model.id)
       failed = null
-      if (kind === 'llm') await settle(ai.unload(kind), null)
+      if (kind === 'llm' || kind === 'ocr') await settle(ai.unload(kind), null)
     } catch (err) {
       if (!err?.cancelled) {
         const reason = reasonOf(err)

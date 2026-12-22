@@ -50,7 +50,8 @@ import { fit, watch } from '../../ui/grow.js'
 import { openPollDialog } from './roompoll.js'
 import { createEditor } from './editing.js'
 import { newestEditable } from './edit-rules.js'
-import { inMainChat } from './state.js'
+import { inMainChat, roomFace } from './state.js'
+import { onContacts } from '../../ui/trust.js'
 import { jumpTo } from './messages.js'
 import { listOf, safely } from '../../safe.js'
 import {
@@ -364,14 +365,18 @@ function placeholderOf(room) {
         ? t('This room is coming over from your other devices…')
         : room?.waiting
           ? t('Waiting for a member to let this device in…')
-          : room
-            ? t('Message {room}', { room: room.name })
-            : t('Message')
+          : room?.direct?.waiting
+            ? t('Wait for them to reply')
+            : room
+              ? t('Message {room}', { room: roomFace(room).name })
+              : t('Message')
 }
 
 export function renamed() {
   if (ui) ui.input.placeholder = placeholderOf(room)
 }
+
+onContacts(() => room?.direct && renamed())
 
 export function setRoom(next) {
   const before = room
@@ -386,7 +391,9 @@ export function setRoom(next) {
   }
   if (!room) cancelRecorder()
   else if (!isRecorderBusy()) closeRecorder()
-  ui.input.disabled = Boolean(room?.syncing || room?.refused || room?.waiting)
+  ui.input.disabled = Boolean(
+    room?.syncing || room?.refused || room?.waiting || room?.direct?.waiting
+  )
   ui.input.placeholder = placeholderOf(room)
   closePicker(false)
   clearReply()
@@ -446,7 +453,7 @@ function extrasFor(text) {
 }
 
 function sendSticker({ id, label }) {
-  if (!room) return
+  if (!room || ui.input.disabled) return
   const reply = replyTo(room)
   bus.send('add-message', { roomId: room.id, text: label, sticker: id, ...(reply && { reply }) })
   clearReply()

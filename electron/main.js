@@ -10,6 +10,7 @@ const { isMac, isLinux, isWindows } = require('which-runtime')
 const { command, flag, arg } = require('paparam')
 const shell = require('./shell')
 const screenShare = require('./screen')
+const ink = require('./ink')
 const pdf = require('./pdf')
 const roomFiles = require('./files')
 const secure = require('./secure')
@@ -19,6 +20,9 @@ const { extensionEntry } = require('./extension')
 const keep = require('./keep')
 const throttle = require('./throttle')
 const attention = require('./attention')
+const float = require('./float')
+const awake = require('./awake')
+const callKeys = require('./callkeys')
 const report = require('./report')
 const diskLog = require('./log')
 const guardian = require('./updates')
@@ -134,6 +138,14 @@ else if (isLinux && app.isPackaged && process.env.FLATPAK_ID) {
   )
 }
 app.commandLine.appendSwitch('disable-http-cache')
+// the mute keys of a call: on Wayland only the desktop's portal can hand them out
+if (isLinux) {
+  const features = app.commandLine.getSwitchValue('enable-features')
+  app.commandLine.appendSwitch(
+    'enable-features',
+    [features, 'GlobalShortcutsPortal'].filter(Boolean).join(',')
+  )
+}
 
 ipcMain.on('pkg', (evt) => {
   evt.returnValue = guard.fromApp(evt) ? pkg : null
@@ -388,6 +400,8 @@ function showWindow({ inactive = false } = {}) {
 
 const sight = throttle.init({ getWindow: () => mainWindow })
 attention.init({ getWindow: () => mainWindow, dnd: () => shell.isDnd() })
+const floating = float.init({ getWindow: () => mainWindow })
+const awakeCall = awake.init()
 
 const keeper = keep.create({
   enabled: () => shell.keepInTray(),
@@ -429,6 +443,8 @@ async function createWindow({ inactive = false } = {}) {
   mainWindow = win
   keeper.attach(win)
   sight.watch(win)
+  floating.watch(win)
+  awakeCall.watch(win)
   rescue.watch(win, {
     onError: report.onError,
     closing: () => closing || quitting,
@@ -718,9 +734,11 @@ if (cmd.flags.mcp) {
     start(() =>
       screenShare.init({ getWindow: () => mainWindow, isProtecting: secure.isProtecting })
     )
+    start(() => ink.init({ getWindow: () => mainWindow }))
     start(() => pdf.init({ getWindow: () => mainWindow, isProtecting: secure.isProtecting }))
     start(() => roomFiles.init({ getWindow: () => mainWindow, isProtecting: secure.isProtecting }))
     start(() => notices.init({ getWindow: () => mainWindow }))
+    start(() => callKeys.init({ getWindow: () => mainWindow }))
 
     app.on('activate', () => {
       if (!mainWindow) {

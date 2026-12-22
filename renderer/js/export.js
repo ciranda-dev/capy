@@ -146,6 +146,8 @@ function minutesShown(minutes) {
   )
 }
 
+const votesOf = (count) => (count === 1 ? t('1 vote') : t('{count} votes', { count }))
+
 const chaptersOf = (doc) => (doc.transcript?.items || []).some((item) => item.chapter)
 
 export function notesMarkdown(doc) {
@@ -258,6 +260,24 @@ export function notesMarkdown(doc) {
       if (more.length) blocks.push([more.join(' · ')])
     }
   }
+  if (has(doc.questions)) {
+    blocks.push(['## ' + t('Questions')])
+    for (const [title, list] of questionGroups(doc.questions)) {
+      blocks.push(
+        ['### ' + title],
+        list.map((q) =>
+          [
+            '- **' + mdLine(q.text) + '**',
+            mdLine(q.by),
+            votesOf(q.votes),
+            q.at && mdLine(t('answered at {clock}', { clock: q.at }))
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        )
+      )
+    }
+  }
   const items = doc.transcript?.items || []
   if (items.length > 0) {
     blocks.push(['## ' + t('Transcript')])
@@ -271,6 +291,13 @@ export function notesMarkdown(doc) {
     }
   }
   return joinBlocks(blocks)
+}
+
+function questionGroups(questions) {
+  return [
+    [t('Answered'), questions.filter((q) => q.answered)],
+    [t('Open|questions'), questions.filter((q) => !q.answered)]
+  ].filter(([, list]) => list.length > 0)
 }
 
 function pollRows(poll) {
@@ -442,6 +469,19 @@ export function notesHtml(doc, { rtl = false, language = lang } = {}) {
           (more ? `<br><span class="more">${more}</span>` : '') +
           '</p>'
       )
+    }
+  }
+  if (has(doc.questions)) {
+    out.push(`<h2>${esc(t('Questions'))}</h2>`)
+    for (const [title, list] of questionGroups(doc.questions)) {
+      out.push(`<h3>${esc(title)}</h3>`, '<ul class="plain">')
+      for (const q of list) {
+        const at = q.at ? ' · ' + htmlT('answered at {clock}', { clock: clockHtml(q.at) }) : ''
+        out.push(
+          `<li><b>${peer(q.text)}</b> <span class="by">· ${peer(q.by)} · ${esc(votesOf(q.votes))}${at}</span></li>`
+        )
+      }
+      out.push('</ul>')
     }
   }
   const items = doc.transcript?.items || []

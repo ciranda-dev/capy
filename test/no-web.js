@@ -36,13 +36,19 @@ const FETCHES = [
   'renderer/js/views/chat/clips.js: fetch(player.links[0])',
   'renderer/js/views/chat/clips.js: fetch(link)',
   'renderer/js/views/chat/filesview.js: fetch(link)',
+  'renderer/js/views/chat/voice-texts.js: fetch(link)',
   'renderer/js/views/chat/voice.js: fetch(link)',
-  'renderer/vendor/backdrop/index.js: fetch(model)'
+  'renderer/vendor/backdrop/index.js: fetch(model)',
+  'renderer/vendor/deepfilternet/dist/deepfilternet.js: fetch(e)'
 ]
 
-// names, never opened: the SVG namespace and Capy's invite link; loopback is the blob server
+// never opened: the SVG namespace, the invite link and DeepFilterNet's worklet location; loopback is the blob server
 const LOOPBACK = /^http:\/\/127\.0\.0\.1(:[0-9*]+)?(\/|;|$)/
-const NAMES = ['http://www.w3.org/2000/svg', 'https://capy.ciranda.dev/join']
+const NAMES = [
+  'http://www.w3.org/2000/svg',
+  'https://capy.ciranda.dev/join',
+  'https://audio-worklet.local/audio-worklet-processor.js'
+]
 
 function sources() {
   const files = []

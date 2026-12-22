@@ -26,6 +26,10 @@ export function fullOf(roomId, list = people.get(roomId) || []) {
   return count >= limit ? { count, limit } : null
 }
 
+export function isHuddle(people) {
+  return people.some((person) => person?.huddle === true)
+}
+
 export function fullText({ count, limit }) {
   return t('This call is full · {count} of {limit}', { count, limit })
 }

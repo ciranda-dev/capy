@@ -4,11 +4,15 @@ import { getMe } from '../../me.js'
 import { icon } from '../../ui/icons.js'
 import { showTip } from '../../ui/soon.js'
 import { toast } from '../../ui/toast.js'
+import { chime } from '../../media/tones.js'
 import { startMic } from '../../media/mic.js'
 import { startSending, createPlayer, toBase64, fromBase64 } from '../../media/voice.js'
 import { createTranscriber } from '../../media/transcriber.js'
+import { hintsFor } from '../../glossary.js'
+import { createRoomAudio } from '../../media/room-audio.js'
+import { roomOn, heard } from '../../room-voices.js'
 import { secureOf } from '../chat/secure.js'
-import { attempt } from '../../safe.js'
+import { attempt, report } from '../../safe.js'
 import { t } from '../../i18n.js'
 import { MIC_ERRORS } from './lobby.js'
 import { roomId, render, renderDock, captions, root, BAR_BUTTON, el } from '../call.js'
@@ -18,10 +22,14 @@ import { captioned } from './transcript.js'
 
 export let mic = null
 let micStarting = false
+let switchAgain = false
 export let level = 0
 export let talking = false
 let sender = null
 export let player = null
+export let soundPlayer = null
+let soundStarting = false
+let soundFailed = null
 let seq = 0
 let mutedWarned = false
 let silentTimer = null
@@ -29,6 +37,10 @@ let silentWarned = false
 const SILENT_AFTER = 12000
 export const levels = new Map()
 let transcriber = null
+let holding = false
+let holdFailed = false
+let roomAudio = null
+let roomChecked = null
 
 export async function adoptMic(open) {
   mic = open
@@ -37,8 +49,9 @@ export async function adoptMic(open) {
   try {
     const started = await startSending(mic.stream, sendFrame, {
       onVoice: setTalking,
-      onSamples: (samples) => transcriber?.frame(samples),
-      onBroken: showVoiceBroken
+      onSamples,
+      onBroken: showVoiceBroken,
+      onSlow: showNoiseSlow
     })
     if (mic === open && roomId) {
       sender = started
@@ -55,18 +68,30 @@ export async function adoptMic(open) {
 }
 
 export function mountMic() {
+  settings.onChange('noiseSuppression', () => switchMic().catch(report))
   bus.on('audio', (message) => {
     if (!player || message.roomId !== roomId) return
     attempt(() => player.push(message.from, message.seq, message.at, fromBase64(message.data)))
+  })
+  bus.on('screen-audio', (message) => {
+    if (message.roomId !== roomId) return
+    if (soundPlayer) {
+      attempt(() =>
+        soundPlayer.push(message.from, message.seq, message.at, fromBase64(message.data))
+      )
+    } else if (!soundStarting && soundFailed !== roomId) startSoundPlayer(roomId)
   })
 }
 
 export function resetWarnings() {
   mutedWarned = false
+  holdFailed = false
   stopSilenceWatch()
 }
 
 export function closePlayer() {
+  attempt(() => soundPlayer?.close())
+  soundPlayer = null
   try {
     player?.close()
   } finally {
@@ -74,13 +99,29 @@ export function closePlayer() {
   }
 }
 
-async function toggleMic(button) {
+// a shared screen's sound has its own numbers, so it never shares a voice's queue
+async function startSoundPlayer(id) {
+  soundStarting = true
+  try {
+    const started = await createPlayer(() => {})
+    if (roomId === id && !soundPlayer) soundPlayer = started
+    else started.close()
+  } catch (err) {
+    console.error('screen sound player:', err.message)
+    soundFailed = id
+    if (roomId === id) toast(t("You can't hear the shared screen: its sound couldn't start."))
+  } finally {
+    soundStarting = false
+  }
+}
+
+async function toggleMic(button, focus = true) {
   if (micStarting) return
   if (mic) {
     muteMic(!mic.muted)
     render()
     renderDock()
-    focusMic(button)
+    if (focus) focusMic(button)
     return
   }
   micStarting = true
@@ -88,8 +129,9 @@ async function toggleMic(button) {
     mic = await startMic(showLevel, { onEnded: showMicGone })
     sender = await startSending(mic.stream, sendFrame, {
       onVoice: setTalking,
-      onSamples: (samples) => transcriber?.frame(samples),
-      onBroken: showVoiceBroken
+      onSamples,
+      onBroken: showVoiceBroken,
+      onSlow: showNoiseSlow
     })
     startTranscriber()
     if (!roomId) stopMic()
@@ -103,15 +145,56 @@ async function toggleMic(button) {
   }
   render()
   renderDock()
-  focusMic(button)
+  if (focus) focusMic(button)
+  if (switchAgain) {
+    switchAgain = false
+    switchMic().catch(report)
+  }
+}
+
+export async function flipMic() {
+  if (!roomId) return
+  holding = false
+  holdFailed = false
+  await toggleMic(null, false)
+  if (!document.hasFocus()) chime(mic && !mic.muted ? 'unmute' : 'mute')
+}
+
+export async function holdToTalk(down) {
+  if (!roomId || down === holding) return
+  if (down && ((mic && !mic.muted) || micStarting)) return
+  if (down && !mic && holdFailed) {
+    if (!document.hasFocus()) chime('mute')
+    return
+  }
+  holding = down
+  if (!down) {
+    muteMic(true)
+  } else if (mic) {
+    muteMic(false)
+  } else {
+    await toggleMic(null, false)
+    // a microphone that won't open is tried again only by hand, not at every press
+    if (!mic) {
+      holdFailed = true
+      if (!document.hasFocus()) chime('mute')
+    }
+    if (!holding) muteMic(true)
+  }
+  render()
+  renderDock()
 }
 
 export function stopMic() {
   resetWarnings()
+  holding = false
   if (sender) sender.stop()
   sender = null
   if (transcriber) transcriber.stop()
   transcriber = null
+  roomAudio?.stop()
+  roomAudio = null
+  roomChecked = null
   if (!mic) return
   const old = mic
   mic = null
@@ -132,6 +215,10 @@ function showVoiceBroken() {
   toast(t('Your voice stopped going out. Turn the microphone on again.'))
 }
 
+function showNoiseSlow() {
+  toast(t('Noise suppression is off for this call: this computer couldn’t keep up.'))
+}
+
 function showMicGone() {
   if (!mic) return
   stopMic()
@@ -139,10 +226,16 @@ function showMicGone() {
 }
 
 export async function switchMic() {
+  if (micStarting) {
+    switchAgain = true
+    return
+  }
   if (!mic) return
   const muted = mic.muted
+  const held = holding
   stopMic()
   await toggleMic(null)
+  holding = held
   if (mic && muted) {
     muteMic(true)
     render()
@@ -156,6 +249,7 @@ function startTranscriber() {
     clock: () => Date.now() - (callBegan.get(id) ?? callStart()),
     transcribing: () => settings.get('transcribe') !== false,
     tag: () => callIds.get(id),
+    terms: () => hintsFor(id),
     onSegment: (segment, saidIn) => {
       const callId = saidIn ?? callIds.get(id)
       if (callId) bus.send('add-segment', { roomId: id, callId, ...segment })
@@ -166,6 +260,32 @@ function startTranscriber() {
       }
     }
   })
+}
+
+function onSamples(samples) {
+  transcriber?.frame(samples)
+  if (!roomId || secureOf(roomId)) return
+  if (mic?.muted || settings.get('transcribe') === false) {
+    roomAudio?.pause()
+    return
+  }
+  const callId = callIds.get(roomId)
+  const me = getMe()
+  if (!callId || !me) return
+  if (roomAudio?.callId !== callId) {
+    if (roomChecked?.callId !== callId) roomChecked = { callId, on: roomOn(roomId) }
+    if (!roomChecked.on) return
+    roomAudio?.stop()
+    const id = roomId
+    roomAudio = createRoomAudio({
+      clock: () => Date.now() - (callBegan.get(id) ?? callStart()),
+      space: me.key + '/' + id,
+      callId
+    })
+    heard(id, callId)
+    bus.send('set-call-voices', { roomId: id, on: true })
+  }
+  roomAudio.frame(samples)
 }
 
 function sendFrame(bytes, frame) {
@@ -180,7 +300,7 @@ function setTalking(value) {
   talking = audible
   transcriber?.talking(audible)
   if (roomId) bus.send('speaking', { roomId, speaking: audible })
-  if (value && mic?.muted && !mutedWarned) {
+  if (value && mic?.muted && !mutedWarned && settings.get('pushToTalk') !== true) {
     mutedWarned = true
     toast(t("You're muted. Unmute to be heard."))
   }
@@ -254,6 +374,10 @@ export function micButton(className = BAR_BUTTON + ' call__mic') {
   )
   button.title = button.getAttribute('aria-label')
   button.append(icon(on ? 'mic' : 'micOff'))
-  button.addEventListener('click', () => toggleMic(button))
+  button.addEventListener('click', () => {
+    holding = false
+    holdFailed = false
+    toggleMic(button)
+  })
   return button
 }

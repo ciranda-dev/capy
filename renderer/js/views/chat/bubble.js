@@ -2,7 +2,7 @@ import { icon } from '../../ui/icons.js'
 import { veil } from '../../ui/veil.js'
 import { t } from '../../i18n.js'
 import { h, personAvatar } from './dom.js'
-import { attempt, report } from '../../safe.js'
+import { attempt, report, textOf } from '../../safe.js'
 import { timeOf, dayLabel } from './format.js'
 import { authorOf, nameOf } from './state.js'
 import { clipPlayer } from './clips.js'
@@ -12,11 +12,12 @@ import { removedNote } from './filesremoved.js'
 import { quoteBlock } from './replies.js'
 import { messageText } from './mentions.js'
 import { linkCard } from './linkpreview.js'
-import { inviteCard } from './invitecard.js'
+import { inviteCard, contactCard } from './invitecard.js'
 import { stickerArt } from './stickers.js'
 import { pollCard, isPoll } from './roompoll.js'
 import { translationBlock } from './translate.js'
 import { room, jumpTo } from './messages.js'
+import { orgOf } from '../../groups.js'
 
 export function isPinned(id) {
   return room.pins.some((pin) => pin.id === id)
@@ -34,11 +35,13 @@ export function groupFor(message) {
     )
     return { element, stack, meta }
   }
+  const org = orgOf(room.id, author.key)
   const name = h(
     'span',
     { class: 'group__name', dataset: { look: String(author.look) } },
     author.name || t('Unnamed'),
-    author.tag ? h('span', { class: 'group__tag mono' }, '#' + author.tag) : null
+    author.tag ? h('span', { class: 'group__tag mono' }, '#' + author.tag) : null,
+    org ? h('span', { class: 'group__org', dir: 'auto' }, org) : null
   )
   if (author.legacy) name.classList.add('mono')
   stack.append(name)
@@ -138,6 +141,19 @@ function drawBubble(message, { inThread = false } = {}) {
   if (card) {
     element.classList.add('bubble--link')
     element.append(card)
+  }
+  const contact =
+    !card &&
+    typeof message.contact === 'string' &&
+    !message.deleted &&
+    !message.locked &&
+    attempt(
+      () => contactCard(message.contact, textOf(message.contactLink, 512) || message.contact),
+      null
+    )
+  if (contact) {
+    element.classList.add('bubble--link')
+    element.append(contact)
   }
   const translated = attempt(() => translationBlock(room, message), null)
   if (translated) {

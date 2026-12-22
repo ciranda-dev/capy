@@ -4,10 +4,13 @@ const path = require('path')
 
 const ROOT = path.join(__dirname, '..')
 const strip = (source) =>
-  source.replace(/^import[\s\S]*?from\s+'[^']+'\s*$/gm, '').replace(/^export /gm, '')
+  source.replace(/^(import|export \{)[\s\S]*?from\s+'[^']+'\s*$/gm, '').replace(/^export /gm, '')
 
-function module_(file, params = {}) {
-  const source = fs.readFileSync(path.join(ROOT, file), 'utf8')
+function module_(files, params = {}) {
+  const source = []
+    .concat(files)
+    .map((file) => fs.readFileSync(path.join(ROOT, file), 'utf8'))
+    .join('\n')
   const names = [...source.matchAll(/^export (?:async function|function|const) (\w+)/gm)].map(
     (m) => m[1]
   )
@@ -78,7 +81,7 @@ function window_(settings, platform) {
     liveWords: (build) => build(),
     window
   })
-  const ai = module_('renderer/js/ai.js', {
+  const ai = module_(['renderer/js/ai-picked.js', 'renderer/js/ai.js'], {
     ...models,
     settings,
     createStrain: module_('renderer/js/media/adapt.js').createStrain,

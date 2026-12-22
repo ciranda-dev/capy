@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:*; media-src 'self' data: blob: http://127.0.0.1:*; connect-src 'self' http://127.0.0.1:*; font-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://127.0.0.1:*; media-src 'self' data: blob: http://127.0.0.1:*; connect-src 'self' http://127.0.0.1:*; font-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Capy</title>
     <script src="js/look.js"></script>
@@ -55,6 +55,7 @@
     <link rel="stylesheet" href="css/canvas-stamps.css" />
     <link rel="stylesheet" href="css/notes-minutes.css" />
     <link rel="stylesheet" href="css/notes-transcript.css" />
+    <link rel="stylesheet" href="css/notes-voices.css" />
     <link rel="stylesheet" href="css/notes-live.css" />
     <link rel="stylesheet" href="css/follow.css" />
     <link rel="stylesheet" href="css/shared-notes.css" />
@@ -65,8 +66,10 @@
     <link rel="stylesheet" href="css/schedule-agenda.css" />
     <link rel="stylesheet" href="css/schedule-checkin.css" />
     <link rel="stylesheet" href="css/schedule-round.css" />
+    <link rel="stylesheet" href="css/people.css" />
     <link rel="stylesheet" href="css/prepare.css" />
     <link rel="stylesheet" href="css/polls.css" />
+    <link rel="stylesheet" href="css/questions.css" />
     <link rel="stylesheet" href="css/breakout.css" />
     <link rel="stylesheet" href="css/settings-layout.css" />
     <link rel="stylesheet" href="css/settings-profile.css" />
@@ -83,6 +86,7 @@
     <link rel="stylesheet" href="css/feedback.css" />
     <link rel="stylesheet" href="css/copy.css" />
     <link rel="stylesheet" href="css/recap.css" />
+    <link rel="stylesheet" href="css/read-aloud.css" />
     <link rel="stylesheet" href="css/call-comments.css" />
     <link rel="stylesheet" href="css/ballots.css" />
     <link rel="stylesheet" href="css/privacy.css" />
@@ -122,6 +126,7 @@
             class="pane__upcoming"
             aria-label="Upcoming meetings"
           ></section>
+          <section id="pane-people" class="pane__people" aria-label="People"></section>
         </main>
       </div>
 

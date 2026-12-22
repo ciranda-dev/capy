@@ -12,6 +12,7 @@ const bridge = window.bridge
 const ASK_AGAIN = 5000
 const MAX_PAGES = 5000
 const MAX_PICTURE = 16 * 1024 * 1024
+const DWELL = 3000
 
 const REASONS = {
   'not-pdf': () => t('That file is not a PDF.'),
@@ -47,13 +48,14 @@ function personOf(who, key) {
   return { key: textOf(key, 8), name: '', tag: textOf(key, 8), look: 0, photo: null }
 }
 
-export function createDeck({ roomId, who, changed, moved = () => {} }) {
+export function createDeck({ roomId, who, changed, moved = () => {}, slide = () => {} }) {
   let view = null
   let state = null
   let local = null
   let starting = false
   let reader = null
   let timer = null
+  let dwell = null
   const pending = new Map()
   const pictures = createCache(KEEP, (picture) => URL.revokeObjectURL(picture.url))
 
@@ -342,6 +344,27 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
     startTimer()
     paint()
     ensurePages()
+    // a page counts as a slide once the presenter stays on it, not while paging through
+    if (next.mine && (before?.deck !== next.deck || before.page !== next.page)) {
+      const { deck, page } = next
+      const since = performance.now()
+      clearTimeout(dwell)
+      dwell = setTimeout(() => {
+        if (!local || view?.deck !== deck || view.page !== page) return
+        Promise.all([
+          renderLocal(page),
+          pdf()
+            .text(page)
+            .catch(() => '')
+        ])
+          .then(([entry, text]) => {
+            if (local && view?.deck === deck) slide({ deck, page, data: entry.data, text, since })
+          })
+          .catch((err) => {
+            if (!LOST.has(err?.reason) && local) report(err)
+          })
+      }, DWELL)
+    }
     if (!before || before.deck !== next.deck) changed()
     else if (before.page !== next.page || before.pages !== next.pages) moved()
   }
@@ -371,6 +394,7 @@ export function createDeck({ roomId, who, changed, moved = () => {} }) {
   }
 
   function dispose() {
+    clearTimeout(dwell)
     if (!local) return
     const was = local
     local = null

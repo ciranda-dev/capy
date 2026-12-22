@@ -5,6 +5,7 @@ import { useSpeaker } from './devices.js'
 import { toBase64, fromBase64 } from './base64.js'
 import { report } from '../safe.js'
 import { MAX_AUDIO_QUEUE } from './guard.js'
+import { connectDenoised } from './denoise.js'
 
 const RATE = 48000
 const FRAME_US = 20000
@@ -14,6 +15,7 @@ const QUIET_AFTER = 300
 const FALL = 0.25
 const REBUILD_EVERY = 1000
 const MAX_GAP = 5
+const FRESH = 200
 
 const OPUS = { codec: 'opus', sampleRate: RATE, numberOfChannels: 1 }
 
@@ -27,7 +29,14 @@ function workletUrl(name) {
 export async function startSending(
   stream,
   onPacket,
-  { onVoice = () => {}, onSamples = null, onBroken = null } = {}
+  {
+    onVoice = () => {},
+    onSamples = null,
+    onBroken = null,
+    onSlow = null,
+    bitrate = BITRATE,
+    mixed = false
+  } = {}
 ) {
   const context = new window.AudioContext({ sampleRate: RATE })
   let capture = null
@@ -67,15 +76,20 @@ export async function startSending(
         }
       }
     })
-    made.configure({ ...OPUS, bitrate: BITRATE })
+    made.configure({ ...OPUS, bitrate })
     encoder = made
     return made
   }
 
   try {
     await context.audioWorklet.addModule(workletUrl('capture.js'))
-    capture = new window.AudioWorkletNode(context, 'capy-capture')
-    context.createMediaStreamSource(stream).connect(capture)
+    // mixed: a shared screen's stereo sound goes down to mono, not just its left side
+    const options = mixed ? { channelCount: 1, channelCountMode: 'explicit' } : undefined
+    capture = new window.AudioWorkletNode(context, 'capy-capture', options)
+    const source = context.createMediaStreamSource(stream)
+    // noise suppression would cut the music and voices of a shared screen's sound
+    if (mixed) source.connect(capture)
+    else await connectDenoised(context, source, capture, { onSlow })
     capture.connect(context.destination)
     openEncoder()
   } catch (err) {
@@ -171,6 +185,8 @@ export async function createPlayer(onLevel) {
       heardAt: -Infinity,
       delay: null,
       gaps: [],
+      last: null,
+      lastAt: -Infinity,
       rebuiltAt: -Infinity
     }
     person.decoder = decoderFor(from, person)
@@ -187,8 +203,15 @@ export async function createPlayer(onLevel) {
           const samples = new Float32Array(audio.numberOfFrames)
           audio.copyTo(samples, { planeIndex: 0, format: 'f32-planar' })
           const lost = person.gaps.shift() || 0
-          const silence = samples.length
-          for (let n = 0; n < lost; n++) person.node.port.postMessage(new Float32Array(silence))
+          const recent =
+            person.last?.length === samples.length && performance.now() - person.lastAt < FRESH
+          for (let n = 0; n < lost; n++) {
+            const fill = recent ? concealed(person.last, n, lost) : new Float32Array(samples.length)
+            person.node.port.postMessage(fill, [fill.buffer])
+          }
+          if (person.last?.length !== samples.length) person.last = new Float32Array(samples.length)
+          person.last.set(samples)
+          person.lastAt = performance.now()
           const target = levelOf(samples)
           person.level =
             target > person.level ? target : person.level + (target - person.level) * FALL
@@ -272,6 +295,18 @@ export async function createPlayer(onLevel) {
       context.close().catch(() => {})
     }
   }
+}
+
+// a lost frame plays the last one heard back and forth from where it ended, fading out over the gap, not silence
+export function concealed(last, index, count) {
+  const out = new Float32Array(last.length)
+  const from = 1 - index / count
+  const to = 1 - (index + 1) / count
+  for (let i = 0; i < out.length; i++) {
+    const at = index % 2 === 0 ? last.length - 1 - i : i
+    out[i] = last[at] * (from + ((to - from) * i) / out.length)
+  }
+  return out
 }
 
 export { toBase64, fromBase64 }

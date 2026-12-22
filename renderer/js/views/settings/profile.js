@@ -1,15 +1,19 @@
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
+import * as ai from '../../ai.js'
 import { getMe, onMe, tagOf } from '../../me.js'
 import { LOOKS } from '../../ui/avatar.js'
 import { icon } from '../../ui/icons.js'
 import { fitLabel } from '../../ui/fit.js'
 import { squarePhoto, PICTURE_TYPES } from '../../ui/photo.js'
 import { guardPane } from './dialog.js'
+import { editWithAi, fitText } from './photo-ai.js'
 import { attempt, safely, textOf, within } from '../../safe.js'
 import { t, clockLocale, arrowStep, liveWords } from '../../i18n.js'
 import { TEXT } from '../../limits.js'
 import { limitField } from '../../ui/limit.js'
+import { openStatus } from '../chat/status.js'
+import { untilLabel } from '../../status.js'
 import {
   el,
   append,
@@ -31,6 +35,8 @@ export const blurb = () => t('Name, look and status')
 export const navIcon = 'user'
 export const tone = 0
 
+// longer than the worker's own 3-minute wait for QVAC, which starts once its fit queue is free
+const FIT_WAIT = 4 * 60 * 1000
 const MIN_NAME = TEXT.nickname.min
 const MAX_NAME = TEXT.nickname.max
 const LOOK_NAMES = liveWords(() => [t('Lavender'), t('Mint'), t('Honey'), t('Sky'), t('Rose')])
@@ -39,13 +45,14 @@ export const render = guardPane(build)
 
 function build(panelRoot, { open } = {}) {
   let me = null
-  let draft = { name: '', look: 0, status: '', photo: undefined }
+  let draft = { name: '', look: 0, photo: undefined }
   let photoError = null
   let check = { name: '', state: 'idle' }
   let saving = false
   let saved = false
   let saveError = null
   let checkTimer = null
+  let aiFit = null
 
   const lead = el('span', 'profile-hero__avatar')
   const top = hero({ eyebrow: t('Profile'), title: [], lede: '', lead })
@@ -114,10 +121,34 @@ function build(panelRoot, { open } = {}) {
     actions: [removePhoto, upload]
   })
   const photoSub = photoRow.querySelector('.set-item__sub')
+  const aiButton = button('', 'btn')
+  aiButton.append(icon('sparkle'), t('Edit with AI'))
+  aiButton.addEventListener(
+    'click',
+    safely(async () => {
+      const photo = photoUrl()
+      if (!photo) return
+      const made = await editWithAi({ photo, size: aiFit.size, cached: aiFit.cached })
+      askAi()
+      if (!made) return
+      draft = { ...draft, photo: made }
+      photoError = null
+      saveError = null
+      paint()
+    })
+  )
+  const aiRow = row({
+    icon: 'sparkle',
+    tone: 1,
+    title: t('Edit with AI'),
+    description: fitText(null),
+    actions: [aiButton]
+  })
+  const aiSub = aiRow.querySelector('.set-item__sub')
   const lookPanel = panel(
     { title: t('Your look'), description: t('The colour next to your name, in every room.') },
     looks,
-    rows(photoRow),
+    rows(photoRow, aiRow),
     picker
   )
   const lookSub = lookPanel.querySelector('.set-card__desc')
@@ -138,16 +169,11 @@ function build(panelRoot, { open } = {}) {
   const nameLimit = el('span')
   const nameHeld = limitField(nameInput, TEXT.nickname, nameLimit)
 
-  const statusLabel = el('label', 'input-label', t('Status'))
-  statusLabel.htmlFor = 'profile-status'
-  const statusBox = el('div', 'input')
-  const statusInput = el('input', 'input__control')
-  statusInput.id = 'profile-status'
-  statusInput.placeholder = t('What are you up to?')
-  statusInput.autocomplete = 'off'
-  statusBox.append(statusInput)
-  const statusLimit = el('span')
-  const statusHeld = limitField(statusInput, TEXT.status, statusLimit)
+  const statusLine = el('span', 'profile-status__text')
+  statusLine.dir = 'auto'
+  const statusUntil = el('span', 'profile-status__until')
+  const statusButton = button(t('Set a status'), 'btn')
+  statusButton.addEventListener('click', () => openStatus())
 
   const namePanel = panel(
     {
@@ -155,7 +181,15 @@ function build(panelRoot, { open } = {}) {
       description: t('Names don’t have to be unique: the #tag tells two people apart.')
     },
     append(el('div', 'set-field'), nameLabel, nameBox, nameHint, nameLimit),
-    append(el('div', 'set-field'), statusLabel, statusBox, statusLimit)
+    append(
+      el('div', 'set-field'),
+      el('span', 'input-label', t('Status')),
+      append(
+        el('div', 'profile-status'),
+        append(el('span', 'profile-status__copy'), statusLine, statusUntil),
+        statusButton
+      )
+    )
   )
   namePanel.classList.add('profile-namecard')
 
@@ -163,11 +197,6 @@ function build(panelRoot, { open } = {}) {
     draft = { ...draft, name: nameInput.value }
     saveError = null
     scheduleCheck()
-    paint()
-  })
-  statusInput.addEventListener('input', () => {
-    draft = { ...draft, status: statusInput.value }
-    saveError = null
     paint()
   })
 
@@ -276,21 +305,15 @@ function build(panelRoot, { open } = {}) {
     const known = getMe()
     me = known ? cleanMe(known) : me
     if (!me) return
-    draft = { name: me.name || '', look: me.look || 0, status: me.status || '', photo: undefined }
+    draft = { name: me.name || '', look: me.look || 0, photo: undefined }
     photoError = null
     check = { name: draft.name, state: 'idle' }
     nameInput.value = draft.name
-    statusInput.value = draft.status
   }
 
   function isDirty() {
     if (!me) return false
-    return (
-      draft.name.trim() !== (me.name || '') ||
-      draft.look !== (me.look || 0) ||
-      draft.status.trim() !== (me.status || '') ||
-      photoChanged()
-    )
+    return draft.name.trim() !== (me.name || '') || draft.look !== (me.look || 0) || photoChanged()
   }
 
   function photoChanged() {
@@ -301,6 +324,19 @@ function build(panelRoot, { open } = {}) {
   function photoUrl() {
     if (draft.photo === undefined) return me?.photo || null
     return draft.photo ? draft.photo.url : null
+  }
+
+  function askAi() {
+    aiFit ??= { verdict: 'checking' }
+    within(ai.photoFit(), FIT_WAIT, 'The AI stopped answering.')
+      .then(
+        (answer) => (aiFit = answer),
+        (err) => {
+          console.error('photo fit:', err?.message)
+          if (aiFit.verdict === 'checking') aiFit = { verdict: 'unknown' }
+        }
+      )
+      .finally(paint)
   }
 
   function nameState() {
@@ -314,8 +350,7 @@ function build(panelRoot, { open } = {}) {
 
   function canSave() {
     const state = nameState()
-    const fits = statusHeld.ok()
-    return isDirty() && !saving && fits && (state === 'yours' || state === 'available')
+    return isDirty() && !saving && (state === 'yours' || state === 'available')
   }
 
   function scheduleCheck() {
@@ -340,7 +375,7 @@ function build(panelRoot, { open } = {}) {
     const change = {
       name: draft.name.trim(),
       look: draft.look,
-      status: draft.status.trim()
+      status: me.clears > 0 && me.clears <= Date.now() ? '' : me.status || ''
     }
     if (photoChanged()) change.photo = draft.photo ? draft.photo.base64 : null
     bus.send('set-profile', change)
@@ -375,7 +410,7 @@ function build(panelRoot, { open } = {}) {
     panelRoot.classList.remove('profile--waiting')
     const tag = me.tag || tagOf(me.key)
     const name = draft.name.trim() || me.name || t('You')
-    const statusText = draft.status.trim()
+    const statusText = me.status || ''
     const checkedAt = backupCheckedAt(me.key)
     const version = window.bridge.pkg?.().version
 
@@ -389,6 +424,10 @@ function build(panelRoot, { open } = {}) {
       )
     }
     removePhoto.hidden = !photo
+    if (photo && aiFit === null) askAi()
+    aiRow.hidden = !photo || aiFit?.verdict === 'unavailable'
+    aiButton.hidden = aiFit?.verdict !== 'fits'
+    aiSub.textContent = fitText(aiFit)
     uploadLabel.show(photo ? t('Change photo') : t('Upload a photo'))
     if (photoSub) {
       photoSub.textContent =
@@ -446,7 +485,9 @@ function build(panelRoot, { open } = {}) {
     nameBox.classList.toggle('is-invalid', hint[1] === 'error')
     nameInput.setAttribute('aria-invalid', String(hint[1] === 'error'))
     nameHeld.paint()
-    statusHeld.paint()
+    statusLine.textContent = statusText || t('No status yet')
+    statusLine.classList.toggle('profile-status__text--empty', !statusText)
+    statusUntil.textContent = me.clears > Date.now() ? untilLabel(me.clears) : ''
 
     const nameLine = el('span', 'group__name')
     nameLine.dataset.look = String(draft.look)
@@ -518,6 +559,7 @@ function build(panelRoot, { open } = {}) {
   return {
     show() {
       if (!isDirty()) reset()
+      if (aiFit && aiFit.verdict !== 'fits' && aiFit.verdict !== 'checking') askAi()
       paint()
     }
   }
@@ -540,6 +582,7 @@ function cleanMe(raw) {
     tag: textOf(raw.tag, 20),
     name: textOf(raw.name, 100),
     status: textOf(raw.status, 200),
+    clears: Number.isSafeInteger(raw.clears) ? raw.clears : 0,
     look: Number.isInteger(raw.look) && raw.look >= 0 && raw.look < LOOKS.length ? raw.look : 0,
     photo: typeof raw.photo === 'string' && raw.photo ? raw.photo : null
   }

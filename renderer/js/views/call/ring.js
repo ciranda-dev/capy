@@ -7,7 +7,7 @@ import { avatar } from '../../ui/avatar.js'
 import { icon } from '../../ui/icons.js'
 import { ringtone } from '../../media/tones.js'
 import { t } from '../../i18n.js'
-import { fullOf, fullText } from './limit.js'
+import { fullOf, fullText, isHuddle } from './limit.js'
 
 const RING_FOR = 30000
 const FRESH = 60000
@@ -60,14 +60,15 @@ export function callChanged(roomId, people, { here, mine = [] }) {
     const first = !seen.has(roomId)
     seen.set(roomId, { emptySince: null })
     const show = (first && !quieted(roomId)) || answered
-    if (elsewhere && show && !ringing) startElsewhere(roomId, others)
+    const huddle = isHuddle(others) || isHuddle(mine)
+    if (elsewhere && show && !ringing && !huddle) startElsewhere(roomId, others)
     return
   }
   if ((ringing && !ringing.quiet) || others.length === 0 || seen.has(roomId)) return
   seen.set(roomId, { emptySince: null })
   if (Math.max(...others.map((person) => person.ms)) > FRESH) return
   if (quieted(roomId)) return
-  if (actions?.joinMode?.(roomId)?.mode === 'denied') return
+  if (actions?.joinMode?.(roomId)?.mode === 'denied' || isHuddle(others)) return
   stop()
   start(roomId, others)
 }

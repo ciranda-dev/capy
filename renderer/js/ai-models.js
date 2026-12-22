@@ -85,10 +85,28 @@ export const MODELS = liveWords(() => ({
       note: t('The best minutes and answers, written more slowly'),
       license: 'Apache License 2.0'
     }
+  ],
+  ocr: [
+    {
+      id: 'OCR_DOCTR_RECOGNIZER',
+      name: 'docTR',
+      label: t('Standard'),
+      size: 12550784,
+      note: t('Reads the words on screens you share and on pictures in your rooms'),
+      license: 'Apache License 2.0',
+      default: true
+    }
   ]
 }))
 
-export const KEYS = { asr: 'asrModel', llm: 'llmModel' }
+export const KEYS = { asr: 'asrModel', llm: 'llmModel', ocr: 'ocrModel' }
+
+export const ROOM = {
+  model: 'PARAKEET_TDT_0_6B_V3_Q8_0',
+  diarizer: 'PARAKEET_NEMOTRON_3_DIARIZATION_Q8_0',
+  diarizerSize: 107e6,
+  memory: 1.8e9
+}
 
 export function knows(model, language) {
   if (!model?.languages || !language || language === 'auto') return true
@@ -178,4 +196,25 @@ export function int16ToBase64(samples) {
     text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
   }
   return window.btoa(text)
+}
+
+// which model a job keeps busy
+export const BUSY_OF = {
+  transcribe: 'asr',
+  translate: 'nmt',
+  minutes: 'llm',
+  detect: 'llm',
+  'my-notes-expand': 'llm',
+  catchup: 'llm',
+  'catchup-prime': 'llm',
+  'translate-message': 'nmt',
+  live: 'llm',
+  chapters: 'llm',
+  ask: 'llm',
+  prepare: 'llm',
+  missed: 'llm',
+  'follow-up': 'llm',
+  'checkin-draft': 'llm',
+  'week-summary': 'llm',
+  board: 'llm'
 }

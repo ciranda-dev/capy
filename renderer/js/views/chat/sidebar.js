@@ -34,15 +34,20 @@ import {
   listedRooms,
   isPinnedRoom,
   roomOrder,
-  peersOnline
+  peersOnline,
+  roomFace
 } from './state.js'
+import { onOffers } from '../../offers.js'
+import { onContacts } from '../../ui/trust.js'
 import { drawRooms } from './room-rows.js'
+import { groupOf, noteRooms, onGroups, sections } from '../../groups.js'
 
 const bridge = window.bridge
 let api = null
 let root = null
 export let ui = null
 let query = ''
+let requests = 0
 const AIM_MS = 1000
 let aimedAt = -Infinity
 let shownOrder = []
@@ -50,6 +55,7 @@ let catchUp = null
 let flash = null
 const FLASH_MS = 2000
 const TICK_MS = 15 * 1000
+const ROWS = '.room-row, .side-group__toggle'
 
 const isMac = (bridge.platform || navigator.platform || '').toLowerCase().startsWith('mac')
 
@@ -108,6 +114,14 @@ export function mountSidebar(element, callbacks) {
     h('span', { class: 'side__upcoming-label' }, t('Upcoming')),
     upcomingCount
   )
+  const peopleCount = h('span', { class: 'side__upcoming-count mono' })
+  const people = h(
+    'button',
+    { type: 'button', class: 'side__people' },
+    icon('users'),
+    h('span', { class: 'side__upcoming-label' }, t('People')),
+    peopleCount
+  )
   const emptyNote = h('p', { class: 'side__empty' })
   const status = h('p', { class: 'side__status' })
   const updates = mountUpdate({ onReveal: () => setCollapsed(false) })
@@ -142,13 +156,13 @@ export function mountSidebar(element, callbacks) {
       h('kbd', { class: 'kbd side__kbd', 'aria-hidden': 'true' }, isMac ? '⌘K' : 'Ctrl K')
     ),
     upcoming,
+    people,
     h('div', { class: 'side__extension', id: 'side-extension' }),
     h('div', { class: 'side__heading' }, h('span', {}, t('ROOMS')), newRoom),
-    h('nav', { class: 'side__nav', 'aria-label': t('Your rooms') }, list, emptyNote),
+    h('nav', { class: 'side__nav', 'aria-label': t('Your rooms') }, list, emptyNote, nudges.card),
     updates.card,
     stores.card,
     reach.card,
-    nudges.card,
     updates.live,
     asks.live,
     status,
@@ -186,6 +200,13 @@ export function mountSidebar(element, callbacks) {
   const railUpcoming = iconButton('calendar', t('Upcoming'), {
     class: 'btn btn--icon btn--quiet rail__btn rail__upcoming'
   })
+  const railPeopleCount = h('span', { class: 'badge rail-room__badge', hidden: true })
+  const railPeople = h(
+    'button',
+    { type: 'button', class: 'btn btn--icon btn--quiet rail__btn rail__people' },
+    icon('users'),
+    railPeopleCount
+  )
   const railRooms = h('ul', { class: 'rail__rooms', role: 'list' })
   const railMe = h('button', { type: 'button', class: 'rail__me', 'aria-label': t('Settings') })
   const rail = h(
@@ -197,6 +218,7 @@ export function mountSidebar(element, callbacks) {
     railPrivacy,
     railSearch,
     railUpcoming,
+    railPeople,
     h('div', { class: 'rail__extension', id: 'rail-extension' }),
     h('hr', { class: 'rail__rule' }),
     railNew,
@@ -222,6 +244,10 @@ export function mountSidebar(element, callbacks) {
     upcoming,
     upcomingCount,
     railUpcoming,
+    people,
+    peopleCount,
+    railPeople,
+    railPeopleCount,
     privacyButton,
     railPrivacy
   }
@@ -229,6 +255,14 @@ export function mountSidebar(element, callbacks) {
   for (const button of [upcoming, railUpcoming]) {
     button.addEventListener('click', () => events.emit('open-upcoming', {}))
   }
+  for (const button of [people, railPeople]) {
+    button.addEventListener('click', () => events.emit('open-people', {}))
+  }
+  onOffers((all) => {
+    requests = all.length
+    renderPeople()
+  })
+  onContacts(() => renderSidebar())
   events.on('open-status', () => openStatus())
   events.on('set-status', ({ status: value, until }) => myStatus.pick(value, until))
   myStatus.onChange(() => renderMe())
@@ -275,7 +309,8 @@ export function mountSidebar(element, callbacks) {
       search.blur()
     }
     if (event.key === 'Enter') {
-      const first = matchingRooms()[0]
+      const parts = sections(matchingRooms())
+      const first = parts ? parts.flatMap((part) => part.rooms)[0] : matchingRooms()[0]
       if (first) {
         api.openRoom(first)
         search.value = ''
@@ -285,12 +320,12 @@ export function mountSidebar(element, callbacks) {
     }
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      ui.list.querySelector('.room-row')?.focus()
+      ui.list.querySelector(ROWS)?.focus()
     }
   })
   list.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
-    const rows = [...list.querySelectorAll('.room-row')]
+    const rows = [...list.querySelectorAll(ROWS)]
     const at = rows.indexOf(document.activeElement)
     if (at === -1) return
     event.preventDefault()
@@ -300,6 +335,8 @@ export function mountSidebar(element, callbacks) {
   })
 
   settings.onChange('mutedRooms', () => renderSidebar())
+  settings.onChange('collapsedGroups', () => renderSidebar())
+  onGroups(() => renderSidebar())
   settings.onChange('pinnedRooms', () => {
     aimedAt = -Infinity
     renderSidebar()
@@ -325,7 +362,8 @@ function matchingRooms(rooms = orderedRooms()) {
   if (!query) return rooms
   return rooms.filter(
     (room) =>
-      room.name.toLowerCase().includes(query) ||
+      roomFace(room).name.toLowerCase().includes(query) ||
+      groupOf(room.id)?.name.toLowerCase().includes(query) ||
       [...room.members.values()].some((member) => member.name?.toLowerCase().includes(query))
   )
 }
@@ -353,6 +391,25 @@ function renderUpcoming() {
         ? t('Upcoming, {count} today', { count: today.length })
         : t('Upcoming')
   )
+}
+function renderPeople() {
+  if (!ui) return
+  const here = router.currentPane() === 'people'
+  const label =
+    requests === 0
+      ? t('People')
+      : requests === 1
+        ? t('People, 1 request')
+        : t('People, {count} requests', { count: requests })
+  for (const button of [ui.people, ui.railPeople]) {
+    button.classList.toggle('is-active', here)
+    button.setAttribute('aria-current', here ? 'page' : 'false')
+    button.setAttribute('aria-label', label)
+  }
+  ui.railPeople.title = label
+  ui.peopleCount.textContent = requests ? String(requests) : ''
+  ui.railPeopleCount.textContent = String(requests)
+  ui.railPeopleCount.hidden = requests === 0
 }
 function renderTimes() {
   if (!ui) return
@@ -385,7 +442,8 @@ function drawSidebar() {
   const all = orderedRooms()
   shownOrder = all.map((room) => room.id)
   const rooms = matchingRooms(all)
-  drawRooms(ui, rooms, all, api)
+  drawRooms(ui, rooms, all, api, query !== '')
+  noteRooms(all)
   renderFlash()
 
   const total = listedRooms().length
@@ -397,6 +455,7 @@ function drawSidebar() {
   ui.status.textContent = onlineText(peers)
 
   attempt(renderUpcoming)
+  attempt(renderPeople)
   attempt(renderMe)
 }
 

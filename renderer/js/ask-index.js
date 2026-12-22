@@ -136,5 +136,6 @@ export function whenIndexed(roomId) {
 }
 
 function callsIn(docs) {
-  return new Set((Array.isArray(docs) ? docs : []).map((doc) => doc?.meta?.callId)).size
+  const calls = (Array.isArray(docs) ? docs : []).filter((doc) => !doc?.meta?.messageId)
+  return new Set(calls.map((doc) => doc?.meta?.callId)).size
 }

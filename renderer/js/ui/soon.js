@@ -10,17 +10,18 @@ let open = null
 
 export function showTip(anchor, text) {
   hideTip()
-  const tip = document.createElement('div')
+  const doc = anchor.ownerDocument
+  const tip = doc.createElement('div')
   tip.className = 'tip'
   tip.setAttribute('role', 'tooltip')
   tip.textContent = text
-  document.body.append(tip)
+  doc.body.append(tip)
 
   const box = anchor.getBoundingClientRect()
   const width = tip.offsetWidth
   const left = Math.min(
     Math.max(8, box.left + box.width / 2 - width / 2),
-    window.innerWidth - width - 8
+    doc.documentElement.clientWidth - width - 8
   )
   const above = box.top - tip.offsetHeight - 8
   tip.style.left = left + 'px'

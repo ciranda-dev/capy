@@ -6,6 +6,8 @@ import { icon } from '../../ui/icons.js'
 import '../../media/devices.js'
 import '../../media/mic.js'
 import { h } from './dom.js'
+import { rooms } from './state.js'
+import { indexOf, scheduleIndex } from '../../ask-index.js'
 import './clips.js'
 import {
   download,
@@ -17,6 +19,7 @@ import {
   watchOnScreen
 } from './incoming.js'
 import { BARS, GRACE_MS, MAX_MS, MIME, clock, discardVoice } from './voice-record.js'
+import { TEXT } from '../../limits.js'
 
 const SPEEDS = [1, 1.5, 2]
 const WHISPER_RATE = 16000
@@ -134,6 +137,16 @@ export function voicePlayer(roomId, message, author = '') {
   return element
 }
 
+for (const kind of ['voice-text', 'picture-text']) {
+  bus.on(kind, ({ roomId }) => {
+    if (indexOf(roomId)) scheduleIndex(roomId, 0)
+  })
+}
+
+bus.on('error', ({ request, message }) => {
+  if (request === 'set-voice-text') console.error('voice transcript:', message)
+})
+
 bus.on('file-progress', ({ roomId, messageId, ...status }) => {
   const player = players.get(messageId)
   if (!player || player.roomId !== roomId) return
@@ -178,10 +191,17 @@ export function voiceUpdate({
   done = false,
   meta = null,
   manual,
-  refused
+  refused,
+  text
 }) {
+  if (typeof text === 'string' && !transcripts.has(clipId)) {
+    transcripts.set(clipId, text || t('No words were heard.'))
+  }
   const player = players.get(clipId)
   if (!player) return
+  if (transcripts.has(clipId) && !player.text.dataset.state) {
+    showText(player, transcripts.get(clipId), false, false)
+  }
   for (const { fragIdx, link } of fragments) player.links[fragIdx] = link
   const ended = done && !player.done
   player.done = done
@@ -320,7 +340,7 @@ function load(player) {
     audio.src = URL.createObjectURL(source)
     await new Promise((resolve) => source.addEventListener('sourceopen', resolve, { once: true }))
     const buffer = source.addSourceBuffer(MIME)
-    for (const data of await piecesOf(player)) {
+    for (const data of await piecesOf(player.links)) {
       buffer.appendBuffer(data)
       await new Promise((resolve, reject) => {
         buffer.addEventListener('updateend', resolve, { once: true })
@@ -351,9 +371,9 @@ function busy(button, on) {
   else button.removeAttribute('aria-busy')
 }
 
-async function piecesOf(player) {
+async function piecesOf(links) {
   const pieces = []
-  for (const link of player.links) {
+  for (const link of links) {
     if (!link) continue
     const res = await fetch(link)
     if (!res.ok) throw new Error('piece: ' + res.status)
@@ -408,27 +428,12 @@ async function transcribeIt(player) {
   showText(player, t('Transcribing on this computer…'), true)
   player.transcribe.hidden = true
   try {
-    const pieces = await piecesOf(player)
-    const size = pieces.reduce((sum, piece) => sum + piece.byteLength, 0)
-    const whole = new Uint8Array(size)
-    let at = 0
-    for (const piece of pieces) {
-      whole.set(new Uint8Array(piece), at)
-      at += piece.byteLength
-    }
-    const context = new window.AudioContext({ sampleRate: WHISPER_RATE })
-    const decoded = await context.decodeAudioData(whole.buffer)
-    context.close()
-    const samples = decoded.getChannelData(0)
     const parts = []
-    const step = WHISPER_PIECE_S * WHISPER_RATE
-    for (let from = 0; from < samples.length; from += step) {
-      const result = await ai.transcribe(toInt16(samples.subarray(from, from + step)))
+    for (const pcm of whisperPieces(await samplesOf(player.links))) {
+      const result = await ai.transcribe(pcm)
       if (result.text?.trim()) parts.push(result.text.trim())
     }
-    const text = parts.join(' ') || t('No words were heard.')
-    transcripts.set(player.clipId, text)
-    showText(player, text)
+    showText(player, keepWords(player.roomId, player.clipId, parts))
   } catch (err) {
     player.text.dataset.state = ''
     player.transcribe.hidden = false
@@ -440,6 +445,42 @@ async function transcribeIt(player) {
       true
     )
   }
+}
+
+export async function samplesOf(links) {
+  const pieces = await piecesOf(links)
+  const size = pieces.reduce((sum, piece) => sum + piece.byteLength, 0)
+  const whole = new Uint8Array(size)
+  let at = 0
+  for (const piece of pieces) {
+    whole.set(new Uint8Array(piece), at)
+    at += piece.byteLength
+  }
+  const context = new window.AudioContext({ sampleRate: WHISPER_RATE })
+  try {
+    return (await context.decodeAudioData(whole.buffer)).getChannelData(0)
+  } finally {
+    context.close()
+  }
+}
+
+export function* whisperPieces(samples) {
+  const step = WHISPER_PIECE_S * WHISPER_RATE
+  for (let from = 0; from < samples.length; from += step) {
+    yield toInt16(samples.subarray(from, from + step))
+  }
+}
+
+// kept on this device for search and Ask, an empty one so nothing transcribes it again
+export function keepWords(roomId, clipId, parts) {
+  const text = parts.join(' ')
+  transcripts.set(clipId, text || t('No words were heard.'))
+  if (!rooms.get(roomId)?.secure) {
+    bus.send('set-voice-text', { roomId, clipId, text: text.slice(0, TEXT.voiceText.max) })
+  }
+  const player = players.get(clipId)
+  if (player && !player.text.dataset.state) showText(player, transcripts.get(clipId), false, false)
+  return transcripts.get(clipId)
 }
 
 function showText(player, text, quiet = false, open = true) {

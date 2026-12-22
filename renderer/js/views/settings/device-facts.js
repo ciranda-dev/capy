@@ -1,4 +1,5 @@
 import { t, lang } from '../../i18n.js'
+import { isWatch } from '../../device-label.js'
 
 const HOUR = 60 * 60 * 1000
 const PHONES = new Set(['ios', 'android'])
@@ -7,15 +8,18 @@ const PLATFORMS = {
   win32: 'Windows',
   linux: 'Linux',
   ios: 'iOS',
-  android: 'Android'
+  android: 'Android',
+  watchos: 'watchOS'
 }
 
 export function iconOf(platform) {
+  if (isWatch(platform)) return 'watch'
   return PHONES.has(platform) ? 'smartphone' : 'laptop'
 }
 
 export function platformName(platform) {
   if (typeof platform !== 'string' || !platform) return ''
+  if (isWatch(platform)) return PLATFORMS.watchos
   return PLATFORMS[platform] || platform
 }
 
@@ -123,6 +127,12 @@ export function twoWordsOf(devices, dismissed = {}) {
   if (!me?.words) return null
   const other = wordsDeviceOf(devices)
   return other && !dismissed[other.key] ? other : null
+}
+
+export function wordsTargetsOf(devices) {
+  return devices.filter(
+    (device) => !device.broken && !device.me && device.words === false && !isWatch(device.platform)
+  )
 }
 
 export function phaseOf(state) {

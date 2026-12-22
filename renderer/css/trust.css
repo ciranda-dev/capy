@@ -79,6 +79,10 @@
   white-space: nowrap;
 }
 
+.trust-person__until {
+  white-space: nowrap;
+}
+
 .trust-person__also {
   margin: 0;
   font-size: 13px;
@@ -268,7 +272,9 @@
 
 .trust-qr__room {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 14px;
 }
 

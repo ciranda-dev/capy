@@ -14,6 +14,7 @@ import { toast } from '../ui/toast.js'
 import { createBoard } from './call/canvas/board.js'
 import { createNotes } from './call/shared-notes.js'
 import { pollResultCard } from './call/polls.js'
+import { questionsTab, readQuestions } from './call/questions.js'
 import { createChapters } from './call/chapters.js'
 import * as afterCall from '../after-call.js'
 import {
@@ -39,8 +40,12 @@ import {
   documentOf
 } from './notes/document.js'
 import { transcriptView } from './notes/transcript.js'
+import { glossaryCard } from './notes/glossary.js'
+import { voicesCard } from './notes/voices.js'
+import { withSlides, withPictures, slideId } from './notes/slides-model.js'
 import { insightsView } from './notes/insights.js'
 import { exportButton } from './notes/export-menu.js'
+import { listenButton } from '../read-aloud.js'
 import { mineView, hasMine } from './notes/mine.js'
 import { commentsView, readComments, closeComments, commentAt } from './notes/comments.js'
 import { newComments } from './notes/comments-seen.js'
@@ -54,7 +59,8 @@ const TABS = liveWords(() => [
   ['notes', t('Notes')],
   ['mine', t('My notes')],
   ['canvas', t('Canvas')],
-  ['polls', t('Polls')]
+  ['polls', t('Polls')],
+  ['questions', t('Questions')]
 ])
 
 const writing = new Map()
@@ -94,8 +100,25 @@ export function mount(element) {
   })
   bus.on('notes', (message) => {
     if (open?.roomId !== message.roomId || open.callId !== message.callId) return
-    open.notes = message
+    const slides = listOf(message.slides).length
+    if (slides > 0 && open.pictured !== slides) {
+      open.pictured = slides
+      bus.send('get-slide-pictures', { roomId: message.roomId, callId: message.callId })
+    }
+    open.notes = withPictures(message, open.pictures || new Map())
     render()
+  })
+  bus.on('slide-pictures', (message) => {
+    if (open?.roomId !== message.roomId || open.callId !== message.callId) return
+    open.pictures = new Map(listOf(message.pictures).map((one) => [slideId(one), one.picture]))
+    if (open.notes) open.notes = withPictures(open.notes, open.pictures)
+    render()
+  })
+  bus.on('transcript-changed', ({ roomId }) => {
+    if (open?.roomId === roomId) bus.send('get-notes', { roomId, callId: open.callId })
+  })
+  bus.on('glossary', ({ roomId }) => {
+    if (open?.roomId === roomId && open.tab === 'transcript') render()
   })
   bus.on('moments', (message) => {
     if (open?.roomId !== message.roomId || open.moments?.ask !== message.ask) return
@@ -171,6 +194,9 @@ export function mount(element) {
     if (call && (call.comments !== shown.length || call.newestComment !== lastOf(shown))) {
       readComments(roomId, open.callId)
     }
+  })
+  bus.on('questions-changed', ({ roomId }) => {
+    if (open?.roomId === roomId && !rooms.get(roomId)?.secure) readQuestions(roomId, open.callId)
   })
   bus.on('messages-changed', ({ roomId, messages: list }) => {
     const waiting = listOf(open?.comments?.waiting)
@@ -305,6 +331,7 @@ function show(roomId, callId, tab = 'minutes', at, key = null, mark = null, sect
   render()
   bus.send('get-notes', { roomId, callId })
   readComments(roomId, callId)
+  if (!rooms.get(roomId)?.secure) readQuestions(roomId, callId)
   readMine(roomId, callId)
   readMyNotes(roomId, callId)
   if (!tasks.has(roomId)) bus.send('get-tasks', { roomId })
@@ -357,13 +384,23 @@ async function writeMinutes(roomId, callId) {
       return
     }
     const people = [
-      ...new Set([...notes.people.map((p) => p.key), ...spoken.map((s) => s.key)])
-    ].map((key) => nameOf(roomId, key))
-    const transcript = spoken.map((segment) => ({
-      name: nameOf(roomId, segment.key),
-      startMs: segment.startMs,
-      text: segment.text
-    }))
+      ...new Map([
+        ...notes.people.map((p) => [p.key, nameOf(roomId, p.key)]),
+        ...spoken.map((s) => [
+          s.name ? s.key + ':' + s.voice : s.key,
+          s.name || nameOf(roomId, s.key)
+        ])
+      ]).values()
+    ]
+    const transcript = withSlides(
+      spoken.map((segment) => ({
+        name: segment.name || nameOf(roomId, segment.key),
+        startMs: segment.startMs,
+        text: segment.text
+      })),
+      notes.slides,
+      (key) => nameOf(roomId, key)
+    )
     setWriting(callId, { phase: 'writing', percentage: 0 })
     const me = getMe()
     const { minutes, model } = await ai.writeMinutes(transcript, people, {
@@ -484,6 +521,11 @@ function draw() {
         { label: t('Save as PDF…'), save: (steps) => savePdf(docOf, steps) }
       )
     }
+    if (minutes && room && !room.secure) {
+      actions.append(
+        listenButton(room, () => minutesText(open, notes, roomId), minutes.title || t('Minutes'))
+      )
+    }
     if (offers.length) actions.append(exportButton(offers))
   }
   header.append(back, title, actions)
@@ -499,6 +541,7 @@ function draw() {
     notes: !!sharedText(),
     canvas: !!board?.loaded && board.board.count() > 0,
     polls: (notes?.polls || []).length > 0,
+    questions: !room?.secure,
     mine: hasMine(open.myNotes)
   }
   for (const [id, label] of TABS.filter(([id]) => has[id] !== false || id === open.tab)) {
@@ -533,17 +576,28 @@ function draw() {
   const body = el('div', 'notes__body')
   body.setAttribute('role', 'tabpanel')
   try {
+    const heard = afterCall.stateOf(callId)
+    if (
+      notes &&
+      (open.tab === 'minutes' || open.tab === 'transcript') &&
+      (heard?.step === 'voices' || heard?.voices || heard?.voicesError)
+    ) {
+      body.append(voicesCard(roomId, callId, heard))
+    }
     if (!notes) body.append(el('p', 'notes__empty', t('Reading the notes…')))
     else if (open.tab === 'minutes') {
-      body.append(
-        minutesView(roomId, callId, notes, {
-          open,
-          root,
-          render,
-          writing: writing.get(callId),
-          onWrite: () => writeMinutes(roomId, callId)
-        })
-      )
+      // the minutes come once the voices have names, so nothing writes them before
+      if (!heard?.voices || notes.minutes) {
+        body.append(
+          minutesView(roomId, callId, notes, {
+            open,
+            root,
+            render,
+            writing: writing.get(callId),
+            onWrite: () => writeMinutes(roomId, callId)
+          })
+        )
+      }
     } else if (open.tab === 'transcript') {
       if (notes.segments.some((segment) => segment.text)) {
         chapters.ensure(roomId, callId, notes)
@@ -551,9 +605,11 @@ function draw() {
         body.append(chapters.card(roomId, callId, notes, { jump: jumpToChapter, writing }))
       }
       body.append(
+        ...(notes.mayEdit ? [glossaryCard(roomId, render)] : []),
         transcriptView(roomId, notes, open, chapters, {
           comments: open.comments?.comments || [],
-          onComment: (ms) => commentHere(roomId, callId, ms)
+          onComment: (ms) => commentHere(roomId, callId, ms),
+          render
         })
       )
     } else if (open.tab === 'comments') {
@@ -569,7 +625,17 @@ function draw() {
       )
     } else if (open.tab === 'canvas') body.append(canvasView(roomId, callId))
     else if (open.tab === 'polls') body.append(pollsView(roomId, notes))
-    else body.append(insightsView(roomId, notes))
+    else if (open.tab === 'questions') {
+      body.append(
+        questionsTab(roomId, callId, {
+          who: (key) => who(roomId, key),
+          jump: (ms, mark) => {
+            Object.assign(open, { tab: 'transcript', at: ms, found: ms, key: null, mark })
+            render()
+          }
+        })
+      )
+    } else body.append(insightsView(roomId, notes))
   } catch (err) {
     report(err)
     body.replaceChildren(el('p', 'notes__empty', t("This part couldn't be shown.")))
@@ -600,7 +666,11 @@ function keptView(callId) {
   if (active && active !== body && body.contains(active) && active.className) {
     const selector = '.' + [...active.classList].map((name) => window.CSS.escape(name)).join('.')
     const same = [...body.querySelectorAll(selector)]
-    focus = { selector, index: same.indexOf(active) }
+    focus = {
+      selector,
+      index: same.indexOf(active),
+      at: [active.selectionStart, active.selectionEnd]
+    }
   }
   return { top: body.scrollTop, focus }
 }
@@ -609,7 +679,9 @@ function restoreView(kept, body) {
   if (!kept) return
   body.scrollTop = kept.top
   const target = kept.focus ? body.querySelectorAll(kept.focus.selector)[kept.focus.index] : null
-  if (target && !target.disabled) target.focus({ preventScroll: true })
+  if (!target || target.disabled) return
+  target.focus({ preventScroll: true })
+  if (typeof kept.focus.at[0] === 'number') target.setSelectionRange?.(...kept.focus.at)
 }
 
 function jumpToMoment(ms) {

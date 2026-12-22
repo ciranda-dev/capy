@@ -140,10 +140,18 @@ function createPinLock({
     }
     const elapsed = now() - record.waitFrom
     if (elapsed < 0) {
+      const from = record.waitFrom
       record.waitFrom = now()
-      await write(record)
-      anchor = null
-      return waitLeft(record)
+      try {
+        await write(record)
+        anchor = null
+        return waitLeft(record)
+      } catch {
+        // not saved: the whole wait still holds, counted down on the steady clock
+        record.waitFrom = from
+        if (!anchor || anchor.from !== from) anchor = { from, at: mono(), ms: record.waitMs }
+        return Math.max(0, anchor.ms - (mono() - anchor.at))
+      }
     }
     const wall = Math.max(0, record.waitMs - elapsed)
     if (!anchor || anchor.from !== record.waitFrom) {
@@ -170,7 +178,9 @@ function createPinLock({
   async function check(pin) {
     const loaded = await load()
     if (loaded.state === 'none') return { ok: false, set: false, waitMs: 0, left: 0 }
-    if (loaded.state === 'broken') return { ok: false, broken: true, waitMs: 0, left: 0 }
+    if (loaded.state === 'broken') {
+      return { ok: false, broken: true, damaged: true, waitMs: 0, left: 0 }
+    }
     const { record } = loaded
     if (record.fails >= MAX_FAILS) return { ok: false, broken: true, waitMs: 0, left: 0 }
     const wait = await waitLeft(record)
@@ -193,8 +203,10 @@ function createPinLock({
     return { ok: false, waitMs: await waitLeft(counted), left: leftOf(counted, next) }
   }
 
-  const verdict = ({ ok, waitMs, left, broken }) =>
-    broken ? { ok: false, waitMs: 0, left: 0, broken: true } : { ok, waitMs, left }
+  const verdict = ({ ok, waitMs, left, broken, damaged }) => {
+    if (damaged) return { ok: false, waitMs: 0, left: 0, broken: true, damaged: true }
+    return broken ? { ok: false, waitMs: 0, left: 0, broken: true } : { ok, waitMs, left }
+  }
 
   return {
     status: () =>
@@ -209,7 +221,11 @@ function createPinLock({
             keychain: await keychainHint()
           }
         }
-        if (loaded.state === 'broken' || loaded.record.fails >= MAX_FAILS) {
+        if (loaded.state === 'broken') {
+          const keychain = await keychainHint()
+          return { set: true, broken: true, damaged: true, waitMs: 0, left: 0, keychain }
+        }
+        if (loaded.record.fails >= MAX_FAILS) {
           return { set: true, broken: true, waitMs: 0, left: 0, keychain: await keychainHint() }
         }
         const wait = await waitLeft(loaded.record)
@@ -224,7 +240,7 @@ function createPinLock({
     set: (pin) =>
       serial(async () => {
         if (!isPin(pin)) return { ok: false, reason: 'invalid' }
-        if ((await load()).state !== 'none') return { ok: false, reason: 'set' }
+        if ((await load()).state === 'set') return { ok: false, reason: 'set' }
         await write(await fresh(pin))
         return { ok: true }
       }),
@@ -245,6 +261,7 @@ function createPinLock({
         anchor = null
         return { ok: true, waitMs: 0, left: FREE }
       }),
+    damaged: () => serial(async () => (await load()).state === 'broken'),
     forget: () =>
       serial(() => {
         unlink(file)

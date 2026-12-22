@@ -41,6 +41,24 @@ export function isDeviceLink(text) {
   return typeof text === 'string' && tidyInvite(text.slice(0, MAX_TEXT)).startsWith(DEVICE_LINK)
 }
 
+export const CONTACT_LINK = SCHEME + '//contact/'
+const HEX_KEY = /^[0-9a-f]{64}$/
+const Z32_KEY = /^[ybndrfg8ejkmcpqxot1uwisza345h769]{52}$/
+const CONTACT_TEXT = 512
+
+export function contactKeyOf(text) {
+  if (typeof text !== 'string' || text.length > CONTACT_TEXT) return null
+  const tidy = tidyInvite(text).replace(/\/+$/, '')
+  const body = tidy.startsWith(CONTACT_LINK) ? tidy.slice(CONTACT_LINK.length) : tidy
+  const [key, secret, ...rest] = body.split('/')
+  if (rest.length > 0 || (secret !== undefined && !Z32_KEY.test(secret))) return null
+  return HEX_KEY.test(key) || Z32_KEY.test(key) ? key : null
+}
+
+export function isContactLink(text) {
+  return typeof text === 'string' && tidyInvite(text.slice(0, MAX_TEXT)).startsWith(CONTACT_LINK)
+}
+
 export function parseInvite(text) {
   return checkInvite(text).invite
 }

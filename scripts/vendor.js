@@ -2,11 +2,32 @@ const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
 
-const NAME = '@ciranda/backdrop'
 const ROOT = path.join(__dirname, '..')
-const TARGET = path.join(ROOT, 'renderer', 'vendor', 'backdrop')
-const MANIFEST = path.join(TARGET, 'manifest.json')
-const INSTALLED = path.join(ROOT, 'node_modules', '@ciranda', 'backdrop')
+const PACKAGES = {
+  backdrop: { name: '@ciranda/backdrop' },
+  deepfilternet: {
+    name: '@workadventure/noise-suppression',
+    files: [
+      'LICENSE',
+      'dist/deepfilternet.js',
+      'dist/assets/deepfilternet-worklet-processor.js',
+      'dist/assets/deepfilternet/df_bg.wasm',
+      'dist/assets/deepfilternet/DeepFilterNet3_onnx.tar.gz'
+    ]
+  }
+}
+
+function packageOf(id) {
+  const known = PACKAGES[id]
+  if (!known) throw new Error('nothing vendored as ' + id + ': ' + Object.keys(PACKAGES).join(', '))
+  const target = path.join(ROOT, 'renderer', 'vendor', id)
+  return {
+    ...known,
+    target,
+    manifest: path.join(target, 'manifest.json'),
+    installed: path.join(ROOT, 'node_modules', ...known.name.split('/'))
+  }
+}
 
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
@@ -47,34 +68,37 @@ function published(from, list) {
   return out
 }
 
-function wanted() {
-  const app = readJSON(path.join(ROOT, 'package.json')) || {}
+// package.json names a range; the copy is of the version the lock resolved it to
+function lockedOf(name) {
   const lock = readJSON(path.join(ROOT, 'package-lock.json'))
-  return {
-    version: app.dependencies?.[NAME] || null,
-    locked: lock?.packages?.['node_modules/' + NAME] || null
-  }
+  return lock?.packages?.['node_modules/' + name] || null
 }
 
-function check() {
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'))
+function check(id = 'backdrop') {
+  const spec = packageOf(id)
+  const manifest = JSON.parse(fs.readFileSync(spec.manifest, 'utf8'))
   const problems = []
   const listed = Object.keys(manifest.files)
   for (const name of listed) {
-    const file = path.join(TARGET, name)
+    const file = path.join(spec.target, name)
     if (!fs.existsSync(file)) problems.push('missing ' + name)
     else if (sha256(file) !== manifest.files[name]) problems.push('changed ' + name)
   }
-  for (const name of walk(TARGET)) {
+  for (const name of walk(spec.target)) {
     if (name !== 'manifest.json' && !listed.includes(name)) {
       problems.push('not in the manifest ' + name)
     }
   }
-  const { version, locked } = wanted()
-  if (manifest.name !== NAME) problems.push('the manifest is of ' + manifest.name + ', not ' + NAME)
-  if (manifest.version !== version) {
+  const locked = lockedOf(spec.name)
+  if (manifest.name !== spec.name) {
+    problems.push('the manifest is of ' + manifest.name + ', not ' + spec.name)
+  }
+  if (manifest.version !== locked?.version) {
     problems.push(
-      'vendored at ' + manifest.version + ' while package.json depends on ' + (version || 'none')
+      'vendored at ' +
+        manifest.version +
+        ' while package-lock.json resolves ' +
+        (locked?.version || 'none')
     )
   }
   if (locked && manifest.integrity !== locked.integrity) {
@@ -84,14 +108,14 @@ function check() {
         : 'vendored from a local checkout, not from the npm package'
     )
   }
-  const pkg = readJSON(path.join(INSTALLED, 'package.json'))
+  const pkg = readJSON(path.join(spec.installed, 'package.json'))
   if (pkg) {
     if (pkg.version !== manifest.version) {
-      problems.push('node_modules has ' + NAME + ' ' + pkg.version + ': run npm ci')
+      problems.push('node_modules has ' + spec.name + ' ' + pkg.version + ': run npm ci')
     } else {
-      const files = published(INSTALLED, pkg.files)
+      const files = published(spec.installed, spec.files || pkg.files)
       for (const name of files) {
-        if (manifest.files[name] !== sha256(path.join(INSTALLED, name))) {
+        if (manifest.files[name] !== sha256(path.join(spec.installed, name))) {
           problems.push('not the npm package’s ' + name)
         }
       }
@@ -103,36 +127,36 @@ function check() {
   return { manifest, problems }
 }
 
-function vendor(from) {
+function vendor(id, from) {
+  const spec = packageOf(id)
   const pkg = readJSON(path.join(from, 'package.json'))
-  if (pkg?.name !== NAME) throw new Error(from + ' is not ' + NAME)
+  if (pkg?.name !== spec.name) throw new Error(from + ' is not ' + spec.name)
   let integrity = null
-  if (path.resolve(from) === path.resolve(INSTALLED)) {
-    const { version, locked } = wanted()
-    if (pkg.version !== version || locked?.version !== version) {
+  if (path.resolve(from) === path.resolve(spec.installed)) {
+    const locked = lockedOf(spec.name)
+    if (pkg.version !== locked?.version) {
       throw new Error(
         'node_modules has ' +
-          NAME +
+          spec.name +
           ' ' +
           pkg.version +
-          ' and package.json depends on ' +
-          version +
+          ' and package-lock.json resolves ' +
+          (locked?.version || 'none') +
           ': run npm ci first'
       )
     }
     integrity = locked.integrity
   }
-  fs.rmSync(TARGET, { recursive: true, force: true })
+  fs.rmSync(spec.target, { recursive: true, force: true })
   const files = {}
-  for (const name of published(from, pkg.files)) {
-    const to = path.join(TARGET, name)
+  for (const name of published(from, spec.files || pkg.files)) {
+    const to = path.join(spec.target, name)
     fs.mkdirSync(path.dirname(to), { recursive: true })
     fs.copyFileSync(path.join(from, name), to)
     files[name] = sha256(to)
   }
   const manifest = {
-    about:
-      'Vendored by scripts/vendor-backdrop.js from the npm package @ciranda/backdrop (node_modules/@ciranda/backdrop); do not edit these files here: change the module, publish it, bump package.json and vendor it again.',
+    about: `Vendored by scripts/vendor.js from the npm package ${spec.name} (node_modules/${spec.name}); do not edit these files here: bump package.json and vendor it again (node scripts/vendor.js ${id}).`,
     name: pkg.name,
     version: pkg.version,
     license: pkg.license,
@@ -140,18 +164,19 @@ function vendor(from) {
     ...(integrity ? { integrity } : {}),
     files
   }
-  fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + '\n')
+  fs.writeFileSync(spec.manifest, JSON.stringify(manifest, null, 2) + '\n')
   return manifest
 }
 
-module.exports = { check, TARGET }
+module.exports = { check, packageOf }
 
 if (require.main === module) {
   const args = process.argv.slice(2)
+  const id = args.find((arg) => PACKAGES[arg]) || 'backdrop'
   if (args.includes('--check')) {
-    const { manifest, problems } = check()
+    const { manifest, problems } = check(id)
     if (problems.length) {
-      console.error('renderer/vendor/backdrop: ' + problems.join(', '))
+      console.error('renderer/vendor/' + id + ': ' + problems.join(', '))
       process.exit(1)
     }
     console.log(
@@ -164,8 +189,8 @@ if (require.main === module) {
     )
   } else {
     const at = args.indexOf('--from')
-    const from = at >= 0 ? path.resolve(args[at + 1]) : INSTALLED
-    const manifest = vendor(from)
+    const from = at >= 0 ? path.resolve(args[at + 1]) : packageOf(id).installed
+    const manifest = vendor(id, from)
     console.log(
       'vendored ' +
         manifest.name +

@@ -7,6 +7,7 @@ import { render, root, el, TILE_BUTTON, roomId } from '../call.js'
 import { canvasOpen, canvas } from './canvas-notes.js'
 import { pinOver } from './guests.js'
 import { layout } from './stage.js'
+import { followZoom } from './screen-ink.js'
 
 export let stageView = emptyView()
 
@@ -64,6 +65,7 @@ export function applyZoom(id) {
   stageView = setZoom(stageView, id, view)
   const zoomed = zoom.isZoomed(view)
   parts.picture.style.transform = zoomed ? zoom.transform(view) : ''
+  followZoom(parts.card, parts.picture)
   parts.card.classList.toggle('is-zoomed', zoomed)
   if (!tools) return
   const max = zoom.maxScale(parts.fit, parts.natural)

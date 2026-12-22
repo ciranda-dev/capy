@@ -13,6 +13,7 @@ import { PROTECTS_SCREEN } from './secure.js'
 import { checkInvite } from '../../invite.js'
 import { TEXT } from '../../limits.js'
 import { limitField, maxLengthOf } from '../../ui/limit.js'
+import { attempt, listOf } from '../../safe.js'
 
 const TUCK_AFTER = 10 * 1000
 const TUCK_MS = 240
@@ -20,6 +21,7 @@ const OUTCOME_MS = 8000
 const STILL_AFTER = 10 * 60 * 1000
 
 let openRoom = null
+let extensionItems = () => []
 let refresh = null
 let flash = () => {}
 let createDialog = null
@@ -33,6 +35,10 @@ export function mountNewRoom(callbacks) {
   openRoom = callbacks.openRoom
   refresh = callbacks.refresh
   flash = callbacks.flash || flash
+}
+
+export function setNewItems(items) {
+  extensionItems = items
 }
 
 export function openNewRoomMenu(anchor) {
@@ -58,7 +64,8 @@ export function openNewRoomMenu(anchor) {
           ? t('Waiting for a member’s Capy to let you in')
           : t('Paste an invite you got'),
         run: () => openJoin()
-      }
+      },
+      ...attempt(() => listOf(extensionItems()), [])
     ],
     anchor.closest('.rail')
       ? {

@@ -1,3 +1,5 @@
+import * as settings from '../../settings.js'
+import { report } from '../../safe.js'
 import { guardPane } from './dialog.js'
 import { startMic } from '../../media/mic.js'
 import { startMonitor } from '../../media/monitor.js'
@@ -14,7 +16,17 @@ import { select as uiSelect } from '../../ui/select.js'
 import { t, liveWords } from '../../i18n.js'
 import { fitLabel } from '../../ui/fit.js'
 import { snapSlot, snapLine, unavailable } from '../../ui/snap-note.js'
-import { el, hero, panel, tile, button, switchRow, row } from './ui.js'
+import { el, hero, panel, tile, button, switchRow, row, rows, keys, settingSwitch } from './ui.js'
+import {
+  MUTE,
+  TALK,
+  muteShortcut,
+  talkKey,
+  shortcutNames,
+  talkName,
+  shortcutOf,
+  talkKeyOf
+} from '../../keys.js'
 import { openCamera as openCallCamera } from '../../media/camera.js'
 import * as backdrop from '../../media/backdrop.js'
 import { createPicker, statusChip } from '../../ui/backdrop.js'
@@ -86,6 +98,15 @@ function build(root) {
   const micTest = el('div', 'av-row av-mic')
   micTest.append(testMic, hearMic, meter)
   const micSnap = snapSlot('av-snap', { title: false })
+  const noise = switchRow({
+    key: 'noiseSuppression',
+    title: t('Noise suppression'),
+    description: t(
+      'Takes out typing, fans and traffic around you, on this computer, before your voice goes out.'
+    ),
+    icon: 'mic',
+    tone: 2
+  })
   const cameraSnap = snapSlot('av-snap', { title: false })
 
   const video = el('video', 'av-preview__video')
@@ -144,7 +165,8 @@ function build(root) {
       micTest,
       micHint,
       micSnap.element,
-      hearingHint
+      hearingHint,
+      noise
     ),
     panel(
       {
@@ -164,6 +186,7 @@ function build(root) {
       speaker.missing,
       speakerTest
     ),
+    keysPanel(),
     el('p', 'av-note', t('Calls use these. You can also switch them during a call.'))
   )
 
@@ -176,6 +199,7 @@ function build(root) {
   let cameraTurn = 0
   let context = null
   let offDevices = null
+  let offNoise = null
 
   paintMic()
   paintHear()
@@ -293,6 +317,10 @@ function build(root) {
     openMic()
   })
 
+  function rebuildMonitor() {
+    if (micHandle) startMonitorFor(micHandle)
+  }
+
   async function openCamera() {
     const turn = ++cameraTurn
     closeStream()
@@ -391,6 +419,7 @@ function build(root) {
       if (shown) return
       shown = true
       offDevices = onDevicesChange(refresh)
+      offNoise = settings.onChange('noiseSuppression', rebuildMonitor)
       refresh()
       openCamera()
     },
@@ -404,10 +433,167 @@ function build(root) {
       cameraSnap.clear()
       if (offDevices) offDevices()
       offDevices = null
+      if (offNoise) offNoise()
+      offNoise = null
       if (context) context.close()
       context = null
     }
   }
+}
+
+function keysPanel() {
+  const bridge = window.bridge
+  const hint = el('p', 'set-hint av-hint')
+  const say = (text, bad = false) => {
+    hint.className = 'set-hint av-hint' + (bad ? ' is-invalid' : '')
+    hint.textContent = text
+  }
+  const mute = recorder({
+    label: t('Mute or unmute'),
+    names: () => (muteShortcut() ? shortcutNames(muteShortcut()) : null),
+    read: shortcutOf,
+    waiting: t('Press the new keys, like {keys}. Esc keeps the old ones, Delete turns them off.', {
+      keys: shortcutNames(MUTE).join(' ')
+    }),
+    say,
+    async save(accelerator) {
+      if (accelerator && (await bridge?.freeShortcut?.(accelerator)) === false) {
+        return t('Another app uses these keys. Try others.')
+      }
+      settings.set('muteShortcut', accelerator)
+    }
+  })
+  const talk = recorder({
+    label: t('Push to talk key'),
+    names: () => [talkName(talkKey())],
+    read: talkKeyOf,
+    waiting: t('Press a key you don’t type with, like {key} or F13. Esc keeps the old one.', {
+      key: talkName(TALK)
+    }),
+    say,
+    save(code) {
+      settings.set('talkKey', code)
+    }
+  })
+  const talkRow = row({
+    icon: 'hand',
+    tone: 2,
+    title: t('Push to talk'),
+    description:
+      t('While you’re muted, hold the key to talk. Let go and you’re muted again.') +
+      ' ' +
+      t(
+        'While you’re in a call, Capy listens only for your push-to-talk key. It keeps no keystrokes.'
+      ),
+    actions: [talk.button, settingSwitch('pushToTalk', t('Push to talk'))]
+  })
+  const access = el('div', 'av-row av-access')
+  const allow = button(t('Allow in System Settings'), 'btn btn--sm')
+  access.append(
+    el(
+      'p',
+      'set-hint av-hint',
+      t(
+        'To hear the key while you’re in another app, Capy needs Accessibility in System Settings → Privacy & Security.'
+      )
+    ),
+    allow
+  )
+  access.hidden = true
+  const checkAccess = async () => {
+    const needed = bridge?.platform === 'darwin' && settings.get('pushToTalk') === true
+    access.hidden =
+      !needed ||
+      (await bridge.talkAccess(false).catch((err) => {
+        report(err)
+        return false
+      })) === true
+  }
+  allow.addEventListener('click', async () => {
+    await bridge.talkAccess(true).catch(report)
+    checkAccess()
+  })
+  settings.onChange('pushToTalk', checkAccess)
+  window.addEventListener('focus', checkAccess)
+  checkAccess()
+  return panel(
+    {
+      title: t('Keys in calls'),
+      description: t(
+        'They work from any app while you’re in a call, with Capy in the background too.'
+      )
+    },
+    rows(
+      row({
+        icon: 'mic',
+        tone: 0,
+        title: t('Mute or unmute'),
+        description: t('Press it once to mute, again to unmute.'),
+        actions: [mute.button]
+      }),
+      talkRow
+    ),
+    access,
+    hint
+  )
+}
+
+function recorder({ label, names, read, waiting, say, save }) {
+  const element = button('', 'btn av-keys')
+  let stop = null
+  const paint = () => {
+    const shown = names()
+    element.classList.toggle('is-recording', !!stop)
+    element.replaceChildren(
+      stop
+        ? document.createTextNode(t('Press keys…'))
+        : shown
+          ? keys(...shown)
+          : document.createTextNode(t('Off'))
+    )
+    element.setAttribute('aria-label', label + ': ' + (shown ? shown.join(' ') : t('Off')))
+  }
+  const end = () => {
+    stop?.()
+    stop = null
+    paint()
+  }
+  element.addEventListener('click', () => {
+    if (stop) return end()
+    const onKey = async (event) => {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if (event.key === 'Escape') {
+        say('')
+        return end()
+      }
+      const off = event.key === 'Backspace' || event.key === 'Delete'
+      const value = off ? '' : read(event)
+      if (value === null || (off && read === talkKeyOf)) return
+      end()
+      try {
+        const problem = await save(value)
+        say(problem || '', !!problem)
+      } catch (err) {
+        report(err)
+        say(t('Couldn’t save these keys. Try again.'), true)
+      }
+    }
+    document.addEventListener('keydown', onKey, true)
+    const away = () => {
+      say('')
+      end()
+    }
+    element.addEventListener('blur', away)
+    stop = () => {
+      document.removeEventListener('keydown', onKey, true)
+      element.removeEventListener('blur', away)
+    }
+    say(waiting)
+    paint()
+  })
+  paint()
+  return { button: element }
 }
 
 function picker(kind, name, iconName) {

@@ -1,4 +1,17 @@
 export default {
+  'No sound came with the screen, so only the screen is shared.':
+    'لم يأتِ أي صوت مع الشاشة، لذا تُشارَك الشاشة فقط.',
+  "You can't hear the shared screen: its sound couldn't start.":
+    'لا تسمع الشاشة المشتركة: تعذّر بدء صوتها.',
+  'Draw on the screen': 'الرسم على الشاشة',
+  'Keep drawings': 'الاحتفاظ بالرسومات',
+  'Clear all drawings': 'مسح كل الرسومات',
+  'Clear my drawings': 'مسح رسوماتي',
+  'Share sound': 'مشاركة الصوت',
+  'This computer can’t share its sound without the call in it, so only the screen is shared.':
+    'لا يستطيع هذا الحاسوب مشاركة صوته دون أن تدخل فيه المكالمة، لذا تُشارَك الشاشة فقط.',
+  'The sound of your screen stopped going out. Share the screen again to send it.':
+    'توقف إرسال صوت شاشتك. شارك الشاشة مرة أخرى لإرساله.',
   'Set up Capy': 'إعداد Capy',
   'Voice call': 'مكالمة صوتية',
   'Video call': 'مكالمة فيديو',
@@ -817,6 +830,11 @@ export default {
   Minutes: 'المحضر',
   'Transcript at {time}': 'النص المفرَّغ عند {time}',
   'Call, {day} · {where}': 'مكالمة، {day} · {where}',
+  'Voice message, {day}': 'رسالة صوتية، {day}',
+  'Show the message': 'عرض الرسالة',
+  'Picture, {day}': 'صورة، {day}',
+  'Voice messages and pictures ready to ask about, on this computer':
+    'الرسائل الصوتية والصور جاهزة للسؤال عنها، على هذا الكمبيوتر',
   'No results for “{query}”': 'لا نتائج لـ«{query}»',
   '1 result': 'نتيجة واحدة',
   '{count} results': [
@@ -2805,6 +2823,18 @@ export default {
   '1 decision': 'قرار واحد',
   'From the {day} call, at {time}': 'من مكالمة {day}، عند {time}',
   'marked by {name}': 'سجّله {name}',
+  'Text reading model': 'نموذج قراءة النص',
+  'Reads the words on screens you share and on pictures in your rooms':
+    'يقرأ الكلمات على الشاشات التي تشاركها وعلى الصور في غرفك',
+  'shown by {name}': 'عرضه {name}',
+  'Page {page}': 'الصفحة {page}',
+  'Shared screen': 'شاشة مشتركة',
+  '{what} at {time}': '{what} عند {time}',
+  'Shown at {time} · {what}': 'عُرض عند {time} · {what}',
+  'Open the transcript at this slide': 'افتح النص عند هذه الشريحة',
+  Slides: 'الشرائح',
+  'Slides at {time}': 'الشرائح عند {time}',
+  Slide: 'شريحة',
 
   'More ways to call': 'طرق أخرى للاتصال',
   'Tasks, decisions and meetings': 'المهام والقرارات والاجتماعات',
@@ -5777,7 +5807,6 @@ export default {
   'You have all the comments you can keep': 'لديك كل التعليقات التي يمكنك حفظها',
   'That voice comment can’t be kept': 'لا يمكن حفظ ذلك التعليق الصوتي',
   'You’re recording': 'أنت تسجّل',
-  'You and {names} are recording': 'أنت و{names} تسجّلون',
   '{name} is recording': '{name} يسجّل',
   '{names} are recording': '{names} يسجّلون',
   Everyone: 'الجميع',
@@ -5828,7 +5857,6 @@ export default {
   '{name} let everyone record calls · {time}': 'سمح {name} للجميع بتسجيل المكالمات · {time}',
   'Everyone in a call sees when someone records it.': 'يرى كل من في المكالمة عندما يسجّلها أحدهم.',
   'You’re recording in studio mode': 'أنت تسجّل في وضع الاستوديو',
-  'You and {names} are recording in studio mode': 'أنت و{names} تسجّلون في وضع الاستوديو',
   '{name} is recording in studio mode': '{name} يسجّل في وضع الاستوديو',
   '{names} are recording in studio mode': '{names} يسجّلون في وضع الاستوديو',
   'Couldn’t send your studio recording to {name}. Capy tries again the next time it opens.':
@@ -6032,5 +6060,533 @@ export default {
   'Connected {time}': 'متصلة {time}',
   'No AI tool is reading now.': 'لا توجد أداة ذكاء اصطناعي تقرأ الآن.',
   'A secure room is never shared with AI tools':
-    'لا تُشارك الغرفة الآمنة أبدًا مع أدوات الذكاء الاصطناعي'
+    'لا تُشارك الغرفة الآمنة أبدًا مع أدوات الذكاء الاصطناعي',
+  '{name} is asking whether to take them. Answer there.':
+    'يسأل {name} الآن إن كان سيستلمها. أجب هناك.',
+  '{name} keeps your 24 words now.': 'يحتفظ {name} الآن بكلماتك الـ24.',
+  '{name} stopped sending the words.': 'أوقف {name} إرسال الكلمات.',
+  '{name} wants to send your 24 words to this device.':
+    'يريد {name} إرسال كلماتك الـ24 إلى هذا الجهاز.',
+  '{time} left to answer.': 'متبقٍّ {time} للرد.',
+  'A watch is added from the device that keeps your 24 words.':
+    'تُضاف الساعة من الجهاز الذي يحتفظ بكلماتك الـ24.',
+  'add a watch': 'إضافة ساعة',
+  'Add a watch': 'إضافة ساعة',
+  'Add an Apple Watch': 'إضافة Apple Watch',
+  'Add it from {name}, the device that keeps your 24 words, or send the words here from {name} first (Recovery words → Send to another device).':
+    'أضفها من {name}، الجهاز الذي يحتفظ بكلماتك الـ24، أو أرسل الكلمات إلى هنا من {name} أولًا (كلمات الاستعادة ← الإرسال إلى جهاز آخر).',
+  'Add this watch?': 'إضافة هذه الساعة؟',
+  'Add watch': 'إضافة الساعة',
+  'Adding the watch to your rooms…': 'جارٍ إضافة الساعة إلى غرفك…',
+  'Also send the 24 words to this device': 'أرسل الكلمات الـ24 أيضًا إلى هذا الجهاز',
+  'Apple Watch': 'Apple Watch',
+  'Check the four digits and six letters it shows, and type them again.':
+    'تحقق من الأرقام الأربعة والأحرف الستة التي تعرضها، واكتبها مرة أخرى.',
+  'Declined on {name}. The words didn’t go.': 'تم الرفض على {name}. لم تُرسَل الكلمات.',
+  'Declined. Nothing came to this device.': 'تم الرفض. لم يصل شيء إلى هذا الجهاز.',
+  'Declined. Nothing of your account went to the watch.':
+    'تم الرفض. لم يذهب شيء من حسابك إلى الساعة.',
+  'Enter your PIN to accept': 'أدخل رمز PIN للقبول',
+  'Enter your PIN to add a watch. Adding one is as strong as showing your 24 words, so the lock asks first.':
+    'أدخل رمز PIN لإضافة ساعة. إضافة ساعة بقوة إظهار كلماتك الـ24، لذا يسأل القفل أولًا.',
+  'Enter your PIN to send your 24 words to another device.':
+    'أدخل رمز PIN لإرسال كلماتك الـ24 إلى جهاز آخر.',
+  'Enter your PIN to send your 24 words to the new device.':
+    'أدخل رمز PIN لإرسال كلماتك الـ24 إلى الجهاز الجديد.',
+  'Four digits': 'أربعة أرقام',
+  'Getting ready…': 'جارٍ التحضير…',
+  'Keep both on a network and try again.': 'أبقِ الجهازين على شبكة وحاول مرة أخرى.',
+  'Keep Capy open on both devices until they’re here.': 'أبقِ Capy مفتوحًا على الجهازين حتى تصل.',
+  'Keep Capy open on the watch, with the code on its screen.':
+    'أبقِ Capy مفتوحًا على الساعة، والرمز ظاهر على شاشتها.',
+  'Keep it near, on a network, and check the code it shows.':
+    'أبقِها قريبة وعلى شبكة، وتحقق من الرمز الذي تعرضه.',
+  'Looking for your watch…': 'جارٍ البحث عن ساعتك…',
+  'No other device can take them yet. Add one in Settings → Devices first; a watch never keeps them.':
+    'لا يمكن لأي جهاز آخر استلامها بعد. أضف جهازًا أولًا من الإعدادات ← الأجهزة؛ الساعة لا تحتفظ بها أبدًا.',
+  'Nobody answered on {name} in 10 minutes.': 'لم يُجب أحد على {name} خلال 10 دقائق.',
+  'On the watch, open Capy: it shows four digits and six letters. Type them here. The watch then gets your rooms and reads and writes in them as you.':
+    'على الساعة، افتح Capy: ستعرض أربعة أرقام وستة أحرف. اكتبها هنا. بعدها تستلم الساعة غرفك وتقرأ وتكتب فيها باسمك.',
+  'On the watch, open Capy: it shows four digits and six letters.':
+    'على الساعة، افتح Capy: ستعرض أربعة أرقام وستة أحرف.',
+  'Open Capy on {name}: it asks there before it takes the words.':
+    'افتح Capy على {name}: سيسأل هناك قبل أن يستلم الكلمات.',
+  'Open Capy on the watch and try again.': 'افتح Capy على الساعة وحاول مرة أخرى.',
+  'Open Capy on the watch for a new code.': 'افتح Capy على الساعة للحصول على رمز جديد.',
+  'Send the words': 'إرسال الكلمات',
+  'Send to another device': 'الإرسال إلى جهاز آخر',
+  'Send your 24 words': 'إرسال كلماتك الـ24',
+  'send your recovery words': 'إرسال كلمات الاستعادة',
+  'Sending your 24 words to {name}…': 'جارٍ إرسال كلماتك الـ24 إلى {name}…',
+  'Sending your rooms to the watch…': 'جارٍ إرسال غرفك إلى الساعة…',
+  'Six letters and digits': 'ستة أحرف وأرقام',
+  'Something went wrong. The words didn’t come. Send them again from {name}.':
+    'حدث خطأ ما. لم تصل الكلمات. أرسلها مرة أخرى من {name}.',
+  'Something went wrong. The words didn’t go to {name}.': 'حدث خطأ ما. لم تصل الكلمات إلى {name}.',
+  'Stop sending': 'إيقاف الإرسال',
+  'Stopped. The words didn’t go.': 'توقف. لم تُرسَل الكلمات.',
+  'Take your 24 words here?': 'استلام كلماتك الـ24 هنا؟',
+  'take your recovery words': 'استلام كلمات الاستعادة',
+  'Taking your 24 words from {name}…': 'جارٍ استلام كلماتك الـ24 من {name}…',
+  'The code expired before the watch answered.': 'انتهت صلاحية الرمز قبل أن ترد الساعة.',
+  'The connection to the watch dropped.': 'انقطع الاتصال بالساعة.',
+  'The device you pick asks first, then keeps your 24 words too: it can add devices and show them, as this one does.':
+    'يسأل الجهاز الذي تختاره أولًا، ثم يحتفظ بكلماتك الـ24 أيضًا: يمكنه إضافة أجهزة وعرضها، كما يفعل هذا الجهاز.',
+  'The offer expired. Nothing came to this device.':
+    'انتهت صلاحية العرض. لم يصل شيء إلى هذا الجهاز.',
+  'The watch didn’t take the code.': 'لم تقبل الساعة الرمز.',
+  'The watch stopped before it was added.': 'توقفت الساعة قبل إضافتها.',
+  'The words didn’t go.': 'لم تُرسَل الكلمات.',
+  'This device keeps your 24 words now.': 'يحتفظ هذا الجهاز الآن بكلماتك الـ24.',
+  'Try again in a moment.': 'حاول مرة أخرى بعد قليل.',
+  'Waiting for {name}…': 'في انتظار {name}…',
+  'With them, this device can add devices and show the words. Accept only if you started this on {name} just now.':
+    'بها يستطيع هذا الجهاز إضافة أجهزة وعرض الكلمات. اقبل فقط إن كنت بدأت هذا على {name} للتو.',
+  'You accepted it. Keep Capy open on the watch and here until it’s added.':
+    'لقد قبلتها. أبقِ Capy مفتوحًا على الساعة وهنا حتى تُضاف.',
+  'Your 24 words go to it next. It asks there first: open Capy on it and accept. Keep Capy open here until then.':
+    'تذهب إليه كلماتك الـ24 بعد ذلك. يسأل هناك أولًا: افتح Capy عليه واقبل. أبقِ Capy مفتوحًا هنا حتى ذلك الحين.',
+  'Your account couldn’t add the watch.': 'تعذّر على حسابك إضافة الساعة.',
+  'Your watch hasn’t answered yet.': 'لم ترد ساعتك بعد.',
+  'Your watch is linked. Rooms on it: {count}': 'ساعتك مرتبطة. الغرف عليها: {count}',
+  'Your watch reached this computer. Add it only if it is your own watch, asking right now: it reads and writes in your rooms as you.':
+    'وصلت ساعتك إلى هذا الكمبيوتر. أضفها فقط إن كانت ساعتك أنت وتطلب ذلك الآن: فهي تقرأ وتكتب في غرفك باسمك.',
+  'Your watch': 'ساعتك',
+  'Capy didn’t answer. Try again.': 'لم يردّ Capy. حاول مرة أخرى.',
+  'Capy lost its connection, so nothing came to this device.':
+    'فقد Capy اتصاله، لذا لم يصل شيء إلى هذا الجهاز.',
+  'Couldn’t check the lock. Try again.': 'تعذّر التحقق من القفل. حاول مرة أخرى.',
+  'Couldn’t stop it. Try again.': 'تعذّر الإيقاف. حاول مرة أخرى.',
+  'Send them from Recovery words → Send to another device.':
+    'أرسلها من كلمات الاستعادة ← الإرسال إلى جهاز آخر.',
+  'Sent from': 'مُرسَل من',
+  'The code works for {time} more.': 'يبقى الرمز صالحًا لمدة {time}.',
+  'The words didn’t go to {name}.': 'لم تصل الكلمات إلى {name}.',
+  'No words are waiting for this device': 'لا توجد كلمات بانتظار هذا الجهاز',
+  'Another offer came in. Check who sends it and accept again.':
+    'وصل عرض آخر. تحقق ممن يرسله واقبل مرة أخرى.',
+  'The other device went away. Ask it to send again.':
+    'غاب الجهاز الآخر. اطلب منه الإرسال مرة أخرى.',
+  'That device keeps your 24 words already': 'هذا الجهاز يحتفظ بكلماتك الـ24 بالفعل',
+  'Capy doesn’t know that device’s key yet. Try again soon.':
+    'لا يعرف Capy مفتاح ذلك الجهاز بعد. حاول مرة أخرى قريبًا.',
+  'A watch doesn’t keep the 24 words': 'الساعة لا تحتفظ بالكلمات الـ24',
+  'No such device': 'لا يوجد هذا الجهاز',
+  'Add {name} and send it your 24 words?': 'إضافة {name} وإرسال كلماتك الـ24 إليه؟',
+  'It gets your rooms and messages, and can then add devices and show the words.':
+    'يستلم غرفك ورسائلك، ثم يمكنه إضافة أجهزة وعرض الكلمات.',
+  'It gets your rooms and reads and writes in them as you. Add only your own watch.':
+    'تستلم غرفك وتقرأ وتكتب فيها باسمك. أضف ساعتك أنت فقط.',
+  'Send your 24 words to {name}?': 'إرسال كلماتك الـ24 إلى {name}؟',
+  'It asks there first, then can add devices and show the words, as this one does.':
+    'يسأل هناك أولًا، ثم يمكنه إضافة أجهزة وعرض الكلمات، كما يفعل هذا الجهاز.',
+  'Take the 24 words from {name}?': 'استلام الكلمات الـ24 من {name}؟',
+  'This device can then add devices and show the words.':
+    'سيتمكن هذا الجهاز بعدها من إضافة أجهزة وعرض الكلمات.',
+  'add a device': 'إضافة جهاز',
+  'Enter your PIN to add a device.': 'أدخل رمز PIN لإضافة جهاز.',
+  'Add {name}?': 'إضافة {name}؟',
+  'It gets your rooms and messages.': 'يستلم غرفك ورسائلك.',
+  'Your PIN couldn’t be read': 'تعذّرت قراءة رمز PIN',
+  'It was skipped this time. A new PIN locks Capy again.':
+    'تم تخطيه هذه المرة. رمز PIN جديد يقفل Capy من جديد.',
+  'Set a new PIN': 'تعيين رمز PIN جديد',
+  Personal: 'شخصية',
+  '1 room': 'غرفة واحدة',
+  '{count} rooms': [
+    'لا غرف',
+    'غرفة واحدة',
+    'غرفتان',
+    '{count} غرف',
+    '{count} غرفة',
+    '{count} غرفة'
+  ],
+  'No personal rooms yet.': 'لا توجد غرف شخصية بعد.',
+  'No rooms of {name} here yet.': 'لا توجد غرف لـ {name} هنا بعد.',
+  '{room}, {org}': '{room}، {org}',
+  'A room of {name}': 'غرفة تابعة لـ {name}',
+  'A personal room: no organisation runs it or sees it': 'غرفة شخصية: لا تديرها أي مؤسسة ولا تراها',
+  'Room of {name}': 'غرفة {name}',
+  'Room of {host}, shared with {guests}': 'غرفة {host}، مشتركة مع {guests}',
+  'A room of {host}, shared with {guests}': 'غرفة تابعة لـ {host}، مشتركة مع {guests}',
+  '{name}, {org}': '{name}، {org}',
+  'An invite to a room of {name}': 'دعوة إلى غرفة تابعة لـ {name}',
+  Huddle: 'جلسة سريعة',
+  'Start a huddle': 'بدء جلسة سريعة',
+  'Join huddle': 'الانضمام إلى الجلسة السريعة',
+  'Join the huddle, {count} in it': [
+    'الانضمام إلى الجلسة السريعة، ولا أحد فيها',
+    'الانضمام إلى الجلسة السريعة، وفيها شخص واحد',
+    'الانضمام إلى الجلسة السريعة، وفيها شخصان',
+    'الانضمام إلى الجلسة السريعة، وفيها {count} أشخاص',
+    'الانضمام إلى الجلسة السريعة، وفيها {count} شخصًا',
+    'الانضمام إلى الجلسة السريعة، وفيها {count} شخص'
+  ],
+  'In the huddle: {names}': 'في الجلسة السريعة: {names}',
+  '{count} in the huddle': [
+    'لا أحد في الجلسة السريعة',
+    'شخص واحد في الجلسة السريعة',
+    'شخصان في الجلسة السريعة',
+    '{count} أشخاص في الجلسة السريعة',
+    '{count} شخصًا في الجلسة السريعة',
+    '{count} شخص في الجلسة السريعة'
+  ],
+  'Join huddle · {count} waiting': [
+    'الانضمام إلى الجلسة السريعة · لا أحد بالانتظار',
+    'الانضمام إلى الجلسة السريعة · شخص واحد بالانتظار',
+    'الانضمام إلى الجلسة السريعة · شخصان بالانتظار',
+    'الانضمام إلى الجلسة السريعة · {count} أشخاص بالانتظار',
+    'الانضمام إلى الجلسة السريعة · {count} شخصًا بالانتظار',
+    'الانضمام إلى الجلسة السريعة · {count} شخص بالانتظار'
+  ],
+  'Noise suppression': 'كتم الضوضاء',
+  'Takes out typing, fans and traffic around you, on this computer, before your voice goes out.':
+    'يزيل صوت الكتابة والمراوح وحركة المرور من حولك، على هذا الحاسوب، قبل أن يخرج صوتك.',
+  'Noise suppression is off for this call: this computer couldn’t keep up.':
+    'كتم الضوضاء متوقف في هذه المكالمة: لم يستطع هذا الحاسوب مجاراته.',
+  'Right {key}': '{key} الأيمن',
+  'Left {key}': '{key} الأيسر',
+  'Audio only is on: no video goes out or comes in. Turn it off in More to use video.':
+    'وضع الصوت فقط مُفعّل: لا يخرج أي فيديو ولا يصل. أوقفه من «المزيد» لاستخدام الفيديو.',
+  'Switch to audio only': 'التبديل إلى الصوت فقط',
+  'Audio only': 'الصوت فقط',
+  'Turn off audio only': 'إيقاف الصوت فقط',
+  'Turn on audio only: no video goes out or comes in': 'تفعيل الصوت فقط: لا يخرج أي فيديو ولا يصل',
+  'Another app uses {keys}, so the mute shortcut is off. Pick other keys in Settings → Audio & video.':
+    'تطبيق آخر يستخدم {keys}، لذا اختصار الكتم متوقف. اختر مفاتيح أخرى من الإعدادات ← الصوت والفيديو.',
+  'Push to talk works only while Capy is in front until you allow it in Settings → Audio & video.':
+    'الضغط للتحدث يعمل فقط وCapy في المقدمة حتى تسمح به من الإعدادات ← الصوت والفيديو.',
+  'no video goes out or comes in, for a weak connection':
+    'لا يخرج أي فيديو ولا يصل، للاتصال الضعيف',
+  'Mute or unmute': 'كتم الصوت أو إلغاء كتمه',
+  'In a call, from any app': 'في مكالمة، من أي تطبيق',
+  'Press the new keys, like {keys}. Esc keeps the old ones, Delete turns them off.':
+    'اضغط المفاتيح الجديدة، مثل {keys}. Esc يُبقي القديمة، وDelete يوقف الاختصار.',
+  'Another app uses these keys. Try others.': 'تطبيق آخر يستخدم هذه المفاتيح. جرّب غيرها.',
+  'Push to talk key': 'مفتاح الضغط للتحدث',
+  'Press a key you don’t type with, like {key} or F13. Esc keeps the old one.':
+    'اضغط مفتاحًا لا تكتب به، مثل {key} أو F13. Esc يُبقي القديم.',
+  'Push to talk': 'الضغط للتحدث',
+  'While you’re muted, hold the key to talk. Let go and you’re muted again.':
+    'وأنت مكتوم، اضغط المفتاح مطولًا لتتحدث. اتركه فتعود مكتومًا.',
+  'Allow in System Settings': 'السماح من إعدادات النظام',
+  'To hear the key while you’re in another app, Capy needs Accessibility in System Settings → Privacy & Security.':
+    'ليسمع Capy المفتاح وأنت في تطبيق آخر، يحتاج إلى إذن تسهيلات الاستخدام من إعدادات النظام ← الخصوصية والأمان.',
+  'Keys in calls': 'مفاتيح المكالمات',
+  'They work from any app while you’re in a call, with Capy in the background too.':
+    'تعمل من أي تطبيق وأنت في مكالمة، حتى وCapy في الخلفية.',
+  'Press it once to mute, again to unmute.': 'اضغطه مرة للكتم، ومرة أخرى لإلغاء الكتم.',
+  'Press keys…': 'اضغط المفاتيح…',
+  'Push to talk works only while Capy is in front on this computer.':
+    'على هذا الحاسوب، لا يعمل الضغط للتحدث إلا وCapy في المقدمة.',
+  'Couldn’t save these keys. Try again.': 'تعذّر حفظ هذه المفاتيح. حاول مرة أخرى.',
+  Cartoon: 'رسوم متحركة',
+  Anime: 'أنمي',
+  Watercolour: 'ألوان مائية',
+  'Pixel art': 'فن البكسل',
+  'Checking whether this computer can run it…': 'نتحقق مما إذا كان هذا الحاسوب يستطيع تشغيله…',
+  'Turn your photo into a cartoon, a painting or what you say, on this computer.':
+    'حوّل صورتك إلى رسم متحرك أو لوحة أو ما تقوله، على هذا الحاسوب.',
+  'Not on this computer: it needs about {need} of memory, {free} free.':
+    'ليس على هذا الحاسوب: يحتاج إلى نحو {need} من الذاكرة، والمتاح {free}.',
+  'Not on this computer: it needs more memory than it has free.':
+    'ليس على هذا الحاسوب: يحتاج إلى ذاكرة أكثر من المتاحة.',
+  'Capy couldn’t check whether this computer can run it.':
+    'لم يتمكن Capy من التحقق مما إذا كان هذا الحاسوب يستطيع تشغيله.',
+  'Or say how, like “a comic book drawing”': 'أو قل كيف، مثل «رسم قصة مصورة»',
+  'How to change your photo': 'كيف تغيّر صورتك',
+  'Use this photo': 'استخدم هذه الصورة',
+  'Edit your photo with AI': 'عدّل صورتك بالذكاء الاصطناعي',
+  'Your photo now': 'صورتك الآن',
+  'New|photo': 'الجديدة',
+  'Pick a style or say how to change it.': 'اختر أسلوبًا أو قل كيف تغيّرها.',
+  'Your new photo': 'صورتك الجديدة',
+  'Make it': 'أنشئها',
+  'Remove the model ({size})': 'أزل النموذج ({size})',
+  'Making it · step {step} of {total}': 'يجري الإنشاء · الخطوة {step} من {total}',
+  'Making it…': 'يجري الإنشاء…',
+  'The first time, Capy downloads the model once: {size}.':
+    'في المرة الأولى، ينزّل Capy النموذج مرة واحدة: {size}.',
+  'Edit with AI': 'عدّل بالذكاء الاصطناعي',
+  'Say in a few words how to change the photo': 'قل ببضع كلمات كيف تغيّر الصورة',
+  'The photo must be a WebP of at most 32 KB':
+    'يجب أن تكون الصورة بصيغة WebP بحجم 32 كيلوبايت على الأكثر',
+  'Remove the model': 'أزل النموذج',
+  'Editing photos is not available in this build': 'تعديل الصور غير متاح في هذا الإصدار',
+  '1 vote': 'صوت واحد',
+  '{count} votes': [
+    'لا أصوات',
+    'صوت واحد',
+    'صوتان',
+    '{count} أصوات',
+    '{count} صوتًا',
+    '{count} صوت'
+  ],
+  'answered at {clock}': 'أُجيب عنه عند {clock}',
+  Answered: 'تمت الإجابة',
+  'Open|questions': 'مفتوحة',
+  'Upvote the ones you want answered.': 'صوّت للأسئلة التي تريد أن تُجاب.',
+  'Nobody asked a question in this call.': 'لم يطرح أحد سؤالًا في هذه المكالمة.',
+  'No questions yet.': 'لا أسئلة بعد.',
+  ANSWERED: 'أُجيب عنها',
+  'HIDDEN · {count}': 'مخفية · {count}',
+  'Ask a question': 'اطرح سؤالًا',
+  'Ask anonymously': 'اسأل دون ذكر اسمك',
+  'Your name isn’t shown or saved. A host’s app passes it on.':
+    'لا يظهر اسمك ولا يُحفظ. ينقل تطبيق أحد المضيفين السؤال.',
+  'Upvote ({count})': 'صوّت ({count})',
+  'Take back your upvote': 'اسحب تصويتك',
+  Upvote: 'صوّت',
+  'Pinned|question': 'مثبّت',
+  'Answered at {time}': 'أُجيب عنه عند {time}',
+  Withdraw: 'سحب',
+  'Withdraw your question': 'اسحب سؤالك',
+  'You, anonymously': 'أنت، دون ذكر اسمك',
+  Anonymous: 'مجهول',
+  'Question answered': 'سؤال أُجيب عنه',
+  'asked by {name}': 'طرحه {name}',
+  'asked anonymously': 'طُرح دون ذكر اسم',
+  'Anonymous questions need a host or a moderator in the call':
+    'تحتاج الأسئلة المجهولة إلى مضيف أو مشرف في المكالمة',
+  'Ask anonymously during the call': 'اسأل دون ذكر اسمك أثناء المكالمة',
+  'A question is 1 to 300 characters': 'يتكوّن السؤال من 1 إلى 300 حرف',
+  'Only the host or a moderator can do that': 'لا يستطيع ذلك إلا المضيف أو مشرف',
+  'That question isn’t here': 'هذا السؤال غير موجود هنا',
+  'Waiting for a host’s app to pass it on…': 'بانتظار أن ينقله تطبيق أحد المضيفين…',
+  'Questions need an identity': 'تحتاج الأسئلة إلى هوية',
+  'Nobody in the call took the question yet. It may still show up':
+    'لم يستلم أحد في المكالمة السؤال بعد. قد يظهر لاحقًا',
+  'This call has all the questions it can keep':
+    'تحتوي هذه المكالمة على كل الأسئلة التي يمكنها حفظها',
+  'You asked all the questions one person can in this call':
+    'طرحت كل الأسئلة التي يمكن لشخص واحد طرحها في هذه المكالمة',
+  'Questions couldn’t be read. Open the tab again.': 'تعذّرت قراءة الأسئلة. افتح التبويب مرة أخرى.',
+  'Only a host or a moderator writes an anonymous question':
+    'لا يكتب السؤال المجهول إلا مضيف أو مشرف',
+  '{name} joined the room': 'انضم {name} إلى الغرفة',
+  '{name} left the room': 'غادر {name} الغرفة',
+  '{name} was removed from the room': 'أُزيل {name} من الغرفة',
+  'You were removed · {time}': 'أُزلت من الغرفة · {time}',
+  'You were removed from the room': 'أُزلت من الغرفة',
+  '{name} joined · {time}': 'انضم {name} · {time}',
+  '{names} joined · {time}': 'انضم {names} · {time}',
+  '{count} others': [
+    'لا أحد آخر',
+    'شخص آخر',
+    'شخصان آخران',
+    '{count} أشخاص آخرون',
+    '{count} شخصًا آخر',
+    '{count} شخص آخر'
+  ],
+  '{name} was removed · {time}': 'أُزيل {name} من الغرفة · {time}',
+  'Names and terms': 'الأسماء والمصطلحات',
+  'Captions and transcripts in this room spell them as written here. Everyone in the room shares this list.':
+    'تكتبها الترجمة المباشرة والنصوص في هذه الغرفة كما هي مكتوبة هنا. يتشارك الجميع في الغرفة هذه القائمة.',
+  'Remove {term}': 'إزالة {term}',
+  'A name, a product, a word': 'اسم أو منتج أو كلمة',
+  'Add a name or a term': 'إضافة اسم أو مصطلح',
+  "Couldn't change the list: {error}": 'تعذّر تغيير القائمة: {error}',
+  'Correct these lines': 'تصحيح هذه الأسطر',
+  "Couldn't save the correction: {error}": 'تعذّر حفظ التصحيح: {error}',
+  'Line at {time}': 'السطر عند {time}',
+  'Heard: {text}': 'ما سُمع: {text}',
+  'edited|line': 'معدّل',
+  'Corrected by {name}. Show what was heard': 'صحّحه {name}. أظهر ما سُمع',
+  'Rename this voice': 'إعادة تسمية هذا الصوت',
+  'Rename {name}': 'إعادة تسمية {name}',
+  'New name for {name}': 'اسم جديد لـ {name}',
+  "Couldn't rename the voice: {error}": 'تعذّرت إعادة تسمية الصوت: {error}',
+  'The list of names and terms is full': 'قائمة الأسماء والمصطلحات ممتلئة',
+  'Only who said it, the room’s owner, an admin or a moderator can edit it':
+    'لا يعدّله إلا من قاله أو مالك الغرفة أو مسؤول أو مشرف',
+  'No such line': 'لا يوجد هذا السطر',
+  'Corrections need an identity': 'التصحيحات تحتاج إلى هوية',
+  'A secure room keeps no transcript': 'الغرفة الآمنة لا تحتفظ بنص',
+  'Only who heard it, the room’s owner, an admin or a moderator can rename it':
+    'لا يعيد تسميته إلا من سمعه أو مالك الغرفة أو مسؤول أو مشرف',
+  'Until {time}': 'حتى {time}',
+  'In a meeting': 'في اجتماع',
+  Commuting: 'في الطريق',
+  'Out sick': 'في إجازة مرضية',
+  'On vacation': 'في إجازة',
+  'Working remotely': 'أعمل عن بُعد',
+  'Don’t clear': 'لا تمسحها',
+  '30 minutes': '30 دقيقة',
+  '1 hour': 'ساعة واحدة',
+  'Choose a date and time': 'اختر التاريخ والوقت',
+  'Choose an emoji': 'اختر رمزًا تعبيريًا',
+  'What’s your status?': 'ما حالتك؟',
+  'Clear status': 'امسح الحالة',
+  'Clear after': 'امسحها بعد',
+  'Clears at': 'تُمسح في',
+  'With no status, people see {meeting} while you’re in a call or a calendar event.':
+    'بلا حالة، يرى الناس {meeting} وأنت في مكالمة أو في حدث من التقويم.',
+  'Status must be at most {count} characters': 'يجب ألا تزيد الحالة على {count} حرفًا',
+  'Pick a time still to come': 'اختر وقتًا لم يأتِ بعد',
+  'Set a status': 'ضع حالة',
+  'A status clears at a time still to come': 'تُمسح الحالة فقط في وقت لم يأتِ بعد',
+  'Search & ask uses Google’s EmbeddingGemma (Gemma Terms of Use), translated captions use Mozilla’s Bergamot models (MPL 2.0), and read aloud uses Supertone’s Supertonic 3 (OpenRAIL-M).':
+    'يستخدم «البحث والسؤال» نموذج EmbeddingGemma من Google (شروط استخدام Gemma)، وتستخدم التسميات التوضيحية المترجمة نماذج Bergamot من Mozilla (MPL 2.0)، وتستخدم القراءة بصوت عالٍ نموذج Supertonic 3 من Supertone (OpenRAIL-M).',
+  Listen: 'استمع',
+  'Listen to {what}': 'استمع إلى {what}',
+  'Capy can’t read this language aloud': 'لا يقرأ Capy هذه اللغة بصوت عالٍ',
+  'Couldn’t read it aloud': 'تعذّرت القراءة بصوت عالٍ',
+  'Getting the voice ready…': 'تجهيز الصوت…',
+  'Reading aloud': 'القراءة بصوت عالٍ',
+  'Reading speed {speed}: faster': 'سرعة القراءة {speed}: أسرع',
+  'Read aloud': 'اقرأ بصوت عالٍ',
+  'Stop reading': 'أوقف القراءة',
+  'Message from {name}': 'رسالة من {name}',
+  'Listen to the minutes, a recap or a message in a voice made on this computer, with Supertone’s Supertonic 3 (OpenRAIL-M). Nothing downloads by itself.':
+    'استمع إلى المحضر أو ملخص أو رسالة بصوت يُصنع على هذا الحاسوب، باستخدام Supertonic 3 من Supertone ‏(OpenRAIL-M). لا يُنزَّل شيء من تلقاء نفسه.',
+  'Supertonic 3 · 31 languages': 'Supertonic 3 · ‏31 لغة',
+  'Voice for {language}': 'الصوت لـ{language}',
+  'Female voice {n}': 'صوت أنثوي {n}',
+  'Male voice {n}': 'صوت ذكوري {n}',
+  'Play a sample': 'استمع إلى عيّنة',
+  'Play a sample in {language}': 'استمع إلى عيّنة بـ{language}',
+  Contacts: 'جهات الاتصال',
+  'Add contact': 'إضافة جهة اتصال',
+  'Paste a contact link or key': 'الصق رابط جهة اتصال أو مفتاحًا',
+  'Your contact link': 'رابط جهة الاتصال الخاص بك',
+  'QR code of your contact link': 'رمز QR لرابط جهة الاتصال الخاص بك',
+  Requests: 'الطلبات',
+  'People in your rooms': 'أشخاص في غرفك',
+  'Add to room': 'إضافة إلى غرفة',
+  'Add people': 'إضافة أشخاص',
+  'Remove contact': 'إزالة جهة الاتصال',
+  'No open room to add them to': 'لا توجد غرفة مفتوحة لإضافته إليها',
+  Block: 'حظر',
+  'Block {name}?': 'هل تريد حظر {name}؟',
+  'That isn’t a contact link or key': 'هذا ليس رابط جهة اتصال ولا مفتاحًا',
+  'Capy contact': 'جهة اتصال في Capy',
+  Contact: 'جهة اتصال',
+  'People, 1 request': 'الأشخاص، طلب واحد',
+  'People, {count} requests': [
+    'الأشخاص، لا طلبات',
+    'الأشخاص، طلب واحد',
+    'الأشخاص، طلبان',
+    'الأشخاص، {count} طلبات',
+    'الأشخاص، {count} طلبًا',
+    'الأشخاص، {count} طلب'
+  ],
+  'Invite sent to {names}': 'أُرسلت الدعوة إلى {names}',
+  'Already in {room}: {names}': 'موجودون في {room} بالفعل: {names}',
+  'Search people': 'البحث عن أشخاص',
+  'No one matches “{query}”.': 'لا أحد يطابق «{query}».',
+  '{name} invited you': 'دعاك {name}',
+  Ignore: 'تجاهل',
+  'Invited to {room}': 'مدعو إلى {room}',
+  Note: 'ملاحظة',
+  'Only you see the nickname and note.': 'أنت وحدك ترى الاسم المستعار والملاحظة.',
+  Blocked: 'المحظورون',
+  Unblock: 'إلغاء الحظر',
+  'You stop seeing their messages and requests, and they leave the rooms you run.':
+    'لن ترى رسائله وطلباته، وسيخرج من الغرف التي تديرها.',
+  'Conversation request sent': 'أُرسل طلب المحادثة',
+  'Reset link': 'إعادة تعيين الرابط',
+  'Reset your contact link?': 'هل تريد إعادة تعيين رابط جهة الاتصال الخاص بك؟',
+  'Your old link and QR code stop working. People who saved them reach you only in rooms you share until they get the new link.':
+    'يتوقف رابطك القديم ورمز QR القديم عن العمل. من حفظهما لن يصل إليك إلا في الغرف المشتركة حتى يحصل على الرابط الجديد.',
+  'Request sent': 'أُرسل الطلب',
+  'Cancel request': 'إلغاء الطلب',
+  'Wants to add you as a contact': 'يريد إضافتك إلى جهات اتصاله',
+  'Added to your contacts': 'أُضيف إلى جهات اتصالك',
+  'Message request': 'طلب رسالة',
+  'No contacts yet. Add someone from a room, or share your contact link.':
+    'لا توجد جهات اتصال بعد. أضف شخصًا من غرفة، أو شارك رابط جهة الاتصال الخاص بك.',
+  'They get it as a message request. You can write more once they reply.':
+    'يصله كطلب رسالة. يمكنك كتابة المزيد بعد أن يرد.',
+  'Wait for them to reply': 'انتظر رده',
+  'That’s you': 'هذا أنت',
+  'Unblock them first': 'ألغِ حظره أولًا',
+  'Only the room’s owner can add people to a secure room':
+    'وحده مالك الغرفة يمكنه إضافة أشخاص إلى غرفة آمنة',
+  'This secure room’s invite has expired': 'انتهت صلاحية دعوة هذه الغرفة الآمنة',
+  'That invite is gone': 'لم تعد هذه الدعوة موجودة',
+  'Write a message first': 'اكتب رسالة أولًا',
+  'A first message is at most 1000 characters': 'الرسالة الأولى 1000 حرف على الأكثر',
+  'Several people at this computer': 'عدة أشخاص عند هذا الكمبيوتر',
+  'Telling the voices apart…': 'جارٍ تمييز الأصوات…',
+  'Getting the voice model ready, once ({percent}%)':
+    'جارٍ تجهيز نموذج الأصوات، مرة واحدة ({percent}%)',
+  'On this computer. The minutes wait for the names.': 'على هذا الكمبيوتر. ينتظر المحضر الأسماء.',
+  "Couldn't tell the voices apart": 'تعذّر تمييز الأصوات',
+  'Who spoke at this computer?': 'من تحدّث عند هذا الكمبيوتر؟',
+  'Capy heard one voice. Name it so the transcript and the minutes say who said what.':
+    'سمع Capy صوتًا واحدًا. سمِّه ليقول النص والمحضر من قال ماذا.',
+  'Capy heard {count} voices. Name them so the transcript and the minutes say who said what.': [
+    'لم يسمع Capy أي صوت.',
+    'سمع Capy صوتًا واحدًا. سمِّه ليقول النص والمحضر من قال ماذا.',
+    'سمع Capy صوتين. سمِّهما ليقول النص والمحضر من قال ماذا.',
+    'سمع Capy {count} أصوات. سمِّها ليقول النص والمحضر من قال ماذا.',
+    'سمع Capy {count} صوتًا. سمِّها ليقول النص والمحضر من قال ماذا.',
+    'سمع Capy {count} صوت. سمِّها ليقول النص والمحضر من قال ماذا.'
+  ],
+  '1 line': 'جملة واحدة',
+  '{count} lines': [
+    'لا جمل',
+    'جملة واحدة',
+    'جملتان',
+    '{count} جمل',
+    '{count} جملة',
+    '{count} جملة'
+  ],
+  'Name of voice {number}': 'اسم الصوت {number}',
+  'Voice {number}': 'الصوت {number}',
+  "That's me": 'هذا أنا',
+  'Save names': 'حفظ الأسماء',
+  "Couldn't save the names: {error}": 'تعذّر حفظ الأسماء: {error}',
+  'Keep the transcript as it is: everything said here counts as yours':
+    'إبقاء النص كما هو: كل ما قيل هنا يُحسب لك',
+  'at {name}’s computer': 'عند كمبيوتر {name}',
+  'Name the voices': 'سمِّ الأصوات',
+  "Capy couldn't keep this call's audio, so its voices won't be told apart":
+    'تعذّر على Capy الاحتفاظ بصوت هذه المكالمة، لذا لن تُميَّز أصواتها',
+  'This computer has too little memory free to tell the voices apart.':
+    'الذاكرة المتاحة في هذا الكمبيوتر قليلة جدًا لتمييز الأصوات.',
+  'This Capy has no model that tells voices apart': 'لا يملك Capy هذا نموذجًا يميّز الأصوات',
+  'These voices are named already': 'هذه الأصوات مسمّاة بالفعل',
+  'Draft a follow-up': 'صياغة رسالة متابعة',
+  'What you missed': 'ما فاتك',
+  'Follow-up': 'المتابعة',
+  'FOLLOW-UP': 'المتابعة',
+  'Edit it, then send it to {room}.': 'عدّلها ثم أرسلها إلى {room}.',
+  'Follow-up message': 'رسالة المتابعة',
+  'Follow-up sent': 'أُرسلت المتابعة',
+  'Reading the call…': 'جارٍ قراءة المكالمة…',
+  'Download a model in Settings → Notes & AI to get a draft.':
+    'نزّل نموذجًا من الإعدادات ← الملاحظات والذكاء الاصطناعي لتحصل على مسودة.',
+  'It’s written once your call ends.': 'يُكتب عند انتهاء مكالمتك.',
+  'You weren’t in this call. Get a short summary written on this computer.':
+    'لم تكن في هذه المكالمة. احصل على ملخص قصير يُكتب على هذا الكمبيوتر.',
+  'The draft is empty': 'المسودة فارغة',
+  'The summary is empty': 'الملخص فارغ',
+  'Download Supertonic 3?': 'تنزيل Supertonic 3؟',
+  'Supertonic 3 is under the BigScience Open RAIL-M License. Downloading it means you accept that license and its use restrictions, among them: don’t use its voice to impersonate anyone, and say it is machine-made when you share what it reads.':
+    'يخضع Supertonic 3 لترخيص BigScience Open RAIL-M. تنزيله يعني أنك تقبل هذا الترخيص وقيود استخدامه، ومنها: لا تستخدم صوته لانتحال شخصية أي أحد، وقل إنه صوت آلي عندما تشارك ما يقرؤه.',
+  'It runs on this computer. Only the photo you choose with Use this photo goes to your rooms.':
+    'يعمل على هذا الكمبيوتر. لا تصل إلى غرفك إلا الصورة التي تختارها بزر استخدم هذه الصورة.',
+  'Use only photos of yourself, or of people who agreed. Don’t make sexual images or images that deceive or harass anyone.':
+    'استخدم صورك فقط، أو صور أشخاص وافقوا على ذلك. لا تصنع صورًا جنسية أو صورًا تخدع أحدًا أو تضايقه.',
+  'Uses FLUX.2 [klein] 4B by Black Forest Labs and Qwen3 4B, under the Apache License 2.0.':
+    'يستخدم FLUX.2 [klein] 4B من Black Forest Labs وQwen3 4B، بموجب Apache License 2.0.',
+  'Report a problem with this picture': 'الإبلاغ عن مشكلة في هذه الصورة',
+  'AI picture': 'صورة بالذكاء الاصطناعي',
+  'Capy keeps the sound here until you name the voices, then shares what each one said with the room. Tell the people with you.':
+    'يحتفظ Capy بالصوت هنا حتى تسمّي الأصوات، ثم يشارك مع الغرفة ما قاله كل صوت. أخبر الأشخاص الذين معك.',
+  'Uses NVIDIA’s Nemotron 3 Diarization (OpenMDW License 1.1).':
+    'يستخدم Nemotron 3 Diarization من NVIDIA (OpenMDW License 1.1).',
+  'While you’re in a call, Capy listens only for your push-to-talk key. It keeps no keystrokes.':
+    'أثناء المكالمة، لا يستمع Capy إلا لمفتاح الضغط للتحدث. ولا يحتفظ بأي ضغطات مفاتيح.',
+  Organisations: 'المؤسسات',
+  'Your companies on Capy': 'شركاتك على Capy',
+  'Your personal rooms stay yours: no organisation sees them, and leaving one never touches them.':
+    'غرفك الشخصية تبقى لك: لا تراها أي مؤسسة، ومغادرة مؤسسة لا تمسّها أبدًا.',
+  'This computer is telling apart the voices of the people with you':
+    'يميّز هذا الكمبيوتر بين أصوات الأشخاص الموجودين معك',
+  '{name}’s computer is telling apart the voices of the people with them':
+    'يميّز كمبيوتر {name} بين أصوات الأشخاص الموجودين معه',
+  'The computers of {names} are telling apart the voices of the people with them':
+    'تميّز أجهزة كمبيوتر {names} بين أصوات الأشخاص الموجودين معها'
 }

@@ -97,7 +97,8 @@ select {
 .pane > .pane__chat,
 .pane > .pane__call,
 .pane > .pane__notes,
-.pane > .pane__upcoming {
+.pane > .pane__upcoming,
+.pane > .pane__people {
   display: none;
   height: 100%;
 }
@@ -105,7 +106,8 @@ select {
 .pane[data-pane='chat'] > .pane__chat,
 .pane[data-pane='call'] > .pane__call,
 .pane[data-pane='notes'] > .pane__notes,
-.pane[data-pane='upcoming'] > .pane__upcoming {
+.pane[data-pane='upcoming'] > .pane__upcoming,
+.pane[data-pane='people'] > .pane__people {
   display: flex;
 }
 

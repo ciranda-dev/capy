@@ -30,6 +30,13 @@ jobs:
       - uses: holepunchto/actions/run-npm-script@v1
         with:
           script: postinstall:all
+      - name: Install Capy Enterprise
+        # a fork's pull request has no deploy key
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.CAPY_ENTERPRISE_DEPLOY_KEY }}
+        run: sh .github/scripts/install-enterprise.sh
       - name: Make the MSIX
         run: npx electron-forge make --targets @electron-forge/maker-msix
       # packaging needs Node 20; the checks host the worker on Electron 45's Node, as Node 20 crashes on its addons
@@ -39,6 +46,9 @@ jobs:
       - name: Check the packaged worker boots
         shell: bash
         run: node .github/scripts/smoke-worker.js out/Capy-win32-x64/resources/app '{"type":"get-feedback"}' feedback-reports
+      - name: Check Capy Enterprise is in, with the pinned root
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: node .github/scripts/check-enterprise.js out/Capy-win32-x64/resources/app
       - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js out/Capy-win32-x64/Capy.exe
       - name: Check the packaged MCP relay answers

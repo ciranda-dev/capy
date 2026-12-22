@@ -14,6 +14,8 @@ import { aiNotice } from '../../ui/ai-notice.js'
 import { members, tasks, who, nameOf, el, shownMinutes, sourceNow } from './state.js'
 import { preparingCard, preparedError } from './steps.js'
 import { foundView } from './found.js'
+import { slideFrame, slideKind } from './transcript.js'
+import { slideId } from './slides-model.js'
 
 export function minutesView(roomId, callId, notes, { open, root, render, writing, onWrite }) {
   const view = el('div', 'notes-minutes')
@@ -123,14 +125,59 @@ export function minutesView(roomId, callId, notes, { open, root, render, writing
       t('The AI’s words · tasks once someone adds them')
     ),
     ...[callTasks(roomId, callId)].filter(Boolean),
-    section(t('Topics'), minutes.topics, (topic) => {
-      const item = el('li', 'notes-topic')
-      item.append(
-        el('strong', 'notes-topic__title', topic.title),
-        el('p', 'notes-topic__text', topic.summary)
-      )
-      return item
-    }),
+    section(
+      t('Topics'),
+      listOf(minutes.topics).map((topic, i) => [topic, moments?.topics?.[i]]),
+      ([topic, at]) => {
+        const item = el('li', 'notes-topic')
+        item.append(
+          el('strong', 'notes-topic__title', topic.title),
+          el('p', 'notes-topic__text', topic.summary)
+        )
+        const slide = at && listOf(notes.slides).find((one) => slideId(one) === slideId(at))
+        if (!slide) return item
+        const chip = el(
+          'button',
+          'chip chip--btn chip--mono notes-item__moment notes-topic__slide',
+          t('Shown at {time} · {what}', { time: clock(slide.startMs), what: slideKind(slide) })
+        )
+        chip.type = 'button'
+        chip.title = t('Open the transcript at this slide')
+        chip.addEventListener(
+          'click',
+          safely(() => openSlide(slide, open, render))
+        )
+        item.append(chip)
+        return item
+      }
+    ),
+    ...(listOf(notes.slides).length === 0
+      ? []
+      : [
+          section(t('Slides'), listOf(notes.slides), (slide) => {
+            const item = el('li', 'notes-slide')
+            const button = el('button', 'notes-slide__open')
+            button.type = 'button'
+            button.title = t('Open the transcript at this slide')
+            const words = el('span', 'notes-slide__words')
+            words.append(
+              el('span', 'notes-slide__when mono', clock(slide.startMs) + ' · ' + slideKind(slide))
+            )
+            if (slide.text) {
+              const text = el('span', 'notes-slide__text', slide.text)
+              text.dir = 'auto'
+              text.translate = false
+              words.append(text)
+            }
+            button.append(...[slideFrame(slide), words].filter(Boolean))
+            button.addEventListener(
+              'click',
+              safely(() => openSlide(slide, open, render))
+            )
+            item.append(button)
+            return item
+          })
+        ]),
     section(t('Open questions'), minutes.openQuestions, (text) => listItem('info', text)),
     section(t('Next steps'), minutes.nextSteps, (text) => listItem('chevronRight', text))
   )
@@ -273,8 +320,15 @@ function listItem(name, text) {
 let asking = 0
 
 function momentsOf(open, roomId, callId, minutes, notes) {
-  const words = { decisions: listOf(minutes.decisions), actionItems: listOf(minutes.actionItems) }
-  const key = JSON.stringify([words, notes.segments.length])
+  const words = {
+    decisions: listOf(minutes.decisions),
+    actionItems: listOf(minutes.actionItems),
+    topics: listOf(minutes.topics).map((topic) => ({
+      title: topic?.title,
+      summary: topic?.summary
+    }))
+  }
+  const key = JSON.stringify([words, notes.segments.length, listOf(notes.slides).length])
   if (open.moments?.key !== key) {
     open.moments = { key, ask: String(++asking), value: null }
     bus.send('get-moments', { roomId, callId, minutes: words, ask: open.moments.ask })
@@ -282,11 +336,11 @@ function momentsOf(open, roomId, callId, minutes, notes) {
   return open.moments.value
 }
 
-function momentChip(roomId, { key, startMs }, open, render) {
+function momentChip(roomId, { key, startMs, name }, open, render) {
   const chip = el(
     'button',
     'chip chip--btn chip--mono notes-item__moment',
-    t('Heard at {time}, {name}', { time: clock(startMs), name: nameOf(roomId, key) })
+    t('Heard at {time}, {name}', { time: clock(startMs), name: name || nameOf(roomId, key) })
   )
   chip.type = 'button'
   chip.title = t('Open the transcript at this moment')
@@ -298,6 +352,12 @@ function momentChip(roomId, { key, startMs }, open, render) {
     })
   )
   return chip
+}
+
+function openSlide(slide, open, render) {
+  const id = slideId(slide)
+  Object.assign(open, { tab: 'transcript', at: slide.startMs, found: null, key: null, mark: id })
+  render()
 }
 
 function aiSection(title, list, item, hint) {

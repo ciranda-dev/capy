@@ -13,7 +13,7 @@ import * as afterCall from '../../after-call.js'
 import { t } from '../../i18n.js'
 import { letIn } from './asks.js'
 import { roomId, render, followLoad, scheduleRender, joinedAt, root } from '../call.js'
-import { videoPlayer, screenPlayer, camera, screenStream } from './camera.js'
+import { videoPlayer, screenPlayer, camera, screenStream, audioOnly } from './camera.js'
 import { startCanvas, startNotes } from './canvas-notes.js'
 import { syncRecorders, syncStudio } from './controls.js'
 import { syncGuests } from './guests.js'
@@ -66,7 +66,15 @@ export function hostsOf(id) {
 
 export function othersIn(id) {
   const others = (calls.get(id) || []).filter((person) => !person.me)
-  return [...others.map((person) => who(id, person.key)), ...yoursIn(id)]
+  return [
+    ...others.map((person) => ({
+      ...who(id, person.key),
+      recording: person.recording,
+      studio: person.studio,
+      voices: person.voices
+    })),
+    ...yoursIn(id)
+  ]
 }
 
 function yoursIn(id) {
@@ -75,9 +83,11 @@ function yoursIn(id) {
   return (devices.get(id) || []).map(() => ({ ...me, name: t('You (other device)'), me: false }))
 }
 
-export function startWaiting(id) {
+export function startWaiting(id, huddle = false) {
   waiting =
-    !(calls.get(id) || []).some((person) => !person.me) && (devices.get(id) || []).length === 0
+    !huddle &&
+    !(calls.get(id) || []).some((person) => !person.me) &&
+    (devices.get(id) || []).length === 0
   rangOut = false
   present.clear()
   for (const person of calls.get(id) || []) if (!person.me) present.add(person.key)
@@ -214,6 +224,7 @@ export function mountPeople() {
           !!person.screen === !!list[i].screen &&
           !!person.recording === !!list[i].recording &&
           !!person.studio === !!list[i].studio &&
+          !!person.voices === !!list[i].voices &&
           (person.handAt === null) === (list[i].handAt === null) &&
           (person.group ?? null) === (list[i].group ?? null) &&
           !!person.unheard === !!list[i].unheard &&
@@ -247,11 +258,12 @@ export function who(id, key) {
 export function people() {
   const list = calls.get(roomId) || []
   const breakout = breakoutOf(roomId)
+  const unseen = audioOnly() ? { video: false, screen: false } : {}
   const others = list
     .filter((person) => !person.me)
     .filter((person) => !breakout || person.group === breakout.mine)
     .sort((a, b) => a.at - b.at)
-    .map((person) => ({ ...who(roomId, person.key), ...person, me: false }))
+    .map((person) => ({ ...who(roomId, person.key), ...person, ...unseen, me: false }))
   const me = getMe()
   const mine = list.find((person) => person.me)
   const handAt = mine?.handAt ?? null

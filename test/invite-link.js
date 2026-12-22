@@ -10,7 +10,7 @@ const SOURCE = fs.readFileSync(FILE, 'utf8').replace(/^export /gm, '')
 // eslint-disable-next-line no-new-func
 const invite = new Function(
   SOURCE +
-    '\nreturn { INVITE_LENGTH, SECURE_LENGTH, tidyInvite, isInvite, inviteLink, isLink, parseInvite, checkInvite, deviceLinkOf, isDeviceLink, DEVICE_LINK }'
+    '\nreturn { INVITE_LENGTH, SECURE_LENGTH, tidyInvite, isInvite, inviteLink, isLink, parseInvite, checkInvite, deviceLinkOf, isDeviceLink, DEVICE_LINK, CONTACT_LINK, contactKeyOf, isContactLink }'
 )()
 
 const key = () => {
@@ -216,4 +216,41 @@ test('a device link reads as one, and holds no room invite', (t) => {
   t.is(invite.parseInvite(link), null)
   t.is(invite.checkInvite(link).state, 'alphabet', 'a link that holds no invite')
   t.is(invite.parseInvite('capy://join/' + OPEN), OPEN, 'a room link still joins')
+})
+
+test('a contact link or key reads as the key, in any of its forms', (t) => {
+  const Z32 = z32.encode(key())
+  const HEX = key().toString('hex')
+  t.is(Z32.length, 52)
+  t.is(invite.CONTACT_LINK, 'capy://contact/')
+  t.is(invite.contactKeyOf('capy://contact/' + Z32), Z32)
+  t.is(invite.contactKeyOf('  CAPY://CONTACT/' + Z32.toUpperCase() + '/ \n'), Z32, 'tidied')
+  t.is(invite.contactKeyOf(Z32), Z32, 'the key alone')
+  t.is(invite.contactKeyOf(HEX.toUpperCase()), HEX, 'or in hex')
+  t.is(invite.contactKeyOf('capy://contact/' + HEX), HEX)
+  t.is(invite.contactKeyOf(Z32.slice(1)), null, 'cut short')
+  t.is(invite.contactKeyOf(HEX.slice(1)), null)
+  t.is(invite.contactKeyOf('capy://join/' + Z32), null, 'a room link')
+  t.is(invite.contactKeyOf(OPEN), null, 'an invite is no key')
+  t.is(invite.contactKeyOf('capy://contact/' + 'y'.repeat(5000)), null, 'too long')
+  t.is(invite.contactKeyOf(42), null)
+  const SECRET = z32.encode(key())
+  t.is(invite.contactKeyOf('capy://contact/' + Z32 + '/' + SECRET), Z32, 'with its secret')
+  t.is(invite.contactKeyOf(' capy://contact/' + Z32 + '/' + SECRET.toUpperCase() + '/'), Z32)
+  t.is(invite.contactKeyOf(Z32 + '/' + SECRET), Z32)
+  t.is(
+    invite.contactKeyOf('capy://contact/' + Z32 + '/' + SECRET.slice(1)),
+    null,
+    'a secret cut short'
+  )
+  t.is(invite.contactKeyOf('capy://contact/' + Z32 + '/' + SECRET + '/' + SECRET), null)
+  t.is(
+    invite.contactKeyOf('capy://contact/' + Z32 + '/' + 'y'.repeat(600)),
+    null,
+    'as long as the worker reads'
+  )
+  t.ok(invite.isContactLink('capy://contact/abc'), 'its start, whatever follows')
+  t.absent(invite.isContactLink(Z32), 'a bare key is no link')
+  t.absent(invite.isContactLink('capy://join/' + OPEN))
+  t.absent(invite.isContactLink(null))
 })

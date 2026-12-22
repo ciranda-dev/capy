@@ -173,6 +173,9 @@ module.exports = {
     },
 
     async b(h) {
+      const awake = []
+      require('electron').ipcMain.on('call:awake', (evt, on) => awake.push(on))
+      const display = (on, what) => h.poll(() => awake.at(-1) === on, what, 30000)
       await h.signUp(BRUNO(h), { look: 3 })
       await h.joinRoom(await h.untilFile('invite'), ROOM(h))
       h.signal('joined-room')
@@ -183,6 +186,8 @@ module.exports = {
       await h.poll(async () => (await h.tile(ANA(h)))?.video, "ana's video tile", 60000)
       h.check(true, "ana's tile shows video")
       await frames(h, ANA(h))
+      await display(true, "the display stays on while ana's video shows")
+      h.check(true, "the display stays on while ana's video shows")
       h.signal('b-saw-video')
 
       await h.untilFile('camera-off')
@@ -192,10 +197,14 @@ module.exports = {
         30000
       )
       h.check(true, "ana's camera off: her tile goes back to her avatar")
+      await display(false, 'no video left: the display may sleep')
+      h.check(true, 'no video left: the display may sleep')
 
       await h.clickSelector('#pane-call .call__camera[aria-label="Turn on camera"]')
       await h.poll(async () => (await h.tile(BRUNO(h)))?.video, 'my own video tile', 30000)
       h.check(true, 'turned my camera on in the call')
+      await display(true, 'my own camera keeps it on')
+      h.check(true, 'my own camera keeps it on')
       h.signal('b-camera-on')
       await h.untilFile('a-done')
       h.signal('b-done')
@@ -204,6 +213,8 @@ module.exports = {
         'the call to end',
         60000
       )
+      await display(false, 'the call over, the display may sleep')
+      h.check(true, 'the call over, the display may sleep')
     }
   }
 }

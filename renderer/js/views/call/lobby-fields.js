@@ -4,6 +4,8 @@ import { select as uiSelect } from '../../ui/select.js'
 import { chime } from '../../media/tones.js'
 import * as ai from '../../ai.js'
 import { t } from '../../i18n.js'
+import { sizeOf } from '../chat/incoming.js'
+import { roomOn, setRoomOn } from '../../room-voices.js'
 import { report } from '../../safe.js'
 import { listDevices, chosen, cameraOf, KINDS } from '../../media/devices.js'
 import { el } from '../call.js'
@@ -56,6 +58,67 @@ export async function fillDevices(selects, state) {
     select.setOptions(options)
     select.value = list.some((device) => device.id === value) ? value : (list[0]?.id ?? '')
     select.disabled = list.length === 0
+  }
+}
+
+export function audioOnlyField(onChange) {
+  const element = el('label', 'check-row lobby__audio')
+  const check = el('input', 'check')
+  check.type = 'checkbox'
+  const text = el('span')
+  text.append(
+    el('strong', '', t('Audio only')),
+    document.createTextNode(' · ' + t('no video goes out or comes in, for a weak connection'))
+  )
+  element.append(check, text)
+  const sync = () => {
+    check.checked = settings.get('audioOnly') === true
+  }
+  check.addEventListener('change', () => {
+    settings.set('audioOnly', check.checked)
+    onChange(check.checked)
+  })
+  sync()
+  return { element, sync }
+}
+
+export function roomField(roomId) {
+  const element = el('label', 'check-row lobby__transcribe lobby__room')
+  const check = el('input', 'check')
+  check.type = 'checkbox'
+  const text = el('span')
+  element.append(check, text)
+  const show = () => {
+    element.hidden = settings.get('transcribe') === false || !ai.roomFits()
+    check.checked = roomOn(roomId)
+    const download = ai.roomDownload()
+    const line = [
+      t(
+        'Capy keeps the sound here until you name the voices, then shares what each one said with the room. Tell the people with you.'
+      ),
+      t('Uses NVIDIA’s Nemotron 3 Diarization (OpenMDW License 1.1).'),
+      download
+        ? t('The first time, Capy downloads the model once: {size}.', { size: sizeOf(download) })
+        : ''
+    ]
+      .filter(Boolean)
+      .join(' ')
+    text.replaceChildren(
+      el('strong', '', t('Several people at this computer')),
+      document.createTextNode(' · ' + line)
+    )
+  }
+  check.addEventListener('change', () => {
+    setRoomOn(roomId, check.checked)
+    show()
+  })
+  const offs = [ai.onStatus(show), settings.onChange('transcribe', show)]
+  show()
+  return {
+    element,
+    close() {
+      for (const off of offs) off()
+    }
   }
 }
 

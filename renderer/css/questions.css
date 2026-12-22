@@ -1,0 +1,187 @@
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.notes-questions {
+  max-width: 560px;
+}
+
+.question-new {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.question-new__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.question-new__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.question-new__send {
+  flex: none;
+}
+
+.question-new__limit.limit-note {
+  margin: 0;
+}
+
+.question-new__limit:empty {
+  display: none;
+}
+
+.question-new__anon {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  min-height: 0;
+  font-size: 13px;
+}
+
+.question-new__anon[hidden],
+.questions__empty[hidden],
+.questions__group[hidden] {
+  display: none;
+}
+
+.question-new__hint {
+  grid-column: 2;
+  font-size: 11px;
+  color: var(--text-4);
+}
+
+.questions__empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.questions__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.questions__hidden > summary {
+  cursor: pointer;
+}
+
+:root[dir='rtl'] .questions__hidden > summary {
+  direction: rtl;
+}
+
+.questions__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+}
+
+.question.is-pinned {
+  border-color: var(--accent-border);
+}
+
+.question.is-hidden {
+  border-style: dashed;
+}
+
+.question__vote {
+  flex-direction: column;
+  width: 40px;
+  height: auto;
+  min-height: 44px;
+  padding: 4px 0;
+  gap: 0;
+}
+
+.question__vote[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.question__count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.question__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.question__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.question.is-answered .question__text,
+.question.is-hidden .question__text {
+  color: var(--text-3);
+}
+
+.question__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+.question__pinned {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-3);
+}
+
+.question__pinned .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.question__actions {
+  display: flex;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+
+.question__withdraw {
+  margin-inline-start: auto;
+}
+
+.question__act[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.call-ins--questions {
+  scrollbar-gutter: stable;
+}

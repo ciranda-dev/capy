@@ -210,7 +210,7 @@ function runRole(role, { appDir, work, shared, env, timeout }) {
     args,
     {
       cwd: appDir,
-      env: { ...cleanEnv(), CAPY_E2E_APP: app, ...env }
+      env: { ...cleanEnv(), CAPY_E2E_APP: app, CAPY_E2E_RUNNER: String(process.pid), ...env }
     },
     work
   )

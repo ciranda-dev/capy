@@ -257,7 +257,8 @@
   overflow-wrap: anywhere;
 }
 
-.notes-mark--comment {
+.notes-mark--comment,
+.notes-mark--slide {
   background: var(--surface);
   border-color: var(--border-strong);
 }

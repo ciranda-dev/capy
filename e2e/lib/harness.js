@@ -44,6 +44,18 @@ app.commandLine.appendSwitch('disable-background-timer-throttling')
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows')
 if (process.platform === 'darwin') app.commandLine.appendSwitch('use-mock-keychain')
 
+// a runner killed outright stops nobody: each app then stops itself, and its workers follow it
+const runner = Number(process.env.CAPY_E2E_RUNNER)
+if (runner) {
+  setInterval(() => {
+    try {
+      process.kill(runner, 0)
+    } catch (err) {
+      if (err.code === 'ESRCH') app.exit(1)
+    }
+  }, 1000).unref()
+}
+
 process.env.CAPY_LOG_IPC = '1'
 if (scenario.callLimit) process.env.CAPY_E2E_CALL_LIMIT = String(scenario.callLimit)
 if (scenario.forceCall?.includes(role)) process.env.CAPY_E2E_FORCE_CALL = '1'

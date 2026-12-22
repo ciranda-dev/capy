@@ -7,6 +7,7 @@ import { showTip } from '../../ui/soon.js'
 import { showAnswer } from '../lock.js'
 import { attempt, report, settle, within } from '../../safe.js'
 import { el, tile } from './ui.js'
+import { confirmDialog } from './dialog.js'
 
 const bridge = window.bridge
 
@@ -105,7 +106,11 @@ export function lockRows() {
     touch = await touchHere()
     const status = await pinHere()
     keychain = status ? status.keychain !== false : true
-    method = lockMethod({ pin: status?.set === true, lock: settings.lock(), touch })
+    method = lockMethod({
+      pin: status?.set === true && !status.damaged,
+      lock: settings.lock(),
+      touch
+    })
     paint()
   }
 
@@ -196,7 +201,7 @@ export function lockRows() {
     return settle(
       attempt(() => bridge.promptTouchID(reason), false),
       false
-    ).then((ok) => ok === true)
+    ).then((answer) => answer?.ok === true)
   }
 
   refresh().catch(report)
@@ -223,7 +228,62 @@ export function keeperText(platform, keychain) {
   )
 }
 
-export function pinDialog(mode) {
+const UNREAD = Symbol('unread')
+
+function asked(fn, ms = 0) {
+  const call = Promise.resolve(attempt(fn, UNREAD))
+  return settle(ms ? within(call, ms, 'The lock did not answer') : call, UNREAD)
+}
+
+// Capy's lock when on, else the system's Touch ID, else a plain question: never blocked, never unasked
+export async function askLock(why) {
+  const status = bridge.pinStatus ? await asked(() => bridge.pinStatus(), 20000) : null
+  const damaged = status === UNREAD || status?.damaged === true || status?.failed === true
+  const reason = await passLock(why, !damaged && status?.set === true, status)
+  // after the caller's own dialog opens, so the notice is on top and the action isn't held
+  if (reason === 'ok' && damaged) setTimeout(() => offerNewPin().catch(report), 0)
+  return reason
+}
+
+async function passLock({ touch, pin, confirm }, hasPin, status) {
+  const canTouch = await touchHere()
+  const method = lockMethod({ pin: hasPin, lock: settings.lock(), touch: canTouch })
+  if (method === 'pin') {
+    const result = await pinDialog('check', { why: pin, status })
+    if (typeof result === 'string') return 'ok'
+    if (result !== false) return 'cancelled'
+  }
+  if (canTouch) {
+    const answer = await asked(() => bridge.promptTouchID(touch))
+    if (answer?.ok === true) return 'ok'
+    if (answer?.cancelled === true) return 'cancelled'
+  }
+  const ok = await confirmDialog({
+    title: confirm.title,
+    body: confirm.body,
+    confirmLabel: t('Continue')
+  })
+  return ok === true ? 'ok' : 'cancelled'
+}
+
+export async function offerNewPin() {
+  if ((await pinHere())?.damaged !== true) return
+  const set = await confirmDialog({
+    title: t('Your PIN couldn’t be read'),
+    body: t('It was skipped this time. A new PIN locks Capy again.'),
+    confirmLabel: t('Set a new PIN'),
+    cancelLabel: t('Not now')
+  })
+  if (set === true) await pinDialog('set')
+}
+
+export function lockReasonOf(reason) {
+  if (reason === 'cancelled') return t('Cancelled or not recognised.')
+  if (reason === 'failed') return t('Couldn’t check the lock. Try again.')
+  return ''
+}
+
+export function pinDialog(mode, { why = '', status = null } = {}) {
   const reset = mode === 'reset'
   if (reset) mode = 'set'
   return new Promise((resolve) => {
@@ -273,13 +333,14 @@ export function pinDialog(mode) {
       el(
         'p',
         'set-modal__sub',
-        reset
-          ? t(
-              'The old PIN is gone and Capy is open. Six digits lock this computer’s copy again; Skip leaves it unlocked (Settings → Privacy & security sets one later).'
-            )
-          : t(
-              'Six digits, kept on this computer only. It locks Capy here and doesn’t encrypt your files; your recovery words are sealed by this computer’s keychain where it has one, not by the PIN.'
-            )
+        why ||
+          (reset
+            ? t(
+                'The old PIN is gone and Capy is open. Six digits lock this computer’s copy again; Skip leaves it unlocked (Settings → Privacy & security sets one later).'
+              )
+            : t(
+                'Six digits, kept on this computer only. It locks Capy here and doesn’t encrypt your files; your recovery words are sealed by this computer’s keychain where it has one, not by the PIN.'
+              ))
       ),
       step,
       pin.element,
@@ -307,6 +368,9 @@ export function pinDialog(mode) {
       if (next === 'again') show(t('Enter it again'))
     }
     toStage(stage)
+    if (mode === 'check' && (status?.broken || status?.waitMs > 0)) {
+      stop = showAnswer(pin, { ok: false, ...status })
+    }
 
     const finish = (value) => {
       answer = value
@@ -319,6 +383,7 @@ export function pinDialog(mode) {
         await step_(value)
       } catch (err) {
         report(err)
+        if (mode === 'check') return finish(false)
         pin.setState('wrong')
         pin.say(t('Couldn’t save the PIN. Try again.'), 'wrong')
       } finally {
@@ -330,6 +395,9 @@ export function pinDialog(mode) {
       if (stage === 'current') {
         const verdict =
           mode === 'remove' ? await bridge.pinRemove(value) : await bridge.pinVerify(value)
+        if (mode === 'check' && (!verdict || verdict.failed || verdict.damaged)) {
+          return finish(false)
+        }
         if (verdict?.ok !== true) {
           stop()
           stop = showAnswer(pin, verdict, { wrong: t('That’s not your current PIN.') })

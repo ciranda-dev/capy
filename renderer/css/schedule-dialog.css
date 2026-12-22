@@ -14,7 +14,8 @@
   --look: var(--look-4);
 }
 
-.side__upcoming {
+.side__upcoming,
+.side__people {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -32,18 +33,21 @@
     color 0.15s ease;
 }
 
-.side__upcoming:hover {
+.side__upcoming:hover,
+.side__people:hover {
   color: var(--text);
   background: var(--surface-2);
 }
 
-.side__upcoming.is-active {
+.side__upcoming.is-active,
+.side__people.is-active {
   color: var(--text);
   background: var(--surface-selected);
   border-color: var(--accent-border);
 }
 
-.side__upcoming .icon {
+.side__upcoming .icon,
+.side__people .icon {
   width: 18px;
   height: 18px;
   color: var(--accent);
@@ -70,18 +74,25 @@
   display: none;
 }
 
+.side__people .side__upcoming-count {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
 .side__upcoming-count.is-on {
   color: var(--success);
   background: var(--success-soft);
   border: 1px solid var(--success-border);
 }
 
-.rail__upcoming {
+.rail__upcoming,
+.rail__people {
   position: relative;
   border-color: transparent;
 }
 
-.rail__upcoming.is-active {
+.rail__upcoming.is-active,
+.rail__people.is-active {
   color: var(--accent);
   background: var(--surface-selected);
 }

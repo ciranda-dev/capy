@@ -337,6 +337,23 @@
   margin-inline-start: auto;
 }
 
+.read-voices {
+  display: grid;
+  gap: 12px;
+}
+
+.read-voices__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.read-voices__row .ai-label {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ai-pair {
     transition: none;

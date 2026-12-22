@@ -198,7 +198,7 @@ async function signUpAndSave(h) {
   h.check(words.length === 24, 'signed up in two steps, the tour after them')
   h.check(!protecting(), 'nor after it')
 
-  const nudge = () => document.querySelector('.side__update--nudge:not([hidden])')?.textContent
+  const nudge = () => document.querySelector('.side__nudge:not([hidden])')?.textContent
   h.check(!(await h.js(nudge)), 'no reminder before the first room')
   await h.createRoom(`Saved ${h.tag}`)
   const card = await h.until(nudge, 'the reminder to save the words, with the first room')
@@ -211,7 +211,7 @@ async function signUpAndSave(h) {
 
   ipcMain.removeHandler('app:canPromptTouchID')
   ipcMain.handle('app:canPromptTouchID', () => false)
-  await h.click('Save my words', { within: '.side__update--nudge' })
+  await h.click('Save my words', { within: '.side__nudge' })
   await h.until(
     () =>
       document.getElementById('app').dataset.view === 'settings' &&
@@ -273,12 +273,12 @@ async function signUpAndSave(h) {
   await settings.close()
 
   const again = await h.until(() => {
-    const text = document.querySelector('.side__update--nudge:not([hidden])')?.textContent
-    return text?.includes('Checked your paper?') ? text : null
+    const card = document.querySelector('.side__nudge:not([hidden])')
+    return card?.textContent.includes('Checked your paper?') ? card.title : null
   }, 'the reminder’s second form')
   h.check(again.includes('Type three of them from your paper'), 'it asks for three words')
   await h.shot('nudge-check')
-  await h.click('Check 3 words', { within: '.side__update--nudge' })
+  await h.click('Check 3 words', { within: '.side__nudge' })
   await h.until(
     () => !!document.querySelector('.words-quiz:not([hidden]) input'),
     'Check 3 words opens'

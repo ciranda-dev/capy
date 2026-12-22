@@ -54,3 +54,21 @@ test('should keep the package’s Extensions before its Applications, as the sch
     'identity as it was'
   )
 })
+
+test('should declare the camera, the microphone and the networks, so Windows lists Capy in its privacy settings', (t) => {
+  const block = manifest.slice(
+    manifest.indexOf('<Capabilities>'),
+    manifest.indexOf('</Capabilities>')
+  )
+  for (const name of ['internetClientServer', 'privateNetworkClientServer']) {
+    t.ok(block.includes('<Capability Name="' + name + '" />'), name)
+  }
+  for (const name of ['webcam', 'microphone']) {
+    t.ok(block.includes('<DeviceCapability Name="' + name + '" />'), name)
+  }
+  t.ok(
+    block.lastIndexOf('<Capability ') < block.indexOf('<rescap:Capability') &&
+      block.lastIndexOf('<rescap:Capability') < block.indexOf('<DeviceCapability'),
+    'in the schema order: Capability, rescap:Capability, DeviceCapability'
+  )
+})

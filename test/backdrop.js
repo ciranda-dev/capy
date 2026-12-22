@@ -6,8 +6,8 @@ const ROOT = path.join(__dirname, '..')
 const RENDERER = path.join(ROOT, 'renderer', 'js')
 
 test('the vendored module is exactly what its manifest records', (t) => {
-  const { check } = require('../scripts/vendor-backdrop.js')
-  const { manifest, problems } = check()
+  const { check } = require('../scripts/vendor.js')
+  const { manifest, problems } = check('backdrop')
   t.alike(problems, [], 'no file changed, missing or unlisted')
   t.is(manifest.name, '@ciranda/backdrop')
   t.is(manifest.license, 'Apache-2.0')
@@ -15,8 +15,8 @@ test('the vendored module is exactly what its manifest records', (t) => {
   t.absent(manifest.files['README.md'], 'and no docs')
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8'))
-  t.ok(/^\d+\.\d+\.\d+$/.test(pkg.dependencies['@ciranda/backdrop']), 'an exact version')
-  t.is(manifest.version, pkg.dependencies['@ciranda/backdrop'])
+  t.ok(pkg.dependencies['@ciranda/backdrop'].startsWith('^'), 'a caret range')
+  t.is(manifest.version, lock.packages['node_modules/@ciranda/backdrop'].version)
   t.is(manifest.integrity, lock.packages['node_modules/@ciranda/backdrop'].integrity)
   const fixed = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/notices/fixed.json'), 'utf8'))
   t.is(
@@ -35,11 +35,11 @@ test('the vendored module is exactly what its manifest records', (t) => {
   )
 })
 
-test('the window still runs no WebAssembly and evaluates no code', (t) => {
+test('the window evaluates no code, and the background effect runs no WebAssembly', (t) => {
   const html = fs.readFileSync(path.join(ROOT, 'renderer/index.html'), 'utf8')
   const csp = html.match(/Content-Security-Policy"\s+content="([^"]+)"/)[1]
-  t.ok(/script-src 'self';/.test(csp))
-  t.absent(csp.includes('unsafe-eval'), "no 'unsafe-eval', no 'wasm-unsafe-eval'")
+  t.ok(/script-src 'self' 'wasm-unsafe-eval';/.test(csp), 'WebAssembly for the noise suppression')
+  t.absent(/'unsafe-eval'/.test(csp), "no 'unsafe-eval'")
   t.ok(html.includes('css/backdrop.css'))
   const vendored = path.join(ROOT, 'renderer/vendor/backdrop')
   for (const name of fs.readdirSync(vendored, { recursive: true })) {

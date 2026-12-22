@@ -34,10 +34,10 @@ export async function openCamera({ background, still = false } = {}) {
   }
 }
 
-export async function openScreen() {
+export async function openScreen({ sound = false } = {}) {
   const stream = await navigator.mediaDevices.getDisplayMedia({
     video: { width: { max: 1920 }, height: { max: 1080 }, frameRate: { max: 10 } },
-    audio: false
+    audio: sound ? { restrictOwnAudio: true } : false
   })
   const [track] = stream.getVideoTracks()
   track.contentHint = 'detail'

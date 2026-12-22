@@ -10,7 +10,7 @@ const VOICE_MINE = '#pane-chat .bubble--voice.bubble--mine .voice'
 module.exports = {
   order: 40,
   plan: [['a', 'b'], ['a-again']],
-  timeout: 600000,
+  timeout: 1500000,
   speech: { a: 'ana' },
   roles: {
     async a(h) {
@@ -90,7 +90,7 @@ module.exports = {
       )
       await h.sendMessage(AFTER)
       h.signal('sent')
-      await h.untilFile('b-done', 480000)
+      await h.untilFile('b-done', 1380000)
     },
 
     async b(h) {
@@ -168,6 +168,12 @@ module.exports = {
         { ms: 15000, args: [VOICE_THEIRS] }
       )
 
+      await h.expect(
+        (sel) =>
+          document.querySelector(sel + ' .voice__transcribe')?.textContent === 'Show transcript',
+        'the voice message transcribes by itself, on this computer',
+        { ms: 300000, every: 1000, args: [VOICE_THEIRS] }
+      )
       await h.clickSelector(VOICE_THEIRS + ' .voice__transcribe')
       const text = await h.expect(
         (sel) => {
@@ -176,7 +182,7 @@ module.exports = {
             ? el.textContent
             : null
         },
-        'Transcribe gives the words',
+        'Show transcript gives the words',
         { ms: 300000, every: 1000, args: [VOICE_THEIRS] }
       )
       h.log(`transcript: ${text}`)
@@ -206,6 +212,7 @@ module.exports = {
         now.label === 'Hide transcript' && now.open && now.text === text,
         'Show opens the same words again, with no second run'
       )
+      await searchVoice(h, text)
       h.signal('b-done')
     },
 
@@ -235,6 +242,71 @@ module.exports = {
       )
     }
   }
+}
+
+async function searchVoice(h, text) {
+  const word = text.match(/\p{L}{5,}/u)?.[0] || text.trim().split(/\s+/)[0]
+  await h.until(() => {
+    const button = document.querySelector(
+      '#pane-chat .chat-header button[aria-label="Search and ask"]'
+    )
+    if (button?.getAttribute('aria-pressed') !== 'true') button?.click()
+    return !document.querySelector('#pane-chat aside.ask')?.hidden
+  }, 'the Search & ask panel')
+  await h.type('#pane-chat aside.ask .ask__input', word)
+  await h.expect(
+    () =>
+      [...document.querySelectorAll('#pane-chat aside.ask .ask-hit')].some((el) =>
+        /Voice message/.test(el.querySelector('.ask-hit__who')?.textContent)
+      ),
+    `search finds the voice message by "${word}", its kind named`,
+    30000
+  )
+  await h.js(() =>
+    [...document.querySelectorAll('#pane-chat aside.ask .ask-hit')]
+      .find((el) => /Voice message/.test(el.querySelector('.ask-hit__who')?.textContent))
+      .click()
+  )
+  await h.expect(
+    () => !!document.querySelector('#pane-chat .bubble--voice.bubble--flash'),
+    'the result opens the voice message'
+  )
+
+  await h.click('Read and accept', { within: '#pane-chat aside.ask .ask__status' })
+  await h.click('Accept', { within: 'dialog.terms-modal' })
+  await h.expect(
+    () =>
+      /Voice messages and pictures ready to ask about/.test(
+        document.querySelector('#pane-chat aside.ask .ask__status')?.textContent
+      ),
+    'the voice message is indexed on this computer',
+    300000
+  )
+  await h.type('#pane-chat aside.ask .ask__input', `What did ana say about ${word}?`)
+  await h.js(() => document.querySelector('#pane-chat aside.ask .ask__form').requestSubmit())
+  const where = await h.expect(
+    () => {
+      const card = document.querySelector('#pane-chat aside.ask .ask-answer')
+      if (!card?.querySelector('.ask-answer__foot')) return null
+      const source = [...card.querySelectorAll('.ask-source')].find((el) =>
+        /Voice message/.test(el.querySelector('.ask-source__where')?.textContent)
+      )
+      return source ? source.querySelector('.ask-source__where').textContent : null
+    },
+    'Ask answers from the voice message and names it as its source',
+    300000
+  )
+  h.log(`source: ${where}`)
+  await h.js(() => {
+    document.querySelector('#pane-chat .bubble--voice')?.classList.remove('bubble--flash')
+    ;[...document.querySelectorAll('#pane-chat aside.ask .ask-source')]
+      .find((el) => /Voice message/.test(el.querySelector('.ask-source__where')?.textContent))
+      .click()
+  })
+  await h.expect(
+    () => !!document.querySelector('#pane-chat .bubble--voice.bubble--flash'),
+    'the source opens the voice message'
+  )
 }
 
 async function record(h) {

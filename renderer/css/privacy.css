@@ -192,6 +192,25 @@
   border-radius: 14px;
 }
 
+.privacy-on .notes-slide__frame {
+  position: relative;
+}
+
+.privacy-on :is(.notes-slide, .notes-mark--slide):not(.is-revealed) .notes-slide__frame {
+  background: var(--privacy-glow);
+}
+
+.privacy-on
+  :is(.notes-slide, .notes-mark--slide):not(.is-revealed)
+  .notes-slide__frame
+  > .privacy-veil {
+  display: flex;
+}
+
+.privacy-on :is(.notes-slide, .notes-mark--slide):not(.is-revealed) .notes-slide__picture {
+  visibility: hidden;
+}
+
 .secure-note--privacy {
   color: var(--accent);
 }

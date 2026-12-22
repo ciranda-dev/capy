@@ -168,6 +168,25 @@
   opacity: 1;
 }
 
+.av-keys {
+  min-width: 88px;
+  justify-content: center;
+}
+
+.av-keys .set-key {
+  min-width: 24px;
+  height: 24px;
+}
+
+.av-keys.is-recording {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.av-access {
+  justify-content: space-between;
+}
+
 .av-note {
   margin: -6px 0 0;
   font-size: 13px;
