@@ -72,6 +72,17 @@
   color: var(--text-4);
 }
 
+.member__org {
+  min-width: 0;
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
 .member__you {
   padding: 0 6px;
   font-size: 11px;

@@ -1,10 +1,11 @@
 import * as settings from '../../settings.js'
 import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
-import { t } from '../../i18n.js'
+import { t, lang } from '../../i18n.js'
 import { getMe } from '../../me.js'
 import { h, personAvatar } from './dom.js'
-import { report } from '../../safe.js'
+import { report, safely } from '../../safe.js'
+import { showPerson } from '../../ui/trust.js'
 import { timeOf, dayLabel, sameDay, sinceOf } from './format.js'
 import {
   authorOf,
@@ -24,14 +25,20 @@ import { proposalCard } from '../schedule/proposal.js'
 import { groupFor, bubble, brokenBubble, editedMeta, editedInline } from './bubble.js'
 import { callCards } from './callcards.js'
 
+const JOINS_GAP = 10 * 60 * 1000
+const everyoneShown = new Set()
+
 export function rows(room) {
   const items = []
   const shown = room.history
     .slice(room.first)
-    .filter((message) => !isBlocked(room, message) && inMainChat(message))
+    .filter(
+      (message) =>
+        !isBlocked(room, message) && inMainChat(message) && !(message.joined && message.mine)
+    )
   const myNewest = [...room.history]
     .reverse()
-    .find((message) => message.mine && inMainChat(message))
+    .find((message) => message.mine && inMainChat(message) && !message.joined)
   const threads = threadsOf(room)
   let previous = null
   for (let i = room.first - 1; i >= 0 && !previous; i--) {
@@ -41,6 +48,7 @@ export function rows(room) {
   const joined =
     room.joined && room.history.length > 0 && room.history[0].at < room.joined ? room.joined : null
   let joinedShown = false
+  let joins = null
 
   if (room.first === 0 && room.reachedStart) {
     items.push(
@@ -85,6 +93,18 @@ export function rows(room) {
         )
         group = null
       }
+      if (message.joined) {
+        const last = joins?.people.at(-1)
+        if (last && items.length === joins.at + 1 && message.at - last.at <= JOINS_GAP) {
+          joins.people.push(message)
+        } else {
+          joins = { at: items.length, people: [message] }
+        }
+        items[joins.at] = joinedLine(room, joins.people)
+        group = null
+        previous = message
+        continue
+      }
       const line = lineOf(room, message)
       if (line) {
         items.push(line)
@@ -115,6 +135,7 @@ export function rows(room) {
         h('li', { class: 'group' }, h('div', { class: 'group__stack' }, brokenBubble(message)))
       )
       group = null
+      joins = null
     }
   }
 
@@ -190,7 +211,15 @@ function lineOf(room, message) {
     time: timeOf(message.at)
   })
   if (message.left) {
-    return eventLine(message, 'joined-divider left-divider', t('{name} left · {time}', who()))
+    const words = t('{name} left · {time}', { time: timeOf(message.at) })
+    return peopleLine(room, [message], words, [nameButton(room, message)], 'left-divider')
+  }
+  if (message.removed) {
+    const time = timeOf(message.at)
+    const words = message.mine
+      ? t('You were removed · {time}', { time })
+      : t('{name} was removed · {time}', { time })
+    return peopleLine(room, [message], words, [nameButton(room, message)], 'removed-divider')
   }
   if (message.renamed !== undefined) {
     return eventLine(
@@ -245,6 +274,83 @@ function eventLine(message, className, words, title) {
     { class: className, role: 'separator', title, dataset: { id: message.id } },
     h('span', {}, words)
   )
+}
+
+function joinedLine(room, people) {
+  const time = timeOf(people[0].at)
+  if (people.length === 1) {
+    const words = t('{name} joined · {time}', { time })
+    return peopleLine(room, people, words, [nameButton(room, people[0])])
+  }
+  const all = people.length <= 3 || everyoneShown.has(people[0].id)
+  const names = (all ? people : people.slice(0, 2)).map((message) => nameButton(room, message))
+  if (!all) {
+    const open = safely(() => {
+      everyoneShown.add(people[0].id)
+      const line = joinedLine(room, people)
+      others.closest('li').replaceWith(line)
+      line.querySelectorAll('button.people-line__name')[2]?.focus()
+    })
+    const others = h(
+      'button',
+      { type: 'button', class: 'people-line__name', onclick: open },
+      t('{count} others', { count: people.length - 2 })
+    )
+    names.push(others)
+  }
+  return peopleLine(room, people, t('{names} joined · {time}', { time }), names)
+}
+
+function peopleLine(room, people, words, names, kind = 'joins-divider') {
+  const faces = h('span', { class: 'people-line__faces', 'aria-hidden': 'true' })
+  for (const message of people.slice(0, 3)) {
+    const author = authorOf(room, message)
+    faces.append(
+      personAvatar({
+        key: author.key,
+        photo: author.photo,
+        name: author.name || author.tag,
+        look: author.look,
+        size: 20
+      })
+    )
+  }
+  const parts = words.split(/\{(\w+)\}/).flatMap((part, i) => {
+    if (i % 2 === 0) return part
+    return part === 'names' ? listed(names) : names[0]
+  })
+  return h(
+    'li',
+    { class: 'joined-divider people-line ' + kind, dataset: { id: people[0].id } },
+    h('span', { class: 'people-line__body' }, faces, h('span', {}, parts))
+  )
+}
+
+function nameButton(room, message) {
+  const author = authorOf(room, message)
+  const name = author.name || author.tag || t('Someone')
+  if (message.mine || room.secure) return h('span', { dir: 'auto' }, name)
+  const open = () =>
+    showPerson(author, {
+      roomId: room.id,
+      roomName: room.name,
+      banned: !!room.banned,
+      secure: !!room.secure
+    })
+  return h(
+    'button',
+    { type: 'button', class: 'people-line__name', dir: 'auto', onclick: safely(open) },
+    name
+  )
+}
+
+function listed(names) {
+  const marks = names.map((_, i) => String(i))
+  // en-GB: no comma before 'and', as the phone writes it
+  const parts = new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, {
+    type: 'conjunction'
+  }).formatToParts(marks)
+  return parts.map((part) => (part.type === 'element' ? names[Number(part.value)] : part.value))
 }
 
 export function typingRow(room) {

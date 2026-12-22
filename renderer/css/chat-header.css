@@ -60,6 +60,10 @@
   white-space: nowrap;
 }
 
+.side__me-meta--status {
+  color: var(--text-3);
+}
+
 .side__me-status {
   flex: 1;
   min-width: 0;
@@ -412,4 +416,154 @@
 
 .pinned__unpin {
   flex: none;
+}
+
+.org-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  margin-inline-end: 8px;
+  padding-block: 1px;
+  padding-inline: 2px 8px;
+  vertical-align: 1px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  background: var(--accent-soft);
+  border-radius: var(--radius-pill);
+}
+
+.org-tag__mark {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  border-radius: 5px;
+}
+
+.org-tag__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org-tag--personal {
+  background: var(--surface-2);
+}
+
+.org-tag--personal .org-tag__mark {
+  color: var(--text-3);
+  background: none;
+}
+
+.org-tag__marks {
+  flex: none;
+  display: inline-flex;
+}
+
+.org-tag--shared .org-tag__mark--guest {
+  margin-inline-start: -4px;
+  color: var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.huddle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 40px 10px;
+  padding-block: 8px;
+  padding-inline: 14px 8px;
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--success) 30%, var(--border));
+  border-radius: var(--radius);
+}
+
+.huddle[hidden] {
+  display: none;
+}
+
+.huddle__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--success);
+  background: var(--success-soft);
+  border-radius: 50%;
+}
+
+.huddle__icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.huddle__faces {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.huddle__faces > * + * {
+  margin-inline-start: -8px;
+}
+
+.huddle__faces .avatar {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.huddle__more {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.huddle__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.huddle__label {
+  flex: none;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.huddle__names {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.huddle__join {
+  flex: none;
+}
+
+@media (max-width: 1040px) {
+  .huddle {
+    margin-inline: 20px;
+  }
+}
+
+@media (max-width: 860px) {
+  .huddle__faces {
+    display: none;
+  }
 }

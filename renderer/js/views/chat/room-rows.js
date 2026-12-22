@@ -1,8 +1,8 @@
 import { t } from '../../i18n.js'
 import * as router from '../../router.js'
 import { icon } from '../../ui/icons.js'
-import { h, personAvatar, mutedIcon } from './dom.js'
-import { report, listOf, attempt } from '../../safe.js'
+import { h, iconButton, personAvatar, mutedIcon } from './dom.js'
+import { report, listOf, attempt, safely } from '../../safe.js'
 import { showMenu } from './popups.js'
 import { pendingJoinRow, openJoin, cancelJoin, stillWaiting } from './newroom.js'
 import { confirmLeave } from './leave.js'
@@ -11,6 +11,7 @@ import { mayAskToJoin, openAskToJoin } from './ask-to-join.js'
 import { mayShowRecordRule, openRecordRule } from './record-rule.js'
 import { mayShareWithAi, openAiTools } from './ai-tools.js'
 import { asksIn, myAsk } from '../call/asks.js'
+import { isHuddle } from '../call/limit.js'
 import { mayPicture, pictureItems } from './room-photo.js'
 import { shortWhen } from './format.js'
 import { textOf } from './filewords.js'
@@ -18,9 +19,11 @@ import { lineNodes } from './codeblock.js'
 import { capyAsText } from '../../data/capy.js'
 import { eraseClock } from './secure.js'
 import { ui } from './sidebar.js'
+import { sections, groupOf, isCollapsed, setCollapsed, PERSONAL } from '../../groups.js'
+import { initialOf } from '../../ui/avatar.js'
 import {
   chat,
-  roomLook,
+  roomFace,
   unreadCount,
   unreadMentions,
   lastMessage,
@@ -34,13 +37,121 @@ import {
   runsRoom
 } from './state.js'
 
-export function drawRooms({ list, railRooms }, rooms, all, api) {
-  keepFocus(list, () => list.replaceChildren(...rowsOf(rooms, roomRow, pendingRow(), api)))
+const ASIDE = ['upcoming', 'people']
+
+export function drawRooms({ list, railRooms }, rooms, all, api, searching = false) {
+  const parts = sections(rooms)
+  keepFocus(list, () =>
+    list.replaceChildren(
+      ...(parts ? groupRows(parts, api, searching) : rowsOf(rooms, roomRow, pendingRow(), api))
+    )
+  )
+  const railParts = sections(all)
   keepFocus(railRooms, () =>
-    railRooms.replaceChildren(...rowsOf(all, railRow, railPendingJoin(), api))
+    railRooms.replaceChildren(
+      ...(railParts ? railGroupRows(railParts, api) : rowsOf(all, railRow, railPendingJoin(), api))
+    )
   )
 }
 
+function groupRows(parts, api, searching) {
+  return parts.flatMap((part) => {
+    if (part.id === null) return rowsOf(part.rooms, roomRow, null, api)
+    const personal = part.id === PERSONAL
+    if (searching && part.rooms.length === 0 && !(personal && chat.joining)) return ''
+    const open = searching || !isCollapsed(part.id)
+    const name = personal ? t('Personal') : part.group.name
+    const shown = open ? part.rooms : part.rooms.filter((room) => chat.current === room)
+    const unread = part.rooms.reduce(
+      (sum, room) => sum + (isMuted(room) ? 0 : unreadCount(room)),
+      0
+    )
+    const id = 'side-group-' + part.id
+    const count = part.rooms.length
+    const label = [
+      name,
+      count === 1 ? t('1 room') : t('{count} rooms', { count }),
+      unread > 0 ? t('{count} unread', { count: unread }) : ''
+    ]
+      .filter(Boolean)
+      .join(', ')
+    const toggle = h(
+      'button',
+      {
+        type: 'button',
+        class: 'side-group__toggle',
+        'aria-expanded': String(open),
+        'aria-controls': id,
+        'aria-disabled': searching ? 'true' : null,
+        'aria-label': label,
+        dataset: { group: part.id }
+      },
+      h('span', { class: 'side-group__chevron', 'aria-hidden': 'true' }, icon('chevronDown')),
+      personal
+        ? h(
+            'span',
+            { class: 'side-group__mark side-group__mark--personal', 'aria-hidden': 'true' },
+            icon('user')
+          )
+        : h('span', { class: 'side-group__mark', 'aria-hidden': 'true' }, initialOf(name)),
+      h('span', { class: 'side-group__name' }, name),
+      !open && unread > 0
+        ? h('span', { class: 'badge side-group__unread' }, unread > 99 ? '99+' : String(unread))
+        : h('span', { class: 'side-group__count mono', 'aria-hidden': 'true' }, String(count))
+    )
+    toggle.addEventListener('click', () => !searching && setCollapsed(part.id, open))
+    const more =
+      !personal &&
+      iconButton('more', t('More for {name}', { name }), {
+        class: 'btn btn--sm btn--icon btn--quiet side-group__more',
+        'aria-haspopup': 'menu',
+        dataset: { group: part.id }
+      })
+    if (more) {
+      more.addEventListener(
+        'click',
+        safely(() => showMenu(more, part.group.menu(), { align: 'end' }))
+      )
+    }
+    const pending = personal ? pendingRow() : null
+    const rows = rowsOf(shown, roomRow, pending, api)
+    if (open && count === 0 && !pending) {
+      rows.push(
+        h(
+          'li',
+          { class: 'side-group__empty' },
+          personal ? t('No personal rooms yet.') : t('No rooms of {name} here yet.', { name })
+        )
+      )
+    }
+    return h(
+      'li',
+      { class: 'side-group' + (personal ? '' : ' side-group--org'), dataset: { group: part.id } },
+      h('div', { class: 'side-group__head' }, toggle, more || ''),
+      h(
+        'ul',
+        { class: 'side__rooms side-group__rooms', id, role: 'list', 'aria-label': name },
+        rows
+      )
+    )
+  })
+}
+
+function railGroupRows(parts, api) {
+  return parts.flatMap((part) => {
+    const rows = rowsOf(part.rooms, railRow, part.id === PERSONAL ? railPendingJoin() : null, api)
+    if (!part.group || part.rooms.length === 0) return rows
+    const name = part.group.name
+    return [
+      h(
+        'li',
+        { class: 'rail-group', title: name, 'aria-hidden': 'true' },
+        h('span', { class: 'rail-group__mark' }, initialOf(name))
+      ),
+      ...rows
+    ]
+  })
+}
 function previewOf(room) {
   if (myAsk(room.id)?.asking && !room.call.some((person) => person.me)) {
     return t('Waiting to be let in')
@@ -49,7 +160,9 @@ function previewOf(room) {
     const names = room.call.map((person) =>
       person.me || person.mine ? t('you') : nameOf(room, person.key)
     )
-    return t('In the call: {names}', { names: names.join(', ') })
+    return isHuddle(room.call)
+      ? t('In the huddle: {names}', { names: names.join(', ') })
+      : t('In the call: {names}', { names: names.join(', ') })
   }
   if (room.typing.length > 0) {
     const names = room.typing.map((key) => nameOf(room, key))
@@ -63,6 +176,11 @@ function previewOf(room) {
     if (room.refused) return t('Didn’t let this device in')
     return room.syncing ? t('Coming over from your other devices…') : t('No messages yet')
   }
+  const name = nameOf(room, message.from)
+  if (message.joined) return [t('{name} joined the room', { name })]
+  if (message.left) return [t('{name} left the room', { name })]
+  if (message.removed && message.mine) return [t('You were removed from the room')]
+  if (message.removed) return [t('{name} was removed from the room', { name })]
   const text = previewText(message)
   if (message.mine) return withText(t('you: {text}', { text: HOLE }), text)
   const member = room.members.get(message.from)
@@ -93,7 +211,8 @@ function withText(line, nodes) {
 function roomRow(room, api) {
   const count = unreadCount(room)
   const muted = isMuted(room)
-  const active = chat.current === room && router.currentPane() !== 'upcoming'
+  const active = chat.current === room && !ASIDE.includes(router.currentPane())
+  const face = roomFace(room)
   const message = lastMessage(room)
   const presence = attempt(() => roomPresence(room), { dot: false, status: null, online: 0 })
   const group = presence.others > 1
@@ -137,9 +256,7 @@ function roomRow(room, api) {
       dataset: { room: room.id }
     },
     personAvatar({
-      photo: room.photo,
-      name: room.name,
-      look: roomLook(room),
+      ...face,
       size: 42,
       online: presence.dot,
       status: presence.status
@@ -153,7 +270,7 @@ function roomRow(room, api) {
         room.secure
           ? h('span', { class: 'room-row__shield', title: t('Secure room') }, icon('shield'))
           : '',
-        room.name
+        face.name
       ),
       h('span', { class: 'room-row__preview' }, room.secure ? eraseMark(room) : '', previewOf(room))
     ),
@@ -206,10 +323,16 @@ function pinMark() {
 
 function callMark(room) {
   const count = room.call.length
+  const huddle = isHuddle(room.call)
   return h(
     'span',
-    { class: 'room-row__call', 'aria-label': t('{count} in the call', { count }) },
-    icon('phone'),
+    {
+      class: 'room-row__call',
+      'aria-label': huddle
+        ? t('{count} in the huddle', { count })
+        : t('{count} in the call', { count })
+    },
+    icon(huddle ? 'headphones' : 'phone'),
     String(count)
   )
 }
@@ -283,26 +406,30 @@ function railRow(room, api) {
   const count = unreadCount(room)
   const muted = isMuted(room)
   const pinned = isPinnedRoom(room)
-  const active = chat.current === room && router.currentPane() !== 'upcoming'
-  const name = pinned ? t('{room}, pinned', { room: room.name }) : room.name
+  const active = chat.current === room && !ASIDE.includes(router.currentPane())
+  const face = roomFace(room)
+  const group = groupOf(room.id)
+  const named = group ? t('{room}, {org}', { room: face.name, org: group.name }) : face.name
+  const name = pinned ? t('{room}, pinned', { room: named }) : named
   const button = h(
     'button',
     {
       type: 'button',
       class: 'rail-room' + (active ? ' rail-room--active' : ''),
       'aria-label': count ? t('{room}, {count} unread', { room: name, count }) : name,
-      title: room.name,
+      title: named,
       'aria-current': active ? 'page' : null,
       dataset: { room: room.id }
     },
-    personAvatar({ photo: room.photo, name: room.name, look: roomLook(room), size: 46 })
+    personAvatar({ ...face, size: 46 })
   )
   if (pinned) {
     button.append(h('span', { class: 'rail-room__pin', 'aria-hidden': 'true' }, icon('pin')))
   }
   if (room.call.length > 0) {
     button.classList.add('rail-room--call')
-    button.append(h('span', { class: 'rail-room__call', 'aria-hidden': 'true' }, icon('phone')))
+    const mark = icon(isHuddle(room.call) ? 'headphones' : 'phone')
+    button.append(h('span', { class: 'rail-room__call', 'aria-hidden': 'true' }, mark))
   }
   if (count > 0) {
     button.append(
@@ -383,6 +510,10 @@ function keepFocus(list, draw) {
   let selector = null
   if (element.dataset.room) selector = `[data-room="${window.CSS.escape(element.dataset.room)}"]`
   else if (element.dataset.pending) selector = '[data-pending]'
+  else if (element.dataset.group) {
+    const kind = element.classList.contains('side-group__more') ? 'more' : 'toggle'
+    selector = `.side-group__${kind}[data-group="${window.CSS.escape(element.dataset.group)}"]`
+  }
   draw()
   const target =
     (selector && list.querySelector(selector)) || rows()[Math.min(index, rows().length - 1)]

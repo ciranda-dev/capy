@@ -19,12 +19,14 @@ import * as media from './settings/media.js'
 import * as notes from './settings/notes.js'
 import * as devices from './settings/devices.js'
 import * as about from './settings/about.js'
+import * as organisations from './settings/organisations.js'
 import * as feedback from './settings/feedback.js'
 import { confirmLogout } from './settings/logout.js'
 import { guardPane } from './settings/dialog.js'
 
 const GROUPS = liveWords(() => [
   [t('Account'), [profile, recovery, devices]],
+  ['Capy Enterprise', [organisations]],
   [t('Preferences'), [network, privacy, notifications, calendar, media, notes, appearance]],
   ['Capy', [feedback, about]]
 ])
@@ -83,6 +85,10 @@ export function mount(root) {
   leave.append(tile('logout', 'danger', 'set-nav__tile'), leaveText)
   leave.addEventListener('click', () => confirmLogout())
   out.append(leave)
+  const orgs = rows.get(organisations.id).parentElement
+  // shown only to someone in an organisation or with a join or a notice pending, as on the phone
+  const showOrgs = () => (orgs.hidden = organisations.items().length === 0)
+  showOrgs()
   const help = rows.get(feedback.id)
   help.hidden = true
   bus.on('feedback-reports', (status) => {
@@ -110,6 +116,7 @@ export function mount(root) {
 
   router.register('settings', {
     show(opts = {}) {
+      showOrgs()
       open(opts.tab || current || 'profile', opts.intent)
     },
     hide() {

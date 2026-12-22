@@ -1,7 +1,9 @@
 import * as settings from '../../settings.js'
+import { setGroups } from '../../groups.js'
 import * as bus from '../../bus.js'
 import { getMe, tagOf } from '../../me.js'
 import { lookOf } from '../../ui/avatar.js'
+import { contactOf } from '../../ui/trust.js'
 import { forget as forgetDraft } from './drafts.js'
 import { attempt } from '../../safe.js'
 
@@ -79,7 +81,9 @@ export function roomFor(id) {
       call: [],
       calls: [],
       tasks: [],
-      secure: null
+      secure: null,
+      dm: false,
+      direct: null
     }
     rooms.set(id, room)
   }
@@ -110,6 +114,8 @@ export function forgetRoom(id) {
 export function forgetIdentity(key) {
   const ids = new Set(rooms.keys())
   for (const id of ids) forgetRoom(id)
+  settings.set('collapsedGroups', [])
+  setGroups([], new Set())
   for (const name of ['recentGifs', 'backupChecked', 'roomPrefsMigrated', 'nudges', 'wordsShown']) {
     const all = { ...(settings.get(name) || {}) }
     delete all[key]
@@ -148,6 +154,17 @@ export function listedRooms() {
 
 export function roomLook(room) {
   return lookOf(room.name || room.id)
+}
+
+export function roomFace(room) {
+  const direct = room.direct
+  if (!direct) return { photo: room.photo, name: room.name, look: roomLook(room) }
+  const look = room.members.get(direct.key)?.look
+  return {
+    key: direct.key,
+    name: contactOf(direct.key)?.nickname || direct.name,
+    look: Number.isInteger(look) ? look : lookOf(direct.name)
+  }
 }
 
 export function authorOf(room, message) {
@@ -333,7 +350,9 @@ export function unreadMentions(room) {
 export function lastMessage(room) {
   for (let i = room.history.length - 1; i >= 0; i--) {
     const message = room.history[i]
-    if (!isBlocked(room, message) && !message.comment) return message
+    if (!isBlocked(room, message) && !message.comment && !(message.joined && message.mine)) {
+      return message
+    }
   }
   return null
 }
@@ -346,6 +365,8 @@ export function seenHere(message) {
 export function isLine(message) {
   return (
     !!message.left ||
+    !!message.joined ||
+    !!message.removed ||
     message.renamed !== undefined ||
     message.pictured !== undefined ||
     message.asking !== undefined ||

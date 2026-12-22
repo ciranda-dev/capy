@@ -1,10 +1,11 @@
 import * as bus from '../bus.js'
-import { t } from '../i18n.js'
+import { t, lang, isolate } from '../i18n.js'
 import { icon } from './icons.js'
 import { fitLabel } from './fit.js'
-import { avatar, lookOf } from './avatar.js'
+import { avatar, lookOf, initialOf } from './avatar.js'
 import { attempt, listOf, numberOf, report, safely, textOf, within } from '../safe.js'
 import { modal, button, el } from './trust-modal.js'
+import { groupOf, sharedOf } from '../groups.js'
 
 const SVG = 'http://www.w3.org/2000/svg'
 
@@ -36,6 +37,35 @@ export async function showInviteQr(room) {
       kind: 'room'
     })
   )
+  const group = groupOf(room?.id)
+  const shared = sharedOf(room?.id)
+  const host = textOf(shared?.host, 100)
+  const guests = listOf(shared?.guests)
+    .map((guest) => textOf(guest, 100))
+    .filter(Boolean)
+  if (host && guests.length > 0) {
+    const names = {
+      host: isolate(host),
+      guests: new Intl.ListFormat(lang).format(guests.map(isolate))
+    }
+    const tag = el('span', 'org-tag org-tag--shared')
+    tag.title = t('A room of {host}, shared with {guests}', names)
+    const marks = el('span', 'org-tag__marks')
+    marks.setAttribute('aria-hidden', 'true')
+    marks.append(
+      el('span', 'org-tag__mark', initialOf(host)),
+      ...guests.map((guest) => el('span', 'org-tag__mark org-tag__mark--guest', initialOf(guest)))
+    )
+    tag.append(marks, el('span', 'org-tag__name', t('Room of {host}, shared with {guests}', names)))
+    face.append(tag)
+  } else if (group) {
+    const tag = el('span', 'org-tag')
+    tag.title = t('A room of {name}', { name: group.name })
+    const mark = el('span', 'org-tag__mark', initialOf(group.name))
+    mark.setAttribute('aria-hidden', 'true')
+    tag.append(mark, el('span', 'org-tag__name', t('Room of {name}', { name: group.name })))
+    face.append(tag)
+  }
   dialog.dialog.prepend(face)
   dialog.body.append(frame)
   dialog.open()

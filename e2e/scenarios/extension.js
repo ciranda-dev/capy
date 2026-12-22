@@ -39,11 +39,6 @@ module.exports = {
       }
 
       h.check(/\/ui\/index\.js$/.test(url), 'the package’s ui entry')
-      await h.expect(
-        () => document.getElementById('side-extension').childNodes.length > 0,
-        'the extension draws in the sidebar',
-        30000
-      )
       const outside = await h.js(async (entry) => {
         try {
           await import(new URL('../package.json', entry).href)
@@ -57,30 +52,43 @@ module.exports = {
         'a file of the package outside ui/ is refused: ' + outside
       )
 
-      await settings.open('Appearance')
-      await h.clickSelector('.theme-card[data-theme="dark"]')
-      await settings.close()
-      await new Promise((resolve) => setTimeout(resolve, 800))
-      await h.shot('with-dark')
-      await h.clickSelector('#side-extension button')
-      await new Promise((resolve) => setTimeout(resolve, 1500))
-      await h.shot('with-dark-opened')
-      await h.key('#side-extension button', 'Escape')
-      await h.clickSelector('#pane')
-
-      await h.clickSelector('#sidebar .side__toggle')
-      await h.expect(
-        () => document.getElementById('rail-extension').childNodes.length > 0,
-        'the extension draws in the collapsed sidebar too'
+      const offered = () =>
+        ['Create an organisation', 'Join an organisation'].every((label) =>
+          [...document.querySelectorAll('.menu__item')].some((item) =>
+            item.textContent.includes(label)
+          )
+        )
+      await h.clickSelector('#sidebar .side__new')
+      await h.expect(offered, 'the new room menu offers Create and Join an organisation')
+      await h.shot('with-dark-menu')
+      await h.key('.menu', 'Escape')
+      h.check(
+        await h.js(
+          () =>
+            document.getElementById('side-extension').childNodes.length === 0 &&
+            window.getComputedStyle(document.getElementById('side-extension')).display === 'none'
+        ),
+        'in no organisation the sidebar shows nothing of it'
       )
-      await new Promise((resolve) => setTimeout(resolve, 500))
-      await h.shot('with-dark-rail')
-      await h.clickSelector('#sidebar .rail .rail__btn')
+      await settings.open('Profile')
+      h.check(
+        await h.js(() =>
+          [...document.querySelectorAll('.set-nav')].every(
+            (row) =>
+              row.querySelector('.set-nav__name')?.textContent !== 'Organisations' ||
+              row.closest('[hidden]')
+          )
+        ),
+        'nor does Settings'
+      )
 
       await settings.open('Appearance')
       await h.clickSelector('.theme-card[data-theme="light"]')
       await settings.close()
-      await h.shot('with-light')
+      await h.clickSelector('#sidebar .side__new')
+      await h.expect(offered, 'in light too')
+      await h.shot('with-light-menu')
+      await h.key('.menu', 'Escape')
 
       await settings.open('Appearance')
       await h.clickSelector('.lang-option[data-code="ar"]')
@@ -88,7 +96,10 @@ module.exports = {
       await h.clickSelector('.set-side__back')
       await h.expect(() => document.getElementById('app')?.dataset.view === 'main', 'back')
       await new Promise((resolve) => setTimeout(resolve, 1000))
-      await h.shot('with-ar')
+      await h.clickSelector('#sidebar .side__new')
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      await h.shot('with-ar-menu')
+      await h.key('.menu', 'Escape')
 
       const bounds = h.win.getBounds()
       h.win.setBounds({ ...bounds, width: 720, height: 640 })

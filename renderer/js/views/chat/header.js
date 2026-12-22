@@ -1,21 +1,24 @@
 import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
 import { showTip } from '../../ui/soon.js'
-import { t } from '../../i18n.js'
+import { t, lang, isolate } from '../../i18n.js'
 import { fitLabel } from '../../ui/fit.js'
-import { showInviteQr } from '../../ui/trust.js'
+import { showInviteQr, onContacts } from '../../ui/trust.js'
 import { inviteLink } from '../../invite.js'
 import { h, iconButton, personAvatar } from './dom.js'
 import { showMenu } from './popups.js'
-import { roomLook, onlineMembers, presentMembers, runsRoom } from './state.js'
+import { roomFace, onlineMembers, presentMembers, runsRoom } from './state.js'
 import { renderChip } from '../schedule/chip.js'
 import { onChange as onUpcoming } from '../schedule/state.js'
 import { secureBadge, someoneElseOnline, startAloneNote, eraseClock, eraseRule } from './secure.js'
-import { fullOf, fullText, unlinkedIn } from '../call/limit.js'
+import { fullOf, fullText, unlinkedIn, isHuddle } from '../call/limit.js'
+import { renderHuddle } from './huddle.js'
 import * as bus from '../../bus.js'
 import { attempt, listOf, report, safely, textOf } from '../../safe.js'
 import { reportCount } from './reports.js'
 import { asksIn, myAsk, joinMode, againLabel } from '../call/asks.js'
+import { groupOf, hasGroups, isPlaced, onGroups, sharedOf } from '../../groups.js'
+import { initialOf } from '../../ui/avatar.js'
 
 let ui = null
 let room = null
@@ -70,6 +73,7 @@ export function mountHeader(element, callbacks) {
   const callLabel = fitLabel([
     t('Call'),
     t('Join call'),
+    t('Join huddle'),
     t('Back to call'),
     t('Waiting…'),
     t('Ask to join')
@@ -199,6 +203,7 @@ export function mountHeader(element, callbacks) {
     canSchedule: false,
     canVideo: false,
     waiting: '',
+    huddle: false,
     canFiles: false,
     canReports: false,
     tier: 0
@@ -209,6 +214,8 @@ export function mountHeader(element, callbacks) {
     fitHeader()
   })
   onUpcoming(refreshChip)
+  onGroups(() => room && renderHeader(room))
+  onContacts(() => room?.direct && renderHeader(room))
   setInterval(refreshChip, 20 * 1000)
   events.on(
     'secure-clock',
@@ -265,6 +272,13 @@ export function mountHeader(element, callbacks) {
             disabled: ui.waiting,
             run: () => events.emit('open-call', { roomId, camera: true })
           },
+          !live && {
+            label: t('Start a huddle'),
+            icon: 'headphones',
+            className: 'call-pill__huddle',
+            disabled: ui.waiting,
+            run: () => events.emit('open-call', { roomId, huddle: true })
+          },
           ui.canSchedule && {
             label: t('Schedule a meeting'),
             icon: 'calendarPlus',
@@ -311,7 +325,7 @@ export function mountHeader(element, callbacks) {
     safely(() => {
       if (ui.waiting) return
       if (ui.asking || ui.denied) return
-      if (room) events.emit('open-call', { roomId: room.id })
+      if (room) events.emit('open-call', { roomId: room.id, huddle: ui.huddle })
     })
   )
   for (const [panel, button] of Object.entries(ui.panels)) {
@@ -332,9 +346,11 @@ export function mountHeader(element, callbacks) {
     'click',
     safely(() => {
       if (!room) return
+      const name = textOf(sharedOf(room.id)?.host, 100) || groupOf(room.id)?.name
       showMenu(
         inviteMore,
         [
+          name && { note: t('An invite to a room of {name}', { name }) },
           {
             label: t('Copy invite'),
             hint:
@@ -438,15 +454,21 @@ function fitHeader() {
 }
 
 function drawBadge() {
-  const name = textOf(room.name, 200)
-  const look = attempt(() => roomLook(room), 0)
-  const photo = typeof room.photo === 'string' ? room.photo : null
-  const key = [textOf(room.id, 200), photo || '', name, look].join('\n')
+  const face = roomFace(room)
+  const name = textOf(face.name, 200)
+  const photo = typeof face.photo === 'string' ? face.photo : null
+  const key = [textOf(room.id, 200), face.key || '', photo || '', name, face.look].join('\n')
   if (key === ui.badgeKey && ui.badge.firstChild) return
   const focused = !!document.activeElement && ui.badge.contains(document.activeElement)
   ui.badgeKey = key
   ui.badge.replaceChildren(
-    personAvatar({ photo: room.photo, name, look, size: 52, zoom: true, kind: 'room' })
+    personAvatar({
+      ...face,
+      name,
+      size: 52,
+      zoom: true,
+      kind: face.key ? undefined : 'room'
+    })
   )
   if (focused) ui.badge.querySelector('.avatar[data-zoom]')?.focus()
 }
@@ -464,7 +486,7 @@ function drawHeader() {
   if (!ui || !room) return
   nameButtons()
   drawBadge()
-  ui.name.textContent = textOf(room.name, 200)
+  ui.name.textContent = textOf(roomFace(room).name, 200)
   const count = attempt(() => presentMembers(room).length, 0)
   const online = attempt(() => onlineMembers(room).length, 0)
   const memberLine = [
@@ -479,14 +501,16 @@ function drawHeader() {
       : ''
   ]
   ui.meta.classList.toggle('chat-header__meta--secure', !!room.secure)
+  const owner = ownerTag(room)
   if (room.secure) {
     ui.meta.replaceChildren(
+      owner,
       attempt(() => secureBadge(room.secure), ''),
       ' ',
       h('span', { class: 'chat-header__people' }, ...memberLine),
       ui.clock
     )
-  } else ui.meta.replaceChildren(...memberLine)
+  } else ui.meta.replaceChildren(owner, ...memberLine)
   drawClock()
   ui.erase.hidden = !room.secure
   const owns =
@@ -509,6 +533,12 @@ function drawHeader() {
   const people = listOf(room.call)
   const inCall = people.length > 0 ? people.length + unlinkedIn(room.id) : 0
   const here = people.some((person) => person?.me)
+  ui.huddle = !here && isHuddle(people)
+  const callIcon = isHuddle(people) ? 'headphones' : 'phone'
+  if (ui.call.dataset.icon !== callIcon) {
+    ui.call.firstElementChild.replaceWith(icon(callIcon))
+    ui.call.dataset.icon = callIcon
+  }
   ui.pill.hidden = !!room.banned
   ui.call.classList.toggle('join-call', inCall > 0)
   ui.call.classList.toggle('is-here', here)
@@ -535,8 +565,12 @@ function drawHeader() {
             : join.mode === 'ask'
               ? t('Ask to join')
               : asking > 0
-                ? t('Join call · {count} waiting', { count: asking })
-                : t('Join call')
+                ? ui.huddle
+                  ? t('Join huddle · {count} waiting', { count: asking })
+                  : t('Join call · {count} waiting', { count: asking })
+                : ui.huddle
+                  ? t('Join huddle')
+                  : t('Join call')
   )
   if (ui.denied) {
     const shown = room
@@ -566,7 +600,9 @@ function drawHeader() {
           ? t('You can ask again in {seconds} s', { seconds: join.left })
           : join.mode === 'ask'
             ? t('Ask to join')
-            : t('Join the call, {count} in it', { count: inCall })
+            : ui.huddle
+              ? t('Join the huddle, {count} in it', { count: inCall })
+              : t('Join the call, {count} in it', { count: inCall })
   const members = room.members instanceof Map ? room.members : new Map()
   ui.waiting =
     room.secure && inCall === 0 && !someoneElseOnline(members.values()) ? startAloneNote() : ''
@@ -581,10 +617,60 @@ function drawHeader() {
   ui.callWhy.textContent = ui.waiting
   ui.pill.classList.toggle('is-waiting', !!ui.waiting)
   renderChip(ui.chip, room.id)
+  renderHuddle(room)
   openTasks = listOf(room.tasks).filter(
     (task) => task && !task.done && members.get(task.owner)?.me
   ).length
   fitHeader()
+}
+
+// a room the extension hasn't looked up yet gets no tag rather than a wrong Personal one
+function ownerTag(room) {
+  const group = groupOf(room.id)
+  if (!hasGroups() || (!group && !isPlaced(room.id))) return ''
+  const shared = sharedOf(room.id)
+  const host = textOf(shared?.host, 100)
+  const guests = listOf(shared?.guests)
+    .map((guest) => textOf(guest, 100))
+    .filter(Boolean)
+  if (host && guests.length > 0) {
+    const names = {
+      host: isolate(host),
+      guests: new Intl.ListFormat(lang).format(guests.map(isolate))
+    }
+    return h(
+      'span',
+      {
+        class: 'org-tag org-tag--shared',
+        title: t('A room of {host}, shared with {guests}', names)
+      },
+      h(
+        'span',
+        { class: 'org-tag__marks', 'aria-hidden': 'true' },
+        h('span', { class: 'org-tag__mark' }, initialOf(host)),
+        ...guests.map((guest) =>
+          h('span', { class: 'org-tag__mark org-tag__mark--guest' }, initialOf(guest))
+        )
+      ),
+      h('span', { class: 'org-tag__name' }, t('Room of {host}, shared with {guests}', names))
+    )
+  }
+  const name = group ? group.name : t('Personal')
+  return h(
+    'span',
+    {
+      class: 'org-tag' + (group ? '' : ' org-tag--personal'),
+      title: group
+        ? t('A room of {name}', { name })
+        : t('A personal room: no organisation runs it or sees it')
+    },
+    h(
+      'span',
+      { class: 'org-tag__mark', 'aria-hidden': 'true' },
+      group ? initialOf(name) : icon('user')
+    ),
+    h('span', { class: 'org-tag__name' }, group ? t('Room of {name}', { name }) : name)
+  )
 }
 
 function nameButtons() {
