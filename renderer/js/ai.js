@@ -2,10 +2,10 @@ import * as settings from './settings.js'
 import { t } from './i18n.js'
 import { createStrain } from './media/adapt.js'
 import { attempt } from './safe.js'
-import { here as translationModels } from './nmt-models.js'
 import {
   MODELS,
   KEYS,
+  ROOM,
   knows,
   fitsOf,
   tooBig,
@@ -14,72 +14,32 @@ import {
   int16ToBase64,
   sizeOf,
   LANGUAGES,
-  CAPTION_LANGUAGES
+  CAPTION_LANGUAGES,
+  BUSY_OF
 } from './ai-models.js'
+import { picked, used, ready, modelOf, modelIds } from './ai-picked.js'
 
-export { MODELS, KEYS, knows, sizeOf, tooBig, LANGUAGES, CAPTION_LANGUAGES }
+export { MODELS, KEYS, ROOM, knows, sizeOf, tooBig, LANGUAGES, CAPTION_LANGUAGES }
+export {
+  downloaded,
+  picked,
+  used,
+  hasModel,
+  noModel,
+  ready,
+  modelOf,
+  fitOf,
+  modelIds,
+  roomFits,
+  roomDownload,
+  inCallWeight
+} from './ai-picked.js'
 
 const bridge = window.bridge
 
 const decoder = new TextDecoder('utf-8')
 
 export const WORKER = '/workers/qvac.js'
-
-export function downloaded(kind) {
-  const list = lastKnownStatus()?.[kind]?.downloaded
-  return Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []
-}
-
-export function picked(kind) {
-  const list = MODELS[kind] || []
-  const here = downloaded(kind)
-  const stored = settings.get(KEYS[kind])
-  const kept = list.find((model) => model.id === stored && here.includes(model.id))
-  if (kept) return kept
-  const byDefault = list.find((model) => model.default && here.includes(model.id))
-  if (byDefault) return byDefault
-  return list.find((model) => here.includes(model.id)) || null
-}
-
-export function used(kind) {
-  const model = picked(kind)
-  if (kind !== 'asr' || knows(model, settings.get('speechLanguage'))) return model
-  const here = downloaded(kind)
-  const whispers = MODELS.asr.filter((entry) => !entry.languages && here.includes(entry.id))
-  return whispers.find((entry) => entry.default) || whispers[0] || model
-}
-
-export function hasModel(kind) {
-  return !!picked(kind)
-}
-
-export function noModel(kind) {
-  return !!lastKnownStatus() && !hasModel(kind)
-}
-
-export async function ready(kind) {
-  if (hasModel(kind)) return true
-  if (lastKnownStatus()) return false
-  try {
-    await status()
-  } catch {}
-  return hasModel(kind)
-}
-
-export function modelOf(kind) {
-  const list = MODELS[kind]
-  const id = settings.get(KEYS[kind])
-  return (
-    used(kind) ||
-    list.find((model) => model.id === id) ||
-    list.find((model) => model.default) ||
-    list[0]
-  )
-}
-
-export function fitOf(id) {
-  return lastStatus?.fit?.[id] ?? null
-}
 
 export function assessFit(ids) {
   send({ t: 'fit', models: listOfIds(ids) })
@@ -100,26 +60,12 @@ function listOfIds(ids) {
   return (Array.isArray(ids) ? ids : []).slice(0, 16)
 }
 
-export function modelIds() {
-  return [...MODELS.asr, ...MODELS.llm].map((model) => model.id).concat(translationModels())
-}
-
 let fitsAsked = -Infinity
 
 export function keepFitsFresh(now = performance.now()) {
   if (now - fitsAsked < 60000) return
   fitsAsked = now
   assessFit(modelIds())
-}
-
-export function inCallWeight(model = picked('llm')) {
-  if (!model) return null
-  const fit = fitOf(model.id)
-  if (fit && fit.verdict !== 'unknown') {
-    if (fit.verdict === 'too-large') return 'free'
-    return fit.verdict === 'tight' && fit.beside === 'asr' ? 'beside' : null
-  }
-  return tooBig(model, lastStatus?.memory) ? 'half' : null
 }
 
 let started = false
@@ -135,6 +81,10 @@ const progressListeners = new Set()
 const statusListeners = new Set()
 
 let lastStatus = null
+
+let lastSpeech = null
+
+const speechListeners = new Set()
 
 let configured = { asr: null, llm: null }
 
@@ -243,12 +193,14 @@ function onmessage(text) {
       settle('load:' + message.kind, message)
       settle('unload:' + message.kind, message)
       status().catch(() => {})
+      if (message.kind === 'tts') speechStatus().catch(() => {})
       break
     case 'status':
       lastStatus = {
         asr: kindStatus(message.asr),
         llm: kindStatus(message.llm),
         embed: kindStatus(message.embed),
+        ocr: kindStatus(message.ocr),
         memory: Number.isFinite(message.memory) && message.memory > 0 ? message.memory : null,
         fit: fitsOf(message.fit)
       }
@@ -266,6 +218,8 @@ function onmessage(text) {
     case 'board':
     case 'indexed':
     case 'prepared':
+    case 'missed-written':
+    case 'follow-up-drafted':
     case 'checkin-drafted':
     case 'week-summarized':
     case 'answer':
@@ -276,10 +230,35 @@ function onmessage(text) {
     case 'chapters':
     case 'my-minutes':
     case 'my-notes-expanded':
+    case 'room-voices':
     case 'similar':
     case 'related':
     case 'fitted':
+    case 'photo-fit':
+    case 'photo-edited':
+    case 'photo-deleted':
+    case 'image-read':
       settle(message.id, message)
+      break
+    case 'photo-step':
+      attempt(() => waiting.get(message.id)?.onProgress?.(message.step, message.total))
+      break
+    case 'spoken':
+      settle(message.id, message)
+      break
+    case 'speech':
+      attempt(() => waiting.get(message.id)?.onDelta?.(message))
+      break
+    case 'speech-status':
+      lastSpeech = {
+        cached: message.cached === true,
+        size: Number.isFinite(message.size) && message.size > 0 ? message.size : null,
+        fit: fitsOf({ voice: message.fit }).voice ?? null
+      }
+      settings.set('readAloudHere', lastSpeech.cached)
+      settle('speech-status', lastSpeech)
+      settle('speech-delete', lastSpeech)
+      for (const fn of [...speechListeners]) attempt(() => fn(lastSpeech))
       break
     case 'nmt-status':
       settle('nmt-status', message)
@@ -297,6 +276,11 @@ function onmessage(text) {
       if (message.id !== undefined) fail(message.id, message.message, message.cancelled, message)
       else if (message.kind === 'nmt' && deletingNmt !== null && message.model === deletingNmt) {
         fail('nmt-status', message.message)
+      } else if (message.kind === 'tts' && message.request !== 'speech-load') {
+        fail(
+          message.request === 'speech-delete' ? 'speech-delete' : 'speech-status',
+          message.message
+        )
       } else if (message.kind) {
         fail('load:' + message.kind, message.message, message.cancelled)
         fail('unload:' + message.kind, message.message, message.cancelled)
@@ -383,24 +367,6 @@ function fail(id, message, cancelled = false, frame = null) {
     error.models = frame.models.filter((model) => typeof model === 'string').slice(0, 4)
   }
   entry.reject(error)
-}
-
-const BUSY_OF = {
-  transcribe: 'asr',
-  translate: 'nmt',
-  minutes: 'llm',
-  detect: 'llm',
-  'my-notes-expand': 'llm',
-  catchup: 'llm',
-  'catchup-prime': 'llm',
-  'translate-message': 'nmt',
-  live: 'llm',
-  chapters: 'llm',
-  ask: 'llm',
-  prepare: 'llm',
-  'checkin-draft': 'llm',
-  'week-summary': 'llm',
-  board: 'llm'
 }
 
 const busyIds = new Map()
@@ -526,10 +492,13 @@ export async function remove(kind) {
   return await status()
 }
 
-export async function transcribe(pcm, { language = settings.get('speechLanguage') } = {}) {
+export async function transcribe(
+  pcm,
+  { language = settings.get('speechLanguage'), terms = [] } = {}
+) {
   const id = 'asr:' + ++nextId
   if (!(await ready('asr'))) throw noModelError()
-  return ask(id, { t: 'transcribe', id, pcm: int16ToBase64(pcm), language })
+  return ask(id, { t: 'transcribe', id, pcm: int16ToBase64(pcm), language, terms })
 }
 
 export async function writeMinutes(
@@ -552,6 +521,22 @@ export async function myMinutes(space, callId) {
   return kept || null
 }
 
+export function hearRoom(space, callId, atMs, pcm) {
+  return send({ t: 'room-audio', space, callId, atMs, pcm: int16ToBase64(pcm) })
+}
+
+export function roomVoices(space, callId) {
+  const id = 'room:' + ++nextId
+  return {
+    promise: ask(id, { t: 'room-voices', id, space, callId }),
+    cancel: () => send({ t: 'cancel', id })
+  }
+}
+
+export function dropRoom(space, callId) {
+  send({ t: 'room-drop', space, callId })
+}
+
 export function translate(text, { from = '', to }) {
   const id = 'nmt:' + ++nextId
   return ask(id, { t: 'translate', id, text, from, to })
@@ -567,6 +552,12 @@ export async function boardMindmap(transcript) {
   const id = 'llm:' + ++nextId
   if (!(await ready('llm'))) throw noModelError()
   return ask(id, { t: 'board', id, task: 'mindmap', transcript })
+}
+
+export async function readText(image) {
+  const id = 'ocr:' + ++nextId
+  const { text } = await ask(id, { t: 'read-image', id, image })
+  return typeof text === 'string' ? text : ''
 }
 
 export function index(space, docs) {
@@ -637,6 +628,14 @@ export function prepareSummary(facts) {
   return llmJob('prepare', { t: 'prepare', facts })
 }
 
+export function writeMissed(facts) {
+  return llmJob('missed', { t: 'missed', facts })
+}
+
+export function draftFollowUp(facts) {
+  return followJob('follow-up', { t: 'follow-up', facts })
+}
+
 export function draftCheckin(lines) {
   return llmJob('draft', { t: 'checkin-draft', lines })
 }
@@ -670,7 +669,7 @@ export function readAhead(callId, transcript, people, { secure } = {}) {
     callId,
     transcript,
     people,
-    secure: secure === false ? false : true
+    secure: secure !== false
   })
 }
 
@@ -681,7 +680,7 @@ export function dropReadAhead(callId) {
 
 export function translateMessage(text, { to, from = '', secure, mentions = [] } = {}) {
   const id = 'tmsg:' + ++nextId
-  const message = { t: 'translate-message', id, text, to, secure: secure === false ? false : true }
+  const message = { t: 'translate-message', id, text, to, secure: secure !== false }
   if (from) message.from = from
   const ranges = (Array.isArray(mentions) ? mentions : [])
     .filter((mention) => Number.isInteger(mention?.start) && Number.isInteger(mention?.end))
@@ -711,6 +710,43 @@ export function deleteNmt(model) {
   })
 }
 
+export function speechStatus({ fit = false } = {}) {
+  if (waiting.has('speech-status')) return waiting.get('speech-status').promise
+  const promise = ask('speech-status', { t: 'speech-status', fit })
+  waiting.get('speech-status').promise = promise
+  return promise
+}
+
+export function lastSpeechStatus() {
+  return lastSpeech
+}
+
+export function onSpeech(fn) {
+  speechListeners.add(fn)
+  return () => speechListeners.delete(fn)
+}
+
+export function downloadSpeech() {
+  return ask('load:tts', { t: 'speech-load' })
+}
+
+export function cancelSpeechDownload() {
+  send({ t: 'cancel-load', kind: 'tts' })
+}
+
+export function deleteSpeech() {
+  return ask('speech-delete', { t: 'speech-delete' })
+}
+
+export function speak(
+  text,
+  { language = 'auto', fallback = '', voices = {}, secure, onChunk } = {}
+) {
+  const id = 'speak:' + ++nextId
+  const message = { t: 'speak', id, text, language, fallback, voices, secure: secure !== false }
+  return { promise: ask(id, message, null, onChunk), cancel: () => send({ t: 'cancel', id }) }
+}
+
 export function liveSummary(transcript, people, options) {
   return followJob('live', { t: 'live', transcript, people }, options)
 }
@@ -718,6 +754,24 @@ export function liveSummary(transcript, people, options) {
 export function chapters(space, callId, transcript, { mode = '', onProgress } = {}) {
   const message = { t: 'chapters', space, callId, transcript, mode }
   return followJob('chapters', message, { cached: mode === 'cached', onProgress })
+}
+
+export function photoFit() {
+  if (waiting.has('photo-fit')) return waiting.get('photo-fit').promise
+  const promise = ask('photo-fit', { t: 'photo-fit', id: 'photo-fit' })
+  waiting.get('photo-fit').promise = promise
+  return promise
+}
+
+export function editPhoto(photo, instruction, { onStep } = {}) {
+  const id = 'photo:' + ++nextId
+  const promise = ask(id, { t: 'photo-edit', id, photo, instruction }, onStep)
+  return { promise, cancel: () => send({ t: 'cancel', id }) }
+}
+
+export function removePhotoModel() {
+  const id = 'photo-delete:' + ++nextId
+  return ask(id, { t: 'photo-delete', id })
 }
 
 export function onProgress(fn) {

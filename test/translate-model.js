@@ -32,6 +32,8 @@ test('Translate is offered on words someone wrote, never in a secure room', (t) 
     ['a poll', { poll: { question: 'q' } }],
     ['a meeting', { meeting: { id: 'x' } }],
     ['a line', { left: true }],
+    ['someone joined', { joined: true }],
+    ['someone removed', { removed: true }],
     ['a rename', { renamed: 'R' }],
     ['a picture', { pictured: 'set' }],
     ['Ask to join', { asking: 'on' }],

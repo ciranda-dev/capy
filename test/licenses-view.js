@@ -43,6 +43,13 @@ const NOTICES = {
           license: 'Llama 3.2 Community License',
           builtWith: 'Built with Llama',
           texts: ['t2']
+        },
+        {
+          id: 'model:TTS_MULTILINGUAL_SUPERTONIC3_Q8_0',
+          models: ['TTS_MULTILINGUAL_SUPERTONIC3_Q8_0'],
+          name: 'Supertonic 3',
+          license: 'BigScience Open RAIL-M License',
+          texts: ['t2']
         }
       ]
     }
@@ -97,7 +104,7 @@ test(
     t.ok(dialog?.open, 'the dialog is open')
     t.is(dialog.querySelector('.set-modal__title').textContent, 'Open-source licenses')
     const items = dialog.querySelectorAll('.lic-item')
-    t.is(items.length, 3, 'one entry per component')
+    t.is(items.length, 4, 'one entry per component')
     const llama = items.find((item) => item.dataset.id === 'model:LLAMA_3_2_1B_INST_Q4_0')
     t.ok(llama.open, 'the model asked for is open')
     t.is(llama.querySelector('.lic-item__built').textContent, 'Built with Llama')
@@ -107,7 +114,7 @@ test(
         .textContent.includes('capy-1.0.12-lgpl-sources.tar.gz'),
       'where the LGPL source is'
     )
-    t.is(dialog.querySelector('.lic-status').textContent, '3 components')
+    t.is(dialog.querySelector('.lic-status').textContent, '4 components')
 
     const fold = llama.querySelector('.lic-text')
     t.absent(fold.querySelector('pre'), 'not drawn before it opens')
@@ -199,6 +206,88 @@ test('Llama and EmbeddingGemma are accepted before they come', { skip: isBare },
 })
 
 test(
+  'Supertonic 3 is accepted, with its use restrictions, before it comes',
+  { skip: isBare },
+  async (t) => {
+    const { app } = await start(t)
+    const terms = await app.load('js/model-terms.js')
+    const yes = terms.askTerms('supertonic')
+    await app.settle(5)
+    const dialog = document.querySelector('dialog.terms-modal')
+    t.is(dialog.querySelector('.set-modal__title').textContent, 'Download Supertonic 3?')
+    t.is(
+      dialog.querySelector('.set-modal__sub').textContent,
+      'Supertonic 3 is under the BigScience Open RAIL-M License. Downloading it means you accept that license and its use restrictions, among them: don’t use its voice to impersonate anyone, and say it is machine-made when you share what it reads.'
+    )
+    dialog
+      .querySelectorAll('button')
+      .find((b) => b.textContent === 'Read them')
+      .click()
+    await app.settle(10)
+    const list = document.querySelector('dialog.lic-modal')
+    t.ok(
+      list
+        .querySelectorAll('.lic-item')
+        .find((item) => item.dataset.id === 'model:TTS_MULTILINGUAL_SUPERTONIC3_Q8_0').open,
+      'its license text, at Supertonic’s'
+    )
+    close(list)
+    dialog
+      .querySelectorAll('button')
+      .find((b) => b.textContent === 'Accept and download')
+      .click()
+    dialog.dispatchEvent(new Event('close'))
+    t.is(await yes, true)
+    t.ok(terms.accepted('supertonic'))
+    t.absent(terms.accepted('llama'), 'its own')
+  }
+)
+
+test(
+  'Read aloud downloads Supertonic 3 only once its terms are accepted',
+  { skip: isBare },
+  async (t) => {
+    const { app } = await start(t)
+    const { readAloudPanel } = await app.load('js/views/settings/read-aloud.js')
+    const panel = readAloudPanel()
+    document.body.append(panel.element)
+    panel.show()
+    app.ipc.ai(
+      new TextEncoder().encode(JSON.stringify({ t: 'speech-status', cached: false, size: 3e8 }))
+    )
+    await app.settle(10)
+    const loads = () =>
+      app.ipc.sent
+        .filter((entry) => entry.worker === '/workers/qvac.js')
+        .filter((entry) => JSON.parse(entry.data).t === 'speech-load').length
+    const download = () =>
+      [...panel.element.querySelectorAll('button')].find((b) => b.textContent === 'Download')
+    download().click()
+    await app.settle(5)
+    const dialog = document.querySelector('dialog.terms-modal')
+    t.is(dialog.querySelector('.set-modal__title').textContent, 'Download Supertonic 3?')
+    dialog
+      .querySelectorAll('button')
+      .find((b) => b.textContent === 'Cancel')
+      .click()
+    dialog.dispatchEvent(new Event('close'))
+    await app.settle(5)
+    t.is(loads(), 0, 'nothing downloads after a no')
+    download().click()
+    await app.settle(5)
+    const again = document.querySelector('dialog.terms-modal')
+    again
+      .querySelectorAll('button')
+      .find((b) => b.textContent === 'Accept and download')
+      .click()
+    again.dispatchEvent(new Event('close'))
+    await app.settle(5)
+    t.is(loads(), 1, 'and it downloads after a yes')
+    panel.hide()
+  }
+)
+
+test(
   'Search & ask reads nothing until the search model’s terms are accepted',
   { skip: isBare },
   async (t) => {
@@ -223,7 +312,10 @@ test(
           }
         })
         .filter((m) => m?.t === kind)
-    const docs = [{ id: 'd1', text: 'We decided to ship', meta: { callId: 'c1' } }]
+    const docs = [
+      { id: 'd1', text: 'We decided to ship', meta: { callId: 'c1' } },
+      { id: 'v1', text: 'Ship it', meta: { callId: '', messageId: 'm1', kind: 'voice' } }
+    ]
     app.frame({ type: 'index-docs', roomId: ROOM, docs })
     await app.settle(10)
     t.is(index.indexOf(ROOM).state, 'terms', 'the room waits for the terms')
@@ -234,6 +326,7 @@ test(
     app.frame({ type: 'index-docs', roomId: ROOM, docs })
     await app.settle(10)
     t.is(index.indexOf(ROOM).state, 'indexing', 'accepted, it reads the room')
+    t.is(index.indexOf(ROOM).calls, 1, 'a voice message is no call')
     t.is(toAi('index').length, 1, 'with the model on this computer')
   }
 )

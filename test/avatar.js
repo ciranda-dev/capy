@@ -120,7 +120,7 @@ function load() {
     'window',
     't',
     'openViewer',
-    `${BODY}\nreturn { avatar, setPhoto, whoIs, letterPicture }`
+    `${BODY}\nreturn { avatar, setPhoto, whoIs, letterPicture, initialOf }`
   )
   return {
     ...factory(document, window, t, (options) => opened.push(options)),
@@ -327,4 +327,12 @@ test('should not open a picture big while the privacy screen is on', (t) => {
   m.screen.on = false
   click(m, face)
   t.is(m.opened.length, 1, 'the screen off: it opens again')
+})
+
+test('the mark of a name is its first character', (t) => {
+  const { initialOf } = load()
+  t.is(initialOf('acme'), 'A')
+  t.is(initialOf('😀 Studio'), '😀')
+  t.is(initialOf(''), '?')
+  t.is(initialOf(' acme'), 'A')
 })

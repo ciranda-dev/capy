@@ -8,6 +8,7 @@ import { el, hero, pill, panel, rows, switchRow, tile, button } from './ui.js'
 import { guardPane } from './dialog.js'
 import { openLicenses } from './licenses.js'
 import { translationPanel } from './translation.js'
+import { readAloudPanel } from './read-aloud.js'
 import { attempt, listOf, safely, within } from '../../safe.js'
 
 export const id = 'notes'
@@ -34,8 +35,10 @@ function build(root) {
   const translateTo = captionLanguagePicker()
   const asr = modelPicker('asr', t('Transcription model'), () => refresh())
   const llm = modelPicker('llm', t('Minutes model'), () => refresh())
-  const pickers = [asr, llm]
+  const ocr = modelPicker('ocr', t('Text reading model'), () => refresh())
+  const pickers = [asr, llm, ocr]
   const translation = translationPanel(translateTo, () => askFit(ai.lastKnownStatus()))
+  const reading = readAloudPanel()
   const transcribe = switchRow({
     key: 'transcribe',
     icon: 'mic',
@@ -145,9 +148,11 @@ function build(root) {
       asr.element,
       language.element,
       llm.element,
+      ocr.element,
       modelLicenses()
     ),
     translation.element,
+    reading.element,
     el(
       'p',
       'ai-note',
@@ -210,6 +215,7 @@ function build(root) {
       }
       shown = true
       attempt(() => translation.show(intent), null)
+      attempt(() => reading.show(), null)
       fitAsked = null
       const repaint = safely(() => paint())
       offs.push(
@@ -247,6 +253,7 @@ function build(root) {
       shown = false
       for (const off of offs.splice(0)) off()
       attempt(() => translation.hide(), null)
+      attempt(() => reading.hide(), null)
     }
   }
 }
@@ -269,7 +276,7 @@ function modelLicenses() {
       'span',
       '',
       t(
-        'Search & ask uses Google’s EmbeddingGemma (Gemma Terms of Use), and translated captions use Mozilla’s Bergamot models (MPL 2.0).'
+        'Search & ask uses Google’s EmbeddingGemma (Gemma Terms of Use), translated captions use Mozilla’s Bergamot models (MPL 2.0), and read aloud uses Supertone’s Supertonic 3 (OpenRAIL-M).'
       ) + ' '
     ),
     open
