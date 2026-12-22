@@ -212,14 +212,33 @@ module.exports = {
         arch
       )
       withoutVendoredPackages(path.join(buildPath, 'node_modules'))
+      withGypPrebuilds(
+        path.join(buildPath, 'node_modules'),
+        platform === 'mas' ? 'darwin' : platform,
+        arch
+      )
       require('./scripts/notices').write(buildPath, {
         platform: platform === 'mas' ? 'darwin' : platform,
         arch
       })
     },
-    postPackage: (forgeConfig, { platform, outputPaths }) => {
-      if (platform !== 'darwin') return
+    postPackage: (forgeConfig, { platform, arch, outputPaths }) => {
       for (const out of outputPaths) {
+        const mac = platform === 'darwin' || platform === 'mas'
+        const app = mac
+          ? path.join(out, appName + '.app', 'Contents', 'Resources', 'app')
+          : path.join(out, 'resources', 'app')
+        execFileSync(
+          process.execPath,
+          [
+            path.join(__dirname, 'scripts', 'check-prebuilds.js'),
+            app,
+            mac ? 'darwin' : platform,
+            arch
+          ],
+          { stdio: 'inherit' }
+        )
+        if (!mac) continue
         execFileSync(
           process.execPath,
           [
@@ -335,6 +354,22 @@ function withoutUnreached(buildPath) {
     }
   }
   visit(path.join(buildPath, 'node_modules'))
+}
+
+// node-gyp-build loads build/Release first, which no rebuild made for this target, and looks for
+// prebuilds/<platform>-<arch>, not the darwin-universal the universal-prebuilds plugin names
+function withGypPrebuilds(modules, platform, arch) {
+  for (const name of readdir(modules)) {
+    const dir = path.join(modules, name)
+    if (!fs.existsSync(path.join(dir, 'prebuilds'))) continue
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
+    if (!pkg.dependencies?.['node-gyp-build']) continue
+    fs.rmSync(path.join(dir, 'build'), { recursive: true, force: true })
+    const universal = path.join(dir, 'prebuilds', platform + '-universal')
+    if (fs.existsSync(universal)) {
+      fs.renameSync(universal, path.join(dir, 'prebuilds', platform + '-' + arch))
+    }
+  }
 }
 
 function withoutVendoredPackages(modules) {
