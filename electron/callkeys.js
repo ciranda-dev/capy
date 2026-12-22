@@ -110,21 +110,24 @@ function create({
   return { set, free, access }
 }
 
+// under Wayland the hook would only hear X11 windows, so the window listens instead
+function hookOf() {
+  if (process.env.XDG_SESSION_TYPE === 'wayland') return null
+  try {
+    return require('uiohook-napi')
+  } catch (err) {
+    console.error('push to talk:', err.message)
+    return null
+  }
+}
+
 function init({
   getWindow,
   electron = require('electron'),
   fromApp = require('./guard').fromApp,
-  platform = process.platform
+  platform = process.platform,
+  uiohook = hookOf()
 }) {
-  let uiohook = null
-  // under Wayland the hook would only hear X11 windows, so the window listens instead
-  if (process.env.XDG_SESSION_TYPE !== 'wayland') {
-    try {
-      uiohook = require('uiohook-napi')
-    } catch (err) {
-      console.error('push to talk:', err.message)
-    }
-  }
   const keys = create({
     shortcuts: electron.globalShortcut,
     hook: uiohook?.uIOhook || null,

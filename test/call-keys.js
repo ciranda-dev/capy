@@ -141,7 +141,14 @@ test('should give the keys back when the window that took them goes', { skip: is
     ipcMain: { handle: (name, fn) => handlers.set(name, fn) },
     app: { on: (name, fn) => quits.push(fn) }
   }
-  init({ getWindow: () => null, electron, fromApp: (evt) => evt.own, platform: 'linux' })
+  // no native hook in a test: on a Linux runner with no display it fails as the process exits
+  init({
+    getWindow: () => null,
+    electron,
+    fromApp: (evt) => evt.own,
+    platform: 'linux',
+    uiohook: null
+  })
   const page = () => {
     const on = new Map()
     return { on: (name, fn) => on.set(name, fn), fire: (name, ...args) => on.get(name)(...args) }
