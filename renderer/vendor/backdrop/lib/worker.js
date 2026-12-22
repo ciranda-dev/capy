@@ -171,6 +171,7 @@ async function pump() {
     }
     if (!ready) {
       frame.close() // nothing goes out before the first composite
+      governor.drop()
       continue
     }
     const started = performance.now()

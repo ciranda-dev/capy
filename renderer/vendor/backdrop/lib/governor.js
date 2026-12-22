@@ -2,10 +2,10 @@
 // the quality level that follows from it, and when to stop (fail closed). Pure: the clock is
 // passed in.
 //
-// Levels (BLUR-MODULE-PLAN §3): 0 full, 1 no edge refinement, 2 the model every other frame,
-// 3 a smaller blur. Down one level while the frames of the last WINDOW_MS take more than
-// STEP_DOWN_MS at p95; up one after STEADY_MS without that. Failed ('slow') once the frames have
-// been slower than FAIL_FPS allows for FAIL_AFTER_MS without a break.
+// Levels: 0 full, 1 no edge refinement, 2 the model every other frame, 3 a smaller blur. Down one
+// level while the frames of the last WINDOW_MS take more than STEP_DOWN_MS at p95; up one after
+// STEADY_MS without that. Failed ('slow') once the frames have been slower than FAIL_FPS allows
+// for FAIL_AFTER_MS without a break.
 
 export const WINDOW_MS = 2000
 export const STEP_DOWN_MS = 25

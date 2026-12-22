@@ -2,3 +2,4 @@ out
 .claude/worktrees
 e2e/.cache
 coverage
+renderer/vendor/deepfilternet

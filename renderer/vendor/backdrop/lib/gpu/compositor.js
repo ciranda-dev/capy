@@ -528,7 +528,7 @@ export class Compositor {
 
   // Draws one frame into the canvas (the default framebuffer, sized width × height by the
   // caller). frame: a VideoFrame (or any texImage2D source); mode: 'light' | 'strong' | 'image';
-  // level: 0…3 (plan: 1 no refinement, 2 the model every other frame, 3 a smaller blur);
+  // level: 0…3 (1 no refinement, 2 the model every other frame, 3 a smaller blur);
   // view: 'mask' draws the refined mask instead (the quality gallery). → true when it also waited
   // for the GPU to finish the frame (finish())
   draw(frame, mode, level = 0, view = null) {

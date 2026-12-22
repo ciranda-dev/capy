@@ -4,3 +4,4 @@ coverage
 e2e/.cache
 scripts/notices/native
 scripts/notices/texts
+renderer/vendor/deepfilternet

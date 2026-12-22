@@ -1,0 +1,18 @@
+{
+  "about": "Vendored by scripts/vendor.js from the npm package @workadventure/noise-suppression (node_modules/@workadventure/noise-suppression); do not edit these files here: bump package.json and vendor it again (node scripts/vendor.js deepfilternet).",
+  "name": "@workadventure/noise-suppression",
+  "version": "0.2.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/workadventure/noise-suppression.git"
+  },
+  "integrity": "sha512-lNHmmOiMnWaLWK6hKBsYi/dC/L7lFspYMitWAhk2SXS7QFgHtizeT+4hTDvFDd3MHW+cvSb+Y4nhtQs7xQ5hrw==",
+  "files": {
+    "LICENSE": "8799c8bada86a11bbe34ece32c6bc4b3ea352b881911f79466537188a322cfa8",
+    "dist/deepfilternet.js": "15cd594b524ad214dce371f6f3a4ae4955ff2176f50cf4aaf5e4ca0a1091a60e",
+    "dist/assets/deepfilternet-worklet-processor.js": "e91ddfeb95288e1359d61c1828c39e46474e06c8bbb4789bcd7da32c4593bb52",
+    "dist/assets/deepfilternet/df_bg.wasm": "8ebf2b217b80fc128505b993c8d7d7d892df5a845ab7a2516fed74b76e7fe708",
+    "dist/assets/deepfilternet/DeepFilterNet3_onnx.tar.gz": "c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616"
+  }
+}
