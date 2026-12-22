@@ -34,9 +34,9 @@
 
 | System              | Package                              | Version | Status     |
 | ------------------- | ------------------------------------ | ------- | ---------- |
-| macOS 13 or later   | `.dmg` for Apple silicon and Intel   | 1.2.0   | Beta       |
-| Windows 10 or later | `.msix` (x64)                        | 1.2.0   | Test build |
-| Linux               | Snap Store, AppImage (x64 and ARM64) | 1.2.0   | Test build |
+| macOS 13 or later   | `.dmg` for Apple silicon and Intel   | 1.2.1   | Beta       |
+| Windows 10 or later | `.msix` (x64)                        | 1.2.1   | Test build |
+| Linux               | Snap Store, AppImage (x64 and ARM64) | 1.2.1   | Test build |
 
 Capy for iPhone and Android is [capy-mobile](https://github.com/ciranda-dev/capy-mobile). Add your Apple Watch from the Mac (or from the phone); it then works on its own, with no iPhone nearby.
 
