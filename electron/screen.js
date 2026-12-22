@@ -17,6 +17,7 @@ let protecting = () => false
 let chosen = null
 let systemPicker = isMac && majorVersion() >= 15
 let armed = null
+let shown = null
 
 function init({ getWindow, isProtecting = () => false }) {
   mainWindow = getWindow
@@ -24,7 +25,7 @@ function init({ getWindow, isProtecting = () => false }) {
 
   ipcMain.handle('screen:picker', (evt) => (fromMain(evt) && systemPicker ? 'system' : 'capy'))
   ipcMain.handle('screen:sources', (evt) => (fromMain(evt) && !protecting() ? sources() : []))
-  ipcMain.handle('screen:choose', (evt, id) => {
+  ipcMain.handle('screen:choose', (evt, id, sound) => {
     if (!fromMain(evt) || typeof id !== 'string') return false
     if (id === 'none') {
       chosen = null
@@ -32,8 +33,9 @@ function init({ getWindow, isProtecting = () => false }) {
       return true
     }
     if (protecting()) return false
+    shown = null
     if (id === 'system') return arm()
-    chosen = { id, at: performance.now() }
+    chosen = { id, at: performance.now(), sound: sound === true }
     return true
   })
   ipcMain.handle('screen:access', () => access())
@@ -63,7 +65,10 @@ async function onRequest(request, callback) {
   try {
     const list = await desktopCapturer.getSources({ types: ['screen', 'window'] })
     const source = list.find((item) => item.id === pick.id)
-    callback(source ? { video: source } : {})
+    if (source?.id.startsWith('screen:')) shown = source.display_id || null
+    // Electron answers loopback without Capy's own sound when the page asks restrictOwnAudio
+    const audio = pick.sound && request.audioRequested && !isMac ? { audio: 'loopback' } : {}
+    callback(source ? { video: source, ...audio } : {})
   } catch {
     callback({})
   }
@@ -127,4 +132,8 @@ function fromMain(evt) {
   return !!win && !win.isDestroyed() && evt.sender === win.webContents
 }
 
-module.exports = { init }
+function sharedDisplay() {
+  return shown
+}
+
+module.exports = { init, sharedDisplay }

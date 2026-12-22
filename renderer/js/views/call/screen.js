@@ -5,12 +5,12 @@ import { t } from '../../i18n.js'
 
 const bridge = window.bridge
 
-export async function shareScreen(open) {
+export async function shareScreen(open, { sound = false } = {}) {
   if ((await whosePicker()) === 'system') {
     let armed = false
     try {
       armed = (await bridge.chooseScreen('system')) === true
-      if (armed) return await open()
+      if (armed) return await open({ sound })
     } catch (err) {
       if (err?.name !== 'NotAllowedError') throw err
     } finally {
@@ -18,8 +18,13 @@ export async function shareScreen(open) {
     }
     if ((await whosePicker()) === 'system') return null
   }
-  if (!(await pickScreen())) return null
-  return await open()
+  if (!(await pickScreen(sound))) return null
+  return await open({ sound })
+}
+
+// Share sound stays hidden until a call between two computers has shown it brings no echo
+export function soundShareable() {
+  return Promise.resolve(false)
 }
 
 async function whosePicker() {
@@ -30,7 +35,7 @@ async function whosePicker() {
   }
 }
 
-export function pickScreen() {
+export function pickScreen(sound = false) {
   return new Promise((resolve) => {
     let picked = false
     const modal = new Modal({ label: t('Share your screen'), onClose: () => resolve(picked) })
@@ -50,7 +55,7 @@ export function pickScreen() {
     share.addEventListener('click', async () => {
       if (!chosen) return
       try {
-        picked = await bridge.chooseScreen(chosen.id)
+        picked = await bridge.chooseScreen(chosen.id, sound)
       } catch {
         picked = false
       }

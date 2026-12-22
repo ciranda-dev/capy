@@ -4,7 +4,7 @@ import { getMe, tagOf } from '../../me.js'
 import { icon } from '../../ui/icons.js'
 import { showTip } from '../../ui/soon.js'
 import { toast } from '../../ui/toast.js'
-import { toBase64, fromBase64 } from '../../media/voice.js'
+import { toBase64, fromBase64, startSending } from '../../media/voice.js'
 import {
   openCamera,
   openScreen,
@@ -13,21 +13,24 @@ import {
   CAMERA,
   SCREEN
 } from '../../media/camera.js'
-import { shareScreen } from './screen.js'
+import { shareScreen, soundShareable } from './screen.js'
+import * as settings from '../../settings.js'
+import { inkShared, inkStopped } from './screen-ink.js'
 import * as backdrop from '../../media/backdrop.js'
 import { attempt, report, safely } from '../../safe.js'
 import { t } from '../../i18n.js'
 import { CAMERA_ERRORS } from './lobby.js'
 import { roomId, el, render, root, BAR_BUTTON } from '../call.js'
-import { presentOnStage } from './guests.js'
+import { presentOnStage, guestsMoved } from './guests.js'
 import { calls, who } from './people.js'
 import { noteShape } from './stage.js'
 import { screenChanged, cameraChanged } from './studio.js'
+import { watchScreen, stopWatching } from './slides.js'
 
 export let camera = null
 let cameraStarting = false
 let cameraTurn = 0
-let cameraTold = false
+export let cameraTold = false
 let cameraFull = false
 export let video = null
 let backdropStopped = false
@@ -40,6 +43,27 @@ export let screenOut = null
 let screenSeq = 0
 export let screenView = null
 export let screenPlayer = null
+let screenSound = null
+export let soundStream = null
+let soundSeq = 0
+export let soundOffered = false
+export let soundPaused = false
+const SOUND_BITRATE = 64000
+
+let audioOnlyNow = false
+export const audioOnly = () => audioOnlyNow
+export const AUDIO_ONLY_TIP = () =>
+  t('Audio only is on: no video goes out or comes in. Turn it off in More to use video.')
+
+export function setAudioOnly(on) {
+  audioOnlyNow = on
+  if (on) {
+    stopCamera()
+    stopScreen()
+  }
+  guestsMoved()
+  render()
+}
 
 export function backdropStats() {
   const stats = camera ? backdrop.statsOf(camera) : null
@@ -56,6 +80,12 @@ export function poorNote() {
   const person = who(roomId, poor.key)
   const name = person.name || '#' + (person.tag || tagOf(poor.key))
   note.append(el('span', 'call__note-text', t('{name}’s connection is poor', { name })))
+  if (!audioOnly()) {
+    const audio = el('button', 'btn btn--sm call__note-btn', t('Switch to audio only'))
+    audio.type = 'button'
+    audio.addEventListener('click', () => setAudioOnly(true))
+    note.append(audio)
+  }
   if (camera) {
     const off = el('button', 'btn btn--sm call__note-btn', t('Turn off my camera'))
     off.type = 'button'
@@ -91,6 +121,21 @@ export function mountCamera() {
     }
     render()
   })
+}
+
+export function mountSound() {
+  soundShareable()
+    .then((yes) => (soundOffered = yes))
+    .catch(report)
+}
+
+export function sharingSound() {
+  return screenSound !== null
+}
+
+export function pauseSound(paused) {
+  soundPaused = paused
+  screenSound?.setPaused(paused)
 }
 
 export function mountVideo() {
@@ -131,6 +176,7 @@ async function toggleCamera(button) {
     render()
     return
   }
+  if (audioOnly()) return button ? showTip(button, AUDIO_ONLY_TIP()) : toast(AUDIO_ONLY_TIP())
   if (backdropStopped) {
     backdropStopped = false
     backdrop.save({ mode: 'off' })
@@ -157,6 +203,7 @@ async function toggleCamera(button) {
 
 export function startCamera(stream) {
   cameraTurn++
+  if (audioOnly()) return dropCamera(stream)
   const [track] = stream.getVideoTracks()
   if (track?.readyState === 'ended') {
     dropCamera(stream)
@@ -298,9 +345,10 @@ export async function toggleScreen(button) {
   }
   screenStarting = true
   try {
-    const stream = await shareScreen(openScreen)
+    const sound = settings.get('shareSound') === true && (await soundShareable())
+    const stream = await shareScreen(openScreen, { sound })
     if (!stream) return
-    if (roomId) startScreen(stream)
+    if (roomId && !audioOnly()) startScreen(stream, sound)
     else for (const track of stream.getTracks()) track.stop()
   } catch (err) {
     showTip(button, t("Couldn't share the screen: {reason}", { reason: err.message || err.name }))
@@ -311,7 +359,7 @@ export async function toggleScreen(button) {
   root.querySelector('.call__share')?.focus()
 }
 
-function startScreen(stream) {
+function startScreen(stream, sound) {
   screenStream = stream
   screenView = el('video', 'call__video call__video--screen')
   screenView.muted = true
@@ -338,14 +386,66 @@ function startScreen(stream) {
   }
   bus.send('screen', { roomId, on: true })
   privacy.setSharing(true)
+  inkShared(stream, () => screenStream === stream).catch(report)
+  if (sound) startSound(stream).catch(report)
   const me = getMe()
   if (me) presentOnStage(me.key)
   attempt(screenChanged)
-  stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+  const track = stream.getVideoTracks()[0]
+  if (track) attempt(() => watchScreen(track))
+  track?.addEventListener('ended', () => {
     if (screenStream !== stream) return
     stopScreen()
     render()
   })
+}
+
+async function startSound(stream) {
+  const [track] = stream.getAudioTracks()
+  if (!track) return toast(t('No sound came with the screen, so only the screen is shared.'))
+  if (track.getSettings().deviceId !== 'loopbackWithoutChrome') {
+    track.stop()
+    toast(
+      t('This computer can’t share its sound without the call in it, so only the screen is shared.')
+    )
+    return
+  }
+  soundPaused = false
+  const sound = new window.MediaStream([track])
+  let sending = null
+  try {
+    sending = await startSending(sound, sendSound, {
+      bitrate: SOUND_BITRATE,
+      mixed: true,
+      onBroken: soundBroken
+    })
+  } catch (err) {
+    report(err)
+    return soundBroken()
+  }
+  if (screenStream !== stream) return sending.stop()
+  screenSound = sending
+  soundStream = sound
+  track.addEventListener('ended', () => screenSound === sending && soundBroken())
+}
+
+function soundBroken() {
+  stopSound()
+  render()
+  toast(t('The sound of your screen stopped going out. Share the screen again to send it.'))
+}
+
+function stopSound() {
+  screenSound?.stop()
+  screenSound = null
+  soundStream = null
+}
+
+function sendSound(bytes, frame) {
+  if (!roomId) return
+  const seq = frame?.seq ?? (soundSeq = (soundSeq + 1) >>> 0)
+  const at = frame?.at ?? Date.now() >>> 0
+  bus.send('screen-audio', { roomId, seq, at, data: toBase64(bytes) })
 }
 
 function showScreenBroken() {
@@ -358,9 +458,12 @@ function showScreenBroken() {
 export function stopScreen({ tell = true } = {}) {
   if (screenOut) screenOut.stop()
   screenOut = null
+  attempt(stopSound)
+  attempt(inkStopped)
   const was = !!screenStream
   const stopping = screenStream
   screenStream = null
+  stopWatching()
   attempt(screenChanged) // its take stops before its track
   if (stopping) for (const track of stopping.getTracks()) track.stop()
   screenView = null
@@ -381,13 +484,17 @@ function sendScreenFrame(bytes, key) {
   })
 }
 
-export function cameraButton() {
+export function cameraButton(className = BAR_BUTTON + ' call__camera') {
   const on = !!camera || cameraTold
-  const button = el('button', BAR_BUTTON + ' call__camera' + (on ? '' : ' is-muted'))
+  const button = el('button', className + (on ? '' : ' is-muted'))
   button.type = 'button'
   button.setAttribute('aria-pressed', String(!on))
   button.setAttribute('aria-label', on ? t('Turn off camera') : t('Turn on camera'))
   button.title = button.getAttribute('aria-label')
+  if (audioOnly()) {
+    button.setAttribute('aria-disabled', 'true')
+    button.title = AUDIO_ONLY_TIP()
+  }
   button.append(icon(on ? 'video' : 'videoOff'))
   button.addEventListener('click', () => toggleCamera(button))
   return button
