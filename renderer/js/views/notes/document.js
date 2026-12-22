@@ -3,6 +3,7 @@ import { t, rtl } from '../../i18n.js'
 import { attempt, listOf } from '../../safe.js'
 import { clock } from '../call/insights.js'
 import { pollExport } from '../call/polls.js'
+import { keptQuestions, cleanQuestion } from '../call/questions.js'
 import {
   fileName,
   fileNameOf,
@@ -58,8 +59,12 @@ export function transcriptText(open, notes, roomId) {
   let turn = null
   for (const segment of notes.segments) {
     if (!segment.text) continue
-    if (!last || last.key !== segment.key || segment.startMs - last.endMs > 1500) {
-      turn = { at: clock(segment.startMs), name: nameOf(roomId, segment.key), words: [] }
+    if (!last || !sameVoice(last, segment) || segment.startMs - last.endMs > 1500) {
+      turn = {
+        at: clock(segment.startMs),
+        name: segment.name || nameOf(roomId, segment.key),
+        words: []
+      }
       lines.push(turn)
     }
     turn.words.push(segment.text)
@@ -87,6 +92,9 @@ export function hasDocument(open, notes, roomId, callId, sharedText) {
     (tasks.get(roomId) || []).some((task) => task.callId === callId) ||
     !!sharedText() ||
     listOf(notes.polls).length > 0 ||
+    listOf(keptQuestions(callId) ?? notes.questions).some(
+      (question) => question && !question.hidden
+    ) ||
     notes.segments.some((segment) => segment.text)
   )
 }
@@ -158,8 +166,23 @@ export function documentOf(notes, roomId, callId, { open, shared, chapters }) {
     polls: listOf(notes.polls)
       .map((poll) => attempt(() => pollExport(poll, (key) => who(roomId, key)), null))
       .filter(Boolean),
+    questions: questionsOf(listOf(keptQuestions(callId) ?? notes.questions), nameOrTag),
     transcript: { items: transcriptItems(notes, roomId, chapters.listOf(callId)) }
   }
+}
+
+function questionsOf(list, nameOrTag) {
+  const shown = list.map(cleanQuestion).filter((question) => question && !question.hidden)
+  return [
+    ...shown.filter((question) => question.answered),
+    ...shown.filter((question) => !question.answered)
+  ].map((question) => ({
+    text: question.text,
+    by: question.anon ? t('Anonymous') : nameOrTag(question.by),
+    votes: question.votes,
+    answered: question.answered,
+    at: question.answeredMs ? clock(question.answeredMs) : ''
+  }))
 }
 
 function approvedOf(open, notes, roomId) {
@@ -189,18 +212,22 @@ function transcriptItems(notes, roomId, titled) {
       next++
       last = null
     }
-    if (!last || last.key !== segment.key || segment.startMs - last.endMs > 1500) {
+    if (!last || !sameVoice(last, segment) || segment.startMs - last.endMs > 1500) {
       turn = {
         at: clock(segment.startMs),
-        name: nameOf(roomId, segment.key),
+        name: segment.name || nameOf(roomId, segment.key),
         words: [],
-        next: speaker !== null && speaker !== segment.key
+        next: speaker !== null && !sameVoice(speaker, segment)
       }
       items.push(turn)
-      speaker = segment.key
+      speaker = segment
     }
     turn.words.push(segment.text)
     last = segment
   }
   return items.map((item) => (item.words ? { ...item, words: item.words.join(' ') } : item))
+}
+
+function sameVoice(a, b) {
+  return a.key === b.key && a.voice === b.voice
 }

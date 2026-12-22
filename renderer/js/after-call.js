@@ -12,6 +12,13 @@ import {
   pointCount
 } from './views/call/my-notes-model.js'
 import { secureOf } from './views/chat/secure.js'
+import { withSlides } from './views/notes/slides-model.js'
+import {
+  wasHeard,
+  forget as forgetHeard,
+  forgetRoom as forgetRoomVoices,
+  forgetAll as forgetVoices
+} from './room-voices.js'
 import {
   stepsOf,
   foundKinds,
@@ -52,6 +59,7 @@ export function mount(given) {
   }
   events.on('erase-here', ({ key }) => {
     if (key) forgetIdentity(key)
+    forgetVoices()
   })
   onMe((me) => {
     if (me !== false) return
@@ -183,11 +191,15 @@ function catchUp(roomId) {
   if (!saved || secureOf(roomId)) return
   const mine = saved.joined.filter((entry) => entry.roomId === roomId)
   for (const entry of missedOf(mine, saved.done, calls, Date.now())) {
-    enqueue(entry.roomId, entry.callId)
+    // a call waiting for names or a Try again doesn't run the voices once more by itself
+    const state = states.get(entry.callId)
+    if (!state?.voices && !state?.voicesError) enqueue(entry.roomId, entry.callId)
   }
 }
 
 function forgetRoom(roomId) {
+  const me = getMe()
+  for (const callId of forgetRoomVoices(roomId)) if (me) ai.dropRoom(me.key + '/' + roomId, callId)
   for (let i = queue.length - 1; i >= 0; i--) if (queue[i].roomId === roomId) queue.splice(i, 1)
   if (running?.roomId === roomId) stopRunning(false)
   for (const [callId, state] of states) if (state.roomId === roomId) states.delete(callId)
@@ -221,7 +233,7 @@ async function next() {
   running = current
   try {
     await prepare(current)
-    if (!current.cancelled) markDone(entry.callId)
+    if (!current.cancelled && !current.waiting) markDone(entry.callId)
   } catch (err) {
     if (current.cancelled) {
       // stopped here (a call began, a log out): stopRunning said what comes next
@@ -258,6 +270,7 @@ async function prepare(current) {
   const { roomId, callId } = current
   const me = getMe()
   if (!me || secureOf(roomId)) return
+  if (wasHeard(callId) && !(await voicesStep(current, me.key + '/' + roomId))) return
   if (!(await ai.ready('llm'))) {
     setState(callId, { step: null, noModel: true, rows: null })
     return
@@ -271,15 +284,19 @@ async function prepare(current) {
   const space = me.key + '/' + roomId
   const nameOf = (key) => hooks.nameOf(roomId, key)
   const spoken = notes.segments.filter((segment) => segment.text)
-  const people = [...new Set([...notes.people.map((p) => p.key), ...spoken.map((s) => s.key)])].map(
-    nameOf
-  )
+  const people = [
+    ...new Map([
+      ...notes.people.map((p) => [p.key, nameOf(p.key)]),
+      ...spoken.map((s) => [s.name ? s.key + ':' + s.voice : s.key, s.name || nameOf(s.key)])
+    ]).values()
+  ]
   const transcript = spoken.map((segment) => ({
-    name: nameOf(segment.key),
+    name: segment.name || nameOf(segment.key),
     startMs: segment.startMs,
     endMs: segment.endMs,
     text: segment.text
   }))
+  const shown = withSlides(transcript, notes.slides, nameOf)
   const wants = wantsNow()
   const mine = await readMine(roomId, callId).catch((error) => ({ error }))
   if (current.cancelled) return
@@ -298,8 +315,9 @@ async function prepare(current) {
       if (current.cancelled) return
       setState(callId, { step, error: '' })
       try {
-        if (step === 'minutes') await minutesStep(current, notes, { transcript, people, space })
-        else if (step === 'found') await foundStep(current, notes, wants)
+        if (step === 'minutes') {
+          await minutesStep(current, notes, { transcript: shown, people, space })
+        } else if (step === 'found') await foundStep(current, notes, wants)
         else if (step === 'chapters') await chaptersStep(current, { transcript, space })
         else await myNotesStep(current, mine, { transcript, people })
       } catch (err) {
@@ -312,6 +330,91 @@ async function prepare(current) {
   } finally {
     ai.unload('llm').catch(noop)
   }
+}
+
+// false keeps the call unfinished until names, Skip or Try again: waiting, failed, or cancelled
+async function voicesStep(current, space) {
+  const { callId } = current
+  if (states.get(callId)?.voices) {
+    current.waiting = true
+    setState(callId, { step: null, rows: null })
+    return false
+  }
+  setState(callId, {
+    step: 'voices',
+    error: '',
+    voices: null,
+    voicesError: '',
+    percentage: undefined
+  })
+  const offProgress = ai.onProgress(({ kind, percentage }) => {
+    if (kind === 'room' && percentage !== undefined && !current.cancelled) {
+      setState(callId, { step: 'voices', percentage })
+    }
+  })
+  const job = ai.roomVoices(space, callId)
+  current.cancel = job.cancel
+  try {
+    let segments
+    try {
+      ;({ segments } = await job.promise)
+    } catch (err) {
+      if (err.cancelled || current.cancelled) throw err
+      current.waiting = true
+      setState(callId, { step: null, voicesError: err.message, rows: null })
+      return false
+    }
+    if (current.cancelled) return false
+    if (Array.isArray(segments) && segments.length > 0) {
+      current.waiting = true
+      setState(callId, { step: null, voices: segments, rows: null })
+      return false
+    }
+    forgetHeard(callId)
+    ai.dropRoom(space, callId)
+    return true
+  } finally {
+    current.cancel = null
+    offProgress()
+  }
+}
+
+// every line is signed and appended, so a long call takes longer than a plain request
+const SAVE_WAIT = 2 * 60 * 1000
+
+export async function nameVoices(roomId, callId, names) {
+  const state = states.get(callId)
+  const me = getMe()
+  if (!state?.voices || !me) throw new Error('Something went wrong. Try again.')
+  const segments = state.voices.map(({ voice, startMs, endMs, text }) => ({
+    callId,
+    startMs,
+    endMs,
+    text,
+    lang: '',
+    voice,
+    ...(names[voice] && { name: names[voice] })
+  }))
+  await request(
+    'add-voices',
+    { roomId, callId, segments },
+    'voices-added',
+    (message) => message.callId === callId,
+    SAVE_WAIT
+  )
+  doneWithVoices(roomId, callId, me)
+}
+
+export function skipVoices(roomId, callId) {
+  const me = getMe()
+  if (me) doneWithVoices(roomId, callId, me)
+}
+
+function doneWithVoices(roomId, callId, me) {
+  ai.dropRoom(me.key + '/' + roomId, callId)
+  forgetHeard(callId)
+  setState(callId, { voices: null, voicesError: '' })
+  retry(roomId, callId)
 }
 
 function failStep(callId, step, error) {

@@ -218,12 +218,149 @@
   color: var(--text-4);
 }
 
+.notes-turn__via {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
 .notes-turn__text {
   margin-block: 6px 0;
   margin-inline: 38px 0;
   font-size: 15px;
   line-height: 1.6;
   color: var(--text-2);
+}
+
+.notes-turn__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notes-turn__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block: 8px 0;
+  margin-inline: 38px 0;
+}
+
+textarea.notes-turn__field {
+  field-sizing: content;
+  height: auto;
+  min-height: 0;
+  padding-block: 7px;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.notes-turn__actions {
+  gap: 8px;
+}
+
+.notes-turn__edited {
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-4);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.notes-turn__edited:hover,
+.notes-turn__edited[aria-expanded='true'] {
+  color: var(--text-2);
+  text-decoration: underline;
+}
+
+.notes-turn__said {
+  display: block;
+  margin-block: 2px 4px;
+  padding-inline-start: 10px;
+  font-size: 13px;
+  color: var(--text-3);
+  border-inline-start: 2px solid var(--border);
+}
+
+.notes-turn__said[hidden] {
+  display: none;
+}
+
+.notes-turn__rename {
+  padding: 0;
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--text-4);
+  cursor: text;
+}
+
+.notes-turn__rename:hover {
+  border-bottom-color: var(--text-2);
+}
+
+.notes-turn__rename-input {
+  --_h: 30px;
+  width: 14em;
+  font-weight: 600;
+}
+
+.notes-turn__rename-input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+.notes-glossary {
+  margin-block-end: 18px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.notes-glossary__count {
+  margin-inline-start: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-4);
+}
+
+.notes-glossary__help {
+  margin: 2px 0 12px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.notes-glossary__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-glossary__term {
+  padding-inline-end: 2px;
+}
+
+.notes-glossary__remove {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+}
+
+.notes-glossary__add {
+  display: flex;
+  gap: 8px;
+  padding-block-end: 10px;
+}
+
+.notes-glossary__input {
+  max-width: 320px;
 }
 
 .notes-turn__muted {

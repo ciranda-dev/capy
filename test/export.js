@@ -226,6 +226,33 @@ test('the notes as the PDF’s page: escaped, no links, nothing it doesn’t hol
   t.absent(bare.includes('Polls'))
 })
 
+test('the notes’ questions: the answered ones with their moment and votes, then the open ones', (t) => {
+  const questions = [
+    { text: 'Why Friday?', by: 'Bo', votes: 3, answered: true, at: '1:05' },
+    { text: 'Who tests <it>?', by: 'Anonymous', votes: 1, answered: false, at: '' },
+    { text: 'And the docs?', by: 'Ana', votes: 0, answered: false, at: '' }
+  ]
+  const md = ex.notesMarkdown(notesDoc({ questions }))
+  t.ok(
+    md.includes(
+      '## Questions\n\n### Answered\n\n- **Why Friday?** · Bo · 3 votes · answered at 1:05\n\n### Open\n\n' +
+        '- **Who tests \\<it>?** · Anonymous · 1 vote\n- **And the docs?** · Ana · 0 votes'
+    )
+  )
+  t.ok(md.indexOf('## Polls') < md.indexOf('## Questions'), 'after the polls')
+  t.ok(md.indexOf('## Questions') < md.indexOf('## Transcript'), 'before the transcript')
+  const html = ex.notesHtml(notesDoc({ questions }))
+  t.ok(
+    html.includes(
+      '<li><b><bdi>Why Friday?</bdi></b> <span class="by">· <bdi>Bo</bdi> · 3 votes · answered at <span class="clock" dir="ltr">1:05</span></span></li>'
+    )
+  )
+  t.ok(html.includes('<bdi>Who tests &lt;it&gt;?</bdi>'), 'a peer’s words are text')
+  const open = ex.notesMarkdown(notesDoc({ questions: questions.slice(1) }))
+  t.absent(open.includes('### Answered'), 'no answered part with nothing answered')
+  t.absent(ex.notesMarkdown(notesDoc()).includes('## Questions'), 'and no part with no question')
+})
+
 test('the PDF’s foot: the title and the day, and Chromium’s two numbers left for main', (t) => {
   t.alike(ex.notesFooter(notesDoc()), {
     left: 'Release <date> · 3 Nov 2026',

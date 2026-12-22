@@ -9,7 +9,13 @@ const MIN_MS = 300
 const MAX_MS = 25000
 const JOIN_MS = 700
 
-export function createTranscriber({ clock, transcribing, onSegment, tag = () => undefined }) {
+export function createTranscriber({
+  clock,
+  transcribing,
+  onSegment,
+  tag = () => undefined,
+  terms = () => []
+}) {
   const preroll = []
   let utterance = null
   let queue = Promise.resolve()
@@ -73,7 +79,7 @@ export function createTranscriber({ clock, transcribing, onSegment, tag = () => 
     let lang = ''
     if (transcribing()) {
       const result = await toWhisper(frames)
-        .then((pcm) => ai.transcribe(pcm))
+        .then((pcm) => ai.transcribe(pcm, { terms: terms() }))
         .catch((err) => {
           if (!err?.noModel) console.error('transcription:', err?.message)
           return null
@@ -99,7 +105,7 @@ export function createTranscriber({ clock, transcribing, onSegment, tag = () => 
   }
 }
 
-async function toWhisper(frames) {
+export async function toWhisper(frames) {
   const length = frames.reduce((sum, f) => sum + f.length, 0)
   const input = new Float32Array(length)
   let at = 0

@@ -54,6 +54,8 @@ module.exports = {
       )
       h.signal('minutes-ready')
       await notes(h)
+      await correctLine(h)
+      h.signal('a-corrected')
       await h.untilFile('b-done')
       await takeAway(h)
     },
@@ -83,9 +85,53 @@ module.exports = {
       )
       await notes(h)
       await minutesModels(h)
+      await h.untilFile('a-corrected')
+      await h.click('Transcript', { within: '#pane-notes .notes__tabs' })
+      await h.expect(
+        () =>
+          document.querySelector('#pane-notes .notes-turn__edited')?.textContent.trim() ===
+          'edited',
+        "ana's correction reaches me, marked edited",
+        60000
+      )
+      h.check(
+        await h.js(() =>
+          document
+            .getElementById('pane-notes')
+            .textContent.includes('We ship the release on Wednesday.')
+        ),
+        'with her words'
+      )
       h.signal('b-done')
     }
   }
+}
+
+async function correctLine(h) {
+  await h.click('Transcript', { within: '#pane-notes .notes__tabs' })
+  await h.clickSelector('#pane-notes .notes__edit-line')
+  await h.until(() => document.querySelector('#pane-notes .notes-turn__field'), 'the line to edit')
+  await h.js(() => {
+    const field = document.querySelector('#pane-notes .notes-turn__field')
+    field.value = 'We ship the release on Wednesday.'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    field.form.requestSubmit()
+  })
+  await h.expect(
+    () =>
+      document.querySelector('#pane-notes .notes-turn__edited')?.textContent.trim() === 'edited',
+    'a corrected line says edited',
+    60000
+  )
+  h.check(
+    await h.js(() =>
+      document
+        .getElementById('pane-notes')
+        .textContent.includes('We ship the release on Wednesday.')
+    ),
+    'with its new words'
+  )
+  await h.shot('line-edited')
 }
 
 async function liveTranscript(h) {

@@ -51,7 +51,7 @@ export function catchUpPlan({ segments, joinedMs, fromMs = 0 }) {
 
 export function transcriptOf(segments, nameOf, span = {}) {
   return spokenOf(segments, span).map((segment) => ({
-    name: nameOf(segment.key),
+    name: segment.name || nameOf(segment.key),
     startMs: segment.startMs,
     endMs: segment.endMs,
     text: segment.text

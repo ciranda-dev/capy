@@ -64,6 +64,12 @@ test('should turn the window segments into a transcript with names', (t) => {
     upToMs: 2000
   })
   t.is(part.length, 1)
+  const voice = { ...seg('a', 1000, 'hi'), voice: 2, name: 'Ana' }
+  t.is(
+    plan.transcriptOf([voice], (key) => 'N' + key)[0].name,
+    'Ana',
+    'a named voice keeps its name'
+  )
 })
 
 test('should pace the live summary: every few minutes, on new words, slower when slow', (t) => {

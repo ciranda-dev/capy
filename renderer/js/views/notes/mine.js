@@ -166,7 +166,7 @@ async function expand(roomId, callId, notes, mine, render) {
   try {
     const spoken = notes.segments.filter((segment) => segment.text)
     const transcript = spoken.map((segment) => ({
-      name: nameOf(roomId, segment.key),
+      name: segment.name || nameOf(roomId, segment.key),
       startMs: segment.startMs,
       endMs: segment.endMs,
       text: segment.text
