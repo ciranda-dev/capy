@@ -21,6 +21,8 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
   # notifications
   - --talk-name=org.freedesktop.Notifications
+  # the display kept on during a call with video or a shared screen
+  - --talk-name=org.freedesktop.ScreenSaver
   # the system keychain that seals each secure room's file (electron/secure.js; plain without it)
   - --talk-name=org.freedesktop.secrets
   # where saved files land by default, and files dropped from there

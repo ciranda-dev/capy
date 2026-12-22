@@ -120,7 +120,8 @@ function createCapy(h) {
   async function newRoomMenu(item) {
     await js(() =>
       (
-        document.querySelector('#sidebar .side__new') || document.querySelector('.rail__new')
+        document.querySelector('#sidebar .side > .side__heading .side__new') ||
+        document.querySelector('.rail__new')
       ).click()
     )
     await click(item, { within: '.menu' })

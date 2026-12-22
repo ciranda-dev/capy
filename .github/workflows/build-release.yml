@@ -85,6 +85,10 @@ jobs:
       - uses: holepunchto/actions/run-npm-script@v1
         with:
           script: postinstall:all
+      - name: Install Capy Enterprise
+        env:
+          DEPLOY_KEY: ${{ secrets.CAPY_ENTERPRISE_DEPLOY_KEY }}
+        run: sh .github/scripts/install-enterprise.sh
       # fetched here, before make-pear-app's Socket Firewall proxy is in the way
       - name: Fetch the AppImage runtime
         run: node scripts/appimage-runtime.js --fetch x64
@@ -99,6 +103,8 @@ jobs:
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
         run: sh .github/scripts/check-linux-app.sh "out/${{ needs.prebuild.outputs.package-name }}-linux-x64/resources/app"
+      - name: Check Capy Enterprise is in, with the pinned root
+        run: node .github/scripts/check-enterprise.js "out/${{ needs.prebuild.outputs.package-name }}-linux-x64/resources/app"
       - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js "out/${{ needs.prebuild.outputs.package-name }}-linux-x64/${{ needs.prebuild.outputs.package-name }}"
       - name: Check the AppImage needs no libfuse2 and has no usr/lib
@@ -138,6 +144,10 @@ jobs:
       - uses: holepunchto/actions/run-npm-script@v1
         with:
           script: postinstall:all
+      - name: Install Capy Enterprise
+        env:
+          DEPLOY_KEY: ${{ secrets.CAPY_ENTERPRISE_DEPLOY_KEY }}
+        run: sh .github/scripts/install-enterprise.sh
       # fetched here, before make-pear-app's Socket Firewall proxy is in the way
       - name: Fetch the AppImage runtime
         run: node scripts/appimage-runtime.js --fetch arm64
@@ -153,6 +163,8 @@ jobs:
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
         run: sh .github/scripts/check-linux-app.sh "out/${{ needs.prebuild.outputs.package-name }}-linux-arm64/resources/app"
+      - name: Check Capy Enterprise is in, with the pinned root
+        run: node .github/scripts/check-enterprise.js "out/${{ needs.prebuild.outputs.package-name }}-linux-arm64/resources/app"
       - name: Check the Node fuses are off
         run: node .github/scripts/check-fuses.js "out/${{ needs.prebuild.outputs.package-name }}-linux-arm64/${{ needs.prebuild.outputs.package-name }}"
       - name: Check the AppImage needs no libfuse2 and has no usr/lib

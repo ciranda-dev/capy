@@ -74,6 +74,10 @@ jobs:
       - uses: holepunchto/actions/run-npm-script@v1
         with:
           script: postinstall:all
+      - name: Install Capy Enterprise
+        env:
+          DEPLOY_KEY: ${{ secrets.CAPY_ENTERPRISE_DEPLOY_KEY }}
+        run: sh .github/scripts/install-enterprise.sh
       - uses: holepunchto/actions/setup-snapcraft@v1
       - uses: holepunchto/actions/make-pear-app@v1
         with:
@@ -84,6 +88,8 @@ jobs:
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
         run: sh .github/scripts/check-linux-app.sh "out/Capy-linux-${{ matrix.arch }}/resources/app"
+      - name: Check Capy Enterprise is in, with the pinned root
+        run: node .github/scripts/check-enterprise.js "out/Capy-linux-${{ matrix.arch }}/resources/app"
       - name: Name the packages as the site's routes do
         env:
           VERSION: ${{ steps.meta.outputs.version }}
@@ -151,6 +157,8 @@ jobs:
           dbus-run-session -- flatpak run --user --filesystem="$RUNNER_TEMP/smoke:ro" --filesystem="$(dirname "$node"):ro" \
             --command="$node" "$APP_ID" \
             "$RUNNER_TEMP/smoke/smoke-worker.js" "$lib/resources/app" '{"type":"get-feedback"}' feedback-reports
+      - name: Check Capy Enterprise is in the flatpak, with the pinned root
+        run: node .github/scripts/check-enterprise.js "$(flatpak info --user --show-location "$APP_ID")/files/lib/$APP_ID/resources/app"
       - name: Lint the flatpak (flatpak-builder-lint, as Flathub does)
         run: |
           status=0
@@ -173,6 +181,8 @@ jobs:
           cp .github/scripts/smoke-worker.js "$smoke/"
           cp "$(realpath "$(command -v node)")" "$smoke/node"
           snap run --shell capy -c "TMPDIR=\"\$SNAP_USER_DATA\" '$smoke/node' '$smoke/smoke-worker.js' \"\$SNAP/resources/app\" '{\"type\":\"get-feedback\"}' feedback-reports"
+      - name: Check Capy Enterprise is in the snap, with the pinned root
+        run: node .github/scripts/check-enterprise.js /snap/capy/current/resources/app
       - name: Review the snap (review-tools, the Snap Store's automatic review)
         run: |
           if sudo snap install review-tools; then

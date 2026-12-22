@@ -64,6 +64,8 @@ let packagerConfig = {
   extendInfo: {
     NSMicrophoneUsageDescription:
       'Capy uses your microphone so the people in your rooms can hear you in calls.',
+    NSAudioCaptureUsageDescription:
+      'Capy shares the sound your computer plays when you share your screen with Share sound on.',
     NSCameraUsageDescription:
       'Capy uses your camera so the people in your rooms can see you in calls and video messages.',
     NSLocalNetworkUsageDescription:
@@ -168,6 +170,7 @@ module.exports = {
               'network',
               'network-bind',
               'network-status',
+              'screen-inhibit-control',
               'browser-support',
               'password-manager-service'
             ],
@@ -199,6 +202,8 @@ module.exports = {
     },
     // the prebuilds plugins skip scoped packages, which otherwise ship every platform's prebuilds
     packageAfterPrune: (forgeConfig, buildPath, electronVersion, platform, arch) => {
+      withInstalled('capy-enterprise', path.join(buildPath, 'node_modules'))
+      withoutUnreached(buildPath)
       pruneScopedPrebuilds(
         path.join(buildPath, 'node_modules'),
         platform === 'mas' ? 'darwin' : platform,
@@ -299,6 +304,35 @@ function pruneScopedPrebuilds(modules, platform, arch) {
     if (name.startsWith('@')) continue
     pruneScopedPrebuilds(path.join(modules, name, 'node_modules'), platform, arch)
   }
+}
+
+// capy-enterprise is installed beside the app, not in package.json, so the prune drops it and its own dependencies
+function withInstalled(name, modules) {
+  const from = path.join(__dirname, 'node_modules', name)
+  const to = path.join(modules, name)
+  if (!fs.existsSync(from) || fs.existsSync(to)) return
+  fs.cpSync(from, to, { recursive: true, dereference: true })
+  const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(from, 'package.json'), 'utf8'))
+  for (const dependency of Object.keys(dependencies)) withInstalled(dependency, modules)
+}
+
+// the prune keeps what a package's test framework needs (see TEST_ONLY): only what the app reaches stays
+function withoutUnreached(buildPath) {
+  const { reached } = require('./scripts/notices-files')
+  const kept = new Set(reached(buildPath, ['capy-enterprise']).map(({ dir }) => path.resolve(dir)))
+  const visit = (modules) => {
+    for (const name of readdir(modules)) {
+      if (name.startsWith('.')) continue
+      const dirs = name.startsWith('@')
+        ? readdir(path.join(modules, name)).map((scoped) => path.join(modules, name, scoped))
+        : [path.join(modules, name)]
+      for (const dir of dirs) {
+        if (kept.has(path.resolve(dir))) visit(path.join(dir, 'node_modules'))
+        else fs.rmSync(dir, { recursive: true, force: true })
+      }
+    }
+  }
+  visit(path.join(buildPath, 'node_modules'))
 }
 
 function withoutVendoredPackages(modules) {
