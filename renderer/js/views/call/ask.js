@@ -164,6 +164,7 @@ export function askTab() {
         n: numberOf(citation.n, -1),
         kind: textOf(citation.kind, 20),
         callId: textOf(citation.callId, 80),
+        messageId: textOf(citation.messageId, 40),
         startMs: numberOf(citation.startMs),
         text: textOf(citation.text, 8000)
       }))
@@ -332,7 +333,7 @@ export function askTab() {
 
   function source(current, citation, i) {
     const open = current.open === i
-    const day = shortDay(Number(textOf(citation.callId, 80).slice(0, 15)))
+    const day = shortDay(Number((citation.messageId || citation.callId).slice(0, 15)))
     const where =
       citation.kind === 'minutes'
         ? t('Minutes')
@@ -345,7 +346,15 @@ export function askTab() {
     button.setAttribute('aria-expanded', String(open))
     button.append(
       el('span', 'call-ask__n mono', String(numberOf(citation.n))),
-      el('span', 'call-ask__where', t('Call, {day} · {where}', { day, where })),
+      el(
+        'span',
+        'call-ask__where',
+        !citation.messageId
+          ? t('Call, {day} · {where}', { day, where })
+          : citation.kind === 'picture'
+            ? t('Picture, {day}', { day })
+            : t('Voice message, {day}', { day })
+      ),
       icon(open ? 'chevronDown' : 'chevronRight')
     )
     button.addEventListener(

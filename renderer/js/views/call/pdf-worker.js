@@ -1,6 +1,8 @@
 export const PDF_WORKER = '/workers/pdf.js'
 export const DEADLINE = 5000
 export const STARTUP = 15000
+// a page's text waits behind the pages being drawn, and a late one only goes without
+export const TEXT_DEADLINE = 15000
 
 export function pdfFailure(reason) {
   const err = new Error('PDF: ' + reason)
@@ -57,11 +59,11 @@ export function createPdfWorker({
     waiting.clear()
   }
 
-  function within(promise, reason, ms = deadline) {
+  function within(promise, reason, ms = deadline, fatal = true) {
     return new Promise((resolve, reject) => {
       const timer = timers.setTimeout(() => {
         reject(pdfFailure(reason))
-        kill(reason)
+        if (fatal) kill(reason)
       }, ms)
       promise.then(
         (value) => {
@@ -107,7 +109,7 @@ export function createPdfWorker({
     return stopping
   }
 
-  async function request(message) {
+  async function request(message, { ms = deadline, fatal = true } = {}) {
     const hello = await start()
     if (hello.available !== true) throw pdfFailure('unavailable')
     const id = next++
@@ -117,7 +119,7 @@ export function createPdfWorker({
         () => {}
       )
     })
-    const msg = await within(answer, 'late')
+    const msg = await within(answer, 'late', ms, fatal)
     if (msg.ok === false) {
       const reason = typeof msg.reason === 'string' ? msg.reason : 'failed'
       if (reason === 'broken') kill('broken')
@@ -134,6 +136,10 @@ export function createPdfWorker({
     async page(page) {
       const msg = await request({ type: 'page', page })
       return { width: msg.width, height: msg.height, data: msg.data }
+    },
+    async text(page) {
+      const msg = await request({ type: 'text', page }, { ms: TEXT_DEADLINE, fatal: false })
+      return typeof msg.text === 'string' ? msg.text : ''
     },
     close() {
       return kill('stopped')
