@@ -15,7 +15,7 @@ const {
 
 const MODEL_FILE = /\.(wasm|tflite|onnx|gguf|pt|pth|safetensors|mlmodel|mlpackage)$/i
 
-function included(root, list, { app, hosts, sections, problems, addText, standard }) {
+function included(root, list, { hosts, sections, problems, addText, standard }) {
   const vendored = new Set()
   const files = new Set()
   for (const entry of list) {
@@ -24,7 +24,7 @@ function included(root, list, { app, hosts, sections, problems, addText, standar
     const at = path.join(root, entry.vendored || entry.file)
     if (!fs.existsSync(at)) continue
     if (entry.npm) {
-      copyOf(root, entry, { app, hosts, sections, problems, addText })
+      copyOf(root, entry, { hosts, sections, problems, addText })
       continue
     }
     if (entry.file) {
@@ -68,17 +68,19 @@ function included(root, list, { app, hosts, sections, problems, addText, standar
   }
 }
 
-function copyOf(root, entry, { app, hosts, sections, problems, addText }) {
+function copyOf(root, entry, { hosts, sections, problems, addText }) {
   const dir = path.join(root, entry.vendored)
   const manifest = readJSON(path.join(dir, 'manifest.json'))
   if (manifest?.name !== entry.npm || !manifest.files) {
     problems.push(`${entry.vendored} has no manifest.json of ${entry.npm}`)
     return
   }
-  const version = app.dependencies?.[entry.npm]
-  if (manifest.version !== version) {
+  // a packaged build carries no lock: the tree it came from was checked
+  const lock = readJSON(path.join(root, 'package-lock.json'))
+  const locked = lock?.packages?.['node_modules/' + entry.npm]?.version
+  if (lock && manifest.version !== locked) {
     problems.push(
-      `${entry.vendored} is ${entry.npm} ${manifest.version} and package.json depends on ${version || 'none'}: vendor it again (scripts/vendor-backdrop.js)`
+      `${entry.vendored} is ${entry.npm} ${manifest.version} and package-lock.json resolves ${locked || 'none'}: vendor it again (scripts/vendor.js)`
     )
   }
   const listed = Object.keys(manifest.files)

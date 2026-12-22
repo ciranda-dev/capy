@@ -178,7 +178,7 @@
       "copyright": "Copyright 2026 Ciranda",
       "url": "https://github.com/ciranda-dev/backdrop",
       "vendored": "renderer/vendor/backdrop",
-      "note": "The background blur and pictures in calls (1.0.20), Ciranda's own open-source module, from npm. The window loads it from its copy in renderer/vendor/backdrop/ (scripts/vendor-backdrop.js copies the package's files there, each checked against its manifest), since it loads nothing outside its own folder. Its four pictures (Mist, Linen, Lamp light, Dusk) are drawn by its own code. It runs on this computer in WebGL2, fetches nothing and sends nothing."
+      "note": "The background blur and pictures in calls (1.0.20), Ciranda's own open-source module, from npm. The window loads it from its copy in renderer/vendor/backdrop/ (scripts/vendor.js copies the package's files there, each checked against its manifest), since it loads nothing outside its own folder. Its four pictures (Mist, Linen, Lamp light, Dusk) are drawn by its own code. It runs on this computer in WebGL2, fetches nothing and sends nothing."
     },
     {
       "id": "mediapipe-selfie-segmentation",
@@ -189,6 +189,34 @@
       "file": "renderer/vendor/backdrop/models/selfie_segmentation_landscape.tflite",
       "sha256": "a77d03f4659b9f6b6c1f5106947bf40e99d7655094b6527f214ea7d451106edd",
       "note": "The person mask of the background effects, inside @ciranda/backdrop, included with Capy (not downloaded) and run on this computer. By Tingbo Hou, Siargey Pisarchyk and Karthik Raveendran (Google), under the Apache License 2.0 per its model card (May 6, 2021); from storage.googleapis.com/mediapipe-assets/selfie_segmentation_landscape.tflite, unmodified."
+    },
+    {
+      "id": "workadventure-noise-suppression",
+      "npm": "@workadventure/noise-suppression",
+      "copyright": "Copyright (c) 2026 WorkAdvetu.re",
+      "url": "https://github.com/workadventure/noise-suppression",
+      "vendored": "renderer/vendor/deepfilternet",
+      "note": "Noise suppression in calls: the DeepFilterNet3 AudioWorklet of this package, from npm (a devDependency: only its DeepFilterNet3 files are copied, by scripts/vendor.js, into renderer/vendor/deepfilternet/). It runs on this computer, on your microphone before your voice is encoded, fetches nothing and sends nothing."
+    },
+    {
+      "id": "deepfilternet3-model",
+      "name": "DeepFilterNet3 model (Hendrik Schröter)",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2021 Hendrik Schröter",
+      "url": "https://github.com/Rikorose/DeepFilterNet",
+      "file": "renderer/vendor/deepfilternet/dist/assets/deepfilternet/DeepFilterNet3_onnx.tar.gz",
+      "sha256": "c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616",
+      "note": "The noise suppression model, included with Capy (not downloaded) and run on this computer. Its code and weights are offered under MIT OR Apache-2.0; Capy takes them under MIT. models/DeepFilterNet3_onnx.tar.gz of the DeepFilterNet repository at commit d375b2d, unmodified."
+    },
+    {
+      "id": "libdf-wasm",
+      "name": "libDF (DeepFilterNet), compiled to WebAssembly",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2021 Hendrik Schröter",
+      "url": "https://github.com/Rikorose/DeepFilterNet",
+      "file": "renderer/vendor/deepfilternet/dist/assets/deepfilternet/df_bg.wasm",
+      "sha256": "8ebf2b217b80fc128505b993c8d7d7d892df5a845ab7a2516fed74b76e7fe708",
+      "note": "What runs the model: DeepFilterNet's libDF at commit d375b2d with @workadventure/noise-suppression's patch (tract 0.23.8, both stages on every frame), built with wasm-pack by that package. Offered under MIT OR Apache-2.0; Capy takes it under MIT. It contains Rust crates under MIT, Apache-2.0 or both, among them tract (Sonos), rustfft, realfft, ndarray, flate2, tar and wasm-bindgen."
     }
   ],
   "linux": [

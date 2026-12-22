@@ -22,25 +22,37 @@ function installed(modules) {
   return [...found.values()]
 }
 
-function production(root) {
+// a test framework some packages list as a dependency is never required at run time: not shipped, not listed
+const TEST_ONLY = new Set(['brittle'])
+
+function production(root, unsaved = []) {
   const found = new Map()
-  const queue = [{ dir: root, pkg: readJSON(path.join(root, 'package.json')) }]
+  for (const { dir, pkg } of reached(root, unsaved)) {
+    const key = pkg.name + '@' + pkg.version
+    if (!found.has(key)) found.set(key, { dir, pkg })
+  }
+  return [...found.values()]
+}
+
+function reached(root, unsaved = []) {
+  const all = []
+  const queue = [{ dir: root, pkg: readJSON(path.join(root, 'package.json')), also: unsaved }]
   const seen = new Set()
   while (queue.length) {
-    const { dir, pkg } = queue.shift()
+    const { dir, pkg, also = [] } = queue.shift()
     const wants = { ...(pkg.optionalDependencies || {}), ...(pkg.dependencies || {}) }
-    for (const name of Object.keys(wants)) {
+    for (const name of [...Object.keys(wants), ...also]) {
+      if (TEST_ONLY.has(name)) continue
       const at = resolve(dir, name, root)
       if (!at || seen.has(at)) continue
       seen.add(at)
       const dep = readJSON(path.join(at, 'package.json'))
       if (!dep) continue
-      const key = dep.name + '@' + dep.version
-      if (!found.has(key)) found.set(key, { dir: at, pkg: dep })
+      all.push({ dir: at, pkg: dep })
       queue.push({ dir: at, pkg: dep })
     }
   }
-  return [...found.values()]
+  return all
 }
 
 function resolve(from, name, root) {
@@ -216,6 +228,7 @@ function readdirEntries(dir) {
 module.exports = {
   installed,
   production,
+  reached,
   isNative,
   compiledFiles,
   isBinary,

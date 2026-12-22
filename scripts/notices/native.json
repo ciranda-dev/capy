@@ -162,6 +162,43 @@
         "PATENTS": "https://raw.githubusercontent.com/webmproject/libwebp/v1.5.0/PATENTS"
       }
     },
+    "opencv": {
+      "name": "OpenCV",
+      "version": "4.14.0",
+      "license": "Apache-2.0",
+      "url": "https://opencv.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/opencv/opencv/4.14.0/LICENSE"
+      }
+    },
+    "libpng-1.6.59": {
+      "name": "libpng",
+      "version": "1.6.59",
+      "license": "libpng-2.0",
+      "url": "https://www.libpng.org",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.59/LICENSE"
+      }
+    },
+    "libwebp-1.6.0": {
+      "name": "libwebp",
+      "version": "1.6.0",
+      "license": "BSD-3-Clause",
+      "url": "https://chromium.googlesource.com/webm/libwebp",
+      "files": {
+        "COPYING": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/COPYING",
+        "PATENTS": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/PATENTS"
+      }
+    },
+    "xz-5.8.4": {
+      "name": "XZ Utils (liblzma)",
+      "version": "5.8.4",
+      "license": "0BSD",
+      "url": "https://tukaani.org/xz/",
+      "files": {
+        "COPYING.0BSD": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.4/COPYING.0BSD"
+      }
+    },
     "resvg": {
       "name": "resvg",
       "version": "0.46.0",
@@ -353,11 +390,11 @@
     },
     "qvac-fabric": {
       "name": "qvac-fabric (llama.cpp and ggml, forked by Tether)",
-      "version": "12429.2.0",
+      "version": "12429.4.0",
       "license": "MIT",
       "url": "https://github.com/tetherto/qvac-fabric-llm.cpp",
       "files": {
-        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric-llm.cpp/v12429.2.0/LICENSE"
+        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric-llm.cpp/v12429.4.0/LICENSE"
       }
     },
     "qvac-fabric-speech": {
@@ -442,12 +479,47 @@
     },
     "nlohmann-json": {
       "name": "JSON for Modern C++ (nlohmann/json)",
-      "version": "as built into @qvac/llm-llamacpp",
+      "version": "as built into @qvac/llm-llamacpp and @qvac/tts-ggml",
       "license": "MIT",
       "url": "https://github.com/nlohmann/json",
       "files": {
         "LICENSE.MIT": "https://raw.githubusercontent.com/nlohmann/json/develop/LICENSE.MIT"
       }
+    },
+    "stable-diffusion-cpp": {
+      "name": "stable-diffusion.cpp (in Tether's qvac-fabric)",
+      "version": "as built into @qvac/diffusion-cpp",
+      "license": "MIT",
+      "url": "https://github.com/tetherto/qvac-fabric/tree/0e7a7acb99ddeae8c15363e827bfe7ebd1b08df8/engines/diffusion",
+      "files": {
+        "LICENSE": "https://raw.githubusercontent.com/tetherto/qvac-fabric/0e7a7acb99ddeae8c15363e827bfe7ebd1b08df8/engines/diffusion/LICENSE"
+      }
+    },
+    "darts-clone": {
+      "name": "Darts-clone",
+      "version": "0.32, as built into @qvac/diffusion-cpp (stable-diffusion.cpp thirdparty/darts.h)",
+      "license": "BSD-2-Clause",
+      "url": "https://github.com/s-yata/darts-clone",
+      "files": {
+        "COPYING.md": "https://raw.githubusercontent.com/s-yata/darts-clone/master/COPYING.md"
+      }
+    },
+    "mecab": {
+      "name": "MeCab",
+      "version": "3a07c4e (vcpkg's mecab port)",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/taku910/mecab",
+      "note": "MeCab is offered under the GPL, the LGPL or the BSD License; Capy takes MeCab under its BSD license.",
+      "files": {
+        "BSD": "https://raw.githubusercontent.com/taku910/mecab/3a07c4eefaffb4e7a0690a7f4e5e0263d3ddb8a3/mecab/BSD"
+      }
+    },
+    "ggml": {
+      "name": "ggml",
+      "version": "as built into @qvac/diffusion-cpp",
+      "license": "MIT",
+      "url": "https://github.com/ggml-org/ggml",
+      "files": { "LICENSE": "https://raw.githubusercontent.com/ggml-org/ggml/master/LICENSE" }
     },
     "picojson": {
       "name": "picojson",
@@ -770,6 +842,21 @@
       "copyright": "Copyright (c) Microsoft Corporation",
       "url": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
       "note": "vcruntime140, vcruntime140_1, msvcp140, msvcp140_1, msvcp140_2, msvcp140_atomic_wait, msvcp140_codecvt_ids and concrt140, the DLLs @qvac/fabric places beside its own for Windows."
+    },
+    "libuiohook": {
+      "name": "libUIOHook",
+      "version": "f259ff3",
+      "license": "LGPL-3.0-or-later",
+      "copyright": "Copyright (C) 2006-2023 Alexander Barker",
+      "url": "https://github.com/kwhat/libuiohook",
+      "git": "https://github.com/kwhat/libuiohook.git",
+      "ref": "f259ff37e81125f6f91ebac5439e7cde1e78b296",
+      "lgpl": true,
+      "note": "uiohook-napi builds it with its src/libuiohook.patch applied, from binding.gyp; that patched source ships in the npm package, under libuiohook/.",
+      "files": {
+        "COPYING.md": "https://raw.githubusercontent.com/kwhat/libuiohook/f259ff37e81125f6f91ebac5439e7cde1e78b296/COPYING.md",
+        "COPYING.LESSER.md": "https://raw.githubusercontent.com/kwhat/libuiohook/f259ff37e81125f6f91ebac5439e7cde1e78b296/COPYING.LESSER.md"
+      }
     }
   },
   "addons": {
@@ -925,11 +1012,11 @@
       ]
     },
     "@qvac/fabric": {
-      "version": "0.38.0",
+      "version": "0.40.0",
       "contains": [{ "lib": "qvac-fabric" }, { "lib": "opencl-icd-loader" }, { "lib": "libcxx" }]
     },
     "@qvac/fabric-*": {
-      "version": "0.38.0",
+      "version": "0.40.0",
       "contains": [
         { "lib": "qvac-fabric" },
         { "lib": "opencl-icd-loader" },
@@ -959,7 +1046,7 @@
       ]
     },
     "@qvac/llm-llamacpp": {
-      "version": "0.79.0",
+      "version": "0.82.0",
       "contains": [
         { "lib": "qvac-addon-cpp" },
         { "lib": "picojson" },
@@ -970,11 +1057,22 @@
       ]
     },
     "@qvac/embed-llamacpp": {
-      "version": "0.63.0",
+      "version": "0.66.0",
       "contains": [{ "lib": "qvac-addon-cpp" }, { "lib": "opencl-icd-loader" }, { "lib": "libcxx" }]
     },
+    "@qvac/diffusion-cpp-*": {
+      "version": "0.40.0",
+      "contains": [
+        { "lib": "stable-diffusion-cpp" },
+        { "lib": "ggml" },
+        { "lib": "darts-clone" },
+        { "lib": "picojson" },
+        { "lib": "stb" },
+        { "lib": "libcxx" }
+      ]
+    },
     "@qvac/asr-ggml-*": {
-      "version": "0.17.0",
+      "version": "0.19.0",
       "contains": [
         { "lib": "qvac-fabric-speech" },
         { "lib": "parakeet-cpp" },
@@ -982,8 +1080,33 @@
         { "lib": "libcxx" }
       ]
     },
+    "@qvac/tts-ggml-*": {
+      "version": "0.22.0",
+      "contains": [
+        { "lib": "qvac-fabric-speech" },
+        { "lib": "qvac-addon-cpp" },
+        { "lib": "mecab", "linking": "static" },
+        { "lib": "nlohmann-json" },
+        { "lib": "libcxx" }
+      ]
+    },
+    "@qvac/ocr-ggml": {
+      "version": "0.41.0",
+      "contains": [
+        { "lib": "opencv", "linking": "static" },
+        { "lib": "libtiff", "linking": "static" },
+        { "lib": "libpng-1.6.59", "linking": "static" },
+        { "lib": "libjpeg-turbo", "linking": "static" },
+        { "lib": "libwebp-1.6.0", "linking": "static" },
+        { "lib": "xz-5.8.4", "linking": "static" },
+        { "lib": "zlib", "linking": "static" },
+        { "lib": "qvac-fabric" },
+        { "lib": "qvac-addon-cpp" },
+        { "lib": "libcxx" }
+      ]
+    },
     "@qvac/translation-nmtcpp": {
-      "version": "0.32.0",
+      "version": "0.34.0",
       "contains": [
         { "lib": "bergamot-translator", "linking": "static" },
         { "lib": "marian-dev", "linking": "static" },
@@ -1044,12 +1167,24 @@
         { "lib": "unicode-ucd" }
       ]
     },
-    "msix-manager": { "version": "0.2.5", "contains": [] }
+    "msix-manager": { "version": "0.2.5", "contains": [] },
+    "uiohook-napi": {
+      "version": "1.5.5",
+      "contains": [
+        {
+          "lib": "libuiohook",
+          "linking": "static",
+          "files": {
+            "src/libuiohook.patch": "https://raw.githubusercontent.com/SnosMe/uiohook-napi/12c8575d594fa389165329a179e75852b608a44e/src/libuiohook.patch"
+          }
+        }
+      ]
+    }
   },
   "worker": {
     "about": "1.0.21: what capy-worker carries that is compiled, which npm's metadata doesn't say (capy-worker itself is Capy's, and notices.js reads no package.json of it): its PDF reader, PDFium compiled to WebAssembly by addons/pdfium in that repository. Each file (a binary, or a WebAssembly module's bytes as base64 in a .wasm.js module, which a phone's text bundle carries intact) is recorded with its SHA-256; scripts/notices.js fails the build for a compiled file there that isn't, or is another one, and the libraries in `contains` are listed as a native addon's are.",
     "files": {
-      "workers/pdfium/capy-pdfium.wasm.js": "4f0fa2cf76e022b40be586b09d10dfacd164bb5a42b870c793182d3f087573a2"
+      "workers/pdfium/capy-pdfium.wasm.js": "47f75abe3824c0d76a4b3fa61976bec493a10ed834814650dc5dc0697ad219d7"
     },
     "contains": [
       {
