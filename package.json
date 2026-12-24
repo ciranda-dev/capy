@@ -59,8 +59,6 @@
     "postmake": "node scripts/built.js make",
     "make:appimage": "electron-forge make --targets pear-electron-forge-maker-appimage",
     "postmake:appimage": "node scripts/built.js make",
-    "make:linux": "electron-forge make --targets pear-electron-forge-maker-appimage,@electron-forge/maker-deb,@electron-forge/maker-rpm",
-    "postmake:linux": "node scripts/built.js make",
     "make:stores": "electron-forge make --targets pear-electron-forge-maker-flatpak,pear-electron-forge-maker-snap",
     "postmake:stores": "node scripts/built.js make",
     "install:all": "npm i --ignore-scripts=true && npm run postinstall:all",

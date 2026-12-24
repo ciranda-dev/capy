@@ -427,8 +427,6 @@ export default {
   'Use the terminal instead': 'Usar o terminal em vez disso',
   'This copy of Capy wasn’t installed as an AppImage, so it can’t swap itself.':
     'Esta cópia do Capy não foi instalada como AppImage, então não consegue se substituir sozinha.',
-  'This copy of Capy was installed from a .deb or .rpm package: to update it, install the newer package from capy.ciranda.dev.':
-    'Esta cópia do Capy foi instalada com um pacote .deb ou .rpm: para atualizar, instale o pacote novo de capy.ciranda.dev.',
   'Windows doesn’t trust the update’s signature on this PC yet.':
     'O Windows ainda não confia na assinatura da atualização neste PC.',
   'Windows is set to install apps only from the Microsoft Store.':

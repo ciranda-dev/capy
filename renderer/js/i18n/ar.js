@@ -2884,8 +2884,6 @@ export default {
   'Use the terminal instead': 'استخدم الطرفية بدلًا من ذلك',
   'This copy of Capy wasn’t installed as an AppImage, so it can’t swap itself.':
     'لم يتم تثبيت هذه النسخة من Capy بصيغة AppImage، لذا لا تستطيع استبدال نفسها.',
-  'This copy of Capy was installed from a .deb or .rpm package: to update it, install the newer package from capy.ciranda.dev.':
-    'ثُبّتت هذه النسخة من Capy بحزمة ‎.deb أو ‎.rpm: لتحديثها، ثبّت الحزمة الأحدث من capy.ciranda.dev.',
   'Windows doesn’t trust the update’s signature on this PC yet.':
     'لا يثق Windows بعد بتوقيع التحديث على هذا الكمبيوتر.',
   'Windows is set to install apps only from the Microsoft Store.':

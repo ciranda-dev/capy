@@ -80,21 +80,6 @@ if (process.env.MAC_CODESIGN_IDENTITY) {
   }
 }
 
-const linuxIcons = [16, 32, 64, 128, 256, 512]
-
-const linuxPackage = {
-  bin: appName,
-  genericName: 'Meeting rooms',
-  description: 'Private peer-to-peer meeting rooms',
-  productDescription: pkg.description,
-  homepage: pkg.capy.site,
-  categories: ['Network', 'InstantMessaging', 'AudioVideo'],
-  mimeType: ['x-scheme-handler/' + pkg.name],
-  icon: Object.fromEntries(
-    linuxIcons.map((size) => [`${size}x${size}`, `build/icon/icon-${size}x${size}.png`])
-  )
-}
-
 module.exports = {
   packagerConfig,
   // uiohook-napi ships N-API prebuilds for every platform: building it again needs a compiler the runners may not have
@@ -130,33 +115,14 @@ module.exports = {
       name: 'pear-electron-forge-maker-appimage',
       platforms: ['linux'],
       config: {
-        icons: linuxIcons.map((size) => ({ file: `build/icon/icon-${size}x${size}.png`, size }))
-      }
-    },
-    // a .deb and an .rpm, installed in /usr/lib/capy with capy on the PATH: only root can write there, so
-    // Pear's updates are off and a newer package updates them (electron/install.js)
-    {
-      name: '@electron-forge/maker-deb',
-      platforms: ['linux'],
-      config: {
-        options: {
-          ...linuxPackage,
-          maintainer: 'Ciranda <hello@ciranda.dev>',
-          section: 'net',
-          depends: ['libatomic1', 'libasound2', 'libxt6']
-        }
-      }
-    },
-    {
-      name: '@electron-forge/maker-rpm',
-      platforms: ['linux'],
-      config: {
-        options: {
-          ...linuxPackage,
-          // Fedora's names, then openSUSE's, as the maker's own defaults do
-          requires: ['(libatomic or libatomic1)', '(alsa-lib or libasound2)', '(libXt or libXt6)'],
-          scripts: { post: 'scripts/rpm-post.sh' }
-        }
+        icons: [
+          { file: 'build/icon/icon-16x16.png', size: 16 },
+          { file: 'build/icon/icon-32x32.png', size: 32 },
+          { file: 'build/icon/icon-64x64.png', size: 64 },
+          { file: 'build/icon/icon-128x128.png', size: 128 },
+          { file: 'build/icon/icon-256x256.png', size: 256 },
+          { file: 'build/icon/icon-512x512.png', size: 512 }
+        ]
       }
     },
     {
@@ -254,12 +220,6 @@ module.exports = {
     },
     postPackage: (forgeConfig, { platform, arch, outputPaths }) => {
       for (const out of outputPaths) {
-        // Capy's LICENSE replaces Electron's beside the executable, where the .deb and the .rpm take their
-        // copyright from; Electron's moves to LICENSE.electron, in every Linux build (the flatpak's too)
-        if (platform === 'linux') {
-          fs.renameSync(path.join(out, 'LICENSE'), path.join(out, 'LICENSE.electron'))
-          fs.copyFileSync(path.join(out, 'resources', 'app', 'LICENSE'), path.join(out, 'LICENSE'))
-        }
         const mac = platform === 'darwin' || platform === 'mas'
         const app = mac
           ? path.join(out, appName + '.app', 'Contents', 'Resources', 'app')

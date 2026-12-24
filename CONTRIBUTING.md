@@ -47,10 +47,7 @@ npm test                             # unit tests: Node with coverage, then Bare
 npm run e2e -- <scenario|all>        # end-to-end scenarios, see e2e/README.md
 npm run package                      # the app in out/
 npm run make                         # the installers in out/make/
-npm run make:linux                   # on Linux: the AppImage, .deb and .rpm in out/make/
 ```
-
-The `.deb` and the `.rpm` need `fakeroot`, `dpkg` and `rpm` (`rpmbuild`) on the Linux that builds them. For the `.rpm` as the release makes it, add `%__strip /bin/true` and `%_build_id_links none` to `~/.rpmmacros` first: the prebuilt binaries ship as built, and no `/usr/lib/.build-id` links clash with other Electron apps'.
 
 `npm run test:node` gives Node a 6 GB heap: each window test boots its own copy of the window's scripts, ES modules are never freed, and coverage keeps every copy's counters until the report.
 

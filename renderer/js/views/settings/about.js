@@ -20,8 +20,7 @@ import {
   clock,
   versionOf,
   stallText,
-  stallLast,
-  updatedBy
+  stallLast
 } from '../../update.js'
 
 export const id = 'about'
@@ -285,15 +284,14 @@ function build(root, { open } = {}) {
         : '…'
     placePath.title = where?.path || ''
     const fix = where && !where.writable ? moveFor(where.reason, where) : null
-    const by = updatedBy(s)
-    const store = !!by
     placeSay.textContent = !where
       ? ''
       : where.writable
         ? where.kind === 'appimage'
           ? t('This AppImage updates itself here, over the air.')
           : t('Can update itself here')
-        : [reasonText(by || where.reason, { place: where }), fix?.text].filter(Boolean).join(' ')
+        : [reasonText(where.reason, { place: where }), fix?.text].filter(Boolean).join(' ')
+    const store = where?.reason === 'store'
     placeSay.classList.toggle('update-facts__say--ok', !!where?.writable || store)
     placeSay.classList.toggle('update-facts__say--warn', !!where && !where.writable && !store)
     for (const fact of [facts.check, facts.peers, facts.progress, facts.stall, facts.auto]) {
@@ -330,7 +328,7 @@ function build(root, { open } = {}) {
 
   function paintAuto() {
     const a = auto
-    facts.auto.row.hidden = a?.why === 'windows' || !!updatedBy(status)
+    facts.auto.row.hidden = a?.why === 'windows' || status?.place?.reason === 'store'
     const ago = ['', t('Not before {time} · put off once'), t('Not before {time} · put off twice')]
     const nodes =
       a?.phase === 'countdown'
@@ -378,9 +376,8 @@ function build(root, { open } = {}) {
   }
 
   function paint() {
-    const by = updatedBy(status)
-    if (by && update.state === 'current') {
-      updateSub.textContent = reasonText(by, { place: status.place })
+    if (status?.place?.reason === 'store' && update.state === 'current') {
+      updateSub.textContent = reasonText('store', { place: status.place })
       updateSub.classList.remove('set-item__sub--error')
       apply.hidden = true
       top.metaRow.replaceChildren()
