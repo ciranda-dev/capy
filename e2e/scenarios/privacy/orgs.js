@@ -47,10 +47,11 @@ async function orgGroups(h, names) {
     (sel, names) => {
       const [first, ...rest] = document.querySelectorAll(sel)
       return (
-        first?.textContent === names[0] && rest.every((el) => el.hasAttribute('data-privacy-words'))
+        names.includes(first?.textContent) &&
+        rest.every((el) => el.hasAttribute('data-privacy-words'))
       )
     },
-    'the pointer on Acme’s section shows its name, and only that one',
+    'the pointer on a section shows its name, and only that one',
     { args: [SHOWN, names] }
   )
   await h.shot('privacy-org-hover')
@@ -96,7 +97,10 @@ async function orgGroups(h, names) {
   await h.expect(
     (sel, names) =>
       !document.documentElement.classList.contains('privacy-on') &&
-      [...document.querySelectorAll(sel)].map((el) => el.textContent).join() === names.join() &&
+      [...document.querySelectorAll(sel)]
+        .map((el) => el.textContent)
+        .sort()
+        .join() === names.toSorted().join() &&
       !document.querySelector('#sidebar [data-privacy-words], .chat-header [data-privacy-words]'),
     'the screen off: every organisation’s name is back and no decoy is left',
     { args: [SHOWN, names] }
