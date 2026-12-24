@@ -21,7 +21,7 @@ import { meTile } from './tiles.js'
 import { captioned } from './transcript.js'
 
 export let mic = null
-let micStarting = false
+let starting = null // the microphone being opened: whatever stops the mic drops it, so it never opens in a later call
 let switchAgain = false
 export let level = 0
 export let talking = false
@@ -116,7 +116,7 @@ async function startSoundPlayer(id) {
 }
 
 async function toggleMic(button, focus = true) {
-  if (micStarting) return
+  if (starting) return
   if (mic) {
     muteMic(!mic.muted)
     render()
@@ -124,24 +124,36 @@ async function toggleMic(button, focus = true) {
     if (focus) focusMic(button)
     return
   }
-  micStarting = true
+  const mine = {}
+  starting = mine
+  let opened = null
   try {
-    mic = await startMic(showLevel, { onEnded: showMicGone })
-    sender = await startSending(mic.stream, sendFrame, {
+    opened = await startMic(showLevel, { onEnded: () => mic === opened && showMicGone() })
+    if (starting !== mine || !roomId) {
+      opened.stop()
+      return false
+    }
+    mic = opened
+    const started = await startSending(mic.stream, sendFrame, {
       onVoice: setTalking,
       onSamples,
       onBroken: showVoiceBroken,
       onSlow: showNoiseSlow
     })
+    if (starting !== mine) {
+      started.stop()
+      return false
+    }
+    sender = started
     startTranscriber()
-    if (!roomId) stopMic()
   } catch (err) {
+    if (starting !== mine) return false
     stopMic()
     const message = MIC_ERRORS[err.name] || t("Couldn't open the microphone.")
     if (button) showTip(button, message)
     else toast(message)
   } finally {
-    micStarting = false
+    if (starting === mine) starting = null
   }
   render()
   renderDock()
@@ -162,7 +174,7 @@ export async function flipMic() {
 
 export async function holdToTalk(down) {
   if (!roomId || down === holding) return
-  if (down && ((mic && !mic.muted) || micStarting)) return
+  if (down && ((mic && !mic.muted) || starting)) return
   if (down && !mic && holdFailed) {
     if (!document.hasFocus()) chime('mute')
     return
@@ -173,7 +185,7 @@ export async function holdToTalk(down) {
   } else if (mic) {
     muteMic(false)
   } else {
-    await toggleMic(null, false)
+    if ((await toggleMic(null, false)) === false) return
     // a microphone that won't open is tried again only by hand, not at every press
     if (!mic) {
       holdFailed = true
@@ -187,6 +199,8 @@ export async function holdToTalk(down) {
 
 export function stopMic() {
   resetWarnings()
+  starting = null
+  switchAgain = false
   holding = false
   if (sender) sender.stop()
   sender = null
@@ -226,7 +240,7 @@ function showMicGone() {
 }
 
 export async function switchMic() {
-  if (micStarting) {
+  if (starting) {
     switchAgain = true
     return
   }
@@ -234,7 +248,7 @@ export async function switchMic() {
   const muted = mic.muted
   const held = holding
   stopMic()
-  await toggleMic(null)
+  if ((await toggleMic(null)) === false) return
   holding = held
   if (mic && muted) {
     muteMic(true)

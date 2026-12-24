@@ -287,7 +287,7 @@ export function mountComposer(element, { note = null } = {}) {
         if (!makeWay('voice', action)) return
         snapBar.clear()
         startRecording(room).then(
-          () => action.focus(),
+          (started) => started && action.focus(),
           (err) => micFailed(err)
         )
       }

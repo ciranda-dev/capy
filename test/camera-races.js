@@ -423,6 +423,42 @@ test('should tell which device a video message was refused', { skip: isBare }, a
 })
 
 test(
+  'should not open in a later call the microphone asked for in one that was left',
+  { skip: isBare },
+  async (t) => {
+    const app = await bootRoom(t)
+    const media = fakeMedia()
+    const events = await app.load('js/events.js')
+    const call = await app.load('js/views/call/mic.js')
+    const join = async () => {
+      events.emit('open-call', { roomId: ROOM })
+      await app.settle(10)
+      media.mics().at(-1).fail('NotFoundError')
+      await app.settle(5)
+      document.querySelector('.lobby__join').click()
+      await app.settle(20)
+    }
+    await join()
+    t.is(sentOf(app, 'join-call').length, 1, 'in the call, its microphone off')
+    document.querySelector('.call__mic').click()
+    await app.settle(5)
+    const asked = media.mics().at(-1)
+    call.stopMic() // as leaving the call does
+    const late = asked.answer()
+    await app.settle(20)
+    t.ok(ended(late), 'the late one is let go')
+    t.is(call.mic, null, 'and never becomes the call’s')
+    t.is(sentOf(app, 'audio').length, 0, 'nor sends a thing')
+    document.querySelector('.call__mic').click()
+    await app.settle(5)
+    t.not(media.mics().at(-1), asked, 'the next one asks for its own')
+    media.mics().at(-1).fail('NotFoundError')
+    await app.settle(5)
+    t.alike(app.uncaught, [], 'nothing thrown')
+  }
+)
+
+test(
   'should never run two of the call’s cameras, and say when it goes off',
   { skip: isBare },
   async (t) => {
@@ -609,7 +645,7 @@ test(
     await app.settle(5)
     voice.discardVoice()
     const late = media.mics().at(-1).answer()
-    await third
+    t.is(await third, false, 'and it says it did not start')
     t.ok(ended(late), 'a microphone that opens after a discard is let go')
     t.is(voice.voiceState(), 'idle')
 
@@ -639,7 +675,7 @@ test(
       'a microphone that never opens is not waited on after Delete'
     )
     media.mics().at(-1).answer()
-    await fresh
+    t.is(await fresh, true)
     voice.discardVoice()
 
     const a = voice.startRecording(room)
@@ -665,15 +701,20 @@ test(
     await app.settle(5)
     voice.discardVoice()
     media.mics().at(-1).fail('NotAllowedError')
-    t.is(await c, undefined, 'a refusal after Delete is not said')
+    t.is(await c, false, 'a refusal after Delete is not said')
 
     const d = voice.startRecording(room)
     await app.settle(5)
     t.is(voice.voiceState(), 'recording', 'a microphone still opening shows as recording')
+    const pressed = media.mics().length
     voice.stopRecording()
-    const lateD = media.mics().at(-1).answer()
+    await app.settle(5)
+    t.is(media.mics().length, pressed, 'a second press while it opens asks nothing')
+    const keptD = media.mics().at(-1).answer()
     await d
-    t.ok(ended(lateD), 'and Stop lets it go')
+    t.absent(ended(keptD), 'and throws nothing away: the message records')
+    voice.discardVoice()
+    t.ok(ended(keptD))
     t.is(voice.voiceState(), 'idle')
     t.alike(app.uncaught, [], 'nothing thrown')
   }

@@ -87,7 +87,7 @@ export function isRecording() {
 }
 
 export async function startRecording(room, { held = false } = {}) {
-  if (rec || stopping || review || opening || !ui) return
+  if (rec || stopping || review || opening || !ui) return false
   const mine = {}
   opening = mine
   const asOf = discards
@@ -95,14 +95,15 @@ export async function startRecording(room, { held = false } = {}) {
   try {
     stream = await openMicStream()
   } catch (err) {
-    if (discards === asOf) throw err
-    return
-  } finally {
     if (opening === mine) opening = null
+    if (discards !== asOf) return false
+    ui.onChange('idle')
+    throw err
   }
+  if (opening === mine) opening = null
   if (discards !== asOf) {
     for (const track of stream.getTracks()) track.stop()
-    return
+    return false
   }
   const recorder = new window.MediaRecorder(stream, { mimeType: MIME, audioBitsPerSecond: 48000 })
   const chunks = []
@@ -135,6 +136,7 @@ export async function startRecording(room, { held = false } = {}) {
   ui.status.textContent = t('Recording')
   drawRecording()
   ui.onChange('recording')
+  return true
 }
 
 function setMode(mode) {
@@ -178,7 +180,6 @@ export function discardVoice() {
 }
 
 export async function stopRecording({ reached = false } = {}) {
-  if (opening) discardVoice()
   if (!rec) return
   const old = rec
   rec = null

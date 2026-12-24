@@ -5,7 +5,7 @@ const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const MIC = { kind: 'microphone', restricted: false }
 const CAMERA = { kind: 'camera', restricted: false }
 
-function setup({ platform = 'darwin', status = {}, answers = {}, broken = false } = {}) {
+function setup({ platform = 'darwin', status = {}, answers = {}, broken = 0 } = {}) {
   const handlers = new Map()
   const asked = []
   const electron = {
@@ -17,7 +17,7 @@ function setup({ platform = 'darwin', status = {}, answers = {}, broken = false 
       },
       askForMediaAccess: (kind) => {
         asked.push(kind)
-        if (broken) return Promise.reject(new Error('no access to ask'))
+        if (broken-- > 0) return Promise.reject(new Error('no access to ask'))
         return Promise.resolve(answers[kind] !== false)
       }
     }
@@ -120,11 +120,10 @@ test('what is already decided answers while a prompt is open', async (t) => {
 })
 
 test('a check that fails is not taken for a refusal', async (t) => {
-  const { access } = setup({ broken: true })
+  const { access, asked } = setup({ broken: 1 })
   await t.exception(access(['microphone']), /no access to ask/)
-  const after = setup({ broken: true, status: { camera: 'denied' } })
-  await after.access(['microphone']).catch(() => {})
-  t.alike(await after.access(['camera']), CAMERA, 'and the next check still answers')
+  t.is(await access(['microphone']), null, 'and the next prompt still answers')
+  t.alike(asked, ['microphone', 'microphone'])
   const status = setup({ status: { microphone: 'broken' } })
   await t.exception(status.access(['microphone']), /no status/, 'nor a status that cannot be read')
 })
