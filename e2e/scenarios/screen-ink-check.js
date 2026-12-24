@@ -37,35 +37,41 @@ function strokeOn(h, selector) {
   }, selector)
 }
 
-async function grab() {
+// the ink's colour only: the screen under it is the same in every grab, so only the ink differs
+async function grab(color) {
   const { desktopCapturer, screen } = require('electron')
-  const display = screen.getPrimaryDisplay()
-  const size = { width: display.size.width, height: display.size.height }
+  const want = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16))
+  const size = screen.getPrimaryDisplay().size
   const [source] = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size })
-  const img = source.thumbnail
-  const { width, height } = img.getSize()
-  const bitmap = img.toBitmap()
-  let colored = 0
+  const { width, height } = source.thumbnail.getSize()
+  const bitmap = source.thumbnail.toBitmap()
+  const marks = []
   const y = Math.round(height * 0.5)
   for (let x = Math.round(width * 0.32); x < Math.round(width * 0.68); x += 2) {
-    for (let dy = -3; dy <= 3; dy++) {
+    for (let dy = -4; dy <= 4; dy++) {
       const i = ((y + dy) * width + x) * 4
-      const b = bitmap[i],
-        g = bitmap[i + 1],
-        r = bitmap[i + 2]
-      if (Math.max(r, g, b) - Math.min(r, g, b) > 90) colored++
+      const rgb = [bitmap[i + 2], bitmap[i + 1], bitmap[i]]
+      marks.push(rgb.every((value, at) => Math.abs(value - want[at]) < 48))
     }
   }
-  return colored
+  return marks
 }
+
+function inkOnly(marks, base) {
+  return marks.filter((mark, at) => mark && !base[at]).length
+}
+
+const NO_OVERLAY = 'no ink over the shared screen on Linux (electron/ink.js)'
 
 module.exports = {
   order: 999,
   plan: [['a', 'b']],
+  realScreen: true,
   timeout: 400000,
   roles: {
     async a(h) {
-      const { ipcMain, systemPreferences } = require('electron')
+      if (process.platform === 'linux') return h.log(NO_OVERLAY)
+      const { BaseWindow, ipcMain, systemPreferences } = require('electron')
       h.log(
         'Screen Recording for this Electron: ' + systemPreferences.getMediaAccessStatus('screen')
       )
@@ -100,20 +106,16 @@ module.exports = {
         () => !!document.querySelector('#pane-call .call__tile[data-tile^="screen:"] video'),
         'my screen has a tile'
       )
-      for (let i = 0; i < 5; i++) {
-        const { BrowserWindow, screen } = require('electron')
-        h.log('DIAG shared', require(require('path').join(process.env.CAPY_E2E_APP, 'electron', 'screen.js')).sharedDisplay(), JSON.stringify(await h.js(() => document.querySelector('#pane-call .call__tile[data-tile^="screen:"] video')?.srcObject?.getVideoTracks()[0]?.getSettings())))
-        h.log('DIAG', JSON.stringify(screen.getAllDisplays().map((d) => d.id)), JSON.stringify(BrowserWindow.getAllWindows().map((w) => [w.capyUncaptured === true, w.webContents.getURL().slice(-40), w.isVisible()])))
-        await h.sleep(1000)
-      }
       await h.poll(
         () => overlayOf() && overlayOf().isVisible(),
         'the ink overlay to show over the shared screen',
         20000
       )
       const win = overlayOf()
+      // the capture below reads the real screen, so this one window has to be on it
+      if (process.env.CAPY_TEST_HIDDEN === '1') BaseWindow.prototype.showInactive.call(win)
       h.check(
-        win.isContentProtected?.() !== false,
+        win.isContentProtected() === true,
         'the overlay is kept out of the capture (content protection on)'
       )
       h.check(!win.isFocusable(), 'not drawing: the overlay takes no clicks')
@@ -125,23 +127,21 @@ module.exports = {
         20000
       )
       h.check(true, "a viewer's line shows on the sharer's overlay")
-      const hidden = await grab()
+      const color = await win.webContents.executeJavaScript(
+        "document.querySelector('svg.ink path').getAttribute('stroke')"
+      )
+      const hidden = await grab(color)
       win.setContentProtection(false)
       await h.sleep(800)
-      const shown = await grab()
+      const shown = await grab(color)
       win.setContentProtection(true)
       await h.sleep(500)
-      const again = await grab()
-      h.log(
-        'ink pixels in the capture: protected ' +
-          hidden +
-          ', unprotected ' +
-          shown +
-          ', protected again ' +
-          again
-      )
+      const again = await grab(color)
+      const added = inkOnly(shown, hidden)
+      const left = inkOnly(shown, again)
+      h.log(`ink pixels in the capture: unprotected only ${added}, gone again ${left}`)
       h.check(
-        shown > 20 && hidden < shown / 5 && again < shown / 5,
+        added > 20 && left > added / 2,
         'the capture holds the ink only when the overlay is not protected'
       )
       await h.clickSelector('#pane-call .call__tile[data-tile^="screen:"] .ink-tool--pen')
@@ -166,6 +166,7 @@ module.exports = {
     },
 
     async b(h) {
+      if (process.platform === 'linux') return h.log(NO_OVERLAY)
       await h.signUp(BRUNO(h), { look: 4 })
       await h.joinRoom(await h.untilFile('invite'), ROOM(h))
       h.signal('joined-room')

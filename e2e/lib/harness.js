@@ -37,7 +37,8 @@ if (process.env.CAPY_TEST_HIDDEN === '1') {
   require('./hidden').hideWindows({ role, frontFile: path.join(work, 'front'), out })
 }
 
-app.commandLine.appendSwitch('use-fake-ui-for-media-stream')
+// a real screen share goes through the app's own display media handler
+if (scenario.realScreen !== true) app.commandLine.appendSwitch('use-fake-ui-for-media-stream')
 const cameras = Number(scenario.cameras?.[person]) || 1
 if (cameras > 1) {
   app.commandLine.appendSwitch('use-fake-device-for-media-stream', `device-count=${cameras}`)

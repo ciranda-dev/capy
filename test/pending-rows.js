@@ -88,7 +88,8 @@ test('a text has no sending row: its record is the one row', { skip: isBare }, a
   input.dispatchEvent(new window.Event('input'))
   form.dispatchEvent(new window.Event('submit', { cancelable: true }))
   await c.app.settle(10)
-  t.is(c.sentOf('add-message').at(-1).text, 'hello')
+  t.is(c.sentOf('add-message').length, 1)
+  t.is(c.sentOf('add-message')[0].text, 'hello')
   t.is(c.all('.bubble').length, 0, 'nothing drawn before the record')
   for (let i = 0; i < 2; i++) {
     c.app.frame({ type: 'messages', roomId: ROOM, messages: [c.record(1, { text: 'hello' })] })
@@ -96,6 +97,8 @@ test('a text has no sending row: its record is the one row', { skip: isBare }, a
   }
   t.is(c.bubbles(1).length, 1)
   t.is(c.all('.bubble').length, 1)
+  t.alike(c.app.uncaught, [], 'nothing thrown')
+  t.alike(c.app.reported, [], 'nothing reported')
 })
 
 test('files: the record landing before the answer leaves one row', { skip: isBare }, async (t) => {
@@ -114,6 +117,8 @@ test('files: the record landing before the answer leaves one row', { skip: isBar
   await c.app.settle(10)
   t.is(c.sending().length, 0, 'the answer takes the sending row away')
   t.is(c.bubbles(1).length, 1)
+  t.alike(c.app.uncaught, [], 'nothing thrown')
+  t.alike(c.app.reported, [], 'nothing reported')
 })
 
 test(
@@ -130,6 +135,8 @@ test(
     await c.app.settle(10)
     t.is(c.sending().length, 0)
     t.is(c.bubbles(2).length, 1)
+    t.alike(c.app.uncaught, [], 'nothing thrown')
+    t.alike(c.app.reported, [], 'nothing reported')
   }
 )
 
@@ -157,5 +164,7 @@ test(
     t.ok(c.bubbles(4)[0].textContent.includes('final'))
     t.is(c.all('.reaction__count').length, 1, 'one chip')
     t.is(c.sending().length, 0)
+    t.alike(c.app.uncaught, [], 'nothing thrown')
+    t.alike(c.app.reported, [], 'nothing reported')
   }
 )
