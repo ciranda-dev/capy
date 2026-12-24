@@ -8,7 +8,7 @@ import { icon } from '../../ui/icons.js'
 import { toast } from '../../ui/toast.js'
 import { limitField } from '../../ui/limit.js'
 import { openMicStream } from '../../media/devices.js'
-import { micDenied } from '../../media/denied.js'
+import { micRefused } from '../../media/denied.js'
 import { clock } from '../call/insights.js'
 import { voicePlayer } from '../chat/voice.js'
 import { sendClip } from '../chat/clips.js'
@@ -73,6 +73,7 @@ function partsFor(roomId, callId, render) {
     held: null,
     error: null,
     sending: false,
+    opening: false,
     voice: null,
     openTranscript: () => {},
     say: null
@@ -419,16 +420,23 @@ function voiceControls(parts) {
 }
 
 async function record(parts) {
-  if (parts.voice) return
+  if (parts.voice || parts.opening) return
   if (isRecording()) {
     toast(t('Finish your voice message first.'))
     return
   }
   let stream
+  parts.opening = true
   try {
     stream = await openMicStream()
   } catch (err) {
-    toast(err.name === 'NotAllowedError' ? micDenied() : t("Couldn't open the microphone."))
+    if (replay === parts) toast(micRefused(err) || t("Couldn't open the microphone."))
+    return
+  } finally {
+    parts.opening = false
+  }
+  if (replay !== parts) {
+    for (const track of stream.getTracks()) track.stop()
     return
   }
   const recorder = new window.MediaRecorder(stream, { mimeType: MIME, audioBitsPerSecond: 48000 })

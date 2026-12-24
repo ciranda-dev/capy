@@ -111,6 +111,7 @@ contextBridge.exposeInMainWorld('bridge', {
   chooseScreen: (id, sound) => ipcRenderer.invoke('screen:choose', id, sound === true),
   screenAccess: () => ipcRenderer.invoke('screen:access'),
   openScreenSettings: () => ipcRenderer.invoke('screen:openSettings'),
+  mediaAccess: (kinds) => ipcRenderer.invoke('media:access', kinds),
   inkOpen: (where) => ipcRenderer.invoke('ink:open', where),
   inkPaint: (message) => ipcRenderer.send('ink:paint', message),
   inkTool: (state) => ipcRenderer.send('ink:tool', state),

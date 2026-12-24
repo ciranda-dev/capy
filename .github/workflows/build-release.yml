@@ -62,11 +62,12 @@ jobs:
             echo "platforms=$platforms"
           } >> "$GITHUB_OUTPUT"
 
-  # snap and flatpak installs are read-only and update through their stores, so only the AppImage here
+  # the AppImage, which updates itself, and the .deb and .rpm, which update by installing a newer one; the
+  # snap and the flatpak are made by linux-stores.yml
   build-linux-x64:
     needs: [prebuild]
     if: needs.prebuild.outputs.platforms == 'linux'
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: write
       packages: read
@@ -92,13 +93,16 @@ jobs:
       # fetched here, before make-pear-app's Socket Firewall proxy is in the way
       - name: Fetch the AppImage runtime
         run: node scripts/appimage-runtime.js --fetch x64
-      - name: Install squashfs-tools
+      - name: Install squashfs-tools, fakeroot and rpm
         run: |
           sudo apt-get update
-          sudo apt-get install -y squashfs-tools
+          sudo apt-get install -y squashfs-tools fakeroot rpm
+          # rpmbuild strips no prebuilt binary (the AppImage and the .deb ship them as built) and makes no
+          # /usr/lib/.build-id links, which clash with other Electron apps'
+          printf '%%__strip /bin/true\n%%_build_id_links none\n' >> ~/.rpmmacros
       - uses: holepunchto/actions/make-pear-app@v1
         with:
-          script: make:appimage
+          script: make:linux
           channel: ${{ env.CHANNEL }}
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
@@ -117,15 +121,23 @@ jobs:
           (cd "$work" && "$app" --appimage-extract AppRun > /dev/null)
           test -x "$work/squashfs-root/AppRun"
           echo "the AppImage's runtime reads its squashfs"
-      - name: Keep the AppImage on a draft release
+      - name: Install the .deb on Ubuntu and check it
+        run: sh .github/scripts/check-linux-package.sh deb "$(find out/make -name '*.deb' | head -n 1)"
+      - name: Install the .rpm on Fedora and check it
+        run: sh .github/scripts/check-linux-package.sh rpm "$(find out/make -name '*.rpm' | head -n 1)"
+      - name: Keep the packages on a draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: sh .github/scripts/draft-release.sh linux-x64 $(find out/make -name '*.AppImage')
+        run: |
+          mkdir -p dist
+          cp "$(find out/make -name '*.deb' | head -n 1)" dist/Capy-linux-x64.deb
+          cp "$(find out/make -name '*.rpm' | head -n 1)" dist/Capy-linux-x64.rpm
+          sh .github/scripts/draft-release.sh linux-x64 $(find out/make -name '*.AppImage') dist/*
 
   build-linux-arm:
     needs: [prebuild]
     if: needs.prebuild.outputs.platforms == 'linux'
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: write
       packages: read
@@ -151,14 +163,17 @@ jobs:
       # fetched here, before make-pear-app's Socket Firewall proxy is in the way
       - name: Fetch the AppImage runtime
         run: node scripts/appimage-runtime.js --fetch arm64
-      - name: Install squashfs-tools
+      - name: Install squashfs-tools, fakeroot and rpm
         run: |
           sudo apt-get update
-          sudo apt-get install -y squashfs-tools
+          sudo apt-get install -y squashfs-tools fakeroot rpm
+          # rpmbuild strips no prebuilt binary (the AppImage and the .deb ship them as built) and makes no
+          # /usr/lib/.build-id links, which clash with other Electron apps'
+          printf '%%__strip /bin/true\n%%_build_id_links none\n' >> ~/.rpmmacros
       - uses: holepunchto/actions/make-pear-app@v1
         id: build
         with:
-          script: make:appimage
+          script: make:linux
           channel: ${{ env.CHANNEL }}
           upgrade_key: ${{ inputs['upgrade-key'] }}
       - name: Check the packaged worker boots
@@ -177,7 +192,15 @@ jobs:
           (cd "$work" && "$app" --appimage-extract AppRun > /dev/null)
           test -x "$work/squashfs-root/AppRun"
           echo "the AppImage's runtime reads its squashfs"
-      - name: Keep the AppImage on a draft release
+      - name: Install the .deb on Ubuntu and check it
+        run: sh .github/scripts/check-linux-package.sh deb "$(find out/make -name '*.deb' | head -n 1)"
+      - name: Install the .rpm on Fedora and check it
+        run: sh .github/scripts/check-linux-package.sh rpm "$(find out/make -name '*.rpm' | head -n 1)"
+      - name: Keep the packages on a draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: sh .github/scripts/draft-release.sh linux-arm64 $(find out/make -name '*.AppImage')
+        run: |
+          mkdir -p dist
+          cp "$(find out/make -name '*.deb' | head -n 1)" dist/Capy-linux-arm64.deb
+          cp "$(find out/make -name '*.rpm' | head -n 1)" dist/Capy-linux-arm64.rpm
+          sh .github/scripts/draft-release.sh linux-arm64 $(find out/make -name '*.AppImage') dist/*

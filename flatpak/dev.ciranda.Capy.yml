@@ -40,7 +40,7 @@ modules:
       - cp -r ./Capy-*/* /app/lib/${FLATPAK_ID}
       - install -Dm644 Capy-*/resources/app/LICENSE -t /app/share/licenses/${FLATPAK_ID}/
       - install -Dm644 Capy-*/resources/app/THIRD-PARTY-NOTICES.txt -t /app/share/licenses/${FLATPAK_ID}/
-      - install -Dm644 Capy-*/LICENSE /app/share/licenses/${FLATPAK_ID}/LICENSE.electron
+      - install -Dm644 Capy-*/LICENSE.electron -t /app/share/licenses/${FLATPAK_ID}/
       - install -Dm644 Capy-*/LICENSES.chromium.html -t /app/share/licenses/${FLATPAK_ID}/
     sources:
       - type: archive

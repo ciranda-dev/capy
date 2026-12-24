@@ -32,11 +32,11 @@
 
 ## Platforms
 
-| System              | Package                              | Version | Status     |
-| ------------------- | ------------------------------------ | ------- | ---------- |
-| macOS 13 or later   | `.dmg` for Apple silicon and Intel   | 1.2.1   | Beta       |
-| Windows 10 or later | `.msix` (x64)                        | 1.2.1   | Test build |
-| Linux               | Snap Store, AppImage (x64 and ARM64) | 1.2.1   | Test build |
+| System              | Package                                              | Version | Status     |
+| ------------------- | ---------------------------------------------------- | ------- | ---------- |
+| macOS 13 or later   | `.dmg` for Apple silicon and Intel                   | 1.2.2   | Beta       |
+| Windows 10 or later | `.msix` (x64)                                        | 1.2.2   | Test build |
+| Linux               | Snap Store, AppImage, `.deb`, `.rpm` (x64 and ARM64) | 1.2.2   | Test build |
 
 Capy for iPhone and Android is [capy-mobile](https://github.com/ciranda-dev/capy-mobile). Add your Apple Watch from the Mac (or from the phone); it then works on its own, with no iPhone nearby.
 
@@ -48,7 +48,9 @@ Download Capy for your system from [capy.ciranda.dev/downloads](https://capy.cir
 sudo snap install capy --beta
 ```
 
-Capy updates itself over the peer-to-peer network; the Snap Store updates the snap. To build it yourself, see [Build from source](#build-from-source).
+The `.deb` and the `.rpm` install with your package manager (`sudo apt install ./Capy-linux-x64.deb`, `sudo dnf install ./Capy-linux-x64.rpm`, or `arm64` in place of `x64`). Moving from the AppImage, delete `~/Applications/Capy.AppImage`, `~/.local/share/applications/capy.desktop` and `~/.local/share/icons/hicolor/*/apps/capy.png` first, or the app menu keeps opening the AppImage.
+
+Capy updates itself over the peer-to-peer network; the Snap Store updates the snap, and a newer `.deb` or `.rpm` updates the copy installed from one. To build it yourself, see [Build from source](#build-from-source).
 
 ## How it fits
 

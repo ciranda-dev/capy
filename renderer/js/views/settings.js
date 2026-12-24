@@ -89,6 +89,7 @@ export function mount(root) {
   // shown only to someone in an organisation or with a join or a notice pending, as on the phone
   const showOrgs = () => (orgs.hidden = organisations.items().length === 0)
   showOrgs()
+  organisations.onItems(showOrgs)
   const help = rows.get(feedback.id)
   help.hidden = true
   bus.on('feedback-reports', (status) => {

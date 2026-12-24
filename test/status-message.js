@@ -149,3 +149,37 @@ test(
     t.is(app.uncaught.length, 0)
   }
 )
+
+test(
+  'should show your short key and the version under your name once your status has run out',
+  { skip: isBare },
+  async (t) => {
+    const { app } = await start(t, { status: '🚌 Commuting', clears: Date.now() - 1000 })
+    const meta = () => document.querySelector('.side__me .side__me-meta')
+    t.is(meta().textContent, '#aaaa · v0.0.0', 'a status that ran out is not shown')
+    app.frame({
+      type: 'identity',
+      state: 'ready',
+      me: {
+        key: ME,
+        tag: 'aaaa',
+        name: 'Ana',
+        look: 1,
+        status: '🚌 Commuting',
+        clears: Date.now() + HOUR
+      }
+    })
+    await app.settle(20)
+    t.is(meta().textContent, '🚌 Commuting', 'a status still running takes its place')
+    t.is(app.uncaught.length, 0)
+  }
+)
+
+test('should not show a status that ran out in Settings → Profile', { skip: isBare }, async (t) => {
+  const { app } = await start(t, { status: '🚌 Commuting', clears: Date.now() - 1000 })
+  document.querySelector('.side__me-btn').click()
+  await app.settle(50)
+  t.is(document.querySelector('.profile-hero .set-hero__lede')?.textContent, 'No status yet')
+  t.is(document.querySelector('.profile-status__text')?.textContent, 'No status yet')
+  t.is(app.uncaught.length, 0)
+})

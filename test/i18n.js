@@ -296,3 +296,17 @@ test('liveWords(): a table built again in the new language when it is next read'
   } catch {}
   t.is(object.hello, 'Hello', 'what is kept is the table’s own: never written to')
 })
+
+test('what capy-worker 1.4.3 says in a room still opening or a refused erase reads in every language', (t) => {
+  const SAID = [
+    'That room isn’t open here yet',
+    'This room could not be erased for everyone: try again',
+    'This room will be erased for everyone once it catches up, while Capy stays open',
+    'The text reading model is not on this device: download it in Settings'
+  ]
+  for (const code of ['pt-BR', 'es', 'ar']) {
+    const file = path.join(__dirname, '..', 'renderer', 'js', 'i18n', code + '.js')
+    const words = new Function(fs.readFileSync(file, 'utf8').replace('export default', 'return'))() // eslint-disable-line no-new-func
+    for (const text of SAID) t.ok(words[text], code + ': ' + text)
+  }
+})

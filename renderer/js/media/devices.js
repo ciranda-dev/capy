@@ -1,6 +1,7 @@
 // never `ideal` for a device: Electron's Chromium then opens the system default instead of the pick
 import * as settings from '../settings.js'
 import { t, liveWords } from '../i18n.js'
+import { report } from '../safe.js'
 
 export const KINDS = { audioinput: 'micId', videoinput: 'cameraId', audiooutput: 'speakerId' }
 
@@ -63,7 +64,24 @@ async function withMic(constraintsOf) {
   }
 }
 
-export function openMicStream() {
+async function allow(kinds) {
+  const refused = await window.bridge?.mediaAccess?.(kinds).catch((err) => {
+    report(err)
+    return null
+  })
+  if (!refused) return
+  const err = refused.restricted
+    ? new DOMException(
+        'Turned off on this Mac by its administrator or Screen Time',
+        'SecurityError'
+      )
+    : new DOMException('Refused in System Settings', 'NotAllowedError')
+  err.device = refused.kind
+  throw err
+}
+
+export async function openMicStream() {
+  await allow(['microphone'])
   return withMic((audio) => ({ audio }))
 }
 
@@ -74,6 +92,7 @@ function videoShape(still = false) {
 }
 
 export async function openCameraStream({ audio = false, still = false } = {}) {
+  await allow(audio ? ['camera', 'microphone'] : ['camera'])
   const id = chosen('videoinput')
   const shape = videoShape(still)
   const open = (video) =>

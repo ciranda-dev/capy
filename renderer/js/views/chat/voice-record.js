@@ -21,6 +21,7 @@ let ui = null
 let rec = null
 let review = null
 let stopping = false
+let opening = null
 let discards = 0
 
 export function mountVoiceRecorder(host, { onChange }) {
@@ -78,7 +79,7 @@ export function mountVoiceRecorder(host, { onChange }) {
 }
 
 export function voiceState() {
-  return rec || stopping ? 'recording' : review ? 'review' : 'idle'
+  return rec || stopping || opening ? 'recording' : review ? 'review' : 'idle'
 }
 
 export function isRecording() {
@@ -86,8 +87,23 @@ export function isRecording() {
 }
 
 export async function startRecording(room, { held = false } = {}) {
-  if (rec || stopping || review || !ui) return
-  const stream = await openMicStream()
+  if (rec || stopping || review || opening || !ui) return
+  const mine = {}
+  opening = mine
+  const asOf = discards
+  let stream
+  try {
+    stream = await openMicStream()
+  } catch (err) {
+    if (discards === asOf) throw err
+    return
+  } finally {
+    if (opening === mine) opening = null
+  }
+  if (discards !== asOf) {
+    for (const track of stream.getTracks()) track.stop()
+    return
+  }
   const recorder = new window.MediaRecorder(stream, { mimeType: MIME, audioBitsPerSecond: 48000 })
   const chunks = []
   recorder.ondataavailable = (event) => {
@@ -148,6 +164,7 @@ function drawRecording() {
 
 export function discardVoice() {
   discards++
+  opening = null
   if (rec) {
     const old = rec
     rec = null
@@ -161,6 +178,7 @@ export function discardVoice() {
 }
 
 export async function stopRecording({ reached = false } = {}) {
+  if (opening) discardVoice()
   if (!rec) return
   const old = rec
   rec = null

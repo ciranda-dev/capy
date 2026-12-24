@@ -39,7 +39,4 @@ jobs:
         with:
           script: postinstall:all
       - run: npm run test:node
-        env:
-          # the whole suite runs in one process with coverage, past 2 GB
-          NODE_OPTIONS: --max-old-space-size=6144
       - run: npm run test:bare

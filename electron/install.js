@@ -5,6 +5,7 @@ const os = require('os')
 const path = require('path')
 const L = require('capy-worker/lib/linux-install')
 const report = require('./report')
+const pkg = require('../package.json')
 
 const LOG = 'launch.log'
 const GONE = ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']
@@ -70,10 +71,46 @@ async function run({ dir, version, force = false }) {
   return result
 }
 
+// what an AppImage, a snap or a flatpak app passes on to what it starts
+function inherited(env = process.env) {
+  return Object.keys(env).filter(
+    (key) => GONE.includes(key) || key === 'FLATPAK_ID' || key === 'SNAP' || key.startsWith('SNAP_')
+  )
+}
+
+function appPath({ env = process.env, resourcesPath = process.resourcesPath } = {}) {
+  if (env.APPIMAGE && !fromPackage({ resourcesPath })) return env.APPIMAGE
+  return path.dirname(resourcesPath)
+}
+
+function fromPackage({ resourcesPath = process.resourcesPath } = {}) {
+  return resourcesPath.startsWith('/usr/lib/' + pkg.name + '/')
+}
+
+// a snap or a flatpak updates through its store, and a .deb or an .rpm (in /usr/lib/capy, which only
+// root can write) through a newer package: Pear's updates can't swap any of them
+function updatedElsewhere({
+  env = process.env,
+  resourcesPath = process.resourcesPath,
+  exists = fs.existsSync
+} = {}) {
+  if (fromPackage({ resourcesPath })) return true
+  if (env.APPIMAGE) return false
+  return !!env.SNAP || !!env.FLATPAK_ID || exists('/.flatpak-info')
+}
+
 async function launch(ctx) {
   if (process.platform !== 'linux') return false
   const result = await run({ dir: ctx.dir, version: ctx.version })
   return result.done === 'relaunch'
 }
 
-module.exports = { launch, run, DESKTOP_FILE: L.DESKTOP_FILE }
+module.exports = {
+  launch,
+  run,
+  appPath,
+  fromPackage,
+  inherited,
+  updatedElsewhere,
+  DESKTOP_FILE: L.DESKTOP_FILE
+}

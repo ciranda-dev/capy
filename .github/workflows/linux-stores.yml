@@ -63,6 +63,12 @@ jobs:
       - name: Read the version
         id: meta
         run: echo "version=$(jq -r '.version' package.json)" >> "$GITHUB_OUTPUT"
+      - name: Check the metainfo has this version's release
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          grep -Fq "version=\"$VERSION\"" "flatpak/$APP_ID.metainfo.xml" ||
+            { echo "::error::flatpak/$APP_ID.metainfo.xml has no <release> for $VERSION"; exit 1; }
       - uses: holepunchto/actions/node-base-extended@v1
         with:
           allow-git: root

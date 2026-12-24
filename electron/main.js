@@ -1,5 +1,4 @@
 const { app, BrowserWindow, dialog, ipcMain, screen, session } = require('electron')
-const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const { pathToFileURL } = require('url')
@@ -23,6 +22,7 @@ const attention = require('./attention')
 const float = require('./float')
 const awake = require('./awake')
 const callKeys = require('./callkeys')
+const media = require('./media')
 const report = require('./report')
 const diskLog = require('./log')
 const guardian = require('./updates')
@@ -84,12 +84,13 @@ const cmd = command(
 
 cmd.parse(app.isPackaged ? process.argv.slice(1) : process.argv.slice(2))
 
+// a package's copy is not the AppImage, snap or flatpak app that started it: its worker, data folder,
+// relaunch and MCP command must not take it for one
+if (isLinux && installer.fromPackage()) {
+  for (const key of installer.inherited()) delete process.env[key]
+}
 const pearStore = cmd.flags.storage
-const storeInstall =
-  isLinux &&
-  app.isPackaged &&
-  !process.env.APPIMAGE &&
-  (!!process.env.SNAP || !!process.env.FLATPAK_ID || fs.existsSync('/.flatpak-info'))
+const storeInstall = isLinux && app.isPackaged && installer.updatedElsewhere()
 const updates = cmd.flags.updates && !storeInstall
 const blindPeers = [...(pkg.capy?.blindPeers || []), ...(cmd.flags.blindPeerKey || [])]
 const pushPeers = pkg.capy?.pushPeers || null
@@ -129,8 +130,9 @@ function diagnosticsText() {
     log.tail()
   )
 }
-if (isLinux && app.isPackaged && process.env.APPIMAGE) app.setDesktopName(installer.DESKTOP_FILE)
-else if (isLinux && app.isPackaged && process.env.FLATPAK_ID) {
+if (isLinux && app.isPackaged && (process.env.APPIMAGE || installer.fromPackage())) {
+  app.setDesktopName(installer.DESKTOP_FILE)
+} else if (isLinux && app.isPackaged && process.env.FLATPAK_ID) {
   app.setDesktopName(process.env.FLATPAK_ID + '.desktop')
 } else if (isLinux && app.isPackaged && process.env.SNAP_INSTANCE_NAME) {
   app.setDesktopName(
@@ -158,7 +160,7 @@ ipcMain.handle('app:extension', (evt) =>
 
 function getAppPath() {
   if (!app.isPackaged) return null
-  if (isLinux && process.env.APPIMAGE) return process.env.APPIMAGE
+  if (isLinux) return installer.appPath()
   if (isWindows) return process.execPath
   return path.join(process.resourcesPath, '..', '..')
 }
@@ -668,6 +670,7 @@ if (cmd.flags.mcp) {
       dir: storageDir(),
       version,
       appPath: getAppPath(),
+      storeInstall,
       name: productName + extension,
       relaunch,
       quit: () => app.quit(),
@@ -739,6 +742,7 @@ if (cmd.flags.mcp) {
     start(() => roomFiles.init({ getWindow: () => mainWindow, isProtecting: secure.isProtecting }))
     start(() => notices.init({ getWindow: () => mainWindow }))
     start(() => callKeys.init({ getWindow: () => mainWindow }))
+    start(() => media.init())
 
     app.on('activate', () => {
       if (!mainWindow) {

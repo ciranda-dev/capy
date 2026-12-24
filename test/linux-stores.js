@@ -2,6 +2,8 @@ const test = require('brittle')
 
 const isBare = typeof Bare !== 'undefined' // eslint-disable-line no-undef
 const ME = 'a'.repeat(64)
+const stubbed = isBare ? null : require('./helpers/electron-stub.js')
+const installer = (t) => stubbed(t, 'install')
 
 async function start(t) {
   const { boot } = require('./helpers/boot-app.js')
@@ -112,4 +114,102 @@ test('should say truly how each Linux copy updates', { skip: isBare }, async (t)
     'The newest version has no AppImage for this computer yet. Capy keeps looking by itself.'
   )
   t.is(nextText('store-only', {}), '', 'the sentence already says what happens next')
+  t.is(
+    reasonText('package', { place: { kind: 'linux' } }),
+    'This copy of Capy was installed from a .deb or .rpm package: to update it, install the newer package from capy.ciranda.dev.',
+    'a .deb or an .rpm updates with a newer package'
+  )
+  t.is(nextText('package', {}), '', 'nothing to try again by itself')
+  const { updatedBy } = await app.load('js/update.js')
+  const { appPath } = installer(t)
+  const status = (kind, reason, path, enabled = false) => ({
+    enabled,
+    place: { kind, path, writable: false, reason }
+  })
+  const installed = appPath({ env: {}, resourcesPath: '/usr/lib/capy/resources' })
+  t.is(
+    updatedBy(status('snap', 'store', '/snap/capy/12/Capy')),
+    'store',
+    'the Snap Store updates a snap'
+  )
+  t.is(
+    updatedBy(status('linux', 'not-appimage', installed)),
+    'package',
+    'a newer package updates a .deb or an .rpm'
+  )
+  t.is(
+    updatedBy(status('linux', 'not-appimage', '/usr/lib/capybara')),
+    null,
+    'only Capy’s own folder'
+  )
+  t.is(
+    updatedBy(
+      status(
+        'linux',
+        'not-appimage',
+        appPath({ env: {}, resourcesPath: '/home/ana/Capy-linux-x64/resources' })
+      )
+    ),
+    null,
+    'nor is an unpacked copy, which no package installed'
+  )
+  t.is(
+    updatedBy({ enabled: true, place: { kind: 'appimage', writable: true, reason: null } }),
+    null
+  )
 })
+
+test(
+  'should tell a .deb or an .rpm copy in About how it updates, not warn',
+  { skip: isBare },
+  async (t) => {
+    const app = await start(t)
+    const events = await app.load('js/events.js')
+    const { appPath } = installer(t)
+    events.emit('open-settings', { tab: 'about' })
+    await app.settle(50)
+    const say = () => document.querySelector('.update-facts__say')
+    const copy = (path, enabled) =>
+      app.frame({
+        type: 'update-status',
+        enabled,
+        state: 'current',
+        place: { kind: 'linux', path, writable: false, reason: 'not-appimage' }
+      })
+    const PACKAGE =
+      'This copy of Capy was installed from a .deb or .rpm package: to update it, install the newer package from capy.ciranda.dev.'
+
+    const subs = () => [...document.querySelectorAll('.set-item__sub')].map((s) => s.textContent)
+    const apply = () =>
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Restart to update')
+    const auto = () => document.querySelector('[data-fact="auto"]').parentNode
+
+    copy(appPath({ env: {}, resourcesPath: '/usr/lib/capy/resources' }), false)
+    await app.settle(20)
+    t.is(say().textContent, PACKAGE)
+    t.ok(say().classList.contains('update-facts__say--ok'), 'the way it updates, not a warning')
+    t.ok(subs().includes(PACKAGE), 'and the update row says it too')
+    t.ok(apply().hidden, 'with nothing to restart')
+    t.ok(auto().hidden, 'and no restart by itself')
+    t.absent(document.body.textContent.includes('Updates are off in this copy of Capy.'))
+
+    copy(appPath({ env: {}, resourcesPath: '/home/ana/Capy-linux-x64/resources' }), false)
+    await app.settle(20)
+    t.is(
+      say().textContent,
+      'This copy of Capy wasn’t installed as an AppImage, so it can’t swap itself.'
+    )
+    t.ok(say().classList.contains('update-facts__say--warn'), 'a copy elsewhere is still warned')
+
+    app.frame({
+      type: 'update-status',
+      enabled: false,
+      state: 'current',
+      place: { kind: 'snap', path: '/snap/capy/12', writable: false, reason: 'store' }
+    })
+    await app.settle(20)
+    t.is(say().textContent, 'This copy of Capy updates through the Snap Store’s beta channel.')
+    t.ok(say().classList.contains('update-facts__say--ok'), 'a snap is not warned either')
+    t.ok(auto().hidden, 'and its store restarts it, not Capy')
+  }
+)

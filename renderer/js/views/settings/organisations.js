@@ -1,8 +1,23 @@
+import * as bus from '../../bus.js'
 import { t } from '../../i18n.js'
 import { attempt, listOf, safely } from '../../safe.js'
 import { hero, panel, rows, row, button } from './ui.js'
 
 let itemsOf = () => []
+const changed = new Set()
+let queued = false
+
+// after every listener of the push, the extension's own among them: the items then read what it changed
+for (const type of ['identity', 'orgs', 'org', 'org-changed']) {
+  bus.on(type, () => {
+    if (queued) return
+    queued = true
+    queueMicrotask(() => {
+      queued = false
+      for (const fn of changed) attempt(fn)
+    })
+  })
+}
 
 export const id = 'organisations'
 export const label = () => t('Organisations')
@@ -12,6 +27,11 @@ export const tone = 2
 
 export function setSettingsItems(fn) {
   itemsOf = fn
+}
+
+export function onItems(fn) {
+  changed.add(fn)
+  return () => changed.delete(fn)
 }
 
 export function items() {
@@ -45,6 +65,7 @@ export function render(root) {
     )
     root.replaceChildren(head, panel({}, rows(...list)))
   }
+  onItems(() => root.isConnected && paint())
   return { show: paint }
 }
 

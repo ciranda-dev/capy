@@ -200,5 +200,28 @@ test(
       sent('get-picture-pending').at(-1).skip.includes(BROKEN),
       'and it is not asked for again this session'
     )
+
+    const LATE = '001760850000000-0a1b2c41'
+    app.frame({ type: 'picture-pending', pictures: [{ roomId: ROOM, messageId: LATE }] })
+    await app.settle(30)
+    app.frame({
+      type: 'files',
+      roomId: ROOM,
+      messageId: LATE,
+      files: [{ link: 'http://127.0.0.1/y.png' }]
+    })
+    await app.settle(30)
+    fromAi({ t: 'image-read', id: toAi('read-image').at(-1).id, text: 'Late words' })
+    await app.settle(30)
+    const i18n = await app.load('js/i18n.js')
+    i18n.setLanguage('pt-BR')
+    app.frame({ type: 'error', request: 'set-picture-text', roomId: ROOM, message: 'Log in first' })
+    await app.settle(30)
+    t.absent(
+      [...app.reported, ...app.uncaught].some((err) =>
+        /^(Log in first|Entre na conta primeiro)$/.test(String(err?.message ?? err))
+      ),
+      'a device logged out meanwhile is no error'
+    )
   }
 )

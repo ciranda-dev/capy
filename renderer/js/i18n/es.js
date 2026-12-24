@@ -759,6 +759,10 @@ export default {
   'Opening the camera…': 'Abriendo la cámara…',
   "Capy can't use the camera. Allow it in System Settings → Privacy & Security → Camera.":
     'Capy no puede usar la cámara. Permítelo en Configuración del Sistema → Privacidad y seguridad → Cámara.',
+  "Capy can't use the microphone. It's turned off on this Mac by its administrator or by Screen Time.":
+    'Capy no puede usar el micrófono. Está desactivado en este Mac por su administrador o por Tiempo de uso.',
+  "Capy can't use the camera. It's turned off on this Mac by its administrator or by Screen Time.":
+    'Capy no puede usar la cámara. Está desactivada en este Mac por su administrador o por Tiempo de uso.',
   "Couldn't open the camera.": 'No se pudo abrir la cámara.',
   'This camera gives no picture.': 'Esta cámara no da imagen.',
   'the camera': 'la cámara',
@@ -2629,6 +2633,8 @@ export default {
   'Use the terminal instead': 'Usar la terminal en su lugar',
   'This copy of Capy wasn’t installed as an AppImage, so it can’t swap itself.':
     'Esta copia de Capy no se instaló como AppImage, así que no puede reemplazarse a sí misma.',
+  'This copy of Capy was installed from a .deb or .rpm package: to update it, install the newer package from capy.ciranda.dev.':
+    'Esta copia de Capy se instaló con un paquete .deb o .rpm: para actualizarla, instala el paquete nuevo desde capy.ciranda.dev.',
   'Windows doesn’t trust the update’s signature on this PC yet.':
     'Windows aún no confía en la firma de la actualización en esta PC.',
   'Windows is set to install apps only from the Microsoft Store.':
@@ -5957,5 +5963,20 @@ export default {
   '{name}’s computer is telling apart the voices of the people with them':
     'El computador de {name} está distinguiendo las voces de las personas en el mismo lugar',
   'The computers of {names} are telling apart the voices of the people with them':
-    'Los computadores de {names} están distinguiendo las voces de las personas en el mismo lugar'
+    'Los computadores de {names} están distinguiendo las voces de las personas en el mismo lugar',
+  'Capy uses your microphone so the people in your rooms can hear you in calls.':
+    'Capy usa tu micrófono para que las personas de tus salas te oigan en las llamadas.',
+  'Capy shares the sound your computer plays when you share your screen with Share sound on.':
+    'Capy comparte el sonido que reproduce tu computadora cuando compartes la pantalla con Compartir el sonido activado.',
+  'Capy uses your camera so the people in your rooms can see you in calls and video messages.':
+    'Capy usa tu cámara para que las personas de tus salas te vean en las llamadas y en los mensajes de video.',
+  'Capy connects straight to the people in your rooms on the same network, and finds them there when there is no internet.':
+    'Capy se conecta directamente con las personas de tus salas en la misma red y las encuentra allí cuando no hay internet.',
+  'That room isn’t open here yet': 'Esa sala todavía no está abierta aquí',
+  'This room could not be erased for everyone: try again':
+    'No se pudo borrar esta sala para todos: inténtalo de nuevo',
+  'The text reading model is not on this device: download it in Settings':
+    'El modelo de lectura de texto no está en este dispositivo: descárgalo en Configuración',
+  'This room will be erased for everyone once it catches up, while Capy stays open':
+    'Esta sala se borrará para todos en cuanto se ponga al día, mientras Capy siga abierto'
 }

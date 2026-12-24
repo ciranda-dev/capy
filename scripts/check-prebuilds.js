@@ -37,8 +37,21 @@ for (const name of fs.readdirSync(modules)) {
       name + ': no prebuild for ' + platform + '-' + arch + ': ' + (err.stderr || err.message)
     )
   }
+  for (const left of rebuilt(dir)) {
+    bad++
+    console.error(name + ': bin/' + left + ' is a local @electron/rebuild binary, not a prebuild')
+  }
 }
 if (bad) process.exit(1)
+
+// @electron/rebuild keeps what it built in bin/<platform>-<arch>-<abi>
+function rebuilt(dir) {
+  try {
+    return fs.readdirSync(path.join(dir, 'bin')).filter((entry) => /^\w+-\w+-\d+$/.test(entry))
+  } catch {
+    return []
+  }
+}
 
 function readJSON(file) {
   try {

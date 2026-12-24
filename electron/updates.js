@@ -27,7 +27,8 @@ function save(next) {
 
 async function launch(opts) {
   ctx = opts
-  if (!app.isPackaged) return false
+  // a store or a package updates that copy, and its guard record may be a self-updating AppImage's
+  if (!app.isPackaged || ctx.storeInstall) return false
   record = await U.readGuard(file())
   const { action, record: next } = U.onLaunch(record, { version: ctx.version })
   if (action === 'none') return false

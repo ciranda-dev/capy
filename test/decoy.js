@@ -162,6 +162,8 @@ test('decoy: a person’s name is hidden wherever their face is', (t) => {
     '.profile-hero__name',
     '.profile-hero__tag',
     '.profile-key-pill',
+    '.profile-key',
+    '.profile-status__text:not(.profile-status__text--empty)',
     '.pop__name',
     '.pop__room .pop__label',
     '.conn-card__name',
@@ -330,4 +332,83 @@ test('decoy: your tile’s mic-off icon stays beside your hidden name', (t) => {
   const empty = decoy.childNodes.find((node) => node.nodeType === 1 && node.localName !== 'svg')
   t.ok(/display:inline-block;width:/.test(empty.style.cssText), 'the art: a box of its size')
   t.is(empty.childNodes.length, 0, 'with nothing in it')
+})
+
+test('decoy: an organisation’s name, mark and empty line are hidden, Capy’s Personal is not', (t) => {
+  const d = decoys()
+  const page = new Box()
+  const org = box('side-group side-group--org', undefined, 'li')
+  const head = box('side-group__head', undefined, 'div')
+  const toggle = box('side-group__toggle', undefined, 'button')
+  const mark = box('side-group__mark', 'A')
+  const name = box('side-group__name', 'Acme')
+  const count = box('side-group__count mono', '3')
+  toggle.append(mark, name, count)
+  head.append(toggle)
+  const empty = box('side-group__empty', 'No rooms of Acme here yet.', 'li')
+  org.append(head, empty)
+  const personal = box('side-group', undefined, 'li')
+  const own = box('side-group__toggle', undefined, 'button')
+  const icon = box('side-group__mark side-group__mark--personal')
+  const word = box('side-group__name', 'Personal')
+  const none = box('side-group__empty', 'No personal rooms yet.', 'li')
+  own.append(icon, word)
+  personal.append(own, none)
+  const rail = box('rail-group', undefined, 'li')
+  const railMark = box('rail-group__mark', 'A')
+  rail.append(railMark)
+  const tag = box('org-tag')
+  const tagMark = box('org-tag__mark', 'A')
+  const tagName = box('org-tag__name', 'Room of Acme')
+  tag.append(tagMark, tagName)
+  const shared = box('org-tag org-tag--shared')
+  const marks = box('org-tag__marks')
+  const host = box('org-tag__mark', 'A')
+  const guest = box('org-tag__mark org-tag__mark--guest', 'B')
+  marks.append(host, guest)
+  const sharedName = box('org-tag__name', 'Room of Acme, shared with Beta')
+  shared.append(marks, sharedName)
+  const mine = box('org-tag org-tag--personal')
+  const mineMark = box('org-tag__mark')
+  const mineName = box('org-tag__name', 'Personal')
+  mine.append(mineMark, mineName)
+  page.append(org, personal, rail, tag, shared, mine)
+
+  d.hide(page)
+  for (const [what, element, text] of [
+    ['its name in the sidebar', name, 'Acme'],
+    ['its empty line', empty, 'No rooms of Acme here yet.'],
+    ['its tag in the header', tagName, 'Room of Acme'],
+    ['a shared room’s tag', sharedName, 'Room of Acme, shared with Beta']
+  ]) {
+    t.ok(d.hidden(element), `${what} is hidden`)
+    t.ok(
+      element.textContent !== text && element.textContent.length === text.length,
+      `${what}: a decoy as long ("${element.textContent}")`
+    )
+  }
+  for (const [what, element, letter] of [
+    ['its mark in the sidebar', mark, 'A'],
+    ['its mark in the rail', railMark, 'A'],
+    ['its mark in the header', tagMark, 'A'],
+    ['the host’s mark', host, 'A'],
+    ['a guest’s mark', guest, 'B']
+  ]) {
+    t.ok(d.hidden(element), `${what} is hidden`)
+    t.not(element.textContent, letter, `${what}: another letter`)
+  }
+  t.is(count.textContent, '3', 'the count of rooms stays')
+  for (const element of [icon, word, none, mineMark, mineName]) {
+    t.absent(d.hidden(element), 'Capy’s own Personal stays as it is')
+  }
+  t.is(word.textContent, 'Personal')
+  t.is(none.textContent, 'No personal rooms yet.')
+
+  d.show(page)
+  t.is(name.textContent, 'Acme', 'the pointer brings the name back')
+  t.is(mark.textContent, 'A', 'and the mark')
+  t.is(railMark.textContent, 'A')
+  t.is(tagName.textContent, 'Room of Acme')
+  t.is(guest.textContent, 'B')
+  t.is(empty.textContent, 'No rooms of Acme here yet.')
 })

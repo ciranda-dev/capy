@@ -5,6 +5,7 @@ const plink = require('pear-link')
 const { FuseV1Options, FuseVersion } = require('@electron/fuses')
 
 const pkg = require('./package.json')
+const macTexts = require('./scripts/mac-texts')
 const appName = pkg.productName ?? pkg.name
 const appManifest = path.join(__dirname, 'build', 'AppxManifest.xml')
 
@@ -61,16 +62,7 @@ let packagerConfig = {
         ]
       }
     : {}),
-  extendInfo: {
-    NSMicrophoneUsageDescription:
-      'Capy uses your microphone so the people in your rooms can hear you in calls.',
-    NSAudioCaptureUsageDescription:
-      'Capy shares the sound your computer plays when you share your screen with Share sound on.',
-    NSCameraUsageDescription:
-      'Capy uses your camera so the people in your rooms can see you in calls and video messages.',
-    NSLocalNetworkUsageDescription:
-      'Capy connects straight to the people in your rooms on the same network, and finds them there when there is no internet.'
-  }
+  extendInfo: macTexts.USAGE
 }
 
 if (process.env.MAC_CODESIGN_IDENTITY) {
@@ -86,6 +78,21 @@ if (process.env.MAC_CODESIGN_IDENTITY) {
       ? { osxNotarize: { tool: 'notarytool', keychainProfile: process.env.KEYCHAIN_PROFILE } }
       : {})
   }
+}
+
+const linuxIcons = [16, 32, 64, 128, 256, 512]
+
+const linuxPackage = {
+  bin: appName,
+  genericName: 'Meeting rooms',
+  description: 'Private peer-to-peer meeting rooms',
+  productDescription: pkg.description,
+  homepage: pkg.capy.site,
+  categories: ['Network', 'InstantMessaging', 'AudioVideo'],
+  mimeType: ['x-scheme-handler/' + pkg.name],
+  icon: Object.fromEntries(
+    linuxIcons.map((size) => [`${size}x${size}`, `build/icon/icon-${size}x${size}.png`])
+  )
 }
 
 module.exports = {
@@ -123,14 +130,33 @@ module.exports = {
       name: 'pear-electron-forge-maker-appimage',
       platforms: ['linux'],
       config: {
-        icons: [
-          { file: 'build/icon/icon-16x16.png', size: 16 },
-          { file: 'build/icon/icon-32x32.png', size: 32 },
-          { file: 'build/icon/icon-64x64.png', size: 64 },
-          { file: 'build/icon/icon-128x128.png', size: 128 },
-          { file: 'build/icon/icon-256x256.png', size: 256 },
-          { file: 'build/icon/icon-512x512.png', size: 512 }
-        ]
+        icons: linuxIcons.map((size) => ({ file: `build/icon/icon-${size}x${size}.png`, size }))
+      }
+    },
+    // a .deb and an .rpm, installed in /usr/lib/capy with capy on the PATH: only root can write there, so
+    // Pear's updates are off and a newer package updates them (electron/install.js)
+    {
+      name: '@electron-forge/maker-deb',
+      platforms: ['linux'],
+      config: {
+        options: {
+          ...linuxPackage,
+          maintainer: 'Ciranda <hello@ciranda.dev>',
+          section: 'net',
+          depends: ['libatomic1', 'libasound2', 'libxt6']
+        }
+      }
+    },
+    {
+      name: '@electron-forge/maker-rpm',
+      platforms: ['linux'],
+      config: {
+        options: {
+          ...linuxPackage,
+          // Fedora's names, then openSUSE's, as the maker's own defaults do
+          requires: ['(libatomic or libatomic1)', '(alsa-lib or libasound2)', '(libXt or libXt6)'],
+          scripts: { post: 'scripts/rpm-post.sh' }
+        }
       }
     },
     {
@@ -221,9 +247,19 @@ module.exports = {
         platform: platform === 'mas' ? 'darwin' : platform,
         arch
       })
+      // before packager extends Info.plist and signs the bundle
+      if (platform === 'darwin' || platform === 'mas') {
+        macTexts.write(path.join(buildPath, '..', '..'))
+      }
     },
     postPackage: (forgeConfig, { platform, arch, outputPaths }) => {
       for (const out of outputPaths) {
+        // Capy's LICENSE replaces Electron's beside the executable, where the .deb and the .rpm take their
+        // copyright from; Electron's moves to LICENSE.electron, in every Linux build (the flatpak's too)
+        if (platform === 'linux') {
+          fs.renameSync(path.join(out, 'LICENSE'), path.join(out, 'LICENSE.electron'))
+          fs.copyFileSync(path.join(out, 'resources', 'app', 'LICENSE'), path.join(out, 'LICENSE'))
+        }
         const mac = platform === 'darwin' || platform === 'mas'
         const app = mac
           ? path.join(out, appName + '.app', 'Contents', 'Resources', 'app')
@@ -365,6 +401,12 @@ function withGypPrebuilds(modules, platform, arch) {
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
     if (!pkg.dependencies?.['node-gyp-build']) continue
     fs.rmSync(path.join(dir, 'build'), { recursive: true, force: true })
+    // what a local @electron/rebuild left in bin/<platform>-<arch>-<abi>
+    const bin = path.join(dir, 'bin')
+    for (const entry of readdir(bin)) {
+      if (/^\w+-\w+-\d+$/.test(entry)) fs.rmSync(path.join(bin, entry), { recursive: true })
+    }
+    if (fs.existsSync(bin) && readdir(bin).length === 0) fs.rmdirSync(bin)
     const universal = path.join(dir, 'prebuilds', platform + '-universal')
     if (fs.existsSync(universal)) {
       fs.renameSync(universal, path.join(dir, 'prebuilds', platform + '-' + arch))

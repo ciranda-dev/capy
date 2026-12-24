@@ -114,32 +114,46 @@ async function leftovers(h, NAME) {
   h.check(!profile.leak, 'her name is nowhere in the header or the samples')
   await h.shot('privacy-profile')
 
-  await h.type('#profile-status', STATUS)
-  await h.expect(
-    (status) => {
-      const lede = document.querySelector('.profile-hero .set-hero__lede')
-      return (
-        !!lede &&
-        lede.hasAttribute('data-privacy-words') &&
-        !document.querySelector('.profile-hero').textContent.includes(status)
-      )
-    },
-    'a status she types is a decoy in the header',
-    { args: [STATUS] }
-  )
+  const NOTE = '.modal-dialog--status .status-note'
+  await h.click('Set a status')
+  await h.type(NOTE + ' .input__control', STATUS)
   h.check(
     await h.js(
-      () =>
-        window.getComputedStyle(document.getElementById('profile-status')).color !==
-        'rgba(0, 0, 0, 0)'
+      (sel) => window.getComputedStyle(document.querySelector(sel)).color !== 'rgba(0, 0, 0, 0)',
+      NOTE + ' .input__control'
     ),
     'the field she types in shows'
   )
-  await h.click('Discard')
+  await h.clickSelector(NOTE + ' .status-note__actions .btn--primary')
+  await h.expect(
+    (status) => {
+      const shown = [
+        document.querySelector('.profile-hero .set-hero__lede'),
+        document.querySelector('.profile-status__text'),
+        document.querySelector('#sidebar .side__me-meta')
+      ]
+      return (
+        !document.querySelector('.modal-dialog--status') &&
+        shown[2]?.classList.contains('side__me-meta--status') &&
+        shown.every((el) => el?.hasAttribute('data-privacy-words')) &&
+        !shown.some((el) => el.textContent.includes(status))
+      )
+    },
+    'a status she sets is a decoy in the header, the Status row and her chip',
+    { args: [STATUS] }
+  )
+  await h.click('Set a status')
+  await h.clickSelector(NOTE + ' .status-note__wipe')
+  await h.clickSelector(NOTE + ' .status-note__actions .btn--primary')
   await h.expect(() => {
-    const lede = document.querySelector('.profile-hero .set-hero__lede')
-    return lede?.textContent === 'No status yet' && !lede.hasAttribute('data-privacy-words')
-  }, 'discarded: "No status yet" again, readable')
+    const words = [
+      document.querySelector('.profile-hero .set-hero__lede'),
+      document.querySelector('.profile-status__text')
+    ]
+    return words.every(
+      (el) => el?.textContent === 'No status yet' && !el.hasAttribute('data-privacy-words')
+    )
+  }, 'cleared: "No status yet" again, readable in the header and the Status row')
   await h.js(() => document.activeElement?.blur())
 
   await hover(h, '.profile-hero .set-hero__title')

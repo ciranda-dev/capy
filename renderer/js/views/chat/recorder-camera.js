@@ -2,7 +2,7 @@ import * as settings from '../../settings.js'
 import { t } from '../../i18n.js'
 import { openCameraStream, listDevices, chosen, choose, cameraOf } from '../../media/devices.js'
 import { snapLine, unavailable } from '../../ui/snap-note.js'
-import { micDenied, cameraDenied, cameraBusy } from '../../media/denied.js'
+import { micRefused, cameraRefused, cameraBusy } from '../../media/denied.js'
 import { ui, mode, hold, still, isBusy, setState, endHold, dropPhoto } from './recorder.js'
 import { begin, dropTake } from './recorder-video.js'
 
@@ -25,18 +25,18 @@ export async function reopen() {
     next = await openCameraStream(mode === 'photo' ? { still: true } : { audio: true })
   } catch (err) {
     if (turn !== camera.turn) return
-    const micHeld = err.name === 'NotAllowedError' && mode === 'video' && (await cameraOpens())
+    const micHeld =
+      !!micRefused(err) &&
+      mode === 'video' &&
+      (err.device ? err.device === 'microphone' : await cameraOpens())
     if (turn !== camera.turn) return
     endHold()
     setState(
       'error',
       micHeld
-        ? micDenied()
-        : err.name === 'NotAllowedError'
-          ? cameraDenied()
-          : err.name === 'NotReadableError'
-            ? cameraBusy()
-            : t("Couldn't open the camera.")
+        ? micRefused(err)
+        : cameraRefused(err) ||
+            (err.name === 'NotReadableError' ? cameraBusy() : t("Couldn't open the camera."))
     )
     fillCameras()
     if (!unavailable(err)) return

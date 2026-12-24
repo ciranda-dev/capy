@@ -511,3 +511,255 @@ test(
     t.alike(app.uncaught, [], 'nothing thrown')
   }
 )
+
+function fakeRecorder(app) {
+  window.MediaRecorder = class extends EventTarget {
+    static isTypeSupported() {
+      return true
+    }
+
+    constructor(stream) {
+      super()
+      this.stream = stream
+      this.state = 'inactive'
+    }
+
+    start() {
+      this.state = 'recording'
+    }
+
+    stop() {
+      this.state = 'inactive'
+      setTimeout(() => this.dispatchEvent(new Event('stop')))
+    }
+  }
+  app.opened(() => delete window.MediaRecorder)
+}
+
+test(
+  'should say which device the system refused, with no camera opened to find out',
+  { skip: isBare },
+  async (t) => {
+    const app = await bootRoom(t)
+    const media = fakeMedia()
+    let refused = { kind: 'microphone', restricted: false }
+    globalThis.bridge.mediaAccess = (kinds) =>
+      Promise.resolve(kinds.includes(refused.kind) ? refused : null)
+    const recorder = await app.load('js/views/chat/recorder.js')
+    const status = () => document.querySelector('.recorder__status').textContent
+
+    recorder.openRecorder({ id: ROOM, name: 'Room' }, { mode: 'video' })
+    await app.settle(10)
+    t.is(media.asked.length, 0, 'no camera opened to tell which device it was')
+    t.is(
+      status(),
+      "Capy can't use the microphone. Allow it in System Settings → Privacy & Security → Microphone."
+    )
+    recorder.cancel()
+    await app.settle(5)
+
+    refused = { kind: 'camera', restricted: true }
+    recorder.openRecorder({ id: ROOM, name: 'Room' }, { mode: 'video' })
+    await app.settle(10)
+    t.is(media.asked.length, 0)
+    t.is(
+      status(),
+      "Capy can't use the camera. It's turned off on this Mac by its administrator or by Screen Time.",
+      'a camera a managed Mac turns off says so'
+    )
+    recorder.cancel()
+    await app.settle(5)
+
+    refused = { kind: 'microphone', restricted: true }
+    recorder.openRecorder({ id: ROOM, name: 'Room' }, { mode: 'video' })
+    await app.settle(10)
+    t.is(media.asked.length, 0)
+    t.is(
+      status(),
+      "Capy can't use the microphone. It's turned off on this Mac by its administrator or by Screen Time.",
+      'and so does a microphone'
+    )
+    recorder.cancel()
+    await app.settle(5)
+    t.alike(app.uncaught, [], 'nothing thrown')
+  }
+)
+
+test(
+  'should open one microphone for a voice message however often it is started',
+  { skip: isBare },
+  async (t) => {
+    const app = await bootRoom(t)
+    const media = fakeMedia()
+    fakeRecorder(app)
+    const voice = await app.load('js/views/chat/voice-record.js')
+    const room = { id: ROOM }
+
+    const first = voice.startRecording(room)
+    const second = voice.startRecording(room)
+    await app.settle(5)
+    t.is(media.mics().length, 1, 'a second press while the microphone opens asks nothing')
+    const stream = media.mics()[0].answer()
+    await Promise.all([first, second])
+    t.is(voice.voiceState(), 'recording')
+    voice.discardVoice()
+    t.ok(ended(stream))
+
+    const third = voice.startRecording(room)
+    await app.settle(5)
+    voice.discardVoice()
+    const late = media.mics().at(-1).answer()
+    await third
+    t.ok(ended(late), 'a microphone that opens after a discard is let go')
+    t.is(voice.voiceState(), 'idle')
+
+    const refused = voice.startRecording(room).catch((err) => err.name)
+    await app.settle(5)
+    t.ok(voice.isRecording(), 'a voice message still opening holds the microphone')
+    media.mics().at(-1).fail('NotAllowedError')
+    t.is(await refused, 'NotAllowedError')
+    t.absent(voice.isRecording())
+    const asked = media.mics().length
+    const retry = voice.startRecording(room)
+    await app.settle(5)
+    t.is(media.mics().length, asked + 1, 'a refused microphone can be asked again')
+    media.mics().at(-1).answer()
+    await retry
+    voice.discardVoice()
+
+    voice.startRecording(room)
+    await app.settle(5)
+    voice.discardVoice()
+    const stuck = media.mics().length
+    const fresh = voice.startRecording(room)
+    await app.settle(5)
+    t.is(
+      media.mics().length,
+      stuck + 1,
+      'a microphone that never opens is not waited on after Delete'
+    )
+    media.mics().at(-1).answer()
+    await fresh
+    voice.discardVoice()
+
+    const a = voice.startRecording(room)
+    await app.settle(5)
+    voice.discardVoice()
+    const b = voice.startRecording(room)
+    await app.settle(5)
+    media.mics().at(-2).answer()
+    await a
+    const count = media.mics().length
+    voice.startRecording(room)
+    await app.settle(5)
+    t.is(
+      media.mics().length,
+      count,
+      'an open let go late leaves the newer one holding the microphone'
+    )
+    media.mics().at(-1).answer()
+    await b
+    voice.discardVoice()
+
+    const c = voice.startRecording(room)
+    await app.settle(5)
+    voice.discardVoice()
+    media.mics().at(-1).fail('NotAllowedError')
+    t.is(await c, undefined, 'a refusal after Delete is not said')
+
+    const d = voice.startRecording(room)
+    await app.settle(5)
+    t.is(voice.voiceState(), 'recording', 'a microphone still opening shows as recording')
+    voice.stopRecording()
+    const lateD = media.mics().at(-1).answer()
+    await d
+    t.ok(ended(lateD), 'and Stop lets it go')
+    t.is(voice.voiceState(), 'idle')
+    t.alike(app.uncaught, [], 'nothing thrown')
+  }
+)
+
+test(
+  'should open one microphone for a voice comment however often it is pressed',
+  { skip: isBare },
+  async (t) => {
+    const app = await bootRoom(t)
+    const media = fakeMedia()
+    fakeRecorder(app)
+    const comments = await app.load('js/views/notes/comments.js')
+    const view = comments.commentsView(
+      ROOM,
+      'call-1',
+      {},
+      { comments: [] },
+      { render() {}, openTranscript() {} }
+    )
+    const mic = view.querySelector('.call-comments__mic')
+    mic.click()
+    mic.click()
+    await app.settle(5)
+    t.is(media.mics().length, 1, 'a second press while the microphone opens asks nothing')
+    media.mics()[0].answer()
+    await app.settle(5)
+    comments.closeComments()
+
+    const again = comments.commentsView(
+      ROOM,
+      'call-1',
+      {},
+      { comments: [] },
+      { render() {}, openTranscript() {} }
+    )
+    again.querySelector('.call-comments__mic').click()
+    await app.settle(5)
+    comments.closeComments()
+    const late = media.mics().at(-1).answer()
+    await app.settle(5)
+    t.ok(ended(late), 'a microphone that opens after the replay closed is let go')
+
+    const toast = () => document.getElementById('toasts').textContent
+    const third = comments.commentsView(
+      ROOM,
+      'call-1',
+      {},
+      { comments: [] },
+      { render() {}, openTranscript() {} }
+    )
+    third.querySelector('.call-comments__mic').click()
+    await app.settle(5)
+    media.mics().at(-1).fail('NotAllowedError')
+    await app.settle(5)
+    t.is(
+      toast(),
+      "Capy can't use the microphone. Allow it in System Settings → Privacy & Security → Microphone."
+    )
+    const asked = media.mics().length
+    third.querySelector('.call-comments__mic').click()
+    await app.settle(5)
+    t.is(media.mics().length, asked + 1, 'a refused microphone can be asked again')
+    comments.closeComments()
+    document.getElementById('toasts').replaceChildren()
+    media.mics().at(-1).fail('NotAllowedError')
+    await app.settle(5)
+    t.is(toast(), '', 'a refusal after the replay closed says nothing')
+
+    const fourth = comments.commentsView(
+      ROOM,
+      'call-1',
+      {},
+      { comments: [] },
+      { render() {}, openTranscript() {} }
+    )
+    fourth.querySelector('.call-comments__mic').click()
+    await app.settle(5)
+    media.mics().at(-1).fail('SecurityError')
+    await app.settle(5)
+    t.is(
+      toast(),
+      "Capy can't use the microphone. It's turned off on this Mac by its administrator or by Screen Time.",
+      'a managed Mac says so'
+    )
+    comments.closeComments()
+    t.alike(app.uncaught, [], 'nothing thrown')
+  }
+)

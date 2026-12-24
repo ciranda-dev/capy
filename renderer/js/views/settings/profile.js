@@ -316,6 +316,10 @@ function build(panelRoot, { open } = {}) {
     return draft.name.trim() !== (me.name || '') || draft.look !== (me.look || 0) || photoChanged()
   }
 
+  function liveStatus() {
+    return me.clears > 0 && me.clears <= Date.now() ? '' : me.status || ''
+  }
+
   function photoChanged() {
     if (draft.photo === undefined) return false
     return draft.photo === null ? !!me.photo : true
@@ -375,7 +379,7 @@ function build(panelRoot, { open } = {}) {
     const change = {
       name: draft.name.trim(),
       look: draft.look,
-      status: me.clears > 0 && me.clears <= Date.now() ? '' : me.status || ''
+      status: liveStatus()
     }
     if (photoChanged()) change.photo = draft.photo ? draft.photo.base64 : null
     bus.send('set-profile', change)
@@ -410,7 +414,7 @@ function build(panelRoot, { open } = {}) {
     panelRoot.classList.remove('profile--waiting')
     const tag = me.tag || tagOf(me.key)
     const name = draft.name.trim() || me.name || t('You')
-    const statusText = me.status || ''
+    const statusText = liveStatus()
     const checkedAt = backupCheckedAt(me.key)
     const version = window.bridge.pkg?.().version
 

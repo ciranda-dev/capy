@@ -31,6 +31,10 @@ export function reasonText(reason, { place = null, version = '', from = '', min 
         : t(
             'The newest version has no AppImage for this computer yet. Capy keeps looking by itself.'
           )
+    case 'package':
+      return t(
+        'This copy of Capy was installed from a .deb or .rpm package: to update it, install the newer package from capy.ciranda.dev.'
+      )
     case 'not-appimage':
       return t('This copy of Capy wasn’t installed as an AppImage, so it can’t swap itself.')
     case 'untrusted':
@@ -59,6 +63,15 @@ export function reasonText(reason, { place = null, version = '', from = '', min 
   }
 }
 
+// what updates this copy when Capy doesn't: the Snap Store or Flatpak ('store'), or a newer .deb or
+// .rpm ('package': the copy they install in /usr/lib/capy, where main turns updates off)
+export function updatedBy(status) {
+  const place = status?.place
+  if (place?.reason === 'store') return 'store'
+  if (place?.reason === 'not-appimage' && place.path === '/usr/lib/capy') return 'package'
+  return null
+}
+
 const MOVABLE = ['disk-image', 'translocated', 'read-only', 'permission', 'other-disk']
 
 export function moveFor(reason, place) {
@@ -80,7 +93,9 @@ export function moveFor(reason, place) {
 
 export function nextText(reason, { retryAt = null } = {}) {
   if (reason === 'rolled-back') return t('It updates by itself when a newer version is out.')
-  if (['store', 'store-only', 'not-appimage', 'dev', 'os-too-old'].includes(reason)) return ''
+  if (['store', 'store-only', 'package', 'not-appimage', 'dev', 'os-too-old'].includes(reason)) {
+    return ''
+  }
   if (reason === 'disk-full') return t('Free up some space and Capy tries again by itself.')
   if (reason === 'damaged') return ''
   if (retryAt) return t('Capy tries again by itself at {time}.', { time: clock(retryAt) })
