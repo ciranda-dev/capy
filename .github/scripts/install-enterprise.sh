@@ -10,6 +10,6 @@ key="$dir/capy-enterprise-key"
 trap 'rm -f "$key"' EXIT
 (umask 077 && printf '%s\n' "$DEPLOY_KEY" >"$key")
 GIT_SSH_COMMAND="ssh -i '$key' -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
-  git clone --depth 1 --branch v0.2.1 git@github.com:ciranda-dev/capy-enterprise.git "$dir/capy-enterprise"
+  git clone --depth 1 --branch v0.2.2 git@github.com:ciranda-dev/capy-enterprise.git "$dir/capy-enterprise"
 npm pack "$dir/capy-enterprise" --pack-destination "$dir"
 npm install --no-save --ignore-scripts "$dir"/capy-enterprise-*.tgz

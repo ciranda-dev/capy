@@ -1,6 +1,7 @@
 const fs = require('fs')
 const path = require('path')
 const { execFileSync } = require('child_process')
+const { orgGroups } = require('./privacy/orgs')
 const crypto = require('hypercore-crypto')
 
 const APP = process.env.CAPY_E2E_APP || path.join(__dirname, '..', '..')
@@ -229,6 +230,7 @@ module.exports = {
       await pause()
       await h.shot('search-org')
       await h.type('#sidebar .side__search-input', '')
+      await orgGroups(h, ['Acme', 'Beta Studio'])
 
       await h.clickSelector('#sidebar .side__toggle')
       await h.expect(() => !!document.querySelector('.rail .rail-group'), 'the rail marks Acme')

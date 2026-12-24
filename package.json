@@ -1,7 +1,7 @@
 {
   "name": "capy",
   "productName": "Capy",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "upgrade": "pear://9bmbo9ogifhkx7fznthgdrsdhyer7s9ubmquunpb4miqkiihy6to",
   "description": "Private peer-to-peer meeting rooms with insights: invite-only rooms, no servers and no accounts.",
   "repository": "github:ciranda-dev/capy",
@@ -69,7 +69,7 @@
     "install:macos-alias": "cd node_modules/macos-alias && node-gyp rebuild",
     "install:fs-xattr": "cd node_modules/fs-xattr && node-gyp rebuild",
     "test": "npm run test:node && npm run test:bare",
-    "test:node": "brittle-node --coverage test/*.js",
+    "test:node": "node --max-old-space-size=6144 node_modules/brittle/brittle-node.js --coverage test/*.js",
     "test:bare": "brittle-bare test/*.js",
     "notices": "node scripts/notices.js --check",
     "lgpl-sources": "node scripts/lgpl-sources.js",
@@ -81,7 +81,7 @@
   "dependencies": {
     "@ciranda/backdrop": "^0.1.1",
     "b4a": "^1.9.0",
-    "capy-worker": "github:ciranda-dev/capy-worker#semver:^1.4.2",
+    "capy-worker": "github:ciranda-dev/capy-worker#semver:^1.4.3",
     "framed-stream": "^1.0.1",
     "graceful-goodbye": "^1.3.3",
     "hypercore-id-encoding": "^1.3.0",

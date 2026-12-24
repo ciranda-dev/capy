@@ -855,6 +855,10 @@ export default {
   'Opening the camera…': 'Abrindo a câmera…',
   "Capy can't use the camera. Allow it in System Settings → Privacy & Security → Camera.":
     'O Capy não pode usar a câmera. Permita em Ajustes do Sistema → Privacidade e Segurança → Câmera.',
+  "Capy can't use the microphone. It's turned off on this Mac by its administrator or by Screen Time.":
+    'O Capy não pode usar o microfone. Ele foi desativado neste Mac pelo administrador ou pelo Tempo de Uso.',
+  "Capy can't use the camera. It's turned off on this Mac by its administrator or by Screen Time.":
+    'O Capy não pode usar a câmera. Ela foi desativada neste Mac pelo administrador ou pelo Tempo de Uso.',
   "Couldn't open the camera.": 'Não foi possível abrir a câmera.',
   'This camera gives no picture.': 'Esta câmera não dá imagem.',
   'the camera': 'a câmera',
@@ -6513,5 +6517,20 @@ export default {
   '{name}’s computer is telling apart the voices of the people with them':
     'O computador de {name} está distinguindo as vozes das pessoas no mesmo lugar',
   'The computers of {names} are telling apart the voices of the people with them':
-    'Os computadores de {names} estão distinguindo as vozes das pessoas no mesmo lugar'
+    'Os computadores de {names} estão distinguindo as vozes das pessoas no mesmo lugar',
+  'Capy uses your microphone so the people in your rooms can hear you in calls.':
+    'O Capy usa seu microfone para que as pessoas das suas salas ouçam você nas chamadas.',
+  'Capy shares the sound your computer plays when you share your screen with Share sound on.':
+    'O Capy compartilha o som que seu computador toca quando você compartilha a tela com Compartilhar o som ligado.',
+  'Capy uses your camera so the people in your rooms can see you in calls and video messages.':
+    'O Capy usa sua câmera para que as pessoas das suas salas vejam você nas chamadas e nas mensagens de vídeo.',
+  'Capy connects straight to the people in your rooms on the same network, and finds them there when there is no internet.':
+    'O Capy se conecta direto às pessoas das suas salas na mesma rede e as encontra lá quando não há internet.',
+  'That room isn’t open here yet': 'Essa sala ainda não está aberta aqui',
+  'This room could not be erased for everyone: try again':
+    'Não foi possível apagar esta sala para todos: tente de novo',
+  'The text reading model is not on this device: download it in Settings':
+    'O modelo de leitura de texto não está neste dispositivo: baixe-o em Ajustes',
+  'This room will be erased for everyone once it catches up, while Capy stays open':
+    'Esta sala será apagada para todos assim que se atualizar, desde que o Capy continue aberto'
 }

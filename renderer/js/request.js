@@ -21,7 +21,8 @@ export function request(type, payload, replyType, match = () => true, ms = 30000
       bus.on('error', (message) => {
         if (message.request === type && message.roomId === payload.roomId) {
           const said = typeof message.message === 'string' ? message.message.slice(0, 300) : ''
-          settle(reject, new Error(said ? t(said) : t('Something went wrong. Try again.')))
+          const err = new Error(said ? t(said) : t('Something went wrong. Try again.'))
+          settle(reject, Object.assign(err, { said }))
         }
       })
     )

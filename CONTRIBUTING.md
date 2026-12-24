@@ -49,4 +49,6 @@ npm run package                      # the app in out/
 npm run make                         # the installers in out/make/
 ```
 
+`npm run test:node` gives Node a 6 GB heap: each window test boots its own copy of the window's scripts, ES modules are never freed, and coverage keeps every copy's counters until the report.
+
 The room logic lives in [capy-worker](https://github.com/ciranda-dev/capy-worker). A change there is made and tested in that repository. To try it here, run `npm install --no-save ../capy-worker` with a checkout beside this one, and again after each change (never `npm link` it). A change that touches the worker, `forge.config.js` or `package.json` dependencies is only done when the packaged app boots: run `npm run package` and start the result.

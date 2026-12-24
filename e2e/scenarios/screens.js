@@ -11,8 +11,7 @@ const HIDDEN = [
   '.profile-name-tag',
   '.picker__tab--gifs',
   '.invite-menu__copy',
-  '.invite--secure .invite__more',
-  '.profile-keycard .profile-key'
+  '.invite--secure .invite__more'
 ]
 
 module.exports = {

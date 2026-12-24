@@ -192,6 +192,8 @@ async function accept(h, { ms = 120000, after = null } = {}) {
     button?.click()
     return !!button
   }, 'Accept')
+  // with no PIN and no Touch ID, the lock falls through to Capy's own confirmation
+  await h.click('Continue')
   const added = await h.waitMessage(
     'device-link-state',
     (m) => m.state === 'added' && typeof m.code === 'string' && m.code !== '',

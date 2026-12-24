@@ -908,6 +908,10 @@ export default {
   'Opening the camera…': 'جارٍ فتح الكاميرا…',
   "Capy can't use the camera. Allow it in System Settings → Privacy & Security → Camera.":
     'لا يستطيع Capy استخدام الكاميرا. اسمح بذلك من إعدادات النظام ← الخصوصية والأمان ← الكاميرا.',
+  "Capy can't use the microphone. It's turned off on this Mac by its administrator or by Screen Time.":
+    'لا يستطيع Capy استخدام الميكروفون. أوقفه مسؤول جهاز Mac هذا أو ميزة «مدة استخدام الجهاز».',
+  "Capy can't use the camera. It's turned off on this Mac by its administrator or by Screen Time.":
+    'لا يستطيع Capy استخدام الكاميرا. أوقفها مسؤول جهاز Mac هذا أو ميزة «مدة استخدام الجهاز».',
   "Couldn't open the camera.": 'تعذّر فتح الكاميرا.',
   'This camera gives no picture.': 'لا تعرض هذه الكاميرا أي صورة.',
   'the camera': 'الكاميرا',
@@ -6588,5 +6592,20 @@ export default {
   '{name}’s computer is telling apart the voices of the people with them':
     'يميّز كمبيوتر {name} بين أصوات الأشخاص الموجودين معه',
   'The computers of {names} are telling apart the voices of the people with them':
-    'تميّز أجهزة كمبيوتر {names} بين أصوات الأشخاص الموجودين معها'
+    'تميّز أجهزة كمبيوتر {names} بين أصوات الأشخاص الموجودين معها',
+  'Capy uses your microphone so the people in your rooms can hear you in calls.':
+    'يستخدم Capy الميكروفون لكي يسمعك الأشخاص في غرفك أثناء المكالمات.',
+  'Capy shares the sound your computer plays when you share your screen with Share sound on.':
+    'يشارك Capy الصوت الذي يشغّله كمبيوترك عندما تشارك شاشتك مع تشغيل «مشاركة الصوت».',
+  'Capy uses your camera so the people in your rooms can see you in calls and video messages.':
+    'يستخدم Capy الكاميرا لكي يراك الأشخاص في غرفك أثناء المكالمات وفي رسائل الفيديو.',
+  'Capy connects straight to the people in your rooms on the same network, and finds them there when there is no internet.':
+    'يتصل Capy مباشرةً بالأشخاص في غرفك على الشبكة نفسها، ويجدهم هناك عندما لا يتوفر الإنترنت.',
+  'That room isn’t open here yet': 'هذه الغرفة لم تُفتح هنا بعد',
+  'This room could not be erased for everyone: try again':
+    'تعذّر محو هذه الغرفة للجميع: حاول مرة أخرى',
+  'The text reading model is not on this device: download it in Settings':
+    'نموذج قراءة النصوص غير موجود على هذا الجهاز: نزّله من الإعدادات',
+  'This room will be erased for everyone once it catches up, while Capy stays open':
+    'ستُمحى هذه الغرفة للجميع حالما تلحق بالتحديثات، ما دام Capy مفتوحًا'
 }

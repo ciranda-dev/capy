@@ -5,6 +5,7 @@ const plink = require('pear-link')
 const { FuseV1Options, FuseVersion } = require('@electron/fuses')
 
 const pkg = require('./package.json')
+const macTexts = require('./scripts/mac-texts')
 const appName = pkg.productName ?? pkg.name
 const appManifest = path.join(__dirname, 'build', 'AppxManifest.xml')
 
@@ -61,16 +62,7 @@ let packagerConfig = {
         ]
       }
     : {}),
-  extendInfo: {
-    NSMicrophoneUsageDescription:
-      'Capy uses your microphone so the people in your rooms can hear you in calls.',
-    NSAudioCaptureUsageDescription:
-      'Capy shares the sound your computer plays when you share your screen with Share sound on.',
-    NSCameraUsageDescription:
-      'Capy uses your camera so the people in your rooms can see you in calls and video messages.',
-    NSLocalNetworkUsageDescription:
-      'Capy connects straight to the people in your rooms on the same network, and finds them there when there is no internet.'
-  }
+  extendInfo: macTexts.USAGE
 }
 
 if (process.env.MAC_CODESIGN_IDENTITY) {
@@ -221,6 +213,10 @@ module.exports = {
         platform: platform === 'mas' ? 'darwin' : platform,
         arch
       })
+      // before packager extends Info.plist and signs the bundle
+      if (platform === 'darwin' || platform === 'mas') {
+        macTexts.write(path.join(buildPath, '..', '..'))
+      }
     },
     postPackage: (forgeConfig, { platform, arch, outputPaths }) => {
       for (const out of outputPaths) {
@@ -365,6 +361,12 @@ function withGypPrebuilds(modules, platform, arch) {
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
     if (!pkg.dependencies?.['node-gyp-build']) continue
     fs.rmSync(path.join(dir, 'build'), { recursive: true, force: true })
+    // what a local @electron/rebuild left in bin/<platform>-<arch>-<abi>
+    const bin = path.join(dir, 'bin')
+    for (const entry of readdir(bin)) {
+      if (/^\w+-\w+-\d+$/.test(entry)) fs.rmSync(path.join(bin, entry), { recursive: true })
+    }
+    if (fs.existsSync(bin) && readdir(bin).length === 0) fs.rmdirSync(bin)
     const universal = path.join(dir, 'prebuilds', platform + '-universal')
     if (fs.existsSync(universal)) {
       fs.renameSync(universal, path.join(dir, 'prebuilds', platform + '-' + arch))

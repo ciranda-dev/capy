@@ -43,7 +43,7 @@ import { addPanel, claim } from './panels.js'
 import { closeMenu } from './popups.js'
 import { snapSlot, unavailable } from '../../ui/snap-note.js'
 import { bindCode, KEYS } from './codeinput.js'
-import { micDenied } from '../../media/denied.js'
+import { micRefused } from '../../media/denied.js'
 import { TEXT } from '../../limits.js'
 import { limitField } from '../../ui/limit.js'
 import { fit, watch } from '../../ui/grow.js'
@@ -287,7 +287,7 @@ export function mountComposer(element, { note = null } = {}) {
         if (!makeWay('voice', action)) return
         snapBar.clear()
         startRecording(room).then(
-          () => action.focus(),
+          (started) => started && action.focus(),
           (err) => micFailed(err)
         )
       }
@@ -514,10 +514,7 @@ function mayRecord() {
 
 async function micFailed(err) {
   if (unavailable(err) && (await snapBar.check(['microphone']))) return
-  showTip(
-    ui.action,
-    err.name === 'NotAllowedError' ? micDenied() : t("Couldn't open the microphone.")
-  )
+  showTip(ui.action, micRefused(err) || t("Couldn't open the microphone."))
 }
 
 function autosize() {

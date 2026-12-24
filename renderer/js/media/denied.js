@@ -40,6 +40,28 @@ export function cameraDenied() {
   return t("Capy can't use the camera. Check that your system lets apps use it, then try again.")
 }
 
+export function micManaged() {
+  return t(
+    "Capy can't use the microphone. It's turned off on this Mac by its administrator or by Screen Time."
+  )
+}
+
+export function cameraManaged() {
+  return t(
+    "Capy can't use the camera. It's turned off on this Mac by its administrator or by Screen Time."
+  )
+}
+
+export function micRefused(err) {
+  if (err?.name === 'SecurityError') return micManaged()
+  return err?.name === 'NotAllowedError' ? micDenied() : null
+}
+
+export function cameraRefused(err) {
+  if (err?.name === 'SecurityError') return cameraManaged()
+  return err?.name === 'NotAllowedError' ? cameraDenied() : null
+}
+
 export function cameraBusy() {
   return t('The camera couldn’t start. Another app may be using it.')
 }

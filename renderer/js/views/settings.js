@@ -89,6 +89,13 @@ export function mount(root) {
   // shown only to someone in an organisation or with a join or a notice pending, as on the phone
   const showOrgs = () => (orgs.hidden = organisations.items().length === 0)
   showOrgs()
+  organisations.onItems(() => {
+    showOrgs()
+    // the last one gone while its page is open, or was last open: Settings starts where it usually does
+    if (!orgs.hidden || current !== organisations.id) return
+    if (router.currentView() === 'settings') open('profile')
+    else current = null
+  })
   const help = rows.get(feedback.id)
   help.hidden = true
   bus.on('feedback-reports', (status) => {

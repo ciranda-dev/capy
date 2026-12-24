@@ -417,7 +417,7 @@ export function wireWorker() {
     if (request === 'set-banned' || request === 'set-muted' || request === 'leave-room') {
       toast(t(message))
     }
-    if (request === 'rename-room') toast(t(message))
+    if (request === 'rename-room' || request === 'erase-room') toast(t(message))
     if (request === 'set-room-photo') toast(t(message))
     if (FILES_REQUESTS.includes(request)) toast(t(message))
 

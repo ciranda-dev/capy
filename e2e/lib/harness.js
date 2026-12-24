@@ -1,5 +1,5 @@
 const path = require('path')
-const { app, BrowserWindow, screen } = require('electron')
+const { app, BrowserWindow, screen, systemPreferences } = require('electron')
 const { createLog } = require('./log')
 const { createPage } = require('./page')
 const { createShared } = require('./shared')
@@ -24,12 +24,21 @@ const out = createLog(role)
 
 // Chromium's mock keychain, so safeStorage never touches the login Keychain or the installed Capy's key
 if (process.platform === 'darwin') app.commandLine.appendSwitch('use-mock-keychain')
+// a real Touch ID prompt waits for the owner's finger: the lock uses Capy's own dialogs here
+if (process.platform === 'darwin') systemPreferences.canPromptTouchID = () => false
+// the fake camera and microphone need no system answer: a prompt would wait for the owner's click
+if (process.platform === 'darwin') {
+  const status = systemPreferences.getMediaAccessStatus.bind(systemPreferences)
+  systemPreferences.getMediaAccessStatus = (kind) => (kind === 'screen' ? status(kind) : 'granted')
+  systemPreferences.askForMediaAccess = () => Promise.resolve(true)
+}
 
 if (process.env.CAPY_TEST_HIDDEN === '1') {
   require('./hidden').hideWindows({ role, frontFile: path.join(work, 'front'), out })
 }
 
-app.commandLine.appendSwitch('use-fake-ui-for-media-stream')
+// a real screen share goes through the app's own display media handler
+if (scenario.realScreen !== true) app.commandLine.appendSwitch('use-fake-ui-for-media-stream')
 const cameras = Number(scenario.cameras?.[person]) || 1
 if (cameras > 1) {
   app.commandLine.appendSwitch('use-fake-device-for-media-stream', `device-count=${cameras}`)
@@ -42,7 +51,6 @@ if (speech) app.commandLine.appendSwitch('use-file-for-fake-audio-capture', fixt
 app.commandLine.appendSwitch('disable-renderer-backgrounding')
 app.commandLine.appendSwitch('disable-background-timer-throttling')
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows')
-if (process.platform === 'darwin') app.commandLine.appendSwitch('use-mock-keychain')
 
 // a runner killed outright stops nobody: each app then stops itself, and its workers follow it
 const runner = Number(process.env.CAPY_E2E_RUNNER)

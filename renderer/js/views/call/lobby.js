@@ -15,7 +15,13 @@ import { createLobbyCard } from './connection.js'
 import { someoneElseOnline, startAloneNote } from '../chat/secure.js'
 import { snapSlot, snapLine, unavailable } from '../../ui/snap-note.js'
 import { choose, onDevicesChange } from '../../media/devices.js'
-import { micDenied, cameraDenied, cameraBusy } from '../../media/denied.js'
+import {
+  micDenied,
+  cameraDenied,
+  micManaged,
+  cameraManaged,
+  cameraBusy
+} from '../../media/denied.js'
 import { fitLabel } from '../../ui/fit.js'
 import { toast } from '../../ui/toast.js'
 import { ASK_AGAIN } from './ask-model.js'
@@ -34,10 +40,12 @@ const OPENING_WAIT = 20000
 
 export const MIC_ERRORS = liveWords(() => ({
   NotAllowedError: micDenied(),
+  SecurityError: micManaged(),
   NotFoundError: t('No microphone found. Plug one in and try again.')
 }))
 export const CAMERA_ERRORS = liveWords(() => ({
   NotAllowedError: cameraDenied(),
+  SecurityError: cameraManaged(),
   NotFoundError: t('No camera found.'),
   NotReadableError: cameraBusy(),
   BackgroundUnavailable: t(

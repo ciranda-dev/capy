@@ -359,12 +359,29 @@ test('the call’s Questions: what fails says so', { skip: isBare }, async (t) =
   })
   await app.settle(10)
   t.is(document.getElementById('toasts').textContent, 'You’re muted in this room', 'a refused vote')
+  app.frame({ type: 'error', request: 'question-mark', roomId: ROOM })
+  await app.settle(10)
+  t.is(
+    document.getElementById('toasts').textContent,
+    'Couldn’t do that. Try again.',
+    'a refused mark, even with no reason given'
+  )
   const hidden = content.querySelector(`.question[data-id="${id(6)}"] .question__vote`)
   t.ok(hidden.disabled, 'a hidden question takes no upvote')
+  app.frame(reply({ anonymous: true }))
+  await app.settle(10)
+  t.absent(content.querySelector('.question-new__anon').hidden, 'a host is in: anonymous asking')
   const input = content.querySelector('.question-new__input')
+  const box = content.querySelector('.question-new__anon input')
   input.value = 'Anyone?'
   input.dispatchEvent(new globalThis.Event('input'))
+  box.checked = true
   content.querySelector('.question-new__send').click()
+  t.alike(
+    sentOf('question-ask').map((m) => m.anon),
+    [true],
+    'the tick goes with the question'
+  )
   app.frame({
     type: 'error',
     request: 'question-ask',
@@ -373,4 +390,43 @@ test('the call’s Questions: what fails says so', { skip: isBare }, async (t) =
   })
   await app.settle(10)
   t.is(input.value, '', 'a question that may still land is not left to send twice')
+  t.absent(box.checked, 'nor its tick')
 })
+
+test(
+  'a change to the questions is read again, in the call and after it',
+  { skip: isBare },
+  async (t) => {
+    const { app, sentOf } = await booted(t)
+    const OTHER = 'f'.repeat(64)
+    const asked = () => sentOf('get-questions').map((m) => m.roomId + ' ' + m.callId)
+    const events = await app.load('js/events.js')
+    events.emit('open-call', { roomId: ROOM })
+    await app.settle(20)
+    document.querySelector('.lobby__join').click()
+    await app.settle(20)
+    app.frame({ type: 'call', roomId: ROOM, people: [{ key: ME, me: true }], callId: CALL })
+    app.frame({ type: 'call', roomId: OTHER, people: [{ key: BO }], callId: 'c-other' })
+    await app.settle(10)
+    let before = asked().length
+    app.frame({ type: 'questions-changed', roomId: OTHER })
+    app.frame({ type: 'questions-changed', roomId: ROOM })
+    await app.settle(10)
+    t.alike(asked().slice(before), [ROOM + ' ' + CALL], 'in the call: its own call, once')
+    events.emit('leave-call')
+    await app.settle(10)
+
+    const EARLIER = '100000000000001-0a0b0c0d'
+    events.emit('open-notes', { roomId: ROOM, callId: EARLIER })
+    await app.settle(20)
+    before = asked().length
+    app.frame({ type: 'questions-changed', roomId: OTHER })
+    app.frame({ type: 'questions-changed', roomId: ROOM })
+    await app.settle(10)
+    t.alike(
+      asked().slice(before),
+      [ROOM + ' ' + EARLIER],
+      'after the call: the call the notes show, once'
+    )
+  }
+)

@@ -401,3 +401,29 @@ test('privacy: the pointer on your profile’s hero shows it and the samples of 
   p.out(target)
   t.absent(hero.named.has('is-revealed') || samples.named.has('is-revealed'), 'and go together')
 })
+
+test('privacy: the pointer shows an organisation’s names, a QR’s tag, your key or your status, each alone', (t) => {
+  const p = page({ privacyScreen: true })
+  for (const scope of [
+    '.side-group__head',
+    '.side-group__empty',
+    '.rail-group',
+    '.trust-qr__room .org-tag',
+    '.org-item',
+    '.adm-side__out',
+    '.profile-keycard',
+    '.profile-status'
+  ]) {
+    const item = element().item
+    const target = { closest: (selector) => (selector.split(', ').includes(scope) ? item : null) }
+    p.calls.length = 0
+    p.over(target)
+    t.ok(item.named.has('is-revealed'), `the pointer on ${scope} shows it`)
+    t.ok(
+      p.calls.some(([what, node]) => what === 'show' && node === item),
+      `and the name in ${scope} comes back`
+    )
+    p.out(target)
+    t.absent(item.named.has('is-revealed'), `and leaving ${scope} hides it again`)
+  }
+})

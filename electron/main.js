@@ -23,6 +23,7 @@ const attention = require('./attention')
 const float = require('./float')
 const awake = require('./awake')
 const callKeys = require('./callkeys')
+const media = require('./media')
 const report = require('./report')
 const diskLog = require('./log')
 const guardian = require('./updates')
@@ -739,6 +740,7 @@ if (cmd.flags.mcp) {
     start(() => roomFiles.init({ getWindow: () => mainWindow, isProtecting: secure.isProtecting }))
     start(() => notices.init({ getWindow: () => mainWindow }))
     start(() => callKeys.init({ getWindow: () => mainWindow }))
+    start(() => media.init())
 
     app.on('activate', () => {
       if (!mainWindow) {

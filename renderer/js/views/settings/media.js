@@ -30,7 +30,13 @@ import {
 import { openCamera as openCallCamera } from '../../media/camera.js'
 import * as backdrop from '../../media/backdrop.js'
 import { createPicker, statusChip } from '../../ui/backdrop.js'
-import { micDenied, cameraDenied, cameraBusy } from '../../media/denied.js'
+import {
+  micDenied,
+  cameraDenied,
+  micManaged,
+  cameraManaged,
+  cameraBusy
+} from '../../media/denied.js'
 
 export const id = 'media'
 export const label = () => t('Audio & video')
@@ -40,10 +46,12 @@ export const tone = 1
 
 const MIC_ERRORS = liveWords(() => ({
   NotAllowedError: micDenied(),
+  SecurityError: micManaged(),
   NotFoundError: t('No microphone found. Plug one in and try again.')
 }))
 const CAMERA_ERRORS = liveWords(() => ({
   NotAllowedError: cameraDenied(),
+  SecurityError: cameraManaged(),
   NotFoundError: t('No camera found. Plug one in and try again.'),
   NotReadableError: cameraBusy(),
   BackgroundUnavailable: t(

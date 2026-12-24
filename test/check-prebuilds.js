@@ -50,5 +50,12 @@ test(
     t.ok(universal.stderr.includes('uiohook-napi: no prebuild for darwin-arm64'))
     const stale = check(appWith(['prebuilds/darwin-x64', 'build/Release']), 'darwin', 'x64')
     t.is(stale.status, 1, 'a build/Release binary would be loaded instead')
+    const rebuilt = check(
+      appWith(['prebuilds/darwin-arm64', 'bin/darwin-arm64-150']),
+      'darwin',
+      'arm64'
+    )
+    t.is(rebuilt.status, 1, 'a binary @electron/rebuild left in bin/ does not ship')
+    t.ok(rebuilt.stderr.includes('uiohook-napi: bin/darwin-arm64-150'))
   }
 )

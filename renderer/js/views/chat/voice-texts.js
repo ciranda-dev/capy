@@ -60,11 +60,15 @@ async function next() {
     if (ai.hasModel('ocr')) more += await readPictures()
     if (more > 0) later(WAIT.GAP_MS)
   } catch (err) {
-    // a device removed or logged out meanwhile hears it from the worker before the window knows
-    if (err?.message !== 'Log in first') report(err)
+    unlessLoggedOut(err)
   } finally {
     running = false
   }
+}
+
+// a device removed or logged out meanwhile hears it from the worker before the window knows
+function unlessLoggedOut(err) {
+  if (err?.said !== 'Log in first') report(err)
 }
 
 async function readVoices() {
@@ -73,7 +77,7 @@ async function readVoices() {
   for (const clip of fresh) {
     if (inCall || !getMe()) return 0
     tried.add(clip.clipId)
-    await transcribe(clip).catch(report)
+    await transcribe(clip).catch(unlessLoggedOut)
     await new Promise((resolve) => setTimeout(resolve, WAIT.GAP_MS))
   }
   return fresh.length
@@ -85,7 +89,7 @@ async function readPictures() {
   for (const picture of fresh) {
     if (inCall || !getMe()) return 0
     tried.add(picture.messageId)
-    await read(picture).catch(report)
+    await read(picture).catch(unlessLoggedOut)
     await new Promise((resolve) => setTimeout(resolve, WAIT.GAP_MS))
   }
   return fresh.length

@@ -14,13 +14,33 @@ function load(scope) {
   )
 }
 
-function devicesWith({ micId = '', cameraId = '', getUserMedia }) {
+function devicesWith({ micId = '', cameraId = '', getUserMedia, refused = {}, bridge = 'ok' }) {
   const store = { micId, cameraId }
   const asked = []
+  const access = []
+  const logged = []
+  const mediaAccess = (kinds) => {
+    access.push([...kinds].sort())
+    if (bridge === 'broken') {
+      return Promise.reject(new Error('No handler registered for media:access'))
+    }
+    const kind = ['microphone', 'camera'].find((one) => kinds.includes(one) && refused[one])
+    return Promise.resolve(kind ? { kind, restricted: refused[kind] === 'restricted' } : null)
+  }
   const mod = load({
+    window: {
+      bridge: bridge === 'none' ? undefined : bridge === 'old' ? {} : { mediaAccess }
+    },
+    report: (err) => logged.push(err.message),
     settings: { get: (key) => store[key], set: (key, value) => (store[key] = value) },
     t: (text) => text,
     liveWords: (fn) => fn(),
+    DOMException: class extends Error {
+      constructor(message, name) {
+        super(message)
+        this.name = name
+      }
+    },
     navigator: {
       mediaDevices: {
         getUserMedia: (constraints) => {
@@ -35,7 +55,7 @@ function devicesWith({ micId = '', cameraId = '', getUserMedia }) {
       }
     }
   })
-  return { ...mod, asked }
+  return { ...mod, asked, access, logged }
 }
 
 function failure(name) {
@@ -100,4 +120,73 @@ test('a camera with audio keeps the picked microphone, and its fallback', async 
   t.alike(asked[0].audio.deviceId, { exact: 'unplugged' }, 'the picked mic first')
   t.is(asked[1].audio.deviceId, undefined, 'then the default mic')
   t.alike(asked[1].video.deviceId, { exact: 'cam' }, 'with the picked camera all along')
+})
+
+async function refusal(promise) {
+  try {
+    await promise
+  } catch (err) {
+    return { name: err.name, device: err.device, message: err.message }
+  }
+  return null
+}
+
+test('a microphone the system refuses is denied before capture starts', async (t) => {
+  const { openMicStream, access, asked } = devicesWith({
+    refused: { microphone: 'denied' },
+    getUserMedia: () => stream
+  })
+  const err = await refusal(openMicStream())
+  t.is(err?.name, 'NotAllowedError')
+  t.is(err?.device, 'microphone', 'it names the device refused')
+  t.not(err?.message, 'Permission denied', 'and reads apart from a refusal of the page')
+  t.alike(access, [['microphone']])
+  t.is(asked.length, 0, 'no capture that would only hear silence')
+})
+
+test('a video message names the device refused, with no capture', async (t) => {
+  const mic = devicesWith({ refused: { microphone: 'denied' }, getUserMedia: () => stream })
+  t.is((await refusal(mic.openCameraStream({ audio: true })))?.device, 'microphone')
+  t.alike(mic.access, [['camera', 'microphone']])
+  t.is(await mic.openCameraStream(), stream, 'the camera alone still opens')
+
+  const camera = devicesWith({ refused: { camera: 'denied' }, getUserMedia: () => stream })
+  const err = await refusal(camera.openCameraStream())
+  t.is(err?.name, 'NotAllowedError')
+  t.is(err?.device, 'camera')
+  t.is(camera.asked.length, 0)
+})
+
+test('a device a managed Mac turns off is its own refusal', async (t) => {
+  const { openMicStream, asked } = devicesWith({
+    refused: { microphone: 'restricted' },
+    getUserMedia: () => stream
+  })
+  const err = await refusal(openMicStream())
+  t.is(err?.name, 'SecurityError')
+  t.is(err?.device, 'microphone')
+  t.is(asked.length, 0)
+})
+
+test('a system check that fails leaves the answer to capture itself', async (t) => {
+  const broken = devicesWith({ bridge: 'broken', getUserMedia: () => stream })
+  t.is(await broken.openMicStream(), stream)
+  t.is(broken.asked.length, 1)
+  t.alike(broken.logged, ['No handler registered for media:access'], 'and reports why')
+  for (const bridge of ['none', 'old']) {
+    const page = devicesWith({ bridge, getUserMedia: () => stream })
+    t.is(await page.openCameraStream(), stream, bridge + ': a page with no check captures')
+  }
+})
+
+test('what a managed Mac says reads in every language', (t) => {
+  const texts = [
+    "Capy can't use the microphone. It's turned off on this Mac by its administrator or by Screen Time.",
+    "Capy can't use the camera. It's turned off on this Mac by its administrator or by Screen Time."
+  ]
+  for (const lang of ['es', 'pt-BR', 'ar']) {
+    const source = fs.readFileSync(path.join(ROOT, 'i18n', lang + '.js'), 'utf8')
+    const words = new Function(source.replace('export default', 'return'))() // eslint-disable-line no-new-func
+    for (const text of texts) t.ok(words[text], lang + ': ' + text)
+  }
 })

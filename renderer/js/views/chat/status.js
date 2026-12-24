@@ -423,7 +423,11 @@ function rtl() {
 
 export function meStatusButton(me, { version } = {}) {
   const state = status.current()
-  const shown = status.shownStatus({ status: textOf(me.status, 200), meeting: state.meeting })
+  const shown = status.shownStatus({
+    status: textOf(me.status, 200),
+    clears: me.clears,
+    meeting: state.meeting
+  })
   const button = h('button', {
     type: 'button',
     class: 'side__me-status',
