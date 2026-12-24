@@ -39,8 +39,10 @@ export function items() {
 }
 
 export function render(root) {
+  let shown = ''
   const paint = () => {
     const all = items()
+    shown = keyOf(all)
     const orgs = all.filter((item) => item.actions)
     const head = hero({
       eyebrow: label(),
@@ -52,8 +54,8 @@ export function render(root) {
         .filter((item) => item.run)
         .map((item, i) => act(item, i === 0 ? 'btn btn--primary' : 'btn'))
     }).head
-    const list = orgs.map((org) =>
-      row({
+    const list = orgs.map((org) => {
+      const element = row({
         icon: org.icon,
         tone,
         title: org.label,
@@ -62,11 +64,20 @@ export function render(root) {
           act(item, item.danger ? 'btn btn--sm btn--danger' : 'btn btn--sm')
         )
       })
-    )
+      element.classList.add('org-item')
+      return element
+    })
     root.replaceChildren(head, panel({}, rows(...list)))
   }
-  onItems(() => root.isConnected && paint())
+  // a push that changes nothing here keeps the page, and the focus on it
+  onItems(() => root.isConnected && keyOf(items()) !== shown && paint())
   return { show: paint }
+}
+
+function keyOf(all) {
+  return JSON.stringify(
+    all.map((item) => [item.label, item.description, (item.actions ?? []).map((a) => a.label)])
+  )
 }
 
 function act(item, className) {

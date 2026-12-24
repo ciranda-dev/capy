@@ -402,13 +402,17 @@ test('privacy: the pointer on your profile’s hero shows it and the samples of 
   t.absent(hero.named.has('is-revealed') || samples.named.has('is-revealed'), 'and go together')
 })
 
-test('privacy: the pointer on an organisation’s section, its rail mark or a QR’s tag shows that one', (t) => {
+test('privacy: the pointer shows an organisation’s names, a QR’s tag, your key or your status, each alone', (t) => {
   const p = page({ privacyScreen: true })
   for (const scope of [
     '.side-group__head',
     '.side-group__empty',
     '.rail-group',
-    '.trust-qr__room .org-tag'
+    '.trust-qr__room .org-tag',
+    '.org-item',
+    '.adm-side__out',
+    '.profile-keycard',
+    '.profile-status'
   ]) {
     const item = element().item
     const target = { closest: (selector) => (selector.split(', ').includes(scope) ? item : null) }
