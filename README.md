@@ -48,6 +48,8 @@ Download Capy for your system from [capy.ciranda.dev/downloads](https://capy.cir
 sudo snap install capy --beta
 ```
 
+If two of your devices on the same network don't connect, their firewalls may be in the way. The Windows installer allows Capy in Windows' firewall by itself; when that isn't enough, or on macOS and Linux, follow [Let Capy through a firewall](https://capy.ciranda.dev/firewall).
+
 Capy updates itself over the peer-to-peer network; the Snap Store updates the snap. To build it yourself, see [Build from source](#build-from-source).
 
 ## How it fits
