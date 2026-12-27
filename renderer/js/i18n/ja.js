@@ -4753,7 +4753,7 @@ export default {
   'Ask to join first: an owner or admin lets you into this call':
     'まず参加をリクエストしてください。オーナーか管理者がこの通話への参加を許可します',
   'Ask to join': '参加をリクエスト',
-  'Ask to join?': '参加リクエストをオンにしますか？',
+  'Ask to join?': '参加をリクエストしますか？',
   'Asking…': 'リクエスト中…',
   'Deny {name}': '{name}の参加を拒否',
   Deny: '拒否',

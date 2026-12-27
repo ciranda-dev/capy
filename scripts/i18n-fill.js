@@ -1,6 +1,6 @@
 // Translates every text a language still misses, here or in the checkouts given:
 //   npm run i18n:fill -- [--lang fr,it] [../capy-mobile ...]
-// --lang fills those languages only, and starts them where a file doesn't have them yet
+// It needs Node 22.13 or later. --lang fills those languages only, and starts them where a file doesn't have them yet
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -28,16 +28,21 @@ const repos = (args.length ? args : ['.']).map((dir) => path.resolve(dir))
 const known = new Map()
 
 const english = (key) => key.split('|')[0]
-const holes = (text) => (text.match(/\{\w+|%(\d+\$)?(lld|@|d)|<\/?\w+>/g) || []).sort().join()
+const holes = (text) => (text.match(/\{\w+\}?|%(\d+\$)?(lld|@|d)|<\/?\w+>/g) || []).sort().join()
 
+const COUNT = /\{count\}|%(\d+\$)?lld/
+const others = (text) => holes(text.replace(COUNT, ''))
+
+// zero, one and two may leave the count out, and nothing else
 function good(source, entry) {
   const forms = Array.isArray(entry) ? entry : [entry]
-  if (Array.isArray(entry) && (entry.length !== 6 || !/\{count\}|%lld/.test(source))) return false
+  if (Array.isArray(entry) && (entry.length !== 6 || !COUNT.test(source))) return false
   return forms.every(
     (form, at) =>
       typeof form === 'string' &&
       form.trim() &&
-      (holes(form) === holes(source) || (forms.length > 1 && at < 3 && !holes(form)))
+      (holes(form) === holes(source) ||
+        (forms.length > 1 && at < 3 && holes(form) === others(source)))
   )
 }
 

@@ -99,7 +99,10 @@ for (const code of OTHERS) {
       if (typeof form !== 'string' || !form.trim()) {
         bad++
         console.log(code + '.js: empty entry', JSON.stringify(key))
-      } else if (holes(key.split('|')[0]) !== holes(form) && !(optional && holes(form) === '')) {
+      } else if (
+        holes(key.split('|')[0]) !== holes(form) &&
+        !(optional && holes(form) === holes(key.split('|')[0].replace('{count}', '')))
+      ) {
         bad++
         console.log(code + '.js: placeholders differ', JSON.stringify(key), JSON.stringify(form))
       }

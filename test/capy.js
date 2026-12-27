@@ -60,7 +60,8 @@ function data(lang) {
     '\nreturn { PACK, CAPY, CAPY_IDS, capyOf, nameOf, capyToken, capyTokens, capyAsText, onlyCapy, searchCapy }'
   const words = lang === 'en' ? {} : dictionary(lang)
   const t = (text) => words[text] ?? text.split('|')[0]
-  return new Function('CAPY_ART', 't', body)(art().CAPY_ART, t)
+  const say = (code, text) => dictionary(code)[text]
+  return new Function('CAPY_ART', 't', 'say', body)(art().CAPY_ART, t, say)
 }
 
 function dictionary(lang) {
@@ -125,7 +126,7 @@ test('should name a Capy in every language, and find it by that name (11.26)', (
     'riendo finds laugh'
   )
   t.ok(
-    ar.searchCapy('يضحك').some((item) => item.id === 'laugh'),
+    es.searchCapy('يضحك').some((item) => item.id === 'laugh'),
     'and so does the Arabic'
   )
 })
