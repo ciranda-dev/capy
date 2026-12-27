@@ -60,6 +60,7 @@ Simplified Chinese as mainland software writes it, "你", no 您. A space betwee
 - couldn't (an error): 无法…
 - huddle (a call that rings nobody): 快聊
 - code (shown to link a device or a watch): 验证码
+- invite code, share code (an organisation's): 邀请码, 共享码
 - code (a program's): 代码
 - organisation: 组织
 - Q&A (questions voted up in a call): 问答

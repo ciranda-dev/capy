@@ -1,6 +1,6 @@
 # tr
 
-Standard Turkish of Turkey. The reader is "siz", as Apple and Google address them (Slack has no Turkish interface that I know of); buttons and menu items use the bare imperative ("Kaydet", "Katıl"), and sentences use the polite plural ("Kodu girin"). Menus, buttons, tabs and titles use Title Case as Apple does ("Yeni Oda"), while sentences are sentence case; casing must follow Turkish i/İ and ı/I. Capy has no gender or article, and suffixes follow an apostrophe according to its pronunciation ("Capy’yi", "Capy’nin", "Capy’ye", "Capy’de", "Capy’den"). Word sentences so that no suffix attaches to a placeholder such as {name}. Use “ ” for quotes and put the percent sign before the number ("%50"). A noun after a number stays singular, so each counted text has a single form ("{count} mesaj", "{count} üye"). Errors say what failed with "…(y)amadı / …(y)emedi" ("Oda oluşturulamadı").
+Standard Turkish of Turkey. The reader is "siz", as Apple and Google address them; buttons and menu items use the bare imperative ("Kaydet", "Katıl"), and sentences use the polite plural ("Kodu girin"). Menus, buttons, tabs and titles use Title Case as Apple does ("Yeni Oda"), while sentences are sentence case; casing must follow Turkish i/İ and ı/I. Capy has no gender or article, and suffixes follow an apostrophe according to its pronunciation ("Capy’yi", "Capy’nin", "Capy’ye", "Capy’de", "Capy’den"). Word sentences so that no suffix attaches to a placeholder such as {name}. Use “ ” for quotes and put the percent sign before the number ("%50"). A noun after a number stays singular, so each counted text has a single form ("{count} mesaj", "{count} üye"). Errors say what failed with "…(y)amadı / …(y)emedi" ("Oda oluşturulamadı").
 
 - room: oda
 - secure room: güvenli oda
@@ -26,7 +26,7 @@ Standard Turkish of Turkey. The reader is "siz", as Apple and Google address the
 - reply / reaction / mention: yanıt / tepki / bahsetme
 - pin, pinned: sabitle, sabitlendi
 - member: üye
-- owner (of a room): oda sahibi
+- owner (of a room): oda sahibi (of an organisation: sahip)
 - admin: yönetici
 - moderator: moderatör
 - invite, invite link: davet, davet bağlantısı

@@ -22,7 +22,7 @@ only for that thing.
 - **Short where the English is short**: a button, a tab, a pill or a menu row stays about as long as the English
   (`fit()` keeps the room of the longest translation, so one long label widens a whole row).
 - **Capy's voice**: plain, friendly, short sentences, the reader addressed directly. No slang, no exclamation marks the English doesn't have.
-- **Plurals**: a text with a `{count}` that counts a noun or an adjective takes six forms in a language with more than one
+- **Plurals**: a text with a `{count}` or a `%lld` that counts a noun or an adjective takes six forms in a language with more than one
   plural (Arabic, Russian, Ukrainian, Polish), as an array in the order of `Intl.PluralRules`: zero, one, two, few, many,
   other. A form the language doesn't have repeats `other`; zero, one and two may leave `{count}` out. Every other language,
   and a number that stands alone (`{count} of 24`, `{count} min`), takes a single text.

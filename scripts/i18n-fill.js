@@ -32,7 +32,7 @@ const holes = (text) => (text.match(/\{\w+|%(\d+\$)?(lld|@|d)|<\/?\w+>/g) || [])
 
 function good(source, entry) {
   const forms = Array.isArray(entry) ? entry : [entry]
-  if (Array.isArray(entry) && (entry.length !== 6 || !source.includes('{count}'))) return false
+  if (Array.isArray(entry) && (entry.length !== 6 || !/\{count\}|%lld/.test(source))) return false
   return forms.every(
     (form, at) =>
       typeof form === 'string' &&
@@ -172,8 +172,10 @@ function messages(dir) {
   return { source, languages: others, save }
 }
 
-// Xcode's string catalog: every language gets one text, with no plural forms, and a text made of substitutions is
-// left to Xcode. Two values in a text are numbered, so a translation can swap them
+const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other']
+
+// Xcode's string catalog: a text made of substitutions is left to Xcode, and two values in a text are numbered, so a
+// translation can swap them
 function catalog(file) {
   const all = JSON.parse(read(file))
   const languages = {}
@@ -194,11 +196,19 @@ function catalog(file) {
     }
   }
   const save = (code, entries) => {
+    const { pluralCategories } = new Intl.PluralRules(code).resolvedOptions()
+    const unit = (value) => ({ stringUnit: { state: 'translated', value } })
     for (const [key, value] of Object.entries(entries)) {
       const localizations = (all.strings[key].localizations ??= {})
-      localizations[code === 'zh-CN' ? 'zh-Hans' : code] = {
-        stringUnit: { state: 'translated', value }
-      }
+      localizations[code === 'zh-CN' ? 'zh-Hans' : code] = Array.isArray(value)
+        ? {
+            variations: {
+              plural: Object.fromEntries(
+                pluralCategories.map((form) => [form, unit(value[FORMS.indexOf(form)])])
+              )
+            }
+          }
+        : unit(value)
     }
     fs.writeFileSync(file, JSON.stringify(all, null, 2) + '\n')
   }
