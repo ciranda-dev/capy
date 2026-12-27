@@ -12,7 +12,7 @@ const USAGE = {
     'Capy connects straight to the people in your rooms on the same network, and finds them there when there is no internet.'
 }
 const I18N = path.join(__dirname, '..', 'renderer', 'js', 'i18n')
-// Electron ships these folders, and a Mac set to one reads only it, falling back to English
+// Electron ships these folders, and zh_TW, and a Mac set to one reads only it, falling back to English
 const REGIONAL = {
   pt_PT: {
     'Capy uses your microphone so the people in your rooms can hear you in calls.':
@@ -46,6 +46,7 @@ function languages() {
     const words = new Function(fs.readFileSync(at, 'utf8').replace('export default', 'return'))() // eslint-disable-line no-new-func
     out[file.slice(0, -3).replaceAll('-', '_')] = words
   }
+  out.zh_TW = out.zh_CN
   for (const [name, words] of Object.entries(REGIONAL)) {
     if (out[name]) throw new Error(`${name} has a dictionary now: take it out of REGIONAL`)
     out[name] = words

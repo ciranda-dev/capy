@@ -605,8 +605,8 @@ export function el(tag, className, text) {
 }
 
 export function ordinal(n) {
-  if (lang === 'ar') return String(n)
-  if (lang !== 'en') return n + 'º'
+  if (['pt-BR', 'es', 'it'].includes(lang)) return n + 'º'
+  if (lang !== 'en') return String(n)
   const tens = n % 100
   const suffix = tens >= 11 && tens <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'
   return n + suffix

@@ -60,7 +60,11 @@ ${glossary}`
       { cwd: os.tmpdir(), maxBuffer: 1 << 26 },
       (err, out) => {
         if (err) return reject(new Error(out || err.message))
-        resolve(JSON.parse(out).structured_output?.texts || [])
+        try {
+          resolve(JSON.parse(out).structured_output.texts)
+        } catch {
+          reject(new Error(out.slice(0, 200)))
+        }
       }
     )
     child.stdin.end(JSON.stringify(texts))
@@ -80,7 +84,10 @@ async function translate(code, texts) {
         const said = await ask(code, batch.map(JSON.parse)).catch(
           (err) => console.log(err.message) || []
         )
-        if (said.length !== batch.length) continue
+        if (said.length !== batch.length) {
+          console.log(`${code}: ${said.length} answers for ${batch.length} texts, asked again`)
+          continue
+        }
         batch.forEach((text, i) => {
           if (good(english(JSON.parse(text)[0]), said[i])) words.set(text, said[i])
         })
@@ -99,13 +106,13 @@ const load = (source) => new Function(source.replace('export default', 'return')
 function flat(value, prefix = '', out = {}) {
   for (const [key, child] of Object.entries(value)) {
     if (child && typeof child === 'object') flat(child, prefix + key + '.', out)
-    else out[prefix + key] = child
+    else if (child !== null) out[prefix + key] = child
   }
   return out
 }
 
 function nest(shape, words, prefix = '') {
-  if (!shape || typeof shape !== 'object') return words[prefix] ?? shape
+  if (!shape || typeof shape !== 'object') return words[prefix]
   const at = (key) => (prefix ? prefix + '.' + key : key)
   if (Array.isArray(shape)) return shape.map((child, i) => nest(child, words, at(i)))
   return Object.fromEntries(
@@ -171,16 +178,15 @@ function catalog(file) {
   const all = JSON.parse(read(file))
   const languages = {}
   const source = {}
-  for (const [key, { localizations }] of Object.entries(all.strings)) {
+  for (const [key, { localizations = {} }] of Object.entries(all.strings)) {
     const { en, ...others } = localizations
-    if (!en?.substitutions) {
-      const text = en?.stringUnit?.value || en?.variations.plural.other.stringUnit.value || key
-      let at = 0
-      source[key] =
-        text.match(/%(lld|@)/g)?.length > 1
-          ? text.replace(/%(lld|@)/g, (all, kind) => `%${++at}$${kind}`)
-          : text
-    }
+    if (en?.substitutions) continue
+    const text = en?.stringUnit?.value || en?.variations.plural.other.stringUnit.value || key
+    let at = 0
+    source[key] =
+      text.match(/%(lld|@)/g)?.length > 1
+        ? text.replace(/%(lld|@)/g, (all, kind) => `%${++at}$${kind}`)
+        : text
     for (const [apple, entry] of Object.entries(others)) {
       const code = apple === 'zh-Hans' ? 'zh-CN' : apple
       ;(languages[code] ??= {})[key] =
@@ -189,7 +195,8 @@ function catalog(file) {
   }
   const save = (code, entries) => {
     for (const [key, value] of Object.entries(entries)) {
-      all.strings[key].localizations[code === 'zh-CN' ? 'zh-Hans' : code] = {
+      const localizations = (all.strings[key].localizations ??= {})
+      localizations[code === 'zh-CN' ? 'zh-Hans' : code] = {
         stringUnit: { state: 'translated', value }
       }
     }
@@ -198,7 +205,8 @@ function catalog(file) {
   return { source, languages, save }
 }
 
-const CALL = /\bt\(\s*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")/g
+const CALL = /\bt\(\s*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g
+const PICK = /\bt\(\s*(?!['"`])[^()?]*?\?\s*'((?:[^'\\\n]|\\.)*)'\s*:\s*'((?:[^'\\\n]|\\.)*)'/g
 
 // the texts the code says and no dictionary has yet
 function unsaid(repo, files, groups) {
@@ -209,9 +217,12 @@ function unsaid(repo, files, groups) {
   for (const file of files.filter((name) =>
     /^(renderer|electron|src|ui|native)\/.*\.[jt]sx?$/.test(name)
   )) {
-    for (const [all, single, double] of read(path.join(repo, file)).matchAll(CALL)) {
-      const key = (single ?? double).replace(/\\(.)/g, (all, char) => (char === 'n' ? '\n' : char))
-      if (!has.has(key) && !/^[a-z][\w.-]*$/.test(key)) found.add(key)
+    const code = read(path.join(repo, file))
+    for (const [, ...texts] of [...code.matchAll(CALL), ...code.matchAll(PICK)]) {
+      for (const text of texts.filter(Boolean)) {
+        const key = text.replace(/\\(.)/g, (all, char) => (char === 'n' ? '\n' : char))
+        if (!has.has(key)) found.add(key)
+      }
     }
   }
   return [...found]
@@ -249,13 +260,17 @@ async function fill(repo) {
       const entries = {}
       for (const key of missing) {
         if (words.has(asked(key))) entries[key] = words.get(asked(key))
-        else console.log(`${code}: not translated: ${key}`)
+        else {
+          console.log(`${code}: not translated: ${key}`)
+          process.exitCode = 1
+        }
       }
       if (Object.keys(entries).length) written.push(save(code, entries))
     }
   }
   const code = [...new Set(written.filter(Boolean))]
-  if (code.length) execFileSync('npx', ['prettier', '--write', ...code], { cwd: repo })
+  const prettier = path.join(__dirname, '..', 'node_modules', '.bin', 'prettier')
+  if (code.length) execFileSync(prettier, ['--write', ...code], { cwd: repo })
 }
 
 async function main() {

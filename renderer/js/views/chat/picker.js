@@ -3,7 +3,7 @@ import { icon } from '../../ui/icons.js'
 import { canDraw, warm } from '../../ui/emoji-support.js'
 import { CATEGORIES, searchEmoji, nameOf, toneOf } from '../../data/emoji.js'
 import { CAPY, searchCapy, capyToken } from '../../data/capy.js'
-import { t, arrowStep, liveWords } from '../../i18n.js'
+import { t, lang, arrowStep, liveWords } from '../../i18n.js'
 import { h } from './dom.js'
 import { capyElement, capyName } from './capy.js'
 import { mountGifs, bindGifs, renderGifs, leaveGifs, sendFirst as sendFirstGif } from './gifs.js'
@@ -272,7 +272,7 @@ function section(title, chars, shelf = null) {
     h(
       'h3',
       { class: 'picker__heading', ...(shelf === null ? {} : { 'data-shelf': String(shelf) }) },
-      title.toUpperCase()
+      title.toLocaleUpperCase(lang)
     ),
     h('div', { class: 'picker__grid' }, ...chars.filter(canDraw).map(emojiButton))
   ]
@@ -335,7 +335,10 @@ function renderCapy() {
     button.addEventListener('click', () => onPick(capyToken(item.id) + ' '))
     grid.append(button)
   }
-  ui.body.replaceChildren(h('h3', { class: 'picker__heading' }, t('Capy').toUpperCase()), grid)
+  ui.body.replaceChildren(
+    h('h3', { class: 'picker__heading' }, t('Capy').toLocaleUpperCase(lang)),
+    grid
+  )
   rove()
 }
 
@@ -405,7 +408,11 @@ async function renderStickers() {
     grid.append(button)
   }
   ui.body.replaceChildren(
-    h('h3', { class: 'picker__heading' }, (query ? t('Results') : t(stickerPack)).toUpperCase()),
+    h(
+      'h3',
+      { class: 'picker__heading' },
+      (query ? t('Results') : t(stickerPack)).toLocaleUpperCase(lang)
+    ),
     grid
   )
   rove()

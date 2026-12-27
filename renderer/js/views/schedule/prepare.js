@@ -5,7 +5,7 @@ import { icon } from '../../ui/icons.js'
 import { aiNotice } from '../../ui/ai-notice.js'
 import { h } from '../chat/dom.js'
 import { Modal } from '../chat/modal.js'
-import { t } from '../../i18n.js'
+import { t, lang } from '../../i18n.js'
 import { report, attempt, safely, each, listOf, numberOf, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import { relative, roomName } from './state.js'
@@ -172,7 +172,7 @@ function open(item) {
   function paint() {
     if (closed) return
     attempt(() => {
-      const when = item.start ? attempt(() => relative(item).toUpperCase(), '') : ''
+      const when = item.start ? attempt(() => relative(item).toLocaleUpperCase(lang), '') : ''
       head.replaceChildren(
         h(
           'span',

@@ -337,4 +337,4 @@ export function arrowStep(key) {
   return rtl ? -step : step
 }
 
-export const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+export const capital = (text) => text.charAt(0).toLocaleUpperCase(lang) + text.slice(1)

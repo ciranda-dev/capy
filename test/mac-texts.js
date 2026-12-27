@@ -39,7 +39,7 @@ test(
     const i18n = path.join(__dirname, '..', 'renderer', 'js', 'i18n')
     const spoken = fs.readdirSync(i18n).map((file) => file.slice(0, -3).replaceAll('-', '_'))
     const contents = contentsWith(
-      ['en', 'en_GB', 'sv', 'pt_PT', 'es_419', ...spoken].map((name) => name + '.lproj')
+      ['en', 'en_GB', 'sv', 'pt_PT', 'es_419', 'zh_TW', ...spoken].map((name) => name + '.lproj')
     )
     write(contents)
 
@@ -63,7 +63,7 @@ test(
       return out
     }
     for (const name of ['en', 'en_GB', 'sv']) t.is(strings(name), null, name + ' keeps Info.plist')
-    for (const name of ['pt_PT', 'es_419', ...spoken]) {
+    for (const name of ['pt_PT', 'es_419', 'zh_TW', ...spoken]) {
       const texts = strings(name)
       t.alike(Object.keys(texts), Object.keys(USAGE), name + ' has every text')
       for (const [key, english] of Object.entries(USAGE)) {
@@ -119,7 +119,7 @@ test(
       /no \w+\.lproj folder/,
       'a language with no folder stops the build'
     )
-    const odd = contentsWith(spoken.map((name) => name + '.lproj'))
+    const odd = contentsWith(['zh_TW', ...spoken].map((name) => name + '.lproj'))
     fs.writeFileSync(
       path.join(odd, 'Info.plist'),
       PLIST.replace('<string>This app needs access to Bluetooth</string>', '<string/>')
