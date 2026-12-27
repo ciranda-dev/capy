@@ -4,6 +4,8 @@
 
 <h1 align="center">Capy</h1>
 
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
+
 <p align="center">Peer-to-peer meeting rooms for your desktop, with your calls' notes and transcripts made on your own computer.</p>
 
 <p align="center">
@@ -29,14 +31,15 @@
 - **Peer to peer.** Rooms, messages and files go straight between the people in them, end-to-end encrypted.
 - **Memory for your AI tools.** Share a room with an AI tool on your computer, such as Claude Code, and it can read its notes, decisions and tasks, never write ([docs/ai-tools.md](docs/ai-tools.md)).
 - **No accounts, no servers that can read them.** You sign in with 24 words that stay on your device.
+- **Your language.** English, Português, Español, العربية, 简体中文, Français, Italiano, Deutsch, Nederlands, Polski, Русский, Українська, Türkçe, 日本語, 한국어 and हिन्दी.
 
 ## Platforms
 
 | System              | Package                              | Version | Status     |
 | ------------------- | ------------------------------------ | ------- | ---------- |
-| macOS 13 or later   | `.dmg` for Apple silicon and Intel   | 1.2.2   | Beta       |
-| Windows 10 or later | `.msix` (x64)                        | 1.2.2   | Test build |
-| Linux               | Snap Store, AppImage (x64 and ARM64) | 1.2.2   | Test build |
+| macOS 13 or later   | `.dmg` for Apple silicon and Intel   | 1.2.3   | Beta       |
+| Windows 10 or later | `.msix` (x64)                        | 1.2.3   | Test build |
+| Linux               | Snap Store, AppImage (x64 and ARM64) | 1.2.3   | Test build |
 
 Capy for iPhone and Android is [capy-mobile](https://github.com/ciranda-dev/capy-mobile). Add your Apple Watch from the Mac (or from the phone); it then works on its own, with no iPhone nearby.
 

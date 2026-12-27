@@ -1,0 +1,66 @@
+# ja
+
+Standard Japanese (ja-JP) in the polite です・ます style, as Apple, Google and Slack write it. The reader is usually left unstated; use "あなた" only when the sentence would be unclear without it, never "君" or "お前". Buttons, tabs and menu rows are short nouns or dictionary-form verbs ("参加", "画面を共有"), with no "ください"; instructions in sentences use "〜してください". Japanese has no capitalisation, gender or articles: Capy stays "Capy" in Latin letters, with no "さん". Use full-width 、。：？！（） and 「」 for quotation marks, half-width letters and numbers, and no space between Japanese and a Latin word or number ("Capyをロック", "24個の単語"). No plural forms: one text with the right counter ("{count}件のメッセージ", "{count}人のメンバー").
+
+- room: ルーム
+- secure room: セキュアルーム
+- call: 通話
+- meeting: ミーティング
+- minutes (of a call): 議事録
+- transcript: 文字起こし
+- notes (a call's Notes): メモ
+- task: タスク
+- decision: 決定事項
+- agenda: アジェンダ
+- recap (the card after a call): まとめ
+- poll: 投票
+- canvas, board (the call's whiteboard): ホワイトボード (tab: ボード)
+- template: テンプレート
+- round (each speaks in turn): 順番に発言
+- breakout rooms: ブレイクアウトルーム
+- standup (meeting kind): スタンドアップ
+- check-in (Yesterday, Today, Blockers): チェックイン
+- insights: インサイト
+- captions: 字幕
+- thread: スレッド
+- reply / reaction / mention: 返信 / リアクション / メンション
+- pin, pinned: ピン留め、ピン留め済み
+- member: メンバー
+- owner (of a room): オーナー
+- admin: 管理者
+- moderator: モデレーター
+- invite, invite link: 招待、招待リンク
+- device: デバイス
+- computer: コンピュータ
+- the 24 words, recovery words: 24個の単語、復旧用の単語
+- identity / account: ID / アカウント
+- link (a device to the account), linked device: リンク、リンク済みデバイス
+- log out: ログアウト
+- quit (the app): 終了 ("Capyを終了"; the tray's item: 終了)
+- erase / delete / remove: 消去 / 削除 / 削除
+- free up space: 空き容量を増やす
+- download / upload: ダウンロード / アップロード
+- encrypted, end-to-end encryption: 暗号化、エンドツーエンド暗号化
+- sealed (a report, a key): 封印済み
+- key (cryptographic): 鍵
+- peer (a device on the network): ピア; in a sentence: ほかのデバイス
+- peer to peer: in a sentence: メンバー同士で直接 / デバイス同士で直接; a label: P2P
+- blind peer, blind peers: ブラインドピア ("Capyのブラインドピア")
+- relay: リレー
+- Settings (Capy's): 設定
+- another app's Settings: Windows / Ubuntuの「設定」
+- macOS System Settings: システム設定
+- Lock Capy: Capyをロック
+- Do not disturb: おやすみモード
+- status: Active / Away / Busy: アクティブ / 退席中 / 取り込み中
+- mute (the mic) / unmute: ミュート / ミュート解除 (a tile's "Muted": ミュート中)
+- mute (someone in a room's chat, a room's notifications): 発言を制限 (a person) / 通知をオフ (notifications)
+- share your screen / present: 画面を共有 / 発表
+- model (AI): モデル
+- couldn't (an error): 〜できませんでした
+- huddle (a call that rings nobody): ハドルミーティング
+- code (shown to link a device or a watch): コード
+- code (a program's): コード
+- organisation: 組織
+- Q&A (questions voted up in a call): Q&A
+- try again: 再試行

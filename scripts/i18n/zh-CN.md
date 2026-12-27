@@ -1,0 +1,66 @@
+# zh-CN
+
+Simplified Chinese as mainland software writes it, "你", no 您. A space between Chinese and a Latin word or a number ("锁定 Capy", "24 个单词"), none before Chinese punctuation. No plural forms: one text, with the right measure word ("{count} 条消息", "{count} 位成员"). A button is a verb, with no 吧 or 哦.
+
+- room: 房间
+- secure room: 安全房间
+- call: 通话
+- meeting: 会议
+- minutes (of a call): 会议纪要
+- transcript: 文字记录
+- notes (a call's Notes): 笔记
+- task: 任务
+- decision: 决定
+- agenda: 议程
+- recap (the card after a call): 回顾
+- poll: 投票
+- canvas, board (the call's whiteboard): 白板 (tab: 白板)
+- template: 模板
+- round (each speaks in turn): 轮流发言
+- breakout rooms: 分组讨论室
+- standup (meeting kind): 站会
+- check-in (Yesterday, Today, Blockers): 进展同步
+- insights: 洞察
+- captions: 字幕
+- thread: 消息串
+- reply / reaction / mention: 回复 / 回应 / 提及
+- pin, pinned: 置顶，已置顶
+- member: 成员
+- owner (of a room): 房主 (of an organisation: 所有者)
+- admin: 管理员
+- moderator: 协管员
+- invite, invite link: 邀请，邀请链接
+- device: 设备
+- computer: 电脑
+- the 24 words, recovery words: 24 个单词，恢复词
+- identity / account: 身份 / 账号
+- link (a device to the account), linked device: 关联，已关联的设备
+- log out: 退出登录
+- quit (the app): 退出 Capy
+- erase / delete / remove: 抹除 / 删除 / 移除
+- free up space: 释放空间
+- download / upload: 下载 / 上传
+- encrypted, end-to-end encryption: 加密，端到端加密
+- sealed (a report, a key): 密封
+- key (cryptographic): 密钥
+- peer (a device on the network): 节点; in a sentence: 其他设备
+- peer to peer: in a sentence: 直接在成员之间 / 直接在设备之间; a label: 点对点
+- blind peer, blind peers: 盲节点 (“Capy 的盲节点”); Settings → Network's label may add (blind peer)
+- relay: 中继
+- Settings (Capy's): 设置
+- another app's Settings: Windows / Ubuntu 的“设置”
+- macOS System Settings: 系统设置
+- Lock Capy: 锁定 Capy
+- Do not disturb: 勿扰
+- status: Active / Away / Busy: 在线 / 离开 / 忙碌
+- mute (the mic) / unmute: 静音 / 取消静音 (a tile's "Muted": 已静音)
+- mute (someone in a room's chat, a room's notifications): 禁言 (a person) / 消息免打扰 (notifications)
+- share your screen / present: 共享屏幕 / 演示
+- model (AI): 模型
+- couldn't (an error): 无法…
+- huddle (a call that rings nobody): 快聊
+- code (shown to link a device or a watch): 验证码
+- code (a program's): 代码
+- organisation: 组织
+- Q&A (questions voted up in a call): 问答
+- try again: 重试

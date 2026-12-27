@@ -20,6 +20,7 @@ const fs = require('fs')
 const path = require('path')
 const { openExternalLink } = require('./links')
 const { create: createPdfSaver } = require('./savepdf')
+const LANGUAGES = require('./languages')
 const report = require('./report')
 const { createPinLock, keychainSeal } = require('./pin')
 const lockstate = require('./lockstate')
@@ -65,7 +66,8 @@ const PIN_FILE = 'pin-lock.json'
 
 const SITE = siteOf(require('../package.json').capy?.site)
 const LEGAL = ['terms', 'privacy']
-const LANGUAGES = ['en', 'pt-BR', 'es', 'ar']
+// the languages the site is in
+const SITE_LANGUAGES = ['pt-BR', 'es', 'ar', 'zh-CN']
 
 const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other']
 function t(text, vars) {
@@ -348,7 +350,7 @@ function updateEditMenu() {
 function openLegal(doc) {
   if (!SITE || !LEGAL.includes(doc)) return
   shell
-    .openExternal(SITE + (language === 'pt-BR' ? '/pt-BR/' : '/') + doc)
+    .openExternal(SITE + (SITE_LANGUAGES.includes(language) ? '/' + language + '/' : '/') + doc)
     .catch((err) => console.error('Could not open the page:', err.message))
 }
 

@@ -3,11 +3,11 @@ const fs = require('fs')
 const path = require('path')
 const guard = require('./guard')
 const install = require('./install')
+const LANGUAGES = require('./languages')
 const report = require('./report')
 const U = require('capy-worker/lib/updates')
 
 const LANGUAGE_FILE = 'capy-language.json'
-const LANGUAGES = ['en', 'pt-BR', 'es', 'ar']
 
 let ctx = null
 let record = null

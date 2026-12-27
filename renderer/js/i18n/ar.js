@@ -70,7 +70,6 @@ export default {
   Reply: 'رد',
   'Mark as read': 'تحديد كمقروءة',
   Join: 'انضمام',
-
   'Set up your identity to start': 'أنشئ هويتك للبدء',
   '1 peer': 'نظير واحد',
   '{count} peers': [
@@ -90,7 +89,6 @@ export default {
   'Copy invite to current room': 'نسخ دعوة الغرفة الحالية',
   Copied: 'تم النسخ',
   'Quit Capy': 'إنهاء Capy',
-
   Appearance: 'المظهر',
   'Theme and language': 'السمة واللغة',
   Dark: 'داكن',
@@ -117,7 +115,6 @@ export default {
   Language: 'اللغة',
   'Restart now': 'إعادة التشغيل الآن',
   'Switches when your call ends.': 'تتبدّل اللغة عند انتهاء مكالمتك.',
-
   'Menus, buttons and system messages. What people write stays as they wrote it.':
     'القوائم والأزرار ورسائل النظام. ما يكتبه الناس يبقى كما كتبوه.',
   'Match my computer': 'مطابقة لغة الكمبيوتر',
@@ -131,7 +128,6 @@ export default {
   'Portuguese · Brazil': 'البرتغالية · البرازيل',
   'Spanish · Spain': 'الإسبانية · إسبانيا',
   'Arabic · Modern Standard': 'العربية · الفصحى',
-
   'Pick your name': 'اختر اسمك',
   'How others see you': 'كيف يراك الآخرون',
   'Type your 24 words': 'اكتب كلماتك الـ24',
@@ -347,7 +343,6 @@ export default {
   Objects: 'الأشياء',
   Symbols: 'الرموز',
   Flags: 'الأعلام',
-
   'Encrypted so only this room can read it · peer to peer':
     'مشفّرة بحيث لا تقرؤها إلا هذه الغرفة · من نظير إلى نظير',
   Members: 'الأعضاء',
@@ -698,7 +693,6 @@ export default {
   'Muted|room': 'مكتومة',
   Today: 'اليوم',
   Yesterday: 'أمس',
-
   Add: 'إضافة',
   Clear: 'مسح',
   'Files to send': 'الملفات المراد إرسالها',
@@ -1012,7 +1006,6 @@ export default {
   Even: 'متوازن',
   Uneven: 'غير متوازن',
   'One voice mostly': 'صوت واحد في الغالب',
-
   'No microphone found. Plug one in and try again.':
     'لم يُعثر على ميكروفون. وصّل واحدًا وحاول مرة أخرى.',
   'No camera found.': 'لم يُعثر على كاميرا.',
@@ -1319,7 +1312,6 @@ export default {
   Queue: 'قائمة انتظار',
   Stream: 'تدفق',
   'Third-party API': 'API لطرف ثالث',
-
   "Couldn't cancel the meeting": 'تعذّر إلغاء الاجتماع',
   "Couldn't save your answer": 'تعذّر حفظ إجابتك',
   "Couldn't make the calendar file": 'تعذّر إنشاء ملف التقويم',
@@ -1539,7 +1531,6 @@ export default {
   'The AI stopped answering.': 'توقف الذكاء الاصطناعي عن الاستجابة.',
   'System default ({device})': 'الافتراضي للنظام ({device})',
   'System default': 'الافتراضي للنظام',
-
   Account: 'الحساب',
   Preferences: 'التفضيلات',
   'Back to rooms': 'العودة إلى الغرف',
@@ -1852,7 +1843,6 @@ export default {
     'قبل {count} دقيقة'
   ],
   'just now': 'الآن',
-
   'No words to save yet': 'لا توجد كلمات للحفظ بعد',
   'Already logged in': 'أنت مسجَّل الدخول بالفعل',
   'No identity on this device': 'لا توجد هوية على هذا الجهاز',
@@ -2068,7 +2058,6 @@ export default {
   'docs must be a list': 'يجب أن تكون docs قائمة',
   'question must be 1 to 1000 characters': 'يجب أن يتراوح طول question بين 1 و1000 حرف',
   'kind must be asr, llm or embed': 'يجب أن تكون قيمة kind هي asr أو llm أو embed',
-
   'Something went wrong. Send a report?': 'حدث خطأ ما. هل تريد إرسال تقرير؟',
   Review: 'مراجعة',
   'Sending…': 'جارٍ الإرسال…',
@@ -2152,7 +2141,6 @@ export default {
   'Say what happened': 'قل ما حدث',
   'The screenshot is too big': 'لقطة الشاشة كبيرة جدًا',
   'A screenshot is a JPEG or a PNG': 'لقطة الشاشة بصيغة JPEG أو PNG',
-
   '{name} mentioned you': 'أشار إليك {name}',
   'Mentioned you': 'أشار إليك',
   "Couldn't react. Try again.": 'تعذّر التفاعل. حاول مرة أخرى.',
@@ -2165,7 +2153,6 @@ export default {
     'أي صورة، تُقصّ هنا إلى مربع صغير. تراها غرفك فقط ولا يراها أحد غيرها.',
   'The room’s owner removed you from this room. You can still read what was said here.':
     'أزالك مالك الغرفة منها. لا يزال بإمكانك قراءة ما قيل هنا.',
-
   'Delete for everyone': 'حذف للجميع',
   'Delete this message': 'حذف هذه الرسالة',
   'Delete this message?': 'هل تريد حذف هذه الرسالة؟',
@@ -2180,7 +2167,6 @@ export default {
   'Waiting for this message…': 'بانتظار هذه الرسالة…',
   'Download again': 'التنزيل مرة أخرى',
   "Couldn't delete the message. Try again.": 'تعذّر حذف الرسالة. حاول مرة أخرى.',
-
   'Free up space on this device': 'تحرير مساحة على هذا الجهاز',
   'Free up space on this device?': 'هل تريد تحرير مساحة على هذا الجهاز؟',
   'Removed from Files': 'أُزيل من الملفات',
@@ -2208,7 +2194,6 @@ export default {
   'Make admin': 'تعيين كمسؤول',
   'Make moderator': 'تعيين كمشرف',
   'Remove role': 'إزالة الدور',
-
   'Invite to {name}': 'دعوة إلى {name}',
   'Scan with another device, or copy the invite': 'امسحه بجهاز آخر، أو انسخ الدعوة',
   'Drawing the code…': 'جارٍ رسم الرمز…',
@@ -2221,7 +2206,6 @@ export default {
   'This system can’t make WebP pictures.': 'لا يستطيع هذا النظام إنشاء صور WebP.',
   'That picture has too much detail to make small enough. Try a plainer one.':
     'تحتوي هذه الصورة على تفاصيل كثيرة لا يمكن تصغيرها بما يكفي. جرّب صورة أبسط.',
-
   'Your rooms come over': 'تنتقل غرفك إليك',
   'Your words are right! I’m looking for your other devices, if you have any.':
     'كلماتك صحيحة! أبحث عن أجهزتك الأخرى إن كانت لديك.',
@@ -2839,7 +2823,6 @@ export default {
   Slides: 'الشرائح',
   'Slides at {time}': 'الشرائح عند {time}',
   Slide: 'شريحة',
-
   'More ways to call': 'طرق أخرى للاتصال',
   'Tasks, decisions and meetings': 'المهام والقرارات والاجتماعات',
   '{label}, {count} tasks open for you': '{label}، المهام المفتوحة لك: {count}',
@@ -3025,7 +3008,6 @@ export default {
   'Back to page {page}': 'العودة إلى الصفحة {page}',
   Following: 'تتابع',
   'Stop presenting the PDF': 'إيقاف عرض ملف PDF',
-
   'The break is over: everyone is back': 'انتهت الغرف الفرعية: عاد الجميع',
   'Break: you are in group {n}': 'الغرف الفرعية: أنت في المجموعة {n}',
   'You moved to group {n}': 'انتقلت إلى المجموعة {n}',
@@ -3077,7 +3059,6 @@ export default {
   'There is no such group': 'هذه المجموعة غير موجودة',
   'A line is 1 to 200 characters': 'يتراوح طول الرسالة بين 1 و200 حرف',
   'A secure room has no breakouts': 'لا تحتوي الغرفة الآمنة على غرف فرعية',
-
   'About 100 languages': 'نحو 100 لغة',
   Sharp: 'دقيق',
   '25 European languages, among them English, Portuguese, Spanish, French, German, Italian, Dutch, Polish, Russian and Ukrainian. Not Turkish, Japanese, Chinese, Korean, Hindi or Arabic.':
@@ -3517,7 +3498,6 @@ export default {
   'Group, ungroup': 'تجميع، فك التجميع',
   'Lock, unlock': 'قفل، فتح القفل',
   'Next frame while presenting': 'الإطار التالي أثناء العرض',
-
   '{length} of {planned} planned': '{length} من {planned} المخطَّط لها',
   '{done} of {total} covered': 'تم تناول {done} من {total}',
   '{minutes} min planned. If it runs over, anyone can ask to move on.':
@@ -3570,7 +3550,6 @@ export default {
   'They will be offered at the next meeting, under Last time.':
     'ستُعرض في الاجتماع القادم، تحت «المرة الماضية».',
   'With {names}': 'مع {names}',
-
   '{name} · {time} said': 'قال {name} · {time}',
   '{name} · {time} asked': 'سأل {name} · {time}',
   'A decision needs words': 'القرار يحتاج إلى كلمات',
@@ -4878,7 +4857,6 @@ export default {
   ],
   'This message is longer than a message can be, so Capy didn’t take it in':
     'هذه الرسالة أطول مما يمكن أن تكون عليه رسالة، لذا لم يقبلها Capy',
-
   'The chapters are written on this computer after the minutes.':
     'تُكتب الفصول على هذا الكمبيوتر بعد المحضر.',
   'Writing the chapters on this computer · {done} of {total} parts':
@@ -5885,8 +5863,6 @@ export default {
   'Your studio recording for {name}': 'تسجيل الاستوديو الخاص بك لـ{name}',
   'Studio recording from {name}': 'تسجيل استوديو من {name}',
   'This studio recording is over': 'انتهى تسجيل الاستوديو هذا',
-
-  // ---- Settings · Calendar and find a time from your calendar ----
   'Answer from my calendar': 'الإجابة من تقويمي',
   'Answering…': 'جارٍ الإجابة…',
   'Couldn’t answer from your calendar: {reason}': 'تعذّرت الإجابة من تقويمك: {reason}',
@@ -6607,5 +6583,17 @@ export default {
   'The text reading model is not on this device: download it in Settings':
     'نموذج قراءة النصوص غير موجود على هذا الجهاز: نزّله من الإعدادات',
   'This room will be erased for everyone once it catches up, while Capy stays open':
-    'ستُمحى هذه الغرفة للجميع حالما تلحق بالتحديثات، ما دام Capy مفتوحًا'
+    'ستُمحى هذه الغرفة للجميع حالما تلحق بالتحديثات، ما دام Capy مفتوحًا',
+  'Chinese · Simplified': 'الصينية · المبسّطة',
+  'French · France': 'الفرنسية · فرنسا',
+  'Italian · Italy': 'الإيطالية · إيطاليا',
+  'German · Germany': 'الألمانية · ألمانيا',
+  'Dutch · Netherlands': 'الهولندية · هولندا',
+  'Polish · Poland': 'البولندية · بولندا',
+  'Russian · Russia': 'الروسية · روسيا',
+  'Ukrainian · Ukraine': 'الأوكرانية · أوكرانيا',
+  'Turkish · Turkey': 'التركية · تركيا',
+  'Japanese · Japan': 'اليابانية · اليابان',
+  'Korean · South Korea': 'الكورية · كوريا الجنوبية',
+  'Hindi · India': 'الهندية · الهند'
 }

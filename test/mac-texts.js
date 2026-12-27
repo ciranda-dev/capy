@@ -36,8 +36,10 @@ test(
       }
       return contents
     }
+    const i18n = path.join(__dirname, '..', 'renderer', 'js', 'i18n')
+    const spoken = fs.readdirSync(i18n).map((file) => file.slice(0, -3).replaceAll('-', '_'))
     const contents = contentsWith(
-      ['en', 'en_GB', 'fr', 'pt_BR', 'pt_PT', 'es', 'es_419', 'ar'].map((name) => name + '.lproj')
+      ['en', 'en_GB', 'sv', 'pt_PT', 'es_419', ...spoken].map((name) => name + '.lproj')
     )
     write(contents)
 
@@ -60,8 +62,8 @@ test(
       }
       return out
     }
-    for (const name of ['en', 'en_GB', 'fr']) t.is(strings(name), null, name + ' keeps Info.plist')
-    for (const name of ['pt_BR', 'pt_PT', 'es', 'es_419', 'ar']) {
+    for (const name of ['en', 'en_GB', 'sv']) t.is(strings(name), null, name + ' keeps Info.plist')
+    for (const name of ['pt_PT', 'es_419', ...spoken]) {
       const texts = strings(name)
       t.alike(Object.keys(texts), Object.keys(USAGE), name + ' has every text')
       for (const [key, english] of Object.entries(USAGE)) {
@@ -85,7 +87,6 @@ test(
       strings('es_419').NSMicrophoneUsageDescription.includes('escuchen'),
       'in Latin American Spanish'
     )
-    const i18n = path.join(__dirname, '..', 'renderer', 'js', 'i18n')
     const dictionary = {}
     for (const file of fs.readdirSync(i18n).filter((name) => name.endsWith('.js'))) {
       const source = fs
@@ -115,10 +116,10 @@ test(
 
     t.exception(
       () => write(contentsWith(['en.lproj', 'pt_BR.lproj', 'es.lproj'])),
-      /no ar\.lproj folder/,
+      /no \w+\.lproj folder/,
       'a language with no folder stops the build'
     )
-    const odd = contentsWith(['pt_BR.lproj', 'es.lproj', 'ar.lproj'])
+    const odd = contentsWith(spoken.map((name) => name + '.lproj'))
     fs.writeFileSync(
       path.join(odd, 'Info.plist'),
       PLIST.replace('<string>This app needs access to Bluetooth</string>', '<string/>')

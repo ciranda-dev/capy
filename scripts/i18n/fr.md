@@ -1,0 +1,66 @@
+# fr
+
+International French as used in France, addressing the reader as "vous", as Apple, Google and Slack do; buttons and menu rows are infinitive verbs ("Enregistrer", "Quitter Capy"). Sentence case everywhere, including the macOS menu bar ("Nouveau salon"), and accents stay on capitals ("À propos", "Épingler"). Capy is masculine and takes no article ("Verrouiller Capy", "le relais de Capy"). Typography: a no-break space (U+00A0) before ":" and inside « », a narrow no-break space (U+202F) before ";", "?" and "!", « » for quotations, the typographic apostrophe ’ and the single character …. Errors start with "Impossible de…". French takes a single text for each `{count}`, not an array, so use the plural ("{count} messages") or, where 1 would read badly, a label and a number ("Messages : {count}").
+
+- room: salon
+- secure room: salon sécurisé
+- call: appel
+- meeting: réunion
+- minutes (of a call): compte rendu
+- transcript: transcription
+- notes (a call's Notes): notes
+- task: tâche
+- decision: décision
+- agenda: ordre du jour
+- recap (the card after a call): récapitulatif
+- poll: sondage
+- canvas, board (the call's whiteboard): tableau blanc (tab: Tableau)
+- template: modèle
+- round (each speaks in turn): tour de table
+- breakout rooms: salles de petits groupes
+- standup (meeting kind): stand-up
+- check-in (Yesterday, Today, Blockers): point d’avancement
+- insights: statistiques
+- captions: sous-titres
+- thread: fil de discussion
+- reply / reaction / mention: réponse / réaction / mention
+- pin, pinned: épingler, épinglé
+- member: membre
+- owner (of a room): propriétaire
+- admin: admin
+- moderator: modérateur
+- invite, invite link: invitation, lien d’invitation
+- device: appareil
+- computer: ordinateur
+- the 24 words, recovery words: les 24 mots, mots de récupération
+- identity / account: identité / compte
+- link (a device to the account), linked device: associer, appareil associé
+- log out: se déconnecter
+- quit (the app): quitter (« quittez Capy » ; the tray's item: Quitter)
+- erase / delete / remove: effacer / supprimer / retirer
+- free up space: libérer de l’espace
+- download / upload: télécharger / importer
+- encrypted, end-to-end encryption: chiffré, chiffrement de bout en bout
+- sealed (a report, a key): scellé
+- key (cryptographic): clé
+- peer (a device on the network): pair, pairs (Network and About counts); in a sentence, what it is: un autre appareil
+- peer to peer: say what it does: directement entre les personnes / entre les appareils; a label: P2P. Never « pair à pair » ; « de bout en bout » is encryption only
+- blind peer, blind peers: blind peer, blind peers (« le blind peer de Capy »)
+- relay: relais (« un relais », « le relais de Capy »)
+- Settings (Capy's): Réglages, as macOS and iOS say it in French
+- another app's Settings: its own name: Paramètres de Windows / d’Ubuntu
+- macOS System Settings: Réglages Système
+- Lock Capy: Verrouiller Capy
+- Do not disturb: Ne pas déranger
+- status: Active / Away / Busy: Actif / Absent / Occupé
+- mute (the mic) / unmute: couper le micro / réactiver le micro (a tile's "Muted": Micro coupé)
+- mute (someone in a room's chat, a room's notifications): réduire au silence (a person) / mettre en sourdine (notifications)
+- share your screen / present: partager votre écran / présenter
+- model (AI): modèle
+- couldn't (an error): Impossible de…
+- huddle (a call that rings nobody): appel d’équipe
+- code (shown to link a device or a watch): code
+- code (a program's): code
+- organisation: organisation
+- Q&A (questions voted up in a call): questions-réponses
+- try again: Réessayer

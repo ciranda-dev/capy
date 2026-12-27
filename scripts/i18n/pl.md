@@ -1,0 +1,66 @@
+# pl
+
+Standard Polish. Address the reader informally in the second person singular ("ty", never "Pan/Pani"), as Apple and Google do; Slack has no Polish interface, so chat terms follow other common meeting and messaging apps. Buttons and menu items use the imperative ("Usuń", "Wyślij"), and "Ty, Twój, Ci" are capitalised only in text that speaks directly to the reader. Everything is sentence case, including the macOS menu bar ("Nowy pokój"). "Capy" is masculine and not declined; where the case would be unclear, write "aplikacja Capy" and make the grammar agree with "aplikacja". Avoid past-tense and adjective forms that assume the reader's gender ("Nie udało się" rather than "Nie mogłeś"). Use „ ” for quotes and a spaced en dash (–), and keep one-letter words (w, z, i, o, u, a) on the same line as the next word with a non-breaking space. Plurals use one, few, many and other (1 zadanie, 2 zadania, 5 zadań, 1,5 zadania); in the six-item array, zero and two repeat other.
+
+- room: pokój
+- secure room: bezpieczny pokój
+- call: połączenie
+- meeting: spotkanie
+- minutes (of a call): protokół
+- transcript: transkrypcja
+- notes (a call's Notes): notatki
+- task: zadanie
+- decision: decyzja
+- agenda: agenda
+- recap (the card after a call): podsumowanie
+- poll: ankieta
+- canvas, board (the call's whiteboard): tablica (tab: Tablica)
+- template: szablon
+- round (each speaks in turn): runda
+- breakout rooms: pokoje podgrup
+- standup (meeting kind): daily
+- check-in (Yesterday, Today, Blockers): check-in
+- insights: wnioski
+- captions: napisy
+- thread: wątek
+- reply / reaction / mention: odpowiedź / reakcja / wzmianka
+- pin, pinned: przypiąć, przypięte
+- member: członek
+- owner (of a room): właściciel
+- admin: administrator
+- moderator: moderator
+- invite, invite link: zaproszenie, link z zaproszeniem
+- device: urządzenie
+- computer: komputer
+- the 24 words, recovery words: 24 słowa, słowa odzyskiwania
+- identity / account: tożsamość / konto
+- link (a device to the account), linked device: połączyć, połączone urządzenie
+- log out: wyloguj się
+- quit (the app): zakończ („Zakończ Capy”; the tray's item: Zakończ)
+- erase / delete / remove: wymazać / usunąć / usunąć
+- free up space: zwolnij miejsce
+- download / upload: pobierz / prześlij
+- encrypted, end-to-end encryption: zaszyfrowany, szyfrowanie end-to-end
+- sealed (a report, a key): zapieczętowany
+- key (cryptographic): klucz
+- peer (a device on the network): peer, peery (Network and About counts); in a sentence, what it is: inne urządzenie
+- peer to peer: say what it does: bezpośrednio między ludźmi / między urządzeniami; a label: P2P. "End-to-end" is encryption only
+- blind peer, blind peers: blind peer, blind peery („blind peer Capy”)
+- relay: przekaźnik („przekaźnik Capy”)
+- Settings (Capy's): Ustawienia
+- another app's Settings: its own name: Ustawienia systemu Windows / Ustawienia Ubuntu
+- macOS System Settings: Ustawienia systemowe
+- Lock Capy: Zablokuj Capy
+- Do not disturb: Nie przeszkadzać
+- status: Active / Away / Busy: Aktywny / Nieobecny / Zajęty
+- mute (the mic) / unmute: wycisz mikrofon / włącz mikrofon (a tile's "Muted": Wyciszony)
+- mute (someone in a room's chat, a room's notifications): wycisz
+- share your screen / present: udostępnij ekran / prezentuj
+- model (AI): model
+- couldn't (an error): Nie udało się…
+- huddle (a call that rings nobody): szybka rozmowa
+- code (shown to link a device or a watch): kod
+- code (a program's): kod
+- organisation: organizacja
+- Q&A (questions voted up in a call): pytania i odpowiedzi (tab: Pytania)
+- try again: Spróbuj ponownie

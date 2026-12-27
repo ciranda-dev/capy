@@ -1,7 +1,24 @@
 ;(function () {
   const root = document.documentElement
   const light = window.matchMedia('(prefers-color-scheme: light)')
-  const CODES = ['en', 'pt-BR', 'es', 'ar']
+  const CODES = [
+    'en',
+    'pt-BR',
+    'es',
+    'ar',
+    'zh-CN',
+    'fr',
+    'it',
+    'de',
+    'nl',
+    'pl',
+    'ru',
+    'uk',
+    'tr',
+    'ja',
+    'ko',
+    'hi'
+  ]
   const RTL = ['ar']
   let language = null
   function computer() {

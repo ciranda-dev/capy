@@ -1,0 +1,66 @@
+# uk
+
+Standard Ukrainian as current software writes it. Address the reader as "ви" (lowercase inside a sentence), as Apple, Google and Slack do; buttons and menu rows use the infinitive ("Скасувати"), instructions use the ви-imperative ("Спробуйте"). Sentence case everywhere, including macOS menu bar menus ("Нова кімната"). Capy stays in Latin letters, is not declined and is treated as masculine where agreement is unavoidable; prefer wording that needs no gender for Capy or the reader. Typography: apostrophe ’, quotation marks «» (nested “ ”), a spaced dash —, a non-breaking space between a number and its unit. Plurals: one (1, 21: "{count} повідомлення"), few (2–4, 22–24: "{count} повідомлення"), many (0, 5–20: "{count} повідомлень"), other (fractions: "{count} повідомлення"); in the six-item array, zero and two repeat other, and one keeps {count} because it also covers 21, 31 and so on.
+
+- room: кімната
+- secure room: захищена кімната
+- call: виклик
+- meeting: зустріч
+- minutes (of a call): протокол
+- transcript: транскрипція
+- notes (a call's Notes): нотатки
+- task: завдання
+- decision: рішення
+- agenda: порядок денний
+- recap (the card after a call): підсумок
+- poll: опитування
+- canvas, board (the call's whiteboard): дошка (tab: Дошка)
+- template: шаблон
+- round (each speaks in turn): виступи по колу
+- breakout rooms: сесійні зали
+- standup (meeting kind): стендап
+- check-in (Yesterday, Today, Blockers): чек-ін
+- insights: аналітика
+- captions: субтитри
+- thread: гілка
+- reply / reaction / mention: відповідь / реакція / згадка
+- pin, pinned: закріпити, закріплено
+- member: учасник
+- owner (of a room): власник
+- admin: адміністратор
+- moderator: модератор
+- invite, invite link: запрошення, посилання для запрошення
+- device: пристрій
+- computer: комп’ютер
+- the 24 words, recovery words: 24 слова, слова для відновлення
+- identity / account: ідентичність / обліковий запис
+- link (a device to the account), linked device: пов’язати, пов’язаний пристрій
+- log out: вийти з облікового запису
+- quit (the app): закрити («закрийте Capy»; the tray's item: Вийти)
+- erase / delete / remove: стерти / видалити / вилучити
+- free up space: звільнити місце
+- download / upload: завантажити / вивантажити
+- encrypted, end-to-end encryption: зашифрований, наскрізне шифрування
+- sealed (a report, a key): запечатаний
+- key (cryptographic): ключ
+- peer (a device on the network): вузол, вузли (Network and About counts); in a sentence: інший пристрій
+- peer to peer: in a sentence: напряму між людьми / між пристроями; a label: P2P. "Наскрізний" is for encryption only
+- blind peer, blind peers: сліпий вузол, сліпі вузли («сліпий вузол Capy»)
+- relay: ретранслятор
+- Settings (Capy's): Параметри
+- another app's Settings: Параметри Windows / Параметри Ubuntu
+- macOS System Settings: Системні параметри
+- Lock Capy: Заблокувати Capy
+- Do not disturb: Не турбувати
+- status: Active / Away / Busy: Активний / Не на місці / Зайнятий
+- mute (the mic) / unmute: вимкнути мікрофон / увімкнути мікрофон (a tile's "Muted": Мікрофон вимкнено)
+- mute (someone in a room's chat, a room's notifications): заглушити (a person) / вимкнути сповіщення (notifications)
+- share your screen / present: поділитися екраном / презентувати
+- model (AI): модель
+- couldn't (an error): Не вдалося…
+- huddle (a call that rings nobody): хадл
+- code (shown to link a device or a watch): код
+- code (a program's): код
+- organisation: організація
+- Q&A (questions voted up in a call): запитання
+- try again: Спробувати ще раз

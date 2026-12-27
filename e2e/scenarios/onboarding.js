@@ -9,6 +9,7 @@ const { MARKERS } = require(path.join(APP, 'electron', 'wordsclip'))
 const TITLE = 'Capy recovery words'
 const WARNING =
   'Anyone with these 24 words can take over your Capy account. Keep the file somewhere safe and never share it.'
+const NAMES = require('../lib/languages')
 
 module.exports = {
   order: 5,
@@ -54,14 +55,8 @@ module.exports = {
         'it is a closed select named Language'
       )
       h.check(
-        JSON.stringify(picker.options) ===
-          JSON.stringify([
-            ['en', 'English'],
-            ['pt-BR', 'Português'],
-            ['es', 'Español'],
-            ['ar', 'العربية']
-          ]),
-        'English, Português, Español and العربية, each named in itself (11.26)'
+        JSON.stringify(picker.options) === JSON.stringify(Object.entries(NAMES)),
+        'every language, named in itself (11.26)'
       )
       h.check(
         picker.value === 'en' && picker.text === 'English' && picker.lang === 'en',
@@ -83,13 +78,10 @@ module.exports = {
       await h.shot('first-screen-select-open')
       h.check(
         JSON.stringify(list.rows.map((row) => [row.lang, row.text, row.selected])) ===
-          JSON.stringify([
-            ['en', 'English', 'true'],
-            ['pt-BR', 'Português', 'false'],
-            ['es', 'Español', 'false'],
-            ['ar', 'العربية', 'false']
-          ]),
-        'the list: the four in their own languages, English picked'
+          JSON.stringify(
+            Object.entries(NAMES).map(([code, name]) => [code, name, String(code === 'en')])
+          ),
+        'the list: every language in itself, English picked'
       )
       h.check(
         list.rows.every((row) => row.flag && row.ring === '18,18') && list.rows[0].ticked,

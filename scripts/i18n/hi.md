@@ -1,0 +1,66 @@
+# hi
+
+Standard Hindi in Devanagari, using the everyday English loanwords that apps use (कॉल, डिवाइस, लिंक) rather than formal coinages. Address the reader as "आप", with "करें" for buttons and instructions, never "तुम" or "करो". Devanagari has no capitals and Hindi has no articles; Capy and other Latin names stay as written, with postpositions after a space ("Capy को"). Capy is masculine ("Capy आपका…"), as is डिवाइस, while कॉल and मीटिंग are feminine. End sentences with "।" (not labels or buttons), use Western digits, and keep the nukta in words such as "फ़ाइल". A `{count}` text is a single string, so word it to read naturally with any number (prefer "सदस्य: {count}" where the noun or verb would otherwise change).
+
+- room: रूम
+- secure room: सुरक्षित रूम
+- call: कॉल
+- meeting: मीटिंग
+- minutes (of a call): मीटिंग के मिनट्स
+- transcript: ट्रांसक्रिप्ट
+- notes (a call's Notes): नोट्स
+- task: टास्क
+- decision: फ़ैसला
+- agenda: एजेंडा
+- recap (the card after a call): रीकैप
+- poll: पोल
+- canvas, board (the call's whiteboard): व्हाइटबोर्ड (tab: बोर्ड)
+- template: टेम्पलेट
+- round (each speaks in turn): बारी-बारी से बोलना
+- breakout rooms: ब्रेकआउट रूम
+- standup (meeting kind): स्टैंडअप
+- check-in (Yesterday, Today, Blockers): चेक-इन
+- insights: इनसाइट
+- captions: कैप्शन
+- thread: थ्रेड
+- reply / reaction / mention: जवाब / रिएक्शन / मेंशन
+- pin, pinned: पिन करें, पिन किया गया
+- member: सदस्य
+- owner (of a room): मालिक
+- admin: एडमिन
+- moderator: मॉडरेटर
+- invite, invite link: इनवाइट, इनवाइट लिंक
+- device: डिवाइस
+- computer: कंप्यूटर
+- the 24 words, recovery words: 24 शब्द, रिकवरी शब्द
+- identity / account: पहचान / खाता
+- link (a device to the account), linked device: लिंक करें, लिंक किया गया डिवाइस
+- log out: लॉग आउट करें
+- quit (the app): बंद करें ("Capy बंद करें"; the tray's item: बंद करें)
+- erase / delete / remove: मिटाएँ / डिलीट करें / हटाएँ
+- free up space: जगह खाली करें
+- download / upload: डाउनलोड करें / अपलोड करें
+- encrypted, end-to-end encryption: एन्क्रिप्टेड, एंड-टू-एंड एन्क्रिप्शन
+- sealed (a report, a key): सीलबंद
+- key (cryptographic): कुंजी
+- peer (a device on the network): पीयर (Network and About counts); in a sentence, what it is: दूसरा डिवाइस
+- peer to peer: say what it does: सीधे लोगों के बीच / सीधे डिवाइसों के बीच; a label: P2P. "एंड-टू-एंड" is for encryption only
+- blind peer, blind peers: ब्लाइंड पीयर, ब्लाइंड पीयर ("Capy का ब्लाइंड पीयर")
+- relay: रिले ("एक रिले", "Capy का रिले")
+- Settings (Capy's): सेटिंग्स
+- another app's Settings: its own name: Windows / Ubuntu की “सेटिंग्स”
+- macOS System Settings: सिस्टम सेटिंग्स
+- Lock Capy: Capy लॉक करें
+- Do not disturb: परेशान न करें
+- status: Active / Away / Busy: सक्रिय / दूर / व्यस्त
+- mute (the mic) / unmute: म्यूट करें / अनम्यूट करें (a tile's "Muted": म्यूट)
+- mute (someone in a room's chat, a room's notifications): म्यूट करें (a person) / सूचनाएँ म्यूट करें (notifications)
+- share your screen / present: स्क्रीन शेयर करें / प्रेज़ेंट करें
+- model (AI): मॉडल
+- couldn't (an error): …नहीं किया जा सका
+- huddle (a call that rings nobody): हडल
+- code (shown to link a device or a watch): कोड
+- code (a program's): कोड
+- organisation: संगठन
+- Q&A (questions voted up in a call): सवाल-जवाब
+- try again: फिर से कोशिश करें

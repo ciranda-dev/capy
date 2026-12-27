@@ -1,3 +1,5 @@
+const LANGUAGES = require('./languages')
+
 const PRIMARY = '#view-onboarding .actions--wizard .btn--primary'
 
 function createCapy(h) {
@@ -33,13 +35,13 @@ function createCapy(h) {
     const view = await booted()
     if (view !== 'onboarding') throw new Error('signUp: the app opened signed in')
     await until(
-      () =>
-        JSON.stringify(
-          document
-            .querySelector('#view-onboarding .ob-lang [role="combobox"]')
-            ?.options?.map((option) => option.value)
-        ) === JSON.stringify(['en', 'pt-BR', 'es', 'ar']),
-      'the language select on the first screen'
+      (codes) =>
+        document
+          .querySelector('#view-onboarding .ob-lang [role="combobox"]')
+          ?.options?.map((option) => option.value)
+          .join() === codes,
+      'the language select on the first screen',
+      { args: [Object.keys(LANGUAGES).join()] }
     )
     await click('Get started', { within: '#view-onboarding' })
     await step('Step 2 of 2')

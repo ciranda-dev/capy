@@ -2,37 +2,74 @@ import * as settings from './settings.js'
 import ptBR from './i18n/pt-BR.js'
 import es from './i18n/es.js'
 import ar from './i18n/ar.js'
+import zhCN from './i18n/zh-CN.js'
+import fr from './i18n/fr.js'
+import it from './i18n/it.js'
+import de from './i18n/de.js'
+import nl from './i18n/nl.js'
+import pl from './i18n/pl.js'
+import ru from './i18n/ru.js'
+import uk from './i18n/uk.js'
+import tr from './i18n/tr.js'
+import ja from './i18n/ja.js'
+import ko from './i18n/ko.js'
+import hi from './i18n/hi.js'
 
 export const LANGUAGES = [
-  { code: 'en', name: 'English', english: 'English', region: 'United States', rtl: false },
+  { code: 'en', name: 'English', about: () => t('English · United States') },
   {
     code: 'pt-BR',
     name: 'Português',
-    english: 'Portuguese',
     latin: 'Portuguese (Brazil)',
-    region: 'Brazil',
-    rtl: false,
+    about: () => t('Portuguese · Brazil'),
     words: ptBR
   },
-  {
-    code: 'es',
-    name: 'Español',
-    english: 'Spanish',
-    latin: 'Spanish',
-    region: 'Spain',
-    rtl: false,
-    words: es
-  },
+  { code: 'es', name: 'Español', latin: 'Spanish', about: () => t('Spanish · Spain'), words: es },
   {
     code: 'ar',
     name: 'العربية',
     card: 'العربية الفصحى',
-    english: 'Arabic',
     latin: 'Arabic (MSA)',
-    region: 'Modern Standard',
+    about: () => t('Arabic · Modern Standard'),
     rtl: true,
     words: ar
-  }
+  },
+  {
+    code: 'zh-CN',
+    name: '简体中文',
+    latin: 'Chinese (Simplified)',
+    about: () => t('Chinese · Simplified'),
+    words: zhCN
+  },
+  { code: 'fr', name: 'Français', latin: 'French', about: () => t('French · France'), words: fr },
+  { code: 'it', name: 'Italiano', latin: 'Italian', about: () => t('Italian · Italy'), words: it },
+  { code: 'de', name: 'Deutsch', latin: 'German', about: () => t('German · Germany'), words: de },
+  {
+    code: 'nl',
+    name: 'Nederlands',
+    latin: 'Dutch',
+    about: () => t('Dutch · Netherlands'),
+    words: nl
+  },
+  { code: 'pl', name: 'Polski', latin: 'Polish', about: () => t('Polish · Poland'), words: pl },
+  { code: 'ru', name: 'Русский', latin: 'Russian', about: () => t('Russian · Russia'), words: ru },
+  {
+    code: 'uk',
+    name: 'Українська',
+    latin: 'Ukrainian',
+    about: () => t('Ukrainian · Ukraine'),
+    words: uk
+  },
+  { code: 'tr', name: 'Türkçe', latin: 'Turkish', about: () => t('Turkish · Turkey'), words: tr },
+  { code: 'ja', name: '日本語', latin: 'Japanese', about: () => t('Japanese · Japan'), words: ja },
+  {
+    code: 'ko',
+    name: '한국어',
+    latin: 'Korean',
+    about: () => t('Korean · South Korea'),
+    words: ko
+  },
+  { code: 'hi', name: 'हिन्दी', latin: 'Hindi', about: () => t('Hindi · India'), words: hi }
 ]
 
 export function languageOf(locale) {
@@ -138,19 +175,16 @@ function sameVars(a, b) {
   return keys.every((key) => a[key] === b[key])
 }
 
-function again(out, from) {
-  const list = said.get(out)
-  if (!list) return null
-  for (let i = list.length - 1; i >= 0; i--) {
-    const item = list[i]
-    if (item.lang !== from) continue
-    try {
-      return item.make ? phrase(item.make) : t(item.text, item.vars || undefined)
-    } catch {
-      return null
-    }
+function sourceOf(out, from) {
+  return said.get(out)?.findLast((item) => item.lang === from) || null
+}
+
+function again(item) {
+  try {
+    return item.make ? phrase(item.make) : t(item.text, item.vars || undefined)
+  } catch {
+    return null
   }
-  return null
 }
 
 export function liveWords(build) {
@@ -247,7 +281,7 @@ export function retranslate(node, from, keep = new Set()) {
   if (!node) return
   if (node.nodeType === 3) {
     const value = node.data
-    const next = swap(value, from, keep)
+    const next = swap(node, 'data', value, from, keep)
     if (next !== null && next !== value) node.data = next
     return
   }
@@ -272,17 +306,23 @@ function labels(element, from, keep) {
   for (const name of LABELS) {
     const value = element.getAttribute(name)
     if (!value) continue
-    const next = swap(value, from, keep)
+    const next = swap(element, name, value, from, keep)
     if (next !== null && next !== value) element.setAttribute(name, next)
   }
 }
 
-function swap(value, from, keep) {
+// what each node says and where it came from: two texts that read the same in one language part again in the next
+const origins = new WeakMap()
+
+function swap(node, name, value, from, keep) {
   if (typeof value !== 'string') return null
   const text = value.trim()
   if (!text || keep.has(text)) return null
-  const next = again(text, from) ?? (text === value ? null : again(value, from))
+  const known = origins.get(node)?.[name]
+  const item = known?.out === text ? known.item : sourceOf(text, from) || sourceOf(value, from)
+  const next = item && again(item)
   if (next === null) return null
+  origins.set(node, { ...origins.get(node), [name]: { item, out: next.trim() } })
   return text === value ? next : value.replace(text, next)
 }
 

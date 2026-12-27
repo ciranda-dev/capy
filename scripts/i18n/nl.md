@@ -1,0 +1,66 @@
+# nl
+
+Standard Dutch as used in the Netherlands and readable in Flanders, addressing the reader as "je" / "jouw" (never "u"), as Apple and Google do; Slack has no Dutch interface that I know of, and these terms come from my knowledge of Dutch apps, not a check against the live ones. Sentence case everywhere, macOS menu bar included ("Nieuwe ruimte"). Capy takes no article and no pronoun where the name can be repeated ("Capy vergrendelen", "de relay van Capy"). Buttons and menu rows use the infinitive ("Opslaan", "Annuleren"), except where macOS has its own imperative form ("Stop Capy", "Vergrendel Capy"). Compounds are one word, with a hyphen where Dutch spelling needs one ("uitnodigingslink", "Capy-account"); typographic ’ “ ”, and a decimal comma. Dutch has singular and plural, but each text is a single string under the rules, so where possible word counts so that 1 also reads well ("Leden: {count}"). Errors read "Kan … niet …".
+
+- room: ruimte
+- secure room: beveiligde ruimte
+- call: oproep
+- meeting: vergadering
+- minutes (of a call): notulen
+- transcript: transcript
+- notes (a call's Notes): notities
+- task: taak
+- decision: besluit
+- agenda: agenda
+- recap (the card after a call): samenvatting
+- poll: poll
+- canvas, board (the call's whiteboard): whiteboard (tab: Whiteboard)
+- template: sjabloon
+- round (each speaks in turn): ronde
+- breakout rooms: break-outruimtes
+- standup (meeting kind): stand-up
+- check-in (Yesterday, Today, Blockers): check-in
+- insights: inzichten
+- captions: ondertiteling
+- thread: thread
+- reply / reaction / mention: antwoord / reactie / vermelding
+- pin, pinned: vastzetten, vastgezet
+- member: lid (plural: leden)
+- owner (of a room): eigenaar
+- admin: beheerder
+- moderator: moderator
+- invite, invite link: uitnodiging, uitnodigingslink
+- device: apparaat
+- computer: computer
+- the 24 words, recovery words: de 24 woorden, herstelwoorden
+- identity / account: identiteit / account
+- link (a device to the account), linked device: koppelen, gekoppeld apparaat
+- log out: uitloggen
+- quit (the app): afsluiten ("sluit Capy af"; the tray's item: Afsluiten; the macOS app menu: Stop Capy)
+- erase / delete / remove: wissen / verwijderen / verwijderen
+- free up space: opslagruimte vrijmaken (never "ruimte" alone, which is a room)
+- download / upload: downloaden / uploaden
+- encrypted, end-to-end encryption: versleuteld, end-to-end-versleuteling
+- sealed (a report, a key): verzegeld
+- key (cryptographic): sleutel
+- peer (a device on the network): peer, peers (Network and About counts); in a sentence, what it is: ander apparaat
+- peer to peer: say what it does: rechtstreeks tussen mensen / tussen apparaten; a label: P2P. "End-to-end" is encryption only
+- blind peer, blind peers: blind peer, blind peers ("de blind peer van Capy")
+- relay: relay ("een relay", "de relay van Capy")
+- Settings (Capy's): Instellingen
+- another app's Settings: its own name: Instellingen van Windows / van Ubuntu
+- macOS System Settings: Systeeminstellingen
+- Lock Capy: Vergrendel Capy
+- Do not disturb: Niet storen
+- status: Active / Away / Busy: Actief / Afwezig / Bezet
+- mute (the mic) / unmute: dempen / dempen opheffen (a tile's "Muted": Gedempt)
+- mute (someone in a room's chat, a room's notifications): het zwijgen opleggen (a person) / meldingen dempen (notifications)
+- share your screen / present: je scherm delen / presenteren
+- model (AI): model
+- couldn't (an error): Kan … niet …
+- huddle (a call that rings nobody): huddle
+- code (shown to link a device or a watch): code
+- code (a program's): code
+- organisation: organisatie
+- Q&A (questions voted up in a call): vragen
+- try again: Opnieuw proberen
