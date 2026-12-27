@@ -1,0 +1,66 @@
+# ar
+
+Modern Standard Arabic for a Saudi reader, right to left. A text with a `{count}` that counts a noun or an adjective takes all six plural forms. A number that stands alone (`{count} of 24`, `{count} min`) stays a single text. Only where the code passes a real number as `count`: a count that comes formatted as text would always pick the zero form.
+
+- room: غرفة
+- secure room: غرفة آمنة
+- call: مكالمة
+- meeting: اجتماع
+- minutes (of a call): محضر
+- transcript: النص المفرَّغ
+- notes (a call's Notes): الملاحظات
+- task: مهمة
+- decision: قرار
+- agenda: جدول الأعمال
+- recap (the card after a call): الملخص
+- poll: استطلاع
+- canvas, board (the call's whiteboard): اللوحة (tab: اللوحة)
+- template: قالب
+- round (each speaks in turn): جولة
+- breakout rooms: الغرف الفرعية
+- standup (meeting kind): الاجتماع اليومي
+- check-in (Yesterday, Today, Blockers): التحديث اليومي
+- insights: الرؤى
+- captions: التسميات التوضيحية
+- thread: سلسلة الرسائل
+- reply / reaction / mention: رد / تفاعل / إشارة
+- pin, pinned: تثبيت، مثبّتة
+- member: عضو (pl. أعضاء)
+- owner (of a room): المالك
+- admin: مسؤول
+- moderator: مشرف
+- invite, invite link: دعوة، رابط الدعوة
+- device: جهاز
+- computer: الكمبيوتر
+- the 24 words, recovery words: الكلمات الـ24، كلمات الاستعادة
+- identity / account: الهوية / الحساب
+- link (a device to the account), linked device: ربط، جهاز مرتبط
+- log out: تسجيل الخروج
+- quit (the app): إنهاء ("أنهِ Capy")
+- erase / delete / remove: محو / حذف / إزالة
+- free up space: تحرير مساحة
+- download / upload: تنزيل / رفع
+- encrypted, end-to-end encryption: مشفّر، التشفير من طرف إلى طرف
+- sealed (a report, a key): مختوم
+- key (cryptographic): مفتاح
+- peer (a device on the network): نظير (pl. نظراء, never أقران)
+- peer to peer: in a sentence: مباشرةً بين الأشخاص / بين الأجهزة; a label: من نظير إلى نظير
+- blind peer, blind peers: النظير الأعمى، النظراء العميان ("النظير الأعمى التابع لـCapy"); Settings → Network's label may add (blind peer)
+- relay: المرحِّل
+- Settings (Capy's): الإعدادات
+- another app's Settings: إعدادات Windows / Ubuntu
+- macOS System Settings: إعدادات النظام
+- Lock Capy: قفل Capy
+- Do not disturb: عدم الإزعاج
+- status: Active / Away / Busy: نشط / غائب / مشغول
+- mute (the mic) / unmute: كتم الميكروفون / إلغاء كتم الميكروفون
+- mute (someone in a room's chat, a room's notifications): كتم
+- share your screen / present: مشاركة الشاشة / عرض
+- model (AI): النموذج
+- couldn't (an error): تعذّر…
+- huddle (a call that rings nobody): جلسة سريعة
+- code (shown to link a device or a watch): الرمز
+- code (a program's): الشيفرة
+- organisation: مؤسسة
+- Q&A (questions voted up in a call): الأسئلة
+- try again: حاول مرة أخرى

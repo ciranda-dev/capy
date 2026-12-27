@@ -61,8 +61,11 @@ nothing loads.
 - `js/ui/`: shared widgets. `js/media/`: camera, microphone and screen capture.
 - `js/limits.js` is a copy of the worker's limits table, since the window cannot `require` CommonJS. `test/limits.js`
   fails when the two differ.
-- `js/i18n/`: the translations (English is the source text, with Spanish, Brazilian Portuguese and Arabic).
-  `node scripts/i18n-check.js` checks that every language covers every string, and `node scripts/rtl-check.js` checks
+- `js/i18n/`: the translations, one file a language. English is the source text and the only one written by hand: a new
+  text goes in as `t('The text')`, shows in English until it is translated, and `npm run i18n:fill` translates before a
+  release whatever each language misses, with the `claude` command line and the rules and terms in `scripts/i18n/`. A new
+  language is its terms file, its entry in `js/i18n.js` and `js/look.js`, its flag, and `npm run i18n:fill -- --lang <code>`.
+  `node scripts/i18n-check.js` checks that every language covers every string, as packaging does, and `node scripts/rtl-check.js` checks
   the right-to-left layout.
 
 ## Packaging

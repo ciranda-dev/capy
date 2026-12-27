@@ -1,7 +1,7 @@
 {
   "name": "capy",
   "productName": "Capy",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "upgrade": "pear://9bmbo9ogifhkx7fznthgdrsdhyer7s9ubmquunpb4miqkiihy6to",
   "description": "Private peer-to-peer meeting rooms with insights: invite-only rooms, no servers and no accounts.",
   "repository": "github:ciranda-dev/capy",
@@ -51,6 +51,7 @@
   "private": true,
   "scripts": {
     "lint": "prettier --check . && lunte",
+    "i18n:fill": "node scripts/i18n-fill.js",
     "format": "prettier --write . && lunte --fix",
     "start": "node scripts/dev-name.js && electron-forge start -- --no-updates",
     "package": "electron-forge package",

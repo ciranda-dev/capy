@@ -1,4 +1,4 @@
-import { lang } from '../i18n.js'
+import { t, say } from '../i18n.js'
 import { CAPY_ART } from './capy-art.js'
 
 const PACK = `
@@ -54,73 +54,11 @@ focus|Focus|Foco|focus looking search foco procurando olhando
 cheer|Cheer|Viva|cheer yay hooray viva oba alegria
 `
 
-const OTHER_NAMES = `
-laugh|Riendo|يضحك
-laugh-cry|Llorando de risa|يضحك حتى البكاء
-love|Enamorado|واقع في الحب
-kiss|Beso|قبلة
-wink|Guiño|يغمز
-smirk|Sonrisa pícara|ابتسامة ماكرة
-blush|Sonrojado|يخجل
-hot|Con calor|حرّ
-devil|Diablillo|شيطان صغير
-angry|Enojado|غاضب
-sad|Triste|حزين
-cry|Llorando|يبكي
-shock|Sorprendido|مصدوم
-think|Pensando|يفكّر
-facepalm|Mano en la cara|يضرب جبهته
-shrug|Encogerse de hombros|يهزّ كتفيه
-sleepy|Con sueño|نعسان
-cool|Genial|رائق
-party|Fiesta|حفلة
-clap|Aplaudiendo|تصفيق
-thumbs-up|Pulgar arriba|إعجاب
-thumbs-down|Pulgar abajo|عدم إعجاب
-ok|Listo|تمام
-pray|Por favor|من فضلك
-hi|Hola|مرحبًا
-bye|Adiós|مع السلامة
-coffee|Café|قهوة
-hot-spring|Aguas termales|ينابيع ساخنة
-mute|En silencio|الميكروفون مكتوم
-brb|Ya vuelvo|سأعود حالًا
-eat|Comiendo|يأكل
-read|Leyendo|يقرأ
-code|Programando|يبرمج
-music|Música|موسيقى
-rain|Lluvia|مطر
-snow|Nieve|ثلج
-star|Deslumbrado|مبهور
-question|Duda|سؤال
-rocket|Cohete|صاروخ
-clock|Hora|الوقت
-medal|Medalla|ميدالية
-money|Dinero|مال
-idea|Idea|فكرة
-shh|Silencio|هدوء
-sigh|Aliviado|مرتاح
-phone|Llamada|اتصال
-camera|Foto|صورة
-sick|Enfermo|مريض
-focus|Enfoque|تركيز
-cheer|Ánimo|هتاف
-`
-const OTHER = Object.fromEntries(
-  OTHER_NAMES.trim()
-    .split('\n')
-    .map((line) => {
-      const [id, es, ar] = line.split('|')
-      return [id, { es, ar }]
-    })
-)
-
 export const CAPY = PACK.trim()
   .split('\n')
   .map((line) => {
     const [id, name, namePt, words] = line.split('|')
-    const { es = '', ar = '' } = OTHER[id] || {}
-    return { id, name, namePt, nameEs: es, nameAr: ar, words, art: CAPY_ART[id] }
+    return { id, name, namePt, words, art: CAPY_ART[id] }
   })
 
 export const CAPY_IDS = CAPY.map((item) => item.id)
@@ -132,16 +70,7 @@ export function capyOf(id) {
 
 export function nameOf(id) {
   const item = BY_ID.get(id)
-  if (!item) return id
-  return (
-    (lang === 'pt-BR'
-      ? item.namePt
-      : lang === 'es'
-        ? item.nameEs
-        : lang === 'ar'
-          ? item.nameAr
-          : '') || item.name
-  )
+  return item ? t(item.name + '|sticker') : id
 }
 
 const TOKEN = /:capy-([a-z0-9]+(?:-[a-z0-9]+)*):/g
@@ -181,12 +110,15 @@ const fold = (text) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 
+const names = (item) => [
+  item.name,
+  item.namePt,
+  nameOf(item.id),
+  ...['es', 'ar'].map((code) => say(code, item.name + '|sticker'))
+]
+
 export function searchCapy(query) {
   const needle = fold(query.trim())
   if (!needle) return []
-  return CAPY.filter((item) =>
-    fold(
-      item.name + ' ' + item.namePt + ' ' + item.nameEs + ' ' + item.nameAr + ' ' + item.words
-    ).includes(needle)
-  )
+  return CAPY.filter((item) => fold([...names(item), item.words].join(' ')).includes(needle))
 }

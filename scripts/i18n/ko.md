@@ -1,0 +1,66 @@
+# ko
+
+Standard South Korean, polite and plain as Apple, Google and Slack write it: statements in 합니다체, requests and instructions in "~하세요", with the reader left unnamed where possible (no "당신"). Buttons, tabs and menu rows are short nouns or "~하기". Korean has no capitalisation or grammatical gender and takes no article; "Capy" stays in Latin letters with vowel-final particles attached directly ("Capy를", "Capy가", "Capy는"). Use normal Korean word spacing and Western punctuation (. , ? ( )) with ‘ ’ “ ”; a counter attaches to its number ("{count}명", "{count}개"). Where a placeholder's final sound is unknown, rephrase or write both particle forms, such as "{name}님이" for a person or "을(를)" for a thing. No plural forms: one text, with the right counter.
+
+- room: 방
+- secure room: 보안 방
+- call: 통화
+- meeting: 회의
+- minutes (of a call): 회의록
+- transcript: 스크립트
+- notes (a call's Notes): 메모
+- task: 작업
+- decision: 결정
+- agenda: 안건
+- recap (the card after a call): 요약
+- poll: 투표
+- canvas, board (the call's whiteboard): 화이트보드 (tab: 화이트보드)
+- template: 템플릿
+- round (each speaks in turn): 돌아가며 말하기
+- breakout rooms: 소회의실
+- standup (meeting kind): 스탠드업
+- check-in (Yesterday, Today, Blockers): 체크인
+- insights: 인사이트
+- captions: 자막
+- thread: 스레드
+- reply / reaction / mention: 답글 / 반응 / 멘션
+- pin, pinned: 고정, 고정됨
+- member: 멤버
+- owner (of a room): 방장 (of an organisation: 소유자)
+- admin: 관리자
+- moderator: 운영자
+- invite, invite link: 초대, 초대 링크
+- device: 기기
+- computer: 컴퓨터
+- the 24 words, recovery words: 24개 단어, 복구 단어
+- identity / account: 신원 / 계정
+- link (a device to the account), linked device: 연결, 연결된 기기
+- log out: 로그아웃
+- quit (the app): 종료 ("Capy를 종료하세요"; the tray's item: 종료)
+- erase / delete / remove: 지우기 / 삭제 / 제거
+- free up space: 공간 확보
+- download / upload: 다운로드 / 업로드
+- encrypted, end-to-end encryption: 암호화됨, 종단간 암호화
+- sealed (a report, a key): 봉인됨
+- key (cryptographic): 키
+- peer (a device on the network): 피어; in a sentence: 다른 기기
+- peer to peer: in a sentence: 사람들끼리 직접 / 기기끼리 직접; a label: P2P
+- blind peer, blind peers: 블라인드 피어 (“Capy의 블라인드 피어”)
+- relay: 릴레이
+- Settings (Capy's): 설정
+- another app's Settings: Windows 설정 / Ubuntu 설정
+- macOS System Settings: 시스템 설정
+- Lock Capy: Capy 잠그기
+- Do not disturb: 방해금지 모드
+- status: Active / Away / Busy: 대화 가능 / 자리 비움 / 다른 용무 중
+- mute (the mic) / unmute: 음소거 / 음소거 해제 (a tile's "Muted": 음소거됨)
+- mute (someone in a room's chat, a room's notifications): 채팅 금지 (a person) / 알림 끄기 (notifications)
+- share your screen / present: 화면 공유 / 발표
+- model (AI): 모델
+- couldn't (an error): …할 수 없습니다
+- huddle (a call that rings nobody): 허들
+- code (shown to link a device or a watch): 인증 코드
+- code (a program's): 코드
+- organisation: 조직
+- Q&A (questions voted up in a call): Q&A
+- try again: 다시 시도

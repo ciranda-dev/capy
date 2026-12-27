@@ -1,0 +1,66 @@
+# ru
+
+Standard Russian; address the reader as «вы», lowercase, as Apple and Google do (Slack has no Russian interface). Sentence case everywhere, including the macOS menu bar; buttons are infinitives («Сохранить»). Capy stays in Latin letters, is not declined and is masculine; where the grammar allows, avoid past-tense forms that need a gender for Capy or the reader. Use «ёлочки» for quotes („лапки“ inside them), a spaced em dash, and «е» rather than «ё» unless the word would be ambiguous. Errors start with «Не удалось». Plural arrays use one (1, 21: «участник», keep `{count}`), few (2–4: «участника»), many (0, 5–20: «участников») and other (fractions: «участника»); zero and two repeat other.
+
+- room: комната
+- secure room: защищенная комната
+- call: звонок
+- meeting: встреча
+- minutes (of a call): протокол
+- transcript: расшифровка
+- notes (a call's Notes): заметки
+- task: задача
+- decision: решение
+- agenda: повестка
+- recap (the card after a call): итоги
+- poll: опрос
+- canvas, board (the call's whiteboard): доска (tab: Доска)
+- template: шаблон
+- round (each speaks in turn): круг
+- breakout rooms: сессионные залы
+- standup (meeting kind): стендап
+- check-in (Yesterday, Today, Blockers): чек-ин
+- insights: аналитика
+- captions: субтитры
+- thread: ветка
+- reply / reaction / mention: ответ / реакция / упоминание
+- pin, pinned: закрепить, закреплено
+- member: участник
+- owner (of a room): владелец
+- admin: администратор
+- moderator: модератор
+- invite, invite link: приглашение, ссылка-приглашение
+- device: устройство
+- computer: компьютер
+- the 24 words, recovery words: 24 слова, слова для восстановления
+- identity / account: личность / аккаунт
+- link (a device to the account), linked device: связать, связанное устройство
+- log out: выйти из аккаунта
+- quit (the app): завершить («завершите работу Capy»; the tray's item: Выйти)
+- erase / delete / remove: стереть / удалить / убрать
+- free up space: освободить место
+- download / upload: скачать / загрузить
+- encrypted, end-to-end encryption: зашифрованный, сквозное шифрование
+- sealed (a report, a key): запечатанный
+- key (cryptographic): ключ
+- peer (a device on the network): пир, пиры (Network and About counts); in a sentence, what it is: другое устройство
+- peer to peer: say what it does: напрямую между людьми / между устройствами; a label: P2P. «Сквозной» is for encryption only
+- blind peer, blind peers: слепой пир, слепые пиры («слепой пир Capy»)
+- relay: ретранслятор («ретранслятор Capy»)
+- Settings (Capy's): Настройки
+- another app's Settings: its own name: Параметры Windows / Параметры Ubuntu
+- macOS System Settings: Системные настройки
+- Lock Capy: Заблокировать Capy
+- Do not disturb: Не беспокоить
+- status: Active / Away / Busy: В сети / Нет на месте / Занят
+- mute (the mic) / unmute: выключить микрофон / включить микрофон (a tile's "Muted": Без звука)
+- mute (someone in a room's chat, a room's notifications): запретить писать (a person) / отключить уведомления (notifications)
+- share your screen / present: демонстрировать экран / показывать презентацию
+- model (AI): модель
+- couldn't (an error): Не удалось…
+- huddle (a call that rings nobody): летучка
+- code (shown to link a device or a watch): код
+- code (a program's): код
+- organisation: организация
+- Q&A (questions voted up in a call): вопросы
+- try again: Повторить

@@ -3,7 +3,7 @@ import * as events from '../../events.js'
 import { icon } from '../../ui/icons.js'
 import { toast } from '../../ui/toast.js'
 import { h, personAvatar, iconButton } from '../chat/dom.js'
-import { t, arrowStep } from '../../i18n.js'
+import { t, lang, arrowStep } from '../../i18n.js'
 import { attempt, each, report, safely, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import { person } from './state.js'
@@ -203,7 +203,7 @@ function personCard(ctx, entry) {
       {
         class: 'checkin-card__field' + (field === 'blockers' && lines.length ? ' is-blocked' : '')
       },
-      h('h3', { class: 'checkin-card__label mono' }, label().toUpperCase())
+      h('h3', { class: 'checkin-card__label mono' }, label().toLocaleUpperCase(lang))
     )
     if (lines.length === 0) {
       section.append(h('p', { class: 'checkin-card__none' }, t('Nothing written')))

@@ -1,0 +1,66 @@
+# pt-BR
+
+Brazilian Portuguese, "você", "o Capy" (masculine). Menus of the macOS menu bar keep Apple's Title Case ("Nova Sala"); everything else is sentence case. Errors start with "Não foi possível", not "Não deu para".
+
+- room: sala
+- secure room: sala segura
+- call: chamada
+- meeting: reunião
+- minutes (of a call): ata
+- transcript: transcrição
+- notes (a call's Notes): notas
+- task: tarefa
+- decision: decisão
+- agenda: pauta
+- recap (the card after a call): resumo
+- poll: enquete
+- canvas, board (the call's whiteboard): quadro (tab: Quadro)
+- template: modelo
+- round (each speaks in turn): rodada
+- breakout rooms: salas simultâneas
+- standup (meeting kind): daily
+- check-in (Yesterday, Today, Blockers): check-in
+- insights: insights
+- captions: legendas
+- thread: conversa (as Slack says it in Brazil)
+- reply / reaction / mention: resposta / reação / menção
+- pin, pinned: fixar, fixada
+- member: membro
+- owner (of a room): dono
+- admin: admin
+- moderator: moderador
+- invite, invite link: convite, link do convite
+- device: dispositivo (never "aparelho")
+- computer: computador
+- the 24 words, recovery words: as 24 palavras, palavras de recuperação
+- identity / account: identidade / conta
+- link (a device to the account), linked device: vincular, dispositivo vinculado
+- log out: sair da conta
+- quit (the app): encerrar ("encerre o Capy"; the tray's item: Sair)
+- erase / delete / remove: apagar / apagar / remover
+- free up space: liberar espaço
+- download / upload: baixar / enviar
+- encrypted, end-to-end encryption: criptografado, criptografia de ponta a ponta
+- sealed (a report, a key): lacrado
+- key (cryptographic): chave
+- peer (a device on the network): peer, peers (Network and About counts); in a sentence, what it is: outro dispositivo
+- peer to peer: say what it does: direto entre as pessoas / entre os dispositivos; a label: P2P. Never "par a par"; "ponta a ponta" is encryption only
+- blind peer, blind peers: blind peer, blind peers ("o blind peer do Capy")
+- relay: relay ("um relay", "o relay do Capy")
+- Settings (Capy's): Ajustes, as macOS and iOS say it in Brazil
+- another app's Settings: its own name: Configurações do Windows / do Ubuntu
+- macOS System Settings: Ajustes do Sistema
+- Lock Capy: Bloquear o Capy
+- Do not disturb: Não perturbe
+- status: Active / Away / Busy: Ativo / Ausente / Ocupado
+- mute (the mic) / unmute: desativar o microfone / ativar o microfone (a tile's "Muted": Mudo)
+- mute (someone in a room's chat, a room's notifications): silenciar
+- share your screen / present: compartilhar a tela / apresentar
+- model (AI): modelo
+- couldn't (an error): Não foi possível…
+- huddle (a call that rings nobody): huddle
+- code (shown to link a device or a watch): código
+- code (a program's): código
+- organisation: organização
+- Q&A (questions voted up in a call): perguntas
+- try again: Tentar de novo

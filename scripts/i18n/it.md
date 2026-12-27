@@ -1,0 +1,66 @@
+# it
+
+Standard Italian as used in Italy. Address the reader as "tu", as Apple, Google and Slack do, never "Lei"; buttons and menu items take the singular imperative ("Elimina", "Riprova"), and the verbs listed below in the infinitive follow that form on a button. Use sentence case everywhere, macOS menus included ("Nuova stanza"). Capy is masculine and normally takes no article ("Blocca Capy", "Capy è aggiornato"). Errors start with "Impossibile…", as on macOS and iOS. Use the typographic ’ and “ ”, real accented letters (“È”, never “E'”), and no space before punctuation. There are no plural arrays: each string is one text, worded to read well with any `{count}` where possible, and borrowed words don't change in the plural ("i peer", "i thread").
+
+- room: stanza
+- secure room: stanza sicura
+- call: chiamata
+- meeting: riunione
+- minutes (of a call): verbale
+- transcript: trascrizione
+- notes (a call's Notes): note
+- task: attività
+- decision: decisione
+- agenda: agenda
+- recap (the card after a call): riepilogo
+- poll: sondaggio
+- canvas, board (the call's whiteboard): lavagna (tab: Lavagna)
+- template: template
+- round (each speaks in turn): giro di tavolo
+- breakout rooms: stanze per sottogruppi
+- standup (meeting kind): daily
+- check-in (Yesterday, Today, Blockers): check-in
+- insights: approfondimenti
+- captions: sottotitoli
+- thread: thread
+- reply / reaction / mention: risposta / reazione / menzione
+- pin, pinned: fissare, fissato
+- member: membro
+- owner (of a room): proprietario
+- admin: amministratore
+- moderator: moderatore
+- invite, invite link: invito, link di invito
+- device: dispositivo
+- computer: computer
+- the 24 words, recovery words: le 24 parole, parole di recupero
+- identity / account: identità / account
+- link (a device to the account), linked device: collegare, dispositivo collegato
+- log out: uscire dall’account
+- quit (the app): uscire (“esci da Capy”; the tray's item: Esci)
+- erase / delete / remove: cancellare / eliminare / rimuovere
+- free up space: liberare spazio
+- download / upload: scaricare / caricare
+- encrypted, end-to-end encryption: crittografato, crittografia end-to-end
+- sealed (a report, a key): sigillato
+- key (cryptographic): chiave
+- peer (a device on the network): peer, peer (Network and About counts); in a sentence, what it is: un altro dispositivo
+- peer to peer: say what it does: direttamente tra le persone / tra i dispositivi; a label: P2P. Never "da pari a pari"; "end-to-end" is encryption only
+- blind peer, blind peers: blind peer, blind peer (“il blind peer di Capy”)
+- relay: relay (“un relay”, “il relay di Capy”)
+- Settings (Capy's): Impostazioni
+- another app's Settings: its own name: Impostazioni di Windows / di Ubuntu
+- macOS System Settings: Impostazioni di Sistema
+- Lock Capy: Blocca Capy
+- Do not disturb: Non disturbare
+- status: Active / Away / Busy: Attivo / Assente / Occupato
+- mute (the mic) / unmute: disattivare il microfono / riattivare il microfono (a tile's "Muted": Muto)
+- mute (someone in a room's chat, a room's notifications): silenziare
+- share your screen / present: condividere lo schermo / presentare
+- model (AI): modello
+- couldn't (an error): Impossibile…
+- huddle (a call that rings nobody): huddle
+- code (shown to link a device or a watch): codice
+- code (a program's): codice
+- organisation: organizzazione
+- Q&A (questions voted up in a call): domande
+- try again: Riprova

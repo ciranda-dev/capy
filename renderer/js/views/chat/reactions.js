@@ -1,7 +1,7 @@
 import * as bus from '../../bus.js'
 import * as settings from '../../settings.js'
 import { icon } from '../../ui/icons.js'
-import { t } from '../../i18n.js'
+import { t, lang } from '../../i18n.js'
 import { getMe } from '../../me.js'
 import { CATEGORIES, searchEmoji, nameOf as emojiName, toneOf } from '../../data/emoji.js'
 import { CAPY, searchCapy, nameOf as capyName } from '../../data/capy.js'
@@ -237,7 +237,7 @@ function openPanel(anchor, room, id) {
     }
     grid.replaceChildren(
       ...sections.flatMap(([title, chars]) => [
-        h('h3', { class: 'react-pop__heading' }, title.toUpperCase()),
+        h('h3', { class: 'react-pop__heading' }, title.toLocaleUpperCase(lang)),
         h('div', { class: 'react-pop__chars' }, ...chars.map(reactionButton))
       ])
     )

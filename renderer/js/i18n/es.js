@@ -64,7 +64,6 @@ export default {
   Reply: 'Responder',
   'Mark as read': 'Marcar como leído',
   Join: 'Unirse',
-
   'Set up your identity to start': 'Crea tu identidad para empezar',
   '1 peer': '1 par',
   '{count} peers': '{count} pares',
@@ -77,7 +76,6 @@ export default {
   'Copy invite to current room': 'Copiar invitación de la sala actual',
   Copied: 'Copiado',
   'Quit Capy': 'Salir de Capy',
-
   Appearance: 'Apariencia',
   'Theme and language': 'Tema e idioma',
   Dark: 'Oscuro',
@@ -104,7 +102,6 @@ export default {
   Language: 'Idioma',
   'Restart now': 'Reiniciar ahora',
   'Switches when your call ends.': 'Cambia cuando termine tu llamada.',
-
   'Menus, buttons and system messages. What people write stays as they wrote it.':
     'Menús, botones y mensajes del sistema. Lo que escribe la gente se queda como lo escribió.',
   'Match my computer': 'Igual que mi computadora',
@@ -118,7 +115,6 @@ export default {
   'Portuguese · Brazil': 'Portugués · Brasil',
   'Spanish · Spain': 'Español · España',
   'Arabic · Modern Standard': 'Árabe · Estándar moderno',
-
   'Pick your name': 'Elige tu nombre',
   'How others see you': 'Cómo te ven los demás',
   'Type your 24 words': 'Escribe tus 24 palabras',
@@ -314,7 +310,6 @@ export default {
   Objects: 'Objetos',
   Symbols: 'Símbolos',
   Flags: 'Banderas',
-
   'Encrypted so only this room can read it · peer to peer':
     'Cifrado para que solo esta sala pueda leerlo · entre pares',
   Members: 'Miembros',
@@ -602,7 +597,6 @@ export default {
   'Muted|room': 'Silenciada',
   Today: 'Hoy',
   Yesterday: 'Ayer',
-
   Add: 'Agregar',
   Clear: 'Limpiar',
   'Files to send': 'Archivos para enviar',
@@ -865,7 +859,6 @@ export default {
   Even: 'Parejo',
   Uneven: 'Desigual',
   'One voice mostly': 'Casi una sola voz',
-
   'No microphone found. Plug one in and try again.':
     'No se encontró ningún micrófono. Conecta uno e inténtalo de nuevo.',
   'No camera found.': 'No se encontró ninguna cámara.',
@@ -1164,7 +1157,6 @@ export default {
   Queue: 'Cola',
   Stream: 'Stream',
   'Third-party API': 'API de terceros',
-
   "Couldn't cancel the meeting": 'No se pudo cancelar la reunión',
   "Couldn't save your answer": 'No se pudo guardar tu respuesta',
   "Couldn't make the calendar file": 'No se pudo crear el archivo de calendario',
@@ -1364,7 +1356,6 @@ export default {
   'The AI stopped answering.': 'La IA dejó de responder.',
   'System default ({device})': 'Predeterminado del sistema ({device})',
   'System default': 'Predeterminado del sistema',
-
   Account: 'Cuenta',
   Preferences: 'Preferencias',
   'Back to rooms': 'Volver a las salas',
@@ -1650,7 +1641,6 @@ export default {
   '1 minute ago': 'hace 1 minuto',
   '{count} minutes ago': 'hace {count} minutos',
   'just now': 'hace un momento',
-
   'No words to save yet': 'Aún no hay palabras para guardar',
   'Already logged in': 'Ya iniciaste sesión',
   'No identity on this device': 'No hay ninguna identidad en este dispositivo',
@@ -1872,7 +1862,6 @@ export default {
   'docs must be a list': 'docs debe ser una lista',
   'question must be 1 to 1000 characters': 'question debe tener de 1 a 1000 caracteres',
   'kind must be asr, llm or embed': 'kind debe ser asr, llm o embed',
-
   'Something went wrong. Send a report?': 'Algo salió mal. ¿Enviar un reporte?',
   Review: 'Revisar',
   'Sending…': 'Enviando…',
@@ -1953,7 +1942,6 @@ export default {
   'Say what happened': 'Cuenta qué pasó',
   'The screenshot is too big': 'La captura de pantalla es demasiado grande',
   'A screenshot is a JPEG or a PNG': 'Una captura de pantalla es un JPEG o un PNG',
-
   '{name} mentioned you': '{name} te mencionó',
   'Mentioned you': 'Te mencionó',
   "Couldn't react. Try again.": 'No se pudo reaccionar. Inténtalo de nuevo.',
@@ -1966,7 +1954,6 @@ export default {
     'Cualquier imagen, recortada aquí en un cuadrito. Tus salas la ven, nadie más.',
   'The room’s owner removed you from this room. You can still read what was said here.':
     'El propietario de la sala te quitó de esta sala. Aún puedes leer lo que se dijo aquí.',
-
   'Delete for everyone': 'Eliminar para todos',
   'Delete this message': 'Eliminar este mensaje',
   'Delete this message?': '¿Eliminar este mensaje?',
@@ -1981,7 +1968,6 @@ export default {
   'Waiting for this message…': 'Esperando este mensaje…',
   'Download again': 'Descargar de nuevo',
   "Couldn't delete the message. Try again.": 'No se pudo eliminar el mensaje. Inténtalo de nuevo.',
-
   'Free up space on this device': 'Liberar espacio en este dispositivo',
   'Free up space on this device?': '¿Liberar espacio en este dispositivo?',
   'Removed from Files': 'Quitado de Archivos',
@@ -2010,7 +1996,6 @@ export default {
   'Make admin': 'Nombrar admin',
   'Make moderator': 'Nombrar moderador',
   'Remove role': 'Quitar rol',
-
   'Invite to {name}': 'Invitación a {name}',
   'Scan with another device, or copy the invite':
     'Escanea el código con otro dispositivo o copia la invitación',
@@ -2025,7 +2010,6 @@ export default {
   'This system can’t make WebP pictures.': 'Este sistema no puede crear imágenes WebP.',
   'That picture has too much detail to make small enough. Try a plainer one.':
     'Esa imagen tiene demasiado detalle para hacerla lo bastante pequeña. Prueba con una más sencilla.',
-
   'Your rooms come over': 'Llegan tus salas',
   'Your words are right! I’m looking for your other devices, if you have any.':
     '¡Tus palabras son correctas! Estoy buscando tus otros dispositivos, si tienes alguno.',
@@ -2586,7 +2570,6 @@ export default {
   Slides: 'Diapositivas',
   'Slides at {time}': 'Diapositivas a los {time}',
   Slide: 'Diapositiva',
-
   'More ways to call': 'Más formas de llamar',
   'Tasks, decisions and meetings': 'Tareas, decisiones y reuniones',
   '{label}, {count} tasks open for you': '{label}, {count} tareas abiertas para ti',
@@ -2758,7 +2741,6 @@ export default {
   'Back to page {page}': 'Volver a la página {page}',
   Following: 'Siguiendo',
   'Stop presenting the PDF': 'Dejar de presentar el PDF',
-
   'The break is over: everyone is back': 'Las salas para grupos terminaron: todos volvieron',
   'Break: you are in group {n}': 'Salas para grupos: estás en el grupo {n}',
   'You moved to group {n}': 'Pasaste al grupo {n}',
@@ -2804,7 +2786,6 @@ export default {
   'There is no such group': 'Ese grupo no existe',
   'A line is 1 to 200 characters': 'Un mensaje tiene de 1 a 200 caracteres',
   'A secure room has no breakouts': 'Una sala segura no tiene salas para grupos',
-
   'About 100 languages': 'Unos 100 idiomas',
   Sharp: 'Nítido',
   '25 European languages, among them English, Portuguese, Spanish, French, German, Italian, Dutch, Polish, Russian and Ukrainian. Not Turkish, Japanese, Chinese, Korean, Hindi or Arabic.':
@@ -3225,7 +3206,6 @@ export default {
   'Group, ungroup': 'Agrupar, desagrupar',
   'Lock, unlock': 'Bloquear, desbloquear',
   'Next frame while presenting': 'Marco siguiente al presentar',
-
   '{length} of {planned} planned': '{length} de {planned} previstos',
   '{done} of {total} covered': '{done} de {total} tratados',
   '{minutes} min planned. If it runs over, anyone can ask to move on.':
@@ -3272,7 +3252,6 @@ export default {
   'They will be offered at the next meeting, under Last time.':
     'Se ofrecerán en la próxima reunión, en Última vez.',
   'With {names}': 'Con {names}',
-
   '{name} · {time} said': '{name} dijo · {time}',
   '{name} · {time} asked': '{name} preguntó · {time}',
   'A decision needs words': 'Una decisión necesita palabras',
@@ -4421,7 +4400,6 @@ export default {
   'A message mentions up to {count} people': 'Un mensaje menciona hasta {count} personas',
   'This message is longer than a message can be, so Capy didn’t take it in':
     'Este mensaje es más largo de lo que puede ser un mensaje, así que Capy no lo aceptó',
-
   'The chapters are written on this computer after the minutes.':
     'Los capítulos se redactan en esta computadora después del acta.',
   'Writing the chapters on this computer · {done} of {total} parts':
@@ -5320,8 +5298,6 @@ export default {
   'Your studio recording for {name}': 'Tu grabación de estudio para {name}',
   'Studio recording from {name}': 'Grabación de estudio de {name}',
   'This studio recording is over': 'Esta grabación de estudio terminó',
-
-  // ---- Settings · Calendar and find a time from your calendar ----
   'Answer from my calendar': 'Responder con mi calendario',
   'Answering…': 'Respondiendo…',
   'Couldn’t answer from your calendar: {reason}':
@@ -5976,5 +5952,67 @@ export default {
   'The text reading model is not on this device: download it in Settings':
     'El modelo de lectura de texto no está en este dispositivo: descárgalo en Configuración',
   'This room will be erased for everyone once it catches up, while Capy stays open':
-    'Esta sala se borrará para todos en cuanto se ponga al día, mientras Capy siga abierto'
+    'Esta sala se borrará para todos en cuanto se ponga al día, mientras Capy siga abierto',
+  'Chinese · Simplified': 'Chino · simplificado',
+  'French · France': 'Francés · Francia',
+  'Italian · Italy': 'Italiano · Italia',
+  'German · Germany': 'Alemán · Alemania',
+  'Dutch · Netherlands': 'Neerlandés · Países Bajos',
+  'Polish · Poland': 'Polaco · Polonia',
+  'Russian · Russia': 'Ruso · Rusia',
+  'Ukrainian · Ukraine': 'Ucraniano · Ucrania',
+  'Turkish · Turkey': 'Turco · Turquía',
+  'Japanese · Japan': 'Japonés · Japón',
+  'Korean · South Korea': 'Coreano · Corea del Sur',
+  'Hindi · India': 'Hindi · India',
+  'Laughing|sticker': 'Riendo',
+  'Laughing to tears|sticker': 'Llorando de risa',
+  'In love|sticker': 'Enamorado',
+  'Kiss|sticker': 'Beso',
+  'Wink|sticker': 'Guiño',
+  'Smirk|sticker': 'Sonrisa pícara',
+  'Blushing|sticker': 'Sonrojado',
+  'Hot|sticker': 'Con calor',
+  'Little devil|sticker': 'Diablillo',
+  'Angry|sticker': 'Enojado',
+  'Sad|sticker': 'Triste',
+  'Crying|sticker': 'Llorando',
+  'Shocked|sticker': 'Sorprendido',
+  'Thinking|sticker': 'Pensando',
+  'Facepalm|sticker': 'Mano en la cara',
+  'Shrug|sticker': 'Encogerse de hombros',
+  'Sleepy|sticker': 'Con sueño',
+  'Cool|sticker': 'Genial',
+  'Party|sticker': 'Fiesta',
+  'Clapping|sticker': 'Aplaudiendo',
+  'Thumbs up|sticker': 'Pulgar arriba',
+  'Thumbs down|sticker': 'Pulgar abajo',
+  'OK|sticker': 'Listo',
+  'Please|sticker': 'Por favor',
+  'Hi|sticker': 'Hola',
+  'Bye|sticker': 'Adiós',
+  'Coffee|sticker': 'Café',
+  'Hot spring|sticker': 'Aguas termales',
+  'On mute|sticker': 'En silencio',
+  'BRB|sticker': 'Ya vuelvo',
+  'Eating|sticker': 'Comiendo',
+  'Reading|sticker': 'Leyendo',
+  'Coding|sticker': 'Programando',
+  'Music|sticker': 'Música',
+  'Rain|sticker': 'Lluvia',
+  'Snow|sticker': 'Nieve',
+  'Starstruck|sticker': 'Deslumbrado',
+  'Question|sticker': 'Duda',
+  'Rocket|sticker': 'Cohete',
+  'Time|sticker': 'Hora',
+  'Medal|sticker': 'Medalla',
+  'Money|sticker': 'Dinero',
+  'Idea|sticker': 'Idea',
+  'Quiet|sticker': 'Silencio',
+  'Relieved|sticker': 'Aliviado',
+  'Call|sticker': 'Llamada',
+  'Photo|sticker': 'Foto',
+  'Sick|sticker': 'Enfermo',
+  'Focus|sticker': 'Enfoque',
+  'Cheer|sticker': 'Ánimo'
 }

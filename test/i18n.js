@@ -5,12 +5,25 @@ const path = require('path')
 const FILE = path.join(__dirname, '..', 'renderer', 'js', 'i18n.js')
 const BODY = fs
   .readFileSync(FILE, 'utf8')
-  .replace(/^import [^]*? from .*$/gm, '')
+  .replace(/^import \* as settings from .*$/m, '')
+  .replace(/^import (\w+) from '.\/i18n\/(.+)\.js'$/gm, "const $1 = WORDS['$2']")
   .replace(/^export /gm, '')
 
 const WORDS = {
-  'pt-BR': { Hello: 'Olá', 'Hi {name}': 'Oi {name}', 'Open|state': 'Aberto' },
-  es: { Hello: 'Hola', 'Hi {name}': 'Hola {name}', '{count} peers': '{count} pares' },
+  'pt-BR': {
+    Hello: 'Olá',
+    'Hi {name}': 'Oi {name}',
+    'Open|state': 'Aberto',
+    Used: 'Usado',
+    'In use': 'Em uso'
+  },
+  es: {
+    Hello: 'Hola',
+    'Hi {name}': 'Hola {name}',
+    '{count} peers': '{count} pares',
+    Used: 'En uso',
+    'In use': 'En uso'
+  },
   ar: {
     Hello: 'مرحبًا',
     'Hi {name}': 'أهلًا {name}',
@@ -30,28 +43,27 @@ function page({ language = 'en', auto = false, languages = ['en-US'] } = {}) {
   const settings = { get: (key) => saved[key] }
   const run = new Function(
     'settings',
-    'ptBR',
-    'es',
-    'ar',
+    'WORDS',
     'navigator',
     BODY +
       '\nreturn { LANGUAGES, languageOf, computerLanguage, wanted, t, say, form, lang, rtl, capital,' +
       ' setLanguage, retranslate, liveWords, phrase, onLanguage, keepTexts, keptTexts,' +
       ' now: () => ({ lang, rtl, clockLocale, words }) }'
   )
-  return run(settings, WORDS['pt-BR'], WORDS.es, WORDS.ar, { languages })
+  return run(settings, WORDS, { languages })
 }
 
-test('the four languages, each named in itself, Arabic right to left', (t) => {
+test('every dictionary is a language, named in itself, Arabic alone right to left', (t) => {
   const { LANGUAGES } = page()
+  const files = fs.readdirSync(path.join(__dirname, '..', 'renderer', 'js', 'i18n'))
   t.alike(
-    LANGUAGES.map((item) => [item.code, item.name, item.rtl]),
-    [
-      ['en', 'English', false],
-      ['pt-BR', 'Português', false],
-      ['es', 'Español', false],
-      ['ar', 'العربية', true]
-    ]
+    LANGUAGES.map((item) => item.code).sort(),
+    ['en', ...files.map((name) => path.basename(name, '.js'))].sort()
+  )
+  t.is(LANGUAGES.find((item) => item.code === 'zh-CN').name, '简体中文')
+  t.alike(
+    LANGUAGES.filter((item) => item.rtl).map((item) => item.code),
+    ['ar']
   )
 })
 
@@ -116,16 +128,18 @@ test('a language of the computer as one of ours', (t) => {
   t.is(languageOf('es-MX'), 'es')
   t.is(languageOf('ES'), 'es')
   t.is(languageOf('ar-SA'), 'ar')
-  t.is(languageOf('fr-FR'), 'en', 'one we do not have is English')
+  t.is(languageOf('zh-Hans-CN'), 'zh-CN')
+  t.is(languageOf('zh-TW'), 'zh-CN', 'any Chinese is the simplified one')
+  t.is(languageOf('sv-SE'), 'en', 'one we do not have is English')
   t.is(languageOf(''), 'en')
   t.is(languageOf(undefined), 'en')
   t.is(
-    page({ languages: ['fr-FR', 'es-AR', 'en-US'] }).computerLanguage(),
+    page({ languages: ['sv-SE', 'es-AR', 'en-US'] }).computerLanguage(),
     'es',
     'the first we have'
   )
   t.is(page({ languages: ['ar'] }).computerLanguage(), 'ar')
-  t.is(page({ languages: ['fr', 'de'] }).computerLanguage(), 'en')
+  t.is(page({ languages: ['sv', 'fi'] }).computerLanguage(), 'en')
   t.is(page({ languages: [] }).computerLanguage(), 'en')
   t.is(computerLanguage(), 'en')
 })
@@ -145,7 +159,7 @@ test('Match my computer: the computer’s language, else the pick, else English'
   t.is(page({ language: 'pt-BR', auto: true, languages: ['ar-SA'] }).rtl, true)
   t.is(page({ language: 'klingon' }).wanted(), 'en', 'an unknown pick is English')
   t.is(
-    page({ language: 'es', auto: true, languages: ['fr'] }).wanted(),
+    page({ language: 'es', auto: true, languages: ['sv'] }).wanted(),
     'en',
     'none of ours: English'
   )
@@ -220,6 +234,19 @@ test('what is on screen is written again in the new language, not what people wr
   p.setLanguage('es', { root })
   t.is(button.getAttribute('aria-label'), 'Hola Ana', 'and again, from Portuguese')
   t.is(spaced.textContent, '  Hola ')
+})
+
+test('two texts that read the same in one language part again in the next', (t) => {
+  const p = page()
+  const { root, body, el } = tree()
+  const used = el('span', {}, p.t('Used'))
+  const inUse = el('span', {}, p.t('In use'))
+  body.append(used, inUse)
+  p.setLanguage('es', { root })
+  t.is(used.textContent, inUse.textContent)
+  p.setLanguage('pt-BR', { root })
+  t.is(used.textContent, 'Usado')
+  t.is(inUse.textContent, 'Em uso')
 })
 
 test('what is off the page follows a switch from a listener, with what people wrote kept', (t) => {

@@ -218,6 +218,13 @@ module.exports = {
         macTexts.write(path.join(buildPath, '..', '..'))
       }
     },
+    // a pull request carries the English only: a release is not packaged with a text left to translate
+    prePackage: () => {
+      if (process.env.GITHUB_EVENT_NAME === 'pull_request') return
+      execFileSync(process.execPath, [path.join(__dirname, 'scripts', 'i18n-check.js')], {
+        stdio: 'inherit'
+      })
+    },
     postPackage: (forgeConfig, { platform, arch, outputPaths }) => {
       for (const out of outputPaths) {
         const mac = platform === 'darwin' || platform === 'mas'

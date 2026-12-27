@@ -9,7 +9,8 @@ const SAYS = [
   'مرحبا بالجميع، اجتماع الساعة 10:30',
   'Call with سارة #4821 at 15:45'
 ]
-const NAMES = { en: 'English', 'pt-BR': 'Português', es: 'Español', ar: 'العربية' }
+const NAMES = require('../lib/languages')
+const OTHERS = Object.keys(NAMES).filter((code) => code !== 'en')
 
 module.exports = {
   order: 61,
@@ -27,7 +28,7 @@ module.exports = {
       h.check(
         JSON.stringify(picker.rows.map((row) => [row.lang, row.text])) ===
           JSON.stringify(Object.entries(NAMES).map(([code, name]) => [code, name])),
-        'English, Português, Español, العربية: ' + picker.rows.map((row) => row.text).join(', ')
+        'every language, named in itself: ' + picker.rows.map((row) => row.text).join(', ')
       )
       h.check(
         picker.rows.every((row) => row.flag),
@@ -38,7 +39,7 @@ module.exports = {
       const pids = worker.pids()
 
       const layouts = { en: await firstLayout(h) }
-      for (const code of ['pt-BR', 'es', 'ar']) {
+      for (const code of OTHERS) {
         await mark(h)
         await h.pickLanguage(code)
         await h.until(
@@ -55,7 +56,7 @@ module.exports = {
       for (const [code, layout] of Object.entries(layouts)) {
         h.log(`first screen in ${code}: ${JSON.stringify(layout)}`)
       }
-      for (const code of ['pt-BR', 'es', 'ar']) {
+      for (const code of OTHERS) {
         const moved = movedBoxes(layouts.en, layouts[code])
         h.check(
           moved.length === 0,
@@ -65,6 +66,7 @@ module.exports = {
       }
 
       const ar = dictionary('ar')
+      await h.pickLanguage('ar')
       await h.expect(
         () =>
           document.documentElement.lang === 'ar' &&
@@ -120,8 +122,8 @@ module.exports = {
 
       await settings.open('Appearance')
       await h.expect(
-        () => document.querySelectorAll('.lang-card .lang-option').length === 4,
-        'four language cards'
+        () => document.querySelectorAll('.lang-card .lang-option').length === 16,
+        'a card a language'
       )
       await h.sleep(900)
       const panel = await h.js(() => {
@@ -169,7 +171,7 @@ module.exports = {
         panel.auto === 'Match my computer' && panel.autoOn === 'false',
         'Match my computer is off'
       )
-      h.check(panel.flags === 4, 'four flags, drawn as SVG')
+      h.check(panel.flags === 16, 'a flag each, drawn as SVG')
       h.check(
         JSON.stringify(panel.names) ===
           JSON.stringify(['English', 'Português', 'Español', 'العربية الفصحى']),
@@ -251,7 +253,12 @@ module.exports = {
       await h.shot('appearance-picked-ar')
       let current = 'ar'
 
-      for (const code of ['es', 'ar', 'pt-BR', 'en']) {
+      for (const code of [
+        'es',
+        'ar',
+        ...OTHERS.filter((code) => !['es', 'ar'].includes(code)),
+        'en'
+      ]) {
         await switchTo(h, settings, current, code)
         current = code
         const words = dictionary(code)

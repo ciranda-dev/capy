@@ -116,9 +116,9 @@ test('look: four languages, Arabic right to left, and Match my computer', (t) =>
     page({ languageAuto: true, language: picked }, { languages }).root
   t.is(auto(['ar-SA', 'en-US']).lang, 'ar', "the computer's first language Capy speaks")
   t.is(auto(['ar-SA']).dir, 'rtl')
-  t.is(auto(['fr-FR', 'es-MX']).lang, 'es', 'skips one it does not have')
+  t.is(auto(['sv-SE', 'es-MX']).lang, 'es', 'skips one it does not have')
   t.is(auto(['pt-PT']).lang, 'pt-BR', 'any Portuguese is the Brazilian one')
-  t.is(auto(['fr-FR']).lang, 'en', 'none of ours: English')
+  t.is(auto(['sv-SE']).lang, 'en', 'none of ours: English')
   t.is(auto([]).lang, 'en')
   t.is(
     page({ languageAuto: false, language: 'pt-BR' }, { languages: ['ar'] }).root.lang,

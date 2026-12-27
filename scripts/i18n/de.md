@@ -1,0 +1,66 @@
+# de
+
+German as written in Germany (standard High German, understandable in Austria and Switzerland). The reader is "du", lowercase, as Apple and Slack address them; buttons and menu rows use the infinitive ("Raum erstellen"). Nouns are capitalised and everything else is sentence case, including the macOS menu bar. Capy takes no article ("Capy beenden", "der Blind Peer von Capy"); where grammar needs a gender, say "die App". Use „ “ for quotation marks, ’ for the apostrophe, a spaced en dash ( – ), and a space before … when it follows a whole word ("Wird geladen …"). Compounds are closed or hyphenated, never split ("Einladungslink", "Breakout-Räume"). German has singular and plural, but each string takes a single text, so phrase counts to read correctly with any number ("Mitglieder: {count}"). For people, use the plain forms ("Mitglied", "Inhaber"), without gender colons or asterisks.
+
+- room: Raum
+- secure room: sicherer Raum
+- call: Anruf
+- meeting: Meeting
+- minutes (of a call): Protokoll
+- transcript: Transkript
+- notes (a call's Notes): Notizen
+- task: Aufgabe
+- decision: Entscheidung
+- agenda: Agenda
+- recap (the card after a call): Zusammenfassung
+- poll: Umfrage
+- canvas, board (the call's whiteboard): Whiteboard (tab: Whiteboard)
+- template: Vorlage
+- round (each speaks in turn): Runde
+- breakout rooms: Breakout-Räume
+- standup (meeting kind): Stand-up
+- check-in (Yesterday, Today, Blockers): Check-in
+- insights: Einblicke
+- captions: Untertitel
+- thread: Thread
+- reply / reaction / mention: Antwort / Reaktion / Erwähnung
+- pin, pinned: anheften, angeheftet
+- member: Mitglied
+- owner (of a room): Inhaber
+- admin: Admin
+- moderator: Moderator
+- invite, invite link: Einladung, Einladungslink
+- device: Gerät
+- computer: Computer
+- the 24 words, recovery words: die 24 Wörter, Wiederherstellungswörter
+- identity / account: Identität / Konto
+- link (a device to the account), linked device: verknüpfen, verknüpftes Gerät
+- log out: abmelden
+- quit (the app): beenden („Beende Capy“; the tray's item: Beenden)
+- erase / delete / remove: löschen / löschen / entfernen
+- free up space: Speicherplatz freigeben
+- download / upload: herunterladen / hochladen
+- encrypted, end-to-end encryption: verschlüsselt, Ende-zu-Ende-Verschlüsselung
+- sealed (a report, a key): versiegelt
+- key (cryptographic): Schlüssel
+- peer (a device on the network): Peer, Peers (Network and About counts); in a sentence, what it is: anderes Gerät
+- peer to peer: say what it does: direkt zwischen Personen / zwischen den Geräten; a label: P2P. „Ende-zu-Ende“ is encryption only
+- blind peer, blind peers: Blind Peer, Blind Peers („der Blind Peer von Capy“)
+- relay: Relay („ein Relay“, „das Relay von Capy“)
+- Settings (Capy's): Einstellungen
+- another app's Settings: its own name: Windows-Einstellungen / Ubuntu-Einstellungen
+- macOS System Settings: Systemeinstellungen
+- Lock Capy: Capy sperren
+- Do not disturb: Nicht stören
+- status: Active / Away / Busy: Aktiv / Abwesend / Beschäftigt
+- mute (the mic) / unmute: stummschalten / Stummschaltung aufheben (a tile's "Muted": Stumm)
+- mute (someone in a room's chat, a room's notifications): stummschalten
+- share your screen / present: Bildschirm teilen / präsentieren
+- model (AI): Modell
+- couldn't (an error): … konnte nicht … werden
+- huddle (a call that rings nobody): Huddle
+- code (shown to link a device or a watch): Code
+- code (a program's): Code
+- organisation: Organisation
+- Q&A (questions voted up in a call): Fragen
+- try again: Erneut versuchen

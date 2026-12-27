@@ -7,7 +7,7 @@ import { showMenu } from '../chat/popups.js'
 import { openEditor, lengthName } from './editor.js'
 import { offers, checkinButton } from './checkin.js'
 import { canPrepare, openPrepare } from './prepare.js'
-import { t, liveWords } from '../../i18n.js'
+import { t, lang, liveWords } from '../../i18n.js'
 import { attempt, each, listOf, numberOf, report, safely, textOf } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import {
@@ -204,7 +204,7 @@ export function openDetail(raw) {
             : t('SCHEDULED NOW')
           : current.cancelled
             ? t('CANCELLED')
-            : textOf(relative(current, now), 100).toUpperCase()
+            : textOf(relative(current, now), 100).toLocaleUpperCase(lang)
       ),
       h(
         'h2',

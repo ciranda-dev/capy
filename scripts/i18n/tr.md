@@ -1,0 +1,66 @@
+# tr
+
+Standard Turkish of Turkey. The reader is "siz", as Apple and Google address them; buttons and menu items use the bare imperative ("Kaydet", "Katıl"), and sentences use the polite plural ("Kodu girin"). Menus, buttons, tabs and titles use Title Case as Apple does ("Yeni Oda"), while sentences are sentence case; casing must follow Turkish i/İ and ı/I. Capy has no gender or article, and suffixes follow an apostrophe according to its pronunciation ("Capy’yi", "Capy’nin", "Capy’ye", "Capy’de", "Capy’den"). Word sentences so that no suffix attaches to a placeholder such as {name}. Use “ ” for quotes and put the percent sign before the number ("%50"). A noun after a number stays singular, so each counted text has a single form ("{count} mesaj", "{count} üye"). Errors say what failed with "…(y)amadı / …(y)emedi" ("Oda oluşturulamadı").
+
+- room: oda
+- secure room: güvenli oda
+- call: arama
+- meeting: toplantı
+- minutes (of a call): toplantı tutanağı
+- transcript: döküm
+- notes (a call's Notes): notlar
+- task: görev
+- decision: karar
+- agenda: gündem
+- recap (the card after a call): özet
+- poll: anket
+- canvas, board (the call's whiteboard): beyaz tahta (tab: Tahta)
+- template: şablon
+- round (each speaks in turn): konuşma turu
+- breakout rooms: grup odaları
+- standup (meeting kind): günlük toplantı
+- check-in (Yesterday, Today, Blockers): durum paylaşımı
+- insights: içgörüler
+- captions: altyazılar
+- thread: ileti dizisi
+- reply / reaction / mention: yanıt / tepki / bahsetme
+- pin, pinned: sabitle, sabitlendi
+- member: üye
+- owner (of a room): oda sahibi (of an organisation: sahip)
+- admin: yönetici
+- moderator: moderatör
+- invite, invite link: davet, davet bağlantısı
+- device: cihaz (never "aygıt")
+- computer: bilgisayar
+- the 24 words, recovery words: 24 kelime, kurtarma kelimeleri
+- identity / account: kimlik / hesap
+- link (a device to the account), linked device: bağla, bağlı cihaz
+- log out: çıkış yap
+- quit (the app): çık ("Capy’den çıkın"; the tray's item: Çıkış)
+- erase / delete / remove: sil / sil / kaldır
+- free up space: yer aç
+- download / upload: indir / yükle
+- encrypted, end-to-end encryption: şifreli, uçtan uca şifreleme
+- sealed (a report, a key): mühürlü
+- key (cryptographic): anahtar
+- peer (a device on the network): eş (Network and About counts: "{count} eş"); in a sentence, what it is: başka bir cihaz
+- peer to peer: say what it does: doğrudan kişiler arasında / doğrudan cihazlar arasında; a label: P2P. Never "uçtan uca", which is encryption only
+- blind peer, blind peers: kör eş, kör eşler ("Capy’nin kör eşi")
+- relay: aktarıcı ("bir aktarıcı", "Capy’nin aktarıcısı")
+- Settings (Capy's): Ayarlar
+- another app's Settings: its own name: Windows Ayarları / Ubuntu Ayarları
+- macOS System Settings: Sistem Ayarları
+- Lock Capy: Capy’yi Kilitle
+- Do not disturb: Rahatsız Etme
+- status: Active / Away / Busy: Aktif / Uzakta / Meşgul
+- mute (the mic) / unmute: mikrofonu kapat / mikrofonu aç (a tile's "Muted": Sessizde)
+- mute (someone in a room's chat, a room's notifications): sessize al
+- share your screen / present: ekranı paylaş / sunum yap
+- model (AI): model
+- couldn't (an error): …(y)amadı / …(y)emedi
+- huddle (a call that rings nobody): hızlı sohbet
+- code (shown to link a device or a watch): kod
+- code (a program's): kod
+- organisation: kuruluş
+- Q&A (questions voted up in a call): soru-cevap
+- try again: Tekrar Dene

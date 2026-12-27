@@ -58,7 +58,15 @@ function data(lang) {
   const body =
     source +
     '\nreturn { PACK, CAPY, CAPY_IDS, capyOf, nameOf, capyToken, capyTokens, capyAsText, onlyCapy, searchCapy }'
-  return new Function('CAPY_ART', 'lang', body)(art().CAPY_ART, lang)
+  const words = lang === 'en' ? {} : dictionary(lang)
+  const t = (text) => words[text] ?? text.split('|')[0]
+  const say = (code, text) => dictionary(code)[text]
+  return new Function('CAPY_ART', 't', 'say', body)(art().CAPY_ART, t, say)
+}
+
+function dictionary(lang) {
+  const file = path.join(__dirname, '..', 'renderer', 'js', 'i18n', lang + '.js')
+  return new Function(fs.readFileSync(file, 'utf8').replace('export default', 'return'))()
 }
 
 test('should have fifty Capy emoji, each with art and a name in both languages', (t) => {
@@ -101,7 +109,7 @@ test('should name a Capy in the app’s language', (t) => {
   t.is(pt.nameOf('made-up'), 'made-up', 'an unknown id is its own name')
 })
 
-test('should name a Capy in Spanish and Arabic, and find it by those names (11.26)', (t) => {
+test('should name a Capy in every language, and find it by that name (11.26)', (t) => {
   const es = data('es')
   const ar = data('ar')
   t.is(es.nameOf('laugh'), 'Riendo')
@@ -109,9 +117,9 @@ test('should name a Capy in Spanish and Arabic, and find it by those names (11.2
   t.is(es.nameOf('hot-spring'), 'Aguas termales')
   t.is(es.nameOf('made-up'), 'made-up')
   t.is(es.capyAsText(':capy-kiss:'), '[Beso]')
-  for (const item of es.CAPY) {
-    t.ok(item.nameEs.length > 0, 'a Spanish name: ' + item.id)
-    t.ok(/\p{Script=Arabic}/u.test(item.nameAr), 'an Arabic name: ' + item.id)
+  for (const file of fs.readdirSync(path.join(__dirname, '..', 'renderer', 'js', 'i18n'))) {
+    const words = dictionary(path.basename(file, '.js'))
+    for (const item of es.CAPY) t.ok(words[item.name + '|sticker'], file + ': ' + item.id)
   }
   t.ok(
     es.searchCapy('riendo').some((item) => item.id === 'laugh'),

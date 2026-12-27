@@ -4,7 +4,10 @@ const path = require('path')
 const ROOT = path.join(__dirname, '..')
 const FOLDER = path.join(ROOT, 'renderer', 'js', 'i18n')
 const DICTIONARY = path.join(FOLDER, 'pt-BR.js')
-const OTHERS = ['es', 'ar']
+const OTHERS = fs
+  .readdirSync(FOLDER)
+  .map((name) => path.basename(name, '.js'))
+  .filter((code) => code !== 'pt-BR')
 
 const load = (file) => {
   const source = fs.readFileSync(file, 'utf8').replace('export default', 'return')
@@ -96,7 +99,10 @@ for (const code of OTHERS) {
       if (typeof form !== 'string' || !form.trim()) {
         bad++
         console.log(code + '.js: empty entry', JSON.stringify(key))
-      } else if (holes(key.split('|')[0]) !== holes(form) && !(optional && holes(form) === '')) {
+      } else if (
+        holes(key.split('|')[0]) !== holes(form) &&
+        !(optional && holes(form) === holes(key.split('|')[0].replace('{count}', '')))
+      ) {
         bad++
         console.log(code + '.js: placeholders differ', JSON.stringify(key), JSON.stringify(form))
       }

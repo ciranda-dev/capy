@@ -1,0 +1,66 @@
+# es
+
+neutral Latin American Spanish, "tú": computadora, agregar, video, celular, enlace, "presiona". "Capy" takes no article.
+
+- room: sala
+- secure room: sala segura
+- call: llamada
+- meeting: reunión
+- minutes (of a call): acta
+- transcript: transcripción
+- notes (a call's Notes): notas
+- task: tarea
+- decision: decisión
+- agenda: agenda
+- recap (the card after a call): resumen
+- poll: encuesta
+- canvas, board (the call's whiteboard): tablero (tab: Tablero)
+- template: plantilla
+- round (each speaks in turn): ronda
+- breakout rooms: salas para grupos
+- standup (meeting kind): daily
+- check-in (Yesterday, Today, Blockers): check-in
+- insights: análisis
+- captions: subtítulos
+- thread: hilo
+- reply / reaction / mention: respuesta / reacción / mención
+- pin, pinned: fijar, fijado
+- member: miembro
+- owner (of a room): propietario
+- admin: admin
+- moderator: moderador
+- invite, invite link: invitación, enlace de invitación
+- device: dispositivo
+- computer: computadora (never "ordenador")
+- the 24 words, recovery words: las 24 palabras, palabras de recuperación
+- identity / account: identidad / cuenta
+- link (a device to the account), linked device: vincular, dispositivo vinculado
+- log out: cerrar sesión
+- quit (the app): salir ("sal de Capy")
+- erase / delete / remove: borrar / eliminar / quitar
+- free up space: liberar espacio
+- download / upload: descargar / subir
+- encrypted, end-to-end encryption: cifrado, cifrado de extremo a extremo
+- sealed (a report, a key): sellado
+- key (cryptographic): clave (never "llave")
+- peer (a device on the network): par, pares; in a sentence: otro dispositivo
+- peer to peer: say what it does: directo entre las personas / entre los dispositivos; a label: entre pares. Never "de par a par"
+- blind peer, blind peers: blind peer, blind peers ("el blind peer de Capy")
+- relay: relay ("un relay", "el relay de Capy")
+- Settings (Capy's): Configuración, as Latin American macOS, iOS and Android say it
+- another app's Settings: its own name: Configuración de Windows / de Ubuntu
+- macOS System Settings: Configuración del Sistema
+- Lock Capy: Bloquear Capy
+- Do not disturb: No molestar
+- status: Active / Away / Busy: Activo / Ausente / Ocupado
+- mute (the mic) / unmute: silenciar el micrófono / activar el micrófono
+- mute (someone in a room's chat, a room's notifications): silenciar
+- share your screen / present: compartir pantalla / presentar
+- model (AI): modelo
+- couldn't (an error): No se pudo…
+- huddle (a call that rings nobody): huddle
+- code (shown to link a device or a watch): código
+- code (a program's): código
+- organisation: organización
+- Q&A (questions voted up in a call): preguntas
+- try again: Intentar de nuevo

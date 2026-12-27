@@ -5,7 +5,7 @@ import { copyButton } from '../../copy.js'
 import { icon } from '../../ui/icons.js'
 import { toast } from '../../ui/toast.js'
 import { h } from '../chat/dom.js'
-import { t } from '../../i18n.js'
+import { t, lang } from '../../i18n.js'
 import { attempt, each, listOf, numberOf, report, safely, textOf, within } from '../../safe.js'
 import { brokenItem } from '../../ui/broken.js'
 import { aiNotice } from '../../ui/ai-notice.js'
@@ -116,7 +116,7 @@ export function draftBox(ref, { closed, use }) {
         const section = h(
           'div',
           { class: 'checkin-draft__field' },
-          h('h4', { class: 'checkin-draft__label mono' }, label().toUpperCase()),
+          h('h4', { class: 'checkin-draft__label mono' }, label().toLocaleUpperCase(lang)),
           points
         )
         body.append(section)

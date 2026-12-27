@@ -107,7 +107,7 @@ export function render(root) {
     const ring = el('span', 'lang-flag')
     ring.append(flag(language.code))
     const line = el('span', 'lang-option__line')
-    line.append(el('span', 'lang-option__sub', t(language.english + ' · ' + language.region)))
+    line.append(el('span', 'lang-option__sub', language.about()))
     if (language.code === 'en') line.append(el('span', 'lang-tag', t('Default')))
     if (language.rtl) line.append(el('span', 'lang-tag lang-tag--accent', t('RTL')))
     const name = el('span', 'lang-option__name', language.card || language.name)
